@@ -1,0 +1,30 @@
+# Every merge to main: commit checks plus end-to-end, report and security levels (spec §14.1).
+name: merge
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.11"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync --locked
+      - run: uv run playwright install --with-deps chromium firefox
+        if: runner.os == 'Linux'
+      - run: uv run playwright install chromium firefox
+        if: runner.os == 'Windows'
+      - run: uv run nox -s lint types fast frontend e2e report security
