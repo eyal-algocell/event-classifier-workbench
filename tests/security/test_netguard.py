@@ -15,7 +15,7 @@ import pytest
 from ecw import _netguard
 from ecw._netguard import OutboundBlocked
 
-pytestmark = pytest.mark.security
+pytestmark = [pytest.mark.security, pytest.mark.netguard_probe]
 
 
 def test_guard_is_active_for_the_test_session() -> None:
@@ -111,3 +111,100 @@ def test_install_is_idempotent() -> None:
     _netguard.install()
     _netguard.install()
     assert _netguard.hook_count() == 1
+
+
+# --- Review fixes: paths the first version of the guard did not see -----------------
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: socket.gethostbyname("leak.invalid"),
+        lambda: socket.gethostbyname_ex("leak.invalid"),
+        lambda: socket.gethostbyaddr("192.0.2.1"),
+        lambda: socket.getnameinfo(("192.0.2.1", 80), 0),
+    ],
+    ids=["gethostbyname", "gethostbyname_ex", "gethostbyaddr", "getnameinfo"],
+)
+def test_legacy_resolver_calls_are_blocked(call: object) -> None:
+    with pytest.raises(OutboundBlocked):
+        call()  # type: ignore[operator]
+
+
+def test_loopback_reverse_lookup_allowed() -> None:
+    socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV)
+
+
+@pytest.mark.skipif(not hasattr(socket.socket, "sendmsg"), reason="no sendmsg on this OS")
+def test_sendmsg_is_blocked() -> None:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        with pytest.raises(OutboundBlocked):
+            s.sendmsg([b"x"], [], 0, ("192.0.2.1", 53))
+    finally:
+        s.close()
+
+
+def _run(coro: object) -> None:
+    import asyncio
+
+    asyncio.run(asyncio.wait_for(coro, timeout=3))  # type: ignore[arg-type]
+
+
+def test_asyncio_tcp_to_ip_literal_is_blocked() -> None:
+    import asyncio
+
+    # On Windows the default Proactor loop connects with ConnectEx, which raises no
+    # socket.connect audit event. A guard miss shows up here as a TimeoutError.
+    with pytest.raises(OutboundBlocked):
+        _run(asyncio.open_connection("192.0.2.1", 80))
+
+
+def test_asyncio_udp_remote_is_blocked() -> None:
+    import asyncio
+
+    async def go() -> None:
+        loop = asyncio.get_running_loop()
+        transport, _ = await loop.create_datagram_endpoint(
+            asyncio.DatagramProtocol, remote_addr=("192.0.2.1", 53)
+        )
+        transport.close()
+
+    with pytest.raises(OutboundBlocked):
+        _run(go())
+
+
+def test_asyncio_unconnected_udp_sendto_is_blocked() -> None:
+    import asyncio
+
+    async def go() -> None:
+        loop = asyncio.get_running_loop()
+        transport, _ = await loop.create_datagram_endpoint(
+            asyncio.DatagramProtocol, local_addr=("127.0.0.1", 0)
+        )
+        try:
+            transport.sendto(b"x", ("192.0.2.1", 53))
+            await asyncio.sleep(0.2)
+        finally:
+            transport.close()
+
+    before = len(_netguard.attempts())
+    try:
+        _run(go())
+    except OutboundBlocked:
+        pass
+    assert len(_netguard.attempts()) > before
+
+
+def test_asyncio_loopback_still_works() -> None:
+    import asyncio
+
+    async def go() -> None:
+        server = await asyncio.start_server(lambda r, w: w.close(), "127.0.0.1", 0)
+        port = server.sockets[0].getsockname()[1]
+        _, writer = await asyncio.open_connection("127.0.0.1", port)
+        writer.close()
+        server.close()
+        await server.wait_closed()
+
+    _run(go())

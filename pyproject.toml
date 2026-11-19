@@ -49,6 +49,7 @@ markers = [
   "perf: performance budgets (nightly)",
   "e2e: Playwright end-to-end tests against a real server",
   "security: network-capture and offline checks",
+  "netguard_probe: deliberately triggers the network guard; exempt from the blocked-attempt check",
 ]
 filterwarnings = ["error"]
 

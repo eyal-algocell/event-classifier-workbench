@@ -3,9 +3,13 @@
 ECW must never send data off the machine. This guard is the enforcement behind the
 "zero outbound requests" tests: it is installed for the whole test session and, when
 ``ECW_NETGUARD=1``, inside the server process. It uses a :func:`sys.addaudithook` hook,
-so it sees every ``socket.connect``, ``socket.sendto`` and ``socket.getaddrinfo`` call
-made by any library, before any packet is sent. Audit hooks cannot be removed once
-added, which is the point.
+so it sees every connect, sendto, sendmsg and name-resolution call that raises an
+audit event, before any packet is sent. Audit hooks
+cannot be removed once added, which is the point.
+
+One path raises no audit event: on Windows, asyncio's default Proactor loop connects
+with ``ConnectEx`` and sends datagrams with ``WSASendTo`` directly. :func:`install`
+therefore also wraps ``IocpProactor.connect`` and ``IocpProactor.sendto``.
 """
 
 from __future__ import annotations
@@ -67,17 +71,51 @@ def _record(event: str, detail: str) -> None:
             fh.write(line + "\n")
 
 
+def _check_address(event: str, address: object) -> None:
+    if address is not None and not is_loopback_address(address):
+        _record(event, repr(address))
+        raise OutboundBlocked(f"ECW blocks outbound network access ({event} {address!r})")
+
+
+def _check_host(event: str, host: object) -> None:
+    if not _host_is_loopback(host):
+        _record(event, repr(host))
+        raise OutboundBlocked(f"ECW blocks name resolution ({event} {host!r})")
+
+
+_ADDRESS_EVENTS = frozenset({"socket.connect", "socket.sendto", "socket.sendmsg"})
+_HOST_EVENTS = frozenset({"socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyaddr"})
+
+
 def _hook(event: str, args: tuple[Any, ...]) -> None:
-    if event in ("socket.connect", "socket.sendto"):
-        address = args[1]
-        if not is_loopback_address(address):
-            _record(event, repr(address))
-            raise OutboundBlocked(f"ECW blocks outbound network access ({event} {address!r})")
-    elif event == "socket.getaddrinfo":
-        host = args[0]
-        if not _host_is_loopback(host):
-            _record(event, repr(host))
-            raise OutboundBlocked(f"ECW blocks name resolution for {host!r}")
+    if event in _ADDRESS_EVENTS:
+        _check_address(event, args[1])
+    elif event in _HOST_EVENTS:
+        _check_host(event, args[0])
+    elif event == "socket.getnameinfo":
+        _check_address(event, args[0])
+
+
+def _guard_windows_proactor() -> None:
+    """Wrap the Proactor's connect/sendto, which bypass socket audit events."""
+    if sys.platform != "win32":
+        return
+    from asyncio import windows_events
+
+    proactor = windows_events.IocpProactor
+    original_connect = proactor.connect
+    original_sendto = proactor.sendto
+
+    def connect(self: Any, conn: Any, address: Any) -> Any:
+        _check_address("proactor.connect", address)
+        return original_connect(self, conn, address)
+
+    def sendto(self: Any, conn: Any, buf: Any, flags: int = 0, addr: Any = None) -> Any:
+        _check_address("proactor.sendto", addr)
+        return original_sendto(self, conn, buf, flags, addr)
+
+    proactor.connect = connect  # type: ignore[method-assign]
+    proactor.sendto = sendto  # type: ignore[method-assign]
 
 
 def install(log_path: Path | None = None) -> None:
@@ -86,6 +124,7 @@ def install(log_path: Path | None = None) -> None:
     with _lock:
         if not _installed:
             sys.addaudithook(_hook)
+            _guard_windows_proactor()
             _installed = True
             _hooks += 1
     if log_path is not None:
