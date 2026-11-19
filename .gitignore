@@ -19,3 +19,4 @@ frontend/dist/
 ecw/api/static/
 .benchmarks/
 coverage.json
+*.tsbuildinfo
