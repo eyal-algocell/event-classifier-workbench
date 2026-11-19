@@ -53,6 +53,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M0-T09 | `npm audit` reports a moderate ReDoS in `minimatch` via typescript-eslint 8.72.1. It is lint-time tooling, never bundled or run on user data; the fix needs typescript-eslint 8.73.0, published after the 2026-11-06 cut-off. Upgrade at the next dependency refresh. | Developer-machine DoS on crafted globs only |
 | M0-T09 | ESLint forbids the global `fetch` in the frontend; all requests go through one same-origin client (added in M9-T02). | None |
 | M0-T09 | Static-asset checks skip when the frontend is not built and fail when `ECW_REQUIRE_STATIC=1`; the `frontend` nox session builds and then runs them with that flag. | None |
+| M0 review | `OutboundBlocked` stays a `ConnectionRefusedError` subclass; the autouse blocked-attempt check makes a swallowed attempt fail the test, which was the reviewer's condition for keeping it. | None |
+| M0 review | On Windows the guard wraps `asyncio.windows_events.IocpProactor.connect` and `.sendto`, a private asyncio API, because the Proactor raises no audit events. A Python upgrade that renames them is caught by `test_asyncio_tcp_to_ip_literal_is_blocked`. | Guard patch breaks on a CPython upgrade (test fails loudly) |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
