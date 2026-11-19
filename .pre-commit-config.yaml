@@ -20,7 +20,7 @@ repos:
         types: [python]
       - id: traceability
         name: traceability matrix
-        entry: uv run python scripts/check_traceability.py
+        entry: uv run python -m scripts.check_traceability
         language: system
         pass_filenames: false
         files: ^(docs/(PLAN|TRACEABILITY)\.md|tests/.*\.py)$

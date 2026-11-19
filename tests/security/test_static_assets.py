@@ -12,24 +12,23 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "ecw" / "api" / "static"
 
-# Strings that look like URLs but are never fetched: XML namespaces, spec and
-# license references inside comments of bundled libraries.
-ALLOWED_PREFIXES = (
-    "http://www.w3.org/",
-    "https://www.w3.org/",
-    "https://reactjs.org/docs/error-decoder.html",
-    "https://react.dev/errors/",
-    "https://github.com/",
-    "https://fb.me/",
-    "https://developer.mozilla.org/",
-    "https://html.spec.whatwg.org/",
-    "https://tc39.es/",
-    "https://openfontlicense.org",
-    "http://scripts.sil.org/OFL",
-    "https://scripts.sil.org/OFL",
-    "https://rsms.me/",
+# Exact URL-like strings the bundle may contain. None is ever fetched: XML namespaces
+# used by React DOM, and React's error-decoder link in production error messages.
+# Exact match only: a prefix such as https://github.com/ would let an update check
+# through. Extend this list deliberately, one exact string at a time.
+ALLOWED_URLS = frozenset(
+    {
+        "http://www.w3.org/1998/Math/MathML",
+        "http://www.w3.org/1999/xhtml",
+        "http://www.w3.org/1999/xlink",
+        "http://www.w3.org/2000/svg",
+        "http://www.w3.org/XML/1998/namespace",
+        "https://reactjs.org/docs/error-decoder.html?invariant=",
+    }
 )
-URL_RE = re.compile(rb"https?://[^\s\x22\x27\x60()<>\x5c]+")  # stop at space " ' ` ( ) < > \
+URL_RE = re.compile(rb"(?:https?|wss?|ftp)://[A-Za-z0-9._~:/?#@!$&*+,;=%-]+")
+# Protocol-relative references (//host/...) in CSS url() and HTML/JS attributes.
+RELATIVE_RE = re.compile(rb"(?:url\(\s*[\x22\x27]?|(?:src|href|action)=[\x22\x27])//[A-Za-z0-9.-]+")
 
 
 def external_urls(root: Path) -> list[str]:
@@ -37,10 +36,13 @@ def external_urls(root: Path) -> list[str]:
     for path in root.rglob("*"):
         if not path.is_file() or path.suffix in {".woff", ".woff2", ".png", ".ico"}:
             continue
-        for m in URL_RE.finditer(path.read_bytes()):
+        data = path.read_bytes()
+        for m in URL_RE.finditer(data):
             url = m.group().decode("utf-8", "replace")
-            if not url.startswith(ALLOWED_PREFIXES):
+            if url not in ALLOWED_URLS:
                 found.append(f"{path.relative_to(root)}: {url}")
+        for m in RELATIVE_RE.finditer(data):
+            found.append(f"{path.relative_to(root)}: {m.group().decode('utf-8', 'replace')}")
     return found
 
 
@@ -68,10 +70,26 @@ def test_font_is_bundled(built_static: Path) -> None:
     assert list((built_static / "assets").glob("*.woff2")), "no bundled woff2 font"
 
 
-def test_detector_flags_an_external_url(tmp_path: Path) -> None:
-    (tmp_path / "a.js").write_text('fetch("https://cdn.example.com/x.js")', encoding="utf-8")
+@pytest.mark.parametrize(
+    ("content", "hit"),
+    [
+        ('fetch("https://cdn.example.com/x.js")', "https://cdn.example.com/x.js"),
+        ('new WebSocket("wss://telemetry.example.com/s")', "wss://telemetry.example.com/s"),
+        ("@font-face{src:url(//rsms.me/inter/x.woff2)}", "url(//rsms.me"),
+        ('<script src="//cdn.example.com/a.js">', 'src="//cdn.example.com'),
+        ('fetch("https://github.com/org/ecw/releases/latest")', "https://github.com/org/ecw"),
+        ('a="https://rsms.me/inter/inter.css"', "https://rsms.me/inter/inter.css"),
+    ],
+)
+def test_detector_flags_external_references(tmp_path: Path, content: str, hit: str) -> None:
+    (tmp_path / "a.js").write_text(content, encoding="utf-8")
+    found = external_urls(tmp_path)
+    assert len(found) == 1 and hit in found[0], found
+
+
+def test_detector_allows_exact_namespaces(tmp_path: Path) -> None:
     (tmp_path / "b.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
-    assert external_urls(tmp_path) == ["a.js: https://cdn.example.com/x.js"]
+    assert external_urls(tmp_path) == []
 
 
 def _strip_jsonc(text: str) -> str:
