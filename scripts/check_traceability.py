@@ -4,8 +4,10 @@ Rules:
 - every v1 row names at least one plan task and a test (or a manual checklist anchor);
 - every task named in the matrix is a task heading in the plan, and every plan task
   appears in the matrix;
+- a v1 row's status equals what the plan's checkboxes imply (see ``--update``);
 - a ``passing`` row has all its tasks checked off in the plan and names a test
-  function that exists;
+  function that exists. ``passing`` therefore means "every task done and the named
+  test exists"; that the test actually passes is shown by the CI run, not here;
 - ``--release``: every v1 row is ``passing`` or ``manual``.
 
 ``--update`` rewrites each v1 row's status from the plan's checkboxes
@@ -122,6 +124,13 @@ def check(
                 errors.append(f"{r.req}: manual row must reference RELEASE_CHECKLIST.md#anchor")
         elif "::" not in r.test:
             errors.append(f"{r.req}: v1 requirement has no test")
+        if r.status in ("planned", "in progress", "passing"):
+            expected = derive_status(r.tasks, done)
+            if r.status != expected:
+                errors.append(
+                    f"{r.req}: status {r.status!r} disagrees with the plan ({expected!r}); "
+                    "run `python -m scripts.check_traceability --update`"
+                )
         if r.status == "passing":
             open_tasks = [t for t in r.tasks if not done.get(t, False)]
             if open_tasks:

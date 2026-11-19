@@ -78,7 +78,14 @@ def report(session: nox.Session) -> None:
 
 @nox.session
 def security(session: nox.Session) -> None:
-    """Network capture during end-to-end runs; zero outbound connections."""
+    """Network capture during end-to-end runs; zero outbound connections (REQ-14.1-09).
+
+    The guard and static-asset unit checks already run in ``fast``. This level is the
+    end-to-end capture, which arrives with tests/security/test_no_outbound.py (M12-T06);
+    until then the session reports skipped rather than success.
+    """
+    if not Path("tests/security/test_no_outbound.py").is_file():
+        session.skip("end-to-end network capture not implemented yet (M12-T06)")
     _run_suite(session, ["tests/security"])
 
 

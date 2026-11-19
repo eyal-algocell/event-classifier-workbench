@@ -68,3 +68,24 @@ def test_coverage_gate_accepts_report_without_branch_keys(tmp_path: Path) -> Non
     f.write_text(json.dumps({"totals": {"num_statements": 0, "covered_lines": 0}}), "utf-8")
     passed, _ = check_totals(f, line_min=90.0, branch_min=80.0)
     assert passed
+
+
+def test_coverage_gate_fails_when_nothing_was_measured(tmp_path: Path) -> None:
+    # A misconfigured `source` measures nothing; the gate must not read that as 100%.
+    src = tmp_path / "core"
+    src.mkdir()
+    (src / "roc.py").write_text("def auc() -> float:\n    return 0.5\n", encoding="utf-8")
+    f = tmp_path / "cov.json"
+    f.write_text(json.dumps({"totals": {"num_statements": 0, "covered_lines": 0}}), "utf-8")
+    passed, message = check_totals(f, line_min=90.0, branch_min=80.0, source_dir=src)
+    assert not passed
+    assert "nothing measured" in message
+
+
+def test_coverage_gate_accepts_empty_source(tmp_path: Path) -> None:
+    src = tmp_path / "core"
+    src.mkdir()
+    (src / "__init__.py").write_text('"""Docstring only."""\n', encoding="utf-8")
+    f = tmp_path / "cov.json"
+    f.write_text(json.dumps({"totals": {"num_statements": 0, "covered_lines": 0}}), "utf-8")
+    assert check_totals(f, line_min=90.0, branch_min=80.0, source_dir=src)[0]

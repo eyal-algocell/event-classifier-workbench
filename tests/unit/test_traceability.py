@@ -152,3 +152,17 @@ def test_real_documents_are_consistent() -> None:
     plan = (ROOT / "docs" / "PLAN.md").read_text(encoding="utf-8")
     mat = (ROOT / "docs" / "TRACEABILITY.md").read_text(encoding="utf-8")
     assert check(plan, mat, ROOT / "tests") == []
+
+
+@pytest.mark.parametrize(
+    ("tasks", "status"),
+    [
+        ("M0-T01", "planned"),  # task done, status not advanced
+        ("M0-T02", "in progress"),  # nothing done, status ahead of the plan
+        ("M0-T01, M0-T02", "planned"),
+    ],
+)
+def test_status_must_match_plan(tests_root: Path, tasks: str, status: str) -> None:
+    text = matrix(f"| REQ-1-01 | 1 | X | v1 | {tasks} | — | unit/test_a.py::test_one | {status} |")
+    errors = check(PLAN, text, tests_root, require_all_tasks=False)
+    assert any("REQ-1-01" in e and "status" in e for e in errors), errors
