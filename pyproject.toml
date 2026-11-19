@@ -33,6 +33,31 @@ dev = [
   "types-pyyaml==6.0.12.20261113",
 ]
 
+[tool.uv]
+link-mode = "copy"  # hardlinks fail between the uv cache and this cloud-backed folder
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true
+markers = [
+  "slow: long-running; excluded from the fast suite",
+  "statistical: Monte Carlo validation against ground truth (nightly)",
+  "perf: performance budgets (nightly)",
+  "e2e: Playwright end-to-end tests against a real server",
+  "security: network-capture and offline checks",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["ecw/core"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
