@@ -20,7 +20,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
 | REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | in progress |
 | REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
-| REQ-3-05 | 3 | React + TypeScript; all JS, CSS and fonts shipped in the package, no CDN | v1 | M0-T09, M9-T01 | — | security/test_static_assets.py::test_built_assets_have_no_external_urls | planned |
+| REQ-3-05 | 3 | React + TypeScript; all JS, CSS and fonts shipped in the package, no CDN | v1 | M0-T09, M9-T01 | — | security/test_static_assets.py::test_built_assets_have_no_external_urls | in progress |
 | REQ-3-06 | 3 | Report: Jinja2 HTML → PDF via a bundled headless renderer, offline | v1 | M10-T01, M10-T06 | — | report/test_pdf_renderer.py::test_renderer_makes_no_outbound_connection | planned |
 | REQ-3-07 | 3 | Sessions in `~/.ecw/sessions/<id>/` with session JSON and input copy or hash | v1 | M8-T02 | — | api/test_session_store.py::test_create_layout | planned |
 | REQ-3-08 | 3 | Server binds 127.0.0.1 only and refuses non-loopback connections | v1 | M8-T01 | — | api/test_security.py::test_non_loopback_refused | planned |
@@ -380,7 +380,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-11 | 15 | Same input, settings, seed → bit-identical on one platform; ≤ 1e-9 across platforms | v1 | M0-T06, M8-T15, M12-T04 | P11 | unit/test_determinism_golden.py::test_cross_platform_golden | in progress |
 | REQ-15-12 | 15 | No unhandled exception reaches the UI; every error has a message and a suggested action | v1 | M8-T14, M9-T22 | — | api/test_error_envelope.py::test_every_error_has_message_and_action | planned |
 | REQ-15-13 | 15 | Autosave every 30 s and on every committed change | v1 | M8-T13 | — | api/test_persistence.py::test_autosave_timer_and_commit | planned |
-| REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | in progress |
+| REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
 | REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | planned |
 | REQ-15-16 | 15 | Semantic versioning; session files carry the app version and are migrated forward | v1 | M0-T01, M8-T02, M12-T08 | — | api/test_migrations.py::test_v1_fixture_loads | in progress |
 | REQ-BRIEF-01 | brief §4.2 | Traceability matrix stays consistent with the plan and the test tree | v1 | M0-T08 | — | unit/test_traceability.py::test_real_documents_are_consistent | passing |

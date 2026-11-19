@@ -146,7 +146,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `uv run pytest tests/unit/test_traceability.py -q`
 - **Depends:** M0-T01
 
-### [ ] M0-T09 Frontend scaffold and no-external-URL check
+### [x] M0-T09 Frontend scaffold and no-external-URL check
 - **Spec:** REQ-3-05, REQ-15-14
 - **Files:** `frontend/{package.json,package-lock.json,vite.config.ts,tsconfig.json,eslint.config.js,index.html,src/main.tsx}`, `frontend/tests/smoke.test.ts`, `tests/security/test_static_assets.py`
 - **Tests first:** Vitest `renders app shell`; `test_built_assets_have_no_external_urls` — after `npm run build`, every `http(s)://` in `ecw/api/static/**` is in an allowlist of non-fetched identifiers (`www.w3.org` XML namespaces, license URLs in comments); `test_tsconfig_strict` — `"strict": true`.

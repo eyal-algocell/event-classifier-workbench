@@ -60,6 +60,8 @@ def frontend(session: nox.Session) -> None:
     session.run("npm", "--prefix", "frontend", "run", "lint", external=True)
     session.run("npm", "--prefix", "frontend", "test", external=True)
     session.run("npm", "--prefix", "frontend", "run", "build", external=True)
+    session.env["ECW_REQUIRE_STATIC"] = "1"
+    session.run("pytest", "tests/security/test_static_assets.py", "-q")
 
 
 @nox.session

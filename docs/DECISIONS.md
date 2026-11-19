@@ -26,6 +26,19 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | hypothesis | 6.170.16 | M0-T03 | Property-based tests (spec §14.3) |
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
 
+### Frontend (npm, exact versions, resolved with `--before=2026-11-06`)
+
+| Package | Version | Why |
+| --- | --- | --- |
+| react, react-dom | 18.3.1 | UI framework named in spec §3 (React 18 per plan) |
+| @fontsource-variable/inter | 5.3.0 | The one sans-serif family, bundled locally (spec §10.3); OFL licence |
+| typescript | 6.0.3 | TypeScript strict (spec §15) |
+| vite, @vitejs/plugin-react | 6.4.5, 4.7.0 | Local bundler; builds into `ecw/api/static` |
+| vitest, @testing-library/react, @testing-library/jest-dom | 4.1.12, 16.3.3, 6.9.1 | Component tests |
+| jsdom | 25.x | Test DOM. 27.x needs Node ≥ 20.19 (`require(esm)`); the machine has Node 20.11 |
+| eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, globals | 10.14.0, 10.0.1, 8.72.1, 7.1.1, 17.14.0 | Lint |
+| @types/react, @types/react-dom, @types/node | 18.x, 18.x, 20.x | Type declarations |
+
 ## Implementation rulings
 
 | Task | Ruling | Cost if wrong |
@@ -37,6 +50,9 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M0-T07 | Milestone slow tests run as `nox -s slow -- <paths>` instead of one `slow_m<N>` session per milestone. | Rename only |
 | M0-T07 | A suite session whose test directory does not exist yet reports *skipped*, not *success*, so an empty level stays visible. | None |
 | M0-T07 | GitHub Actions are pinned by major tag, not commit SHA, and cannot run until a remote exists (N53). Pin by SHA when the remote is set up. | Supply-chain exposure on CI only |
+| M0-T09 | `npm audit` reports a moderate ReDoS in `minimatch` via typescript-eslint 8.72.1. It is lint-time tooling, never bundled or run on user data; the fix needs typescript-eslint 8.73.0, published after the 2026-11-06 cut-off. Upgrade at the next dependency refresh. | Developer-machine DoS on crafted globs only |
+| M0-T09 | ESLint forbids the global `fetch` in the frontend; all requests go through one same-origin client (added in M9-T02). | None |
+| M0-T09 | Static-asset checks skip when the frontend is not built and fail when `ECW_REQUIRE_STATIC=1`; the `frontend` nox session builds and then runs them with that flag. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
