@@ -71,3 +71,18 @@ def test_triggers() -> None:
     assert "push" in load("commit")[True]
     assert "pull_request" in load("merge")[True] or "push" in load("merge")[True]
     assert "schedule" in load("nightly")[True]
+
+
+def _locked_packages() -> set[str]:
+    lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
+    return set(re.findall(r'^name = "([^"]+)"', lock, re.MULTILINE))
+
+
+@pytest.mark.parametrize("name", sorted(REQUIRED))
+def test_workflow_tools_are_locked_dependencies(name: str) -> None:
+    """Every `uv run <tool>` in a workflow must be installed by `uv sync --locked`."""
+    locked = _locked_packages() | {"python"}
+    for job in load(name)["jobs"].values():
+        for step in job.get("steps", []):
+            for tool in re.findall(r"uv run ([\w-]+)", step.get("run", "")):
+                assert tool in locked, f"{name}.yml runs `{tool}`, which is not in uv.lock"
