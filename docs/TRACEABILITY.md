@@ -18,16 +18,16 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | planned |
 | REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_prints_loopback_url | planned |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
-| REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | planned |
-| REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | planned |
+| REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | in progress |
+| REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
 | REQ-3-05 | 3 | React + TypeScript; all JS, CSS and fonts shipped in the package, no CDN | v1 | M0-T09, M9-T01 | — | security/test_static_assets.py::test_built_assets_have_no_external_urls | planned |
 | REQ-3-06 | 3 | Report: Jinja2 HTML → PDF via a bundled headless renderer, offline | v1 | M10-T01, M10-T06 | — | report/test_pdf_renderer.py::test_renderer_makes_no_outbound_connection | planned |
 | REQ-3-07 | 3 | Sessions in `~/.ecw/sessions/<id>/` with session JSON and input copy or hash | v1 | M8-T02 | — | api/test_session_store.py::test_create_layout | planned |
 | REQ-3-08 | 3 | Server binds 127.0.0.1 only and refuses non-loopback connections | v1 | M8-T01 | — | api/test_security.py::test_non_loopback_refused | planned |
 | REQ-3-09 | 3 | Content-Security-Policy forbids external origins | v1 | M8-T01 | — | api/test_security.py::test_csp_header | planned |
-| REQ-3-10 | 3 | A CI test asserts zero outbound requests during an end-to-end run | v1 | M0-T05, M12-T06 | §14.1 Security | security/test_no_outbound.py::test_full_path_has_no_outbound | planned |
+| REQ-3-10 | 3 | A CI test asserts zero outbound requests during an end-to-end run | v1 | M0-T05, M12-T06 | §14.1 Security | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-3-11 | 3 | Uploads processed in memory or the session folder; no temp files elsewhere | v1 | M8-T04 | — | api/test_dataset.py::test_no_files_outside_home | planned |
-| REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | planned |
+| REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | in progress |
 | REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | planned |
 | REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_processes_identical | planned |
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | planned |
@@ -133,7 +133,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.1-04 | 7.1 | Time-ordered split | v2 | — | — | — | deferred |
 | REQ-7.1-05 | 7.1 | Manual split (row ranges, brush) | v2 | — | — | — | deferred |
 | REQ-7.1-06 | 7.1 | k-fold CV on Train ∪ Validation, stratified or grouped; Test held out | v1 | M5-T04 | — | unit/split/test_kfold.py::test_folds_partition | planned |
-| REQ-7.1-07 | 7.1 | Random modes use the session seed; seed shown and editable | v1 | M0-T06, M5-T01, M9-T14 | P11 | property/test_split_random.py::test_p11_seed | planned |
+| REQ-7.1-07 | 7.1 | Random modes use the session seed; seed shown and editable | v1 | M0-T06, M5-T01, M9-T14 | P11 | property/test_split_random.py::test_p11_seed | in progress |
 | REQ-7.2-01 | 7.2 | Split bar with two dividers, default 60/20/20, snapping to 5%; exact percentages typed | v1 | M5-T01, M8-T08, M9-T14 | — | unit/split/test_model.py::test_dividers_snap | planned |
 | REQ-7.2-02 | 7.2 | Each segment: row count, true/false mini bar, prevalence | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_summary | planned |
 | REQ-7.2-03 | 7.2 | Three overlaid class-conditional histograms (one per part) for the selected feature | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_histograms_shared_bins | planned |
@@ -192,7 +192,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.1-05 | 9.1 | Threshold bootstrap: criterion re-run per resample, shown as a histogram | v1 | M4-T08 | — | unit/test_stability.py::test_threshold_distribution | planned |
 | REQ-9.1-06 | 9.1 | ROC band by vertical averaging on a 101-point FPR grid | v1 | M4-T09 | — | unit/test_roc_band.py::test_grid_and_band | planned |
 | REQ-9.1-07 | 9.1 | With a group column, bootstraps resample groups | v1 | M4-T05 | — | unit/test_bootstrap_engine.py::test_grouped_resampling | planned |
-| REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | planned |
+| REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | in progress |
 | REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | planned |
 | REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | planned |
 | REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | planned |
@@ -288,15 +288,15 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | planned |
 | T9 | 13.2 | Leakage and slices (D14, D15) | v2 | — | — | — | deferred |
 | REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | planned |
-| REQ-14.1-01 | 14.1 | Unit level: every commit; 100% pass; engine line ≥ 90%, branch ≥ 80% | v1 | M0-T03, M0-T07 | — | unit/test_ci_config.py::test_workflows_cover_every_level | planned |
-| REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | planned |
-| REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | unit/test_ci_config.py::test_workflows_cover_every_level | planned |
-| REQ-14.1-04 | 14.1 | Statistical level: nightly, all §14.4 tolerances met | v1 | M0-T07, M12-T11 | S1–S17 | unit/test_ci_config.py::test_workflows_cover_every_level | planned |
-| REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | planned |
+| REQ-14.1-01 | 14.1 | Unit level: every commit; 100% pass; engine line ≥ 90%, branch ≥ 80% | v1 | M0-T03, M0-T07 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
+| REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | in progress |
+| REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
+| REQ-14.1-04 | 14.1 | Statistical level: nightly, all §14.4 tolerances met | v1 | M0-T07, M12-T11 | S1–S17 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
+| REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
 | REQ-14.1-06 | 14.1 | E2E level: Playwright Chromium and Firefox; zero serious axe-core violations | v1 | M9-T23, M12-T05 | — | e2e/test_a11y.py::test_axe_zero_serious | planned |
 | REQ-14.1-07 | 14.1 | Report level: numbers equal engine output; layout snapshot unchanged or approved | v1 | M10-T10 | — | report/test_snapshot.py::test_layout_snapshot | planned |
 | REQ-14.1-08 | 14.1 | Performance level: pytest-benchmark and Playwright traces, nightly | v1 | M12-T01, M12-T02 | — | perf/test_budgets.py::test_engine_budgets | planned |
-| REQ-14.1-09 | 14.1 | Security level: network capture during E2E, zero outbound connections | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | planned |
+| REQ-14.1-09 | 14.1 | Security level: network capture during E2E, zero outbound connections | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-14.1-10 | 14.1 | Usability level: moderated sessions before each release | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
 | R1 | 14.2 | AUC vs `roc_auc_score` on shipped datasets and 1,000 random, 1e-12 (v1: D01–D13, D16–D18) | v1 | M3-T03 | R1 | reference/test_auc.py::test_auc_vs_sklearn | planned |
 | R2 | 14.2 | ROC points vs `roc_curve(drop_intermediate=False)`, 1e-12 | v1 | M3-T02 | R2 | reference/test_roc_points.py::test_roc_points_vs_sklearn | planned |
@@ -375,19 +375,20 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-06 | 15 | Report: HTML ≤ 5 s, PDF ≤ 20 s | v1 | M10-T11 | — | perf/test_report_perf.py::test_report_budgets | planned |
 | REQ-15-07 | 15 | Up to 200 MB or 1,000,000 rows × 500 columns accepted; above that a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_size_over_200mb_refused | planned |
 | REQ-15-08 | 15 | ≤ 2 GB RAM at 100,000 rows | v1 | M12-T03 | — | perf/test_memory.py::test_peak_rss | planned |
-| REQ-15-09 | 15 | Linux and Windows 10/11 (macOS best effort); Chrome, Edge, Firefox latest two versions | v1 | M0-T07, M12-T05, M12-T07, M12-T10 | — | e2e/test_clean_install.py::test_clean_install_and_walkthrough | planned |
-| REQ-15-10 | 15 | Fully functional with no network; zero outbound requests | v1 | M0-T05, M12-T06, M12-T07 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | planned |
-| REQ-15-11 | 15 | Same input, settings, seed → bit-identical on one platform; ≤ 1e-9 across platforms | v1 | M0-T06, M8-T15, M12-T04 | P11 | unit/test_determinism_golden.py::test_cross_platform_golden | planned |
+| REQ-15-09 | 15 | Linux and Windows 10/11 (macOS best effort); Chrome, Edge, Firefox latest two versions | v1 | M0-T07, M12-T05, M12-T07, M12-T10 | — | e2e/test_clean_install.py::test_clean_install_and_walkthrough | in progress |
+| REQ-15-10 | 15 | Fully functional with no network; zero outbound requests | v1 | M0-T05, M12-T06, M12-T07 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
+| REQ-15-11 | 15 | Same input, settings, seed → bit-identical on one platform; ≤ 1e-9 across platforms | v1 | M0-T06, M8-T15, M12-T04 | P11 | unit/test_determinism_golden.py::test_cross_platform_golden | in progress |
 | REQ-15-12 | 15 | No unhandled exception reaches the UI; every error has a message and a suggested action | v1 | M8-T14, M9-T22 | — | api/test_error_envelope.py::test_every_error_has_message_and_action | planned |
 | REQ-15-13 | 15 | Autosave every 30 s and on every committed change | v1 | M8-T13 | — | api/test_persistence.py::test_autosave_timer_and_commit | planned |
-| REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | planned |
+| REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | in progress |
 | REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | planned |
-| REQ-15-16 | 15 | Semantic versioning; session files carry the app version and are migrated forward | v1 | M0-T01, M8-T02, M12-T08 | — | api/test_migrations.py::test_v1_fixture_loads | planned |
+| REQ-15-16 | 15 | Semantic versioning; session files carry the app version and are migrated forward | v1 | M0-T01, M8-T02, M12-T08 | — | api/test_migrations.py::test_v1_fixture_loads | in progress |
+| REQ-BRIEF-01 | brief §4.2 | Traceability matrix stays consistent with the plan and the test tree | v1 | M0-T08 | — | unit/test_traceability.py::test_real_documents_are_consistent | passing |
 
 ## Coverage (at plan approval)
 
-- Rows: 375 (360 v1, 15 v2 deferred).
-- v1 rows mapped to at least one task: 360 of 360 (100%).
-- v1 rows with an automated test: 354 (98.3%). Manual: 6 (REQ-13-01, REQ-14.1-10, REQ-14.8-01..04), each tied to a section of `docs/RELEASE_CHECKLIST.md`.
+- Rows: 376 (361 v1, 15 v2 deferred). REQ-BRIEF-01 comes from the implementation brief, not the spec.
+- v1 rows mapped to at least one task: 361 of 361 (100%).
+- v1 rows with an automated test: 355 (98.3%). Manual: 6 (REQ-13-01, REQ-14.1-10, REQ-14.8-01..04), each tied to a section of `docs/RELEASE_CHECKLIST.md`.
 - Spec tests in v1: R1–R9 (R9 Python half), P1–P14, S1–S14 and S17, E1–E14, §14.6 (7), §14.7 (4). Deferred with their datasets: S15, S16.
-- Plan tasks: 188 across 13 milestones. M0-T08 (this checker) is the only task with no spec requirement; it comes from the implementation brief.
+- Plan tasks: 188 across 13 milestones. M0-T08 (this checker) traces to REQ-BRIEF-01.

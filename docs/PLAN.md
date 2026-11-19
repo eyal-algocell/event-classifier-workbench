@@ -83,7 +83,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 
 ## M0 — Scaffold, tooling, offline harness (§3, §15, §14.1)
 
-### [ ] M0-T01 Repository and package skeleton
+### [x] M0-T01 Repository and package skeleton
 - **Spec:** REQ-3-03, REQ-15-16
 - **Files:** `.gitignore`, `pyproject.toml`, `uv.lock`, `ecw/__init__.py`, `ecw/{core,synth,api,report}/__init__.py`, `ecw/cli.py`, `tests/unit/test_package.py`
 - **Tests first:** `test_version_is_semver` — `ecw.__version__` matches `^\d+\.\d+\.\d+$`; `test_cli_version` — `ecw --version` exits 0 and prints the version; `test_requires_python_311` — `pyproject` `requires-python == ">=3.11"`.
@@ -91,7 +91,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `uv run pytest tests/unit/test_package.py -q`
 - **Depends:** —
 
-### [ ] M0-T02 Lint, types, pre-commit
+### [x] M0-T02 Lint, types, pre-commit
 - **Spec:** REQ-15-14
 - **Files:** `pyproject.toml` (ruff, mypy), `.pre-commit-config.yaml`, `noxfile.py`
 - **Tests first:** `nox -s lint` and `nox -s types` run and pass on the skeleton; a deliberately untyped function in a scratch file makes `nox -s types` fail (checked once by hand, noted in PROGRESS).
@@ -99,7 +99,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `nox -s lint types`
 - **Depends:** M0-T01
 
-### [ ] M0-T03 Test harness, markers, coverage gate
+### [x] M0-T03 Test harness, markers, coverage gate
 - **Spec:** REQ-14.1-01, REQ-14.1-02
 - **Files:** `pyproject.toml` (pytest, coverage), `tests/conftest.py`, `tests/unit/test_harness.py`, `noxfile.py`
 - **Tests first:** `test_markers_registered` — `slow`, `statistical`, `perf`, `e2e`, `security` are registered and `--strict-markers` is on; `test_hypothesis_profiles` — profile `ci` has `max_examples == 200`, `nightly` has 5000.
@@ -107,14 +107,14 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `nox -s fast`
 - **Depends:** M0-T01
 
-### [ ] M0-T04 Import-boundary tests
+### [x] M0-T04 Import-boundary tests
 - **Spec:** REQ-3-04, REQ-15-14
 - **Files:** `tests/unit/test_import_boundaries.py`
 - **Tests first:** `test_core_has_no_web_imports` — walk `ecw/core/**/*.py` with `ast`; no import of `fastapi`, `starlette`, `uvicorn`, `jinja2`, `ecw.api`, `ecw.report`; `test_synth_does_not_import_core` — no import of `ecw.core` under `ecw/synth`.
 - **Done when:** `uv run pytest tests/unit/test_import_boundaries.py -q`
 - **Depends:** M0-T01
 
-### [ ] M0-T05 Network guard
+### [x] M0-T05 Network guard
 - **Spec:** REQ-3-10, REQ-3-12, REQ-15-10, REQ-14.1-09
 - **Files:** `ecw/_netguard.py`, `tests/conftest.py`, `tests/security/test_netguard.py`
 - **Tests first:** `test_outbound_connect_is_blocked` — `socket.create_connection(("192.0.2.1", 80), timeout=0.1)` raises `OutboundBlocked` before any packet is sent; `test_dns_lookup_is_blocked` — `socket.getaddrinfo("example.com", 80)` raises; `test_loopback_allowed` — connect to a local listening socket on 127.0.0.1 succeeds; `test_guard_records_attempts` — blocked attempts are appended to the guard log.
@@ -122,7 +122,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `uv run pytest tests/security/test_netguard.py -q`
 - **Depends:** M0-T03
 
-### [ ] M0-T06 Seed derivation
+### [x] M0-T06 Seed derivation
 - **Spec:** REQ-15-11, REQ-9.1-08, REQ-7.1-07
 - **Files:** `ecw/core/rng.py`, `tests/unit/test_rng.py`
 - **Tests first:** `test_child_seed_deterministic` — `child_seed(7, "split")` equal across calls and across a fresh subprocess; `test_child_seed_differs_by_key` — `"split"` ≠ `"bootstrap"`; `test_child_seed_differs_by_parent` — parent 7 ≠ 8; `test_no_global_rng_use` — grep `ecw/` for `np.random.seed(` and `random.seed(`: none.
@@ -130,7 +130,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `uv run pytest tests/unit/test_rng.py -q`
 - **Depends:** M0-T01
 
-### [ ] M0-T07 CI workflows
+### [x] M0-T07 CI workflows
 - **Spec:** REQ-14.1-01..10 (when each level runs), REQ-15-09
 - **Files:** `.github/workflows/{commit.yml,merge.yml,nightly.yml}`, `noxfile.py`, `tests/unit/test_ci_config.py`
 - **Tests first:** `test_workflows_cover_every_level` — parse the YAML; `commit` runs sessions `lint types fast`; `merge` adds `e2e report security`; `nightly` adds `statistical perf` with `HYPOTHESIS_PROFILE=nightly`; matrix contains `ubuntu-latest` and `windows-latest`.
@@ -138,7 +138,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 - **Done when:** `uv run pytest tests/unit/test_ci_config.py -q`
 - **Depends:** M0-T03
 
-### [ ] M0-T08 Traceability checker and project docs
+### [x] M0-T08 Traceability checker and project docs
 - **Spec:** prompt §4.2, §5.1
 - **Files:** `scripts/check_traceability.py`, `tests/unit/test_traceability.py`, `docs/DECISIONS.md`, `docs/PROGRESS.md`
 - **Tests first:** `test_every_v1_req_has_task_and_test` — each v1 row has ≥ 1 task ID and either a test function or `manual`; `test_task_ids_exist_in_plan` — every task ID in the matrix is a heading in PLAN.md and every PLAN task appears in the matrix; `test_passing_rows_point_to_real_tests` — for status `passing`, `file::function` exists.
