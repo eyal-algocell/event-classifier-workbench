@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ecw"
+dynamic = ["version"]
+description = "Event Classifier Workbench: local, offline ROC/threshold analysis for labeled events"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+dependencies = [
+    "numpy==2.4.6",
+]
+
+[project.scripts]
+ecw = "ecw.cli:main"
+
+[tool.hatch.version]
+path = "ecw/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ecw"]
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "pyyaml==6.0.3",
+  "ruff==0.17.6",
+  "mypy==2.4.1",
+  "nox==2026.10.20",
+  "pre-commit==4.7.0",
+  "hypothesis==6.170.16",
+  "pytest-cov==7.1.0",
+  "types-pyyaml==6.0.12.20261113",
+]
+
+[tool.uv]
+link-mode = "copy"  # hardlinks fail between the uv cache and this cloud-backed folder
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true
+markers = [
+  "slow: long-running; excluded from the fast suite",
+  "statistical: Monte Carlo validation against ground truth (nightly)",
+  "perf: performance budgets (nightly)",
+  "e2e: Playwright end-to-end tests against a real server",
+  "security: network-capture and offline checks",
+  "netguard_probe: deliberately triggers the network guard; exempt from the blocked-attempt check",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["ecw/core"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["frontend", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY", "S", "W"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S603", "S607", "S311"]
+"noxfile.py" = ["S"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["ecw", "scripts"]
+warn_unreachable = true

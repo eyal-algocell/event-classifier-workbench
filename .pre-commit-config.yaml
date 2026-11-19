@@ -1,0 +1,26 @@
+# M0-T02. Hooks run the project's own pinned tools from the uv environment.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy strict
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: traceability
+        name: traceability matrix
+        entry: uv run python -m scripts.check_traceability
+        language: system
+        pass_filenames: false
+        files: ^(docs/(PLAN|TRACEABILITY)\.md|tests/.*\.py)$

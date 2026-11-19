@@ -18,3 +18,5 @@ node_modules/
 frontend/dist/
 ecw/api/static/
 .benchmarks/
+coverage.json
+*.tsbuildinfo

@@ -1,0 +1,8 @@
+/* Placeholder until M9-T01 design tokens. One bundled sans-serif family (spec §10.3). */
+:root {
+  font-family: "Inter Variable", system-ui, sans-serif;
+  color-scheme: light;
+}
+body {
+  margin: 0;
+}
