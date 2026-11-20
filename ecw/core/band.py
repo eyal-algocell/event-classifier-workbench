@@ -1,0 +1,102 @@
+"""Band rules: search over all (a, b) edge pairs (spec §5.1 "Band search").
+
+Candidate edges are the midpoints between consecutive unique values plus ±inf (N10),
+so a tied value is never split; with more than 2,000 unique values, the midpoints
+nearest to 200 quantiles are used instead. Every pair a <= b gives one (FPR, TPR) point;
+the band ROC is the upper Pareto front of those points.
+
+- ``inside``: positive if a <= x <= b
+- ``outside``: positive if x < a or x > b (the complement)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+from numpy.typing import NDArray
+
+from ecw.core.roc import _midpoints
+from ecw.core.rules import BandMode
+
+MAX_EXACT_UNIQUE = 2000
+N_QUANTILE_EDGES = 200
+
+
+def band_candidates(x: NDArray[np.float64]) -> NDArray[np.float64]:
+    u = np.unique(x[np.isfinite(x)])
+    mids = _midpoints(u)
+    if len(u) > MAX_EXACT_UNIQUE:
+        levels = (np.arange(N_QUANTILE_EDGES) + 0.5) / N_QUANTILE_EDGES
+        q = np.quantile(x, levels)
+        idx = np.clip(np.searchsorted(mids, q), 0, len(mids) - 1)
+        left = np.clip(idx - 1, 0, len(mids) - 1)
+        nearest = np.where(np.abs(mids[left] - q) <= np.abs(mids[idx] - q), left, idx)
+        mids = np.unique(mids[nearest])
+    return np.concatenate([[-np.inf], mids, [np.inf]])
+
+
+@dataclass(frozen=True)
+class BandFront:
+    """Pareto-front band rules, strictest (fewest positives) first."""
+
+    a: NDArray[np.float64]
+    b: NDArray[np.float64]
+    tp: NDArray[np.int64]
+    fp: NDArray[np.int64]
+    P: int
+    N: int
+    mode: BandMode
+
+    def roc(self) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+        """(FPR, TPR) of the front closed with (0, 0) and (1, 1), for plotting and area.
+
+        The endpoints are always achievable (an empty band; everything positive) but may
+        be dominated, so they are not front points themselves.
+        """
+        fpr, tpr = self.fp / self.N, self.tp / self.P
+        if fpr[0] > 0 or tpr[0] > 0:
+            fpr, tpr = np.concatenate([[0.0], fpr]), np.concatenate([[0.0], tpr])
+        if fpr[-1] < 1 or tpr[-1] < 1:
+            fpr, tpr = np.concatenate([fpr, [1.0]]), np.concatenate([tpr, [1.0]])
+        return fpr, tpr
+
+
+def _pair_counts(
+    x: NDArray[np.float64], flag: NDArray[np.bool_], edges: NDArray[np.float64]
+) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
+    """Per edge: number of flagged values < edge and <= edge."""
+    v = np.sort(x[flag])
+    lt = np.searchsorted(v, edges, side="left").astype(np.int64)
+    le = np.searchsorted(v, edges, side="right").astype(np.int64)
+    return lt, le
+
+
+def band_front(x: NDArray[np.float64], y: NDArray[np.int8], mode: BandMode) -> BandFront:
+    x = np.asarray(x, dtype=np.float64)
+    y = np.asarray(y)
+    if np.isnan(x).any():
+        raise ValueError("x contains missing values; drop them before a band search")
+    pos, neg = y == 1, y != 1
+    P, N = int(pos.sum()), int(neg.sum())
+    if P == 0 or N == 0:
+        raise ValueError("a band search needs both classes")
+    edges = band_candidates(x)
+    lt_p, le_p = _pair_counts(x, pos, edges)
+    lt_n, le_n = _pair_counts(x, neg, edges)
+    i, j = np.triu_indices(len(edges))  # all pairs a = edges[i] <= b = edges[j]
+    tp = le_p[j] - lt_p[i]
+    fp = le_n[j] - lt_n[i]
+    if mode == "outside":
+        tp, fp = P - tp, N - fp
+    elif mode != "inside":
+        raise ValueError(f"unknown band mode {mode!r}")
+    width = j - i
+    # Order: FPR ascending, TPR descending, then narrowest band, then leftmost.
+    order = np.lexsort((i, width, -tp, fp))
+    tp_o = tp[order]
+    best = np.maximum.accumulate(tp_o)
+    keep = np.ones(len(order), dtype=bool)
+    keep[1:] = tp_o[1:] > best[:-1]  # strictly better TPR than anything at lower or equal FPR
+    sel = order[keep]
+    return BandFront(edges[i[sel]], edges[j[sel]], tp[sel], fp[sel], P, N, mode)

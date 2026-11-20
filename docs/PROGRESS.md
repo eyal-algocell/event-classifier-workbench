@@ -128,3 +128,53 @@ $ uv run pytest tests/unit/io tests/perf -m "slow or perf" -q
 $ uv run python -m scripts.check_traceability
 traceability: 376 rows, 0 problems
 ```
+
+## M3 — Single-feature engine and metric catalog (2026-11-20)
+
+**Built.**
+- `ecw.core.roc`: midpoint threshold grid, confusion curves for both directions (optionally weighted), ROC points, AUC, partial AUC (McClish), PR curve and step-wise AP.
+- `ecw.core.metrics`: every §6.3 count metric, KS, and deployment-prevalence adjustment.
+- `ecw.core.catalog` with `data/metrics.yaml`: 19 entries, spec texts verbatim, a safe expression evaluator, and "your data now" lines.
+- `ecw.core.format`: rates, CIs, counts, separating thresholds, and the plain operating-point sentence.
+- `ecw.core.direction`, `ecw.core.rules` (threshold and band rules with exact text), and `ecw.core.band` (exhaustive band search, Pareto front).
+- `ecw.core.criteria`: all 11 criteria, tie-breaking, unmet constraints, manual snapping and stepping.
+- `ecw.core.ranking`: the ranking table and profile AUC/KS.
+- `ecw.core.warnings`: contextual warnings.
+
+**Tests.** Fast suite: 4,130 passed, 4 skipped. It includes R1–R4 against scikit-learn/SciPy on every shipped dataset plus 1,000 random cases each, and P1–P10. Perf smoke: ranking 40 features × 10k rows ≤ 1 s, and curve plus all criteria at 100k rows ≤ 0.3 s. Engine coverage: line 97.1%, branch 91.6%.
+
+**Independent review.** The reviewer confirmed:
+- AUC and AP agree with scikit-learn to 1e-12 over 3,000 random cases, including ±1e300, −0.0 and subnormals;
+- pAUC is correct, including vertical segments crossing α and curves below the diagonal;
+- the catalog texts are verbatim;
+- band search matches brute force on 300 tied cases.
+
+Fixed, each with a test seen failing first:
+- `max_mcc` crashed on a constant feature.
+- Unmet constraints were only partly detected (N12).
+- Ranking pAUC ignored the target FPR (N17).
+- Rule text could print NumPy's repr. A Hypothesis counterexample also showed a lower threshold printing as a rounding that merged two adjacent values.
+- Band text was not exact and printed infinite edges as ±∞.
+- Snapping could jump to "never true" inside the data range.
+- A manual index out of range crashed.
+
+**Deviations.** DECISIONS.md, M3 rows.
+
+**Open issues (deferred minors).**
+- Band search misses a band ending exactly on an adjacent-float value.
+- Half-even rounding parity with JavaScript: add vectors in M9-T03.
+- The catalog evaluator raises on extreme expressions (trusted YAML only).
+- `confusion_curve` does not reject ±inf from direct callers.
+- N14 manual-to-Youden fallback for searches belongs to M6.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types fast
+nox > * lint: success
+nox > * types: success
+4130 passed, 4 skipped, 2 deselected in 145.92s (0:02:25)
+ecw.core coverage: line 97.1% (min 90%), branch 91.6% (min 80%)
+$ uv run pytest tests/perf/test_engine_smoke.py -m perf -q
+2 passed in 4.18s
+```

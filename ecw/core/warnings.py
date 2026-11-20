@@ -1,0 +1,66 @@
+"""Contextual warnings shown next to the affected number (spec §6.4).
+
+Each warning has a stable ``key`` (the report's caveats and the UI badges use it), a
+severity, plain-language text, and what it attaches to. Other warnings join this
+registry in later tasks: ``auc_ci_wide`` (M4), ``test_reused`` (M5).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from ecw.core.metrics import prevalence_mismatch
+
+MIN_EVALUATED = 30  # fewer positives or negatives than this: numbers are uncertain
+
+
+@dataclass(frozen=True)
+class Warning:
+    key: str
+    severity: str
+    text: str
+    attaches_to: str
+    details: dict[str, Any] = field(default_factory=dict)
+
+
+def small_counts(*, n_pos: int, n_neg: int, tpr_ci: tuple[float, float]) -> Warning | None:
+    if n_pos >= MIN_EVALUATED and n_neg >= MIN_EVALUATED:
+        return None
+    lo, hi = tpr_ci
+    return Warning(
+        "small_counts",
+        "warning",
+        f"These numbers are uncertain; the 95% range for TPR is {lo:.2f}–{hi:.2f}.",
+        "metrics",
+        {"n_pos": n_pos, "n_neg": n_neg},
+    )
+
+
+def in_sample() -> Warning:
+    return Warning(
+        "in_sample",
+        "warning",
+        "In-sample result; expect lower performance on new data.",
+        "threshold",
+    )
+
+
+def prevalence_mismatch_warning(
+    data: float, deployment: float, *, precision_data: float, precision_deploy: float
+) -> Warning | None:
+    if not prevalence_mismatch(data, deployment):
+        return None
+    return Warning(
+        "prevalence_mismatch",
+        "warning",
+        f"True events are {data:.1%} of this data but {deployment:.1%} in deployment; "
+        "precision is shown for both.",
+        "precision",
+        {
+            "precision_data": precision_data,
+            "precision_deployment": precision_deploy,
+            "prevalence_data": data,
+            "prevalence_deployment": deployment,
+        },
+    )

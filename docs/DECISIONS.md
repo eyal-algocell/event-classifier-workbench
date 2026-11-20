@@ -90,6 +90,11 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M3-T06 | F1/Fβ use the count form; MCC is NaN when a confusion-matrix margin is zero (scikit-learn returns 0). | NaN vs 0 on degenerate points |
 | M3-T07 | The spec's "F1 / Fβ" and "Log loss, Brier score" rows are two catalog keys each, sharing the spec texts (19 keys for 17 rows). | None |
 | M3-T08 | A threshold prints as the shortest rounding within 5% of the gap between its neighbouring unique values; the operating-point sentence uses 1,000 false and 100 true events. | Display only |
+| M3-T11 | `band_front` holds exactly the Pareto points (matches brute force); (0,0) and (1,1) may be dominated, so `BandFront.roc()` closes the curve for plotting and area. Equal points prefer the narrowest band, then the leftmost. | None |
+| M3-T12 | Score ties within 1e-12 (relative) break by lower FPR, higher TPR, then the earlier (more conservative) point (N13). A criterion with no defined score anywhere (MCC on a constant feature) returns the trivial point with a message. | None |
+| M3-T14 | Unmet constraint (N12): a false-alarm or precision target counts as met only by a point with TPR > 0; a catch-rate target only by a point with FPR < 1. When unmet, the trivial point is applied and the nearest achievable point is returned with a message, never applied. | None |
+| M3-T20 | A feature with no values, or none for one class, gets a ranking row with a message and sorts last as excluded. pAUC uses the target FPR when one is set, else 0.1 (N17). | None |
+| M3 review | A threshold equal to a data value (adjacent floats) prints its exact shortest repr; manual thresholds snap to the nearest grid threshold within the data range, and to "nothing / everything positive" beyond it. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations

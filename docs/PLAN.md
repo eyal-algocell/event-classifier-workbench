@@ -378,7 +378,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 
 Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped dataset and its truth; `random_binary(n, ties, seed)` builds random data for reference tests; Hypothesis strategy `labeled_feature()` yields (x, y) with 2–200 rows, both classes present, values from a mix of small integers (ties) and floats.
 
-### [ ] M3-T01 Threshold grid and confusion curve
+### [x] M3-T01 Threshold grid and confusion curve
 - **Spec:** REQ-5.2-01, P5, P6, E8, E9
 - **Files:** `ecw/core/roc.py`, `tests/unit/roc/test_grid.py`, `tests/property/test_counts.py`
 - **Tests first:** x = [1, 2, 2, 5] → grid `[-inf, 1.5, 3.5, +inf]`; two unique values → exactly one finite threshold (E9); x = [−1e300, 1e300] → midpoint 0.0, no overflow warning (E8); adjacent floats `a`, `nextafter(a)` → threshold is the upper value and separates them; `-0.0` and `0.0` are one unique value; subnormals 5e-324, 1e-323 get a threshold that separates them. Property P5: `tp + fn == P` and `fp + tn == N` at every threshold. Property P6: for direction `upper`, TPR and FPR are non-increasing along the increasing grid.
@@ -386,14 +386,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/roc/test_grid.py tests/property/test_counts.py -q`
 - **Depends:** M2-T07
 
-### [ ] M3-T02 ROC points
+### [x] M3-T02 ROC points
 - **Spec:** REQ-5.2-02, R2, P7, E6
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_roc_points.py`, `tests/property/test_roc_shape.py`
 - **Tests first:** R2 — `(fpr, tpr)` equal `sklearn.metrics.roc_curve(y, x, drop_intermediate=False)` arrays to 1e-12 on the 16 shipped datasets (every feature) and 1,000 `random_binary` cases; a value shared by both classes yields one diagonal segment (both coordinates change in one step); all values tied (E6) → points are exactly `[(0,0), (1,1)]`; P7 — first point (0,0), last (1,1).
 - **Done when:** `uv run pytest tests/reference/test_roc_points.py tests/property/test_roc_shape.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T03 AUC
+### [x] M3-T03 AUC
 - **Spec:** REQ-5.2-03, R1, R4, P1, P2, P3, P4, P7
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_auc.py`, `tests/property/test_auc_invariants.py`
 - **Tests first:** R1 — equals `roc_auc_score` to 1e-12 on shipped datasets and 1,000 random; R4 — equals `mannwhitneyu(pos, neg).statistic / (n₊·n₋)` to 1e-12; P1 — unchanged under `exp`, `x³`, `2x + 1` and a random strictly increasing piecewise-linear map; P2 — swapped labels or negated feature give `1 − AUC` (1e-12); P3 — a random permutation of rows leaves ROC points, AUC, pAUC and AP bit-identical; P4 — duplicating every row leaves AUC and all rates unchanged and doubles `tp, fp, P, N`; P7 — `0 ≤ AUC ≤ 1`; E6 all tied → exactly 0.5.
@@ -401,7 +401,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_auc.py tests/property/test_auc_invariants.py -q`
 - **Depends:** M3-T02
 
-### [ ] M3-T04 Partial AUC
+### [x] M3-T04 Partial AUC
 - **Spec:** REQ-5.2-04, REQ-6.3-13
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_pauc.py`
 - **Tests first:** standardized value equals `roc_auc_score(y, x, max_fpr=α)` to 1e-12 for α ∈ {0.01, 0.1, 0.5} on shipped and random data; raw equals `(2·std − 1)·(α − α²/2) + α²/2` (McClish inverted, by hand); α = 1 → raw = AUC; chance diagonal → raw = α²/2 and standardized 0.5; perfect ROC → raw = α, standardized 1; default α is 0.1; α ≤ 0 or > 1 raises `ValueError`.
@@ -409,14 +409,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_pauc.py -q`
 - **Depends:** M3-T03
 
-### [ ] M3-T05 PR curve and average precision
+### [x] M3-T05 PR curve and average precision
 - **Spec:** REQ-5.2-05, R3, REQ-6.3-14
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_pr.py`
 - **Tests first:** R3 — AP equals `average_precision_score` to 1e-12 on shipped and random data, for both directions (lower direction compared with `−x`); precision/recall arrays equal `precision_recall_curve` after aligning its ordering; precision at the trivial point is reported as NaN in `metrics` but the curve's end point follows scikit-learn (recall 0, precision 1); AP of a constant feature equals prevalence.
 - **Done when:** `uv run pytest tests/reference/test_pr.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T06 Metric functions
+### [x] M3-T06 Metric functions
 - **Spec:** REQ-6.2-01, REQ-6.3-01..12, REQ-6.3-15, REQ-6.3-16
 - **Files:** `ecw/core/metrics.py`, `tests/unit/test_metrics.py`, `tests/reference/test_metrics_sklearn.py`
 - **Tests first:** for TP = 91, FN = 9, FP = 23, TN = 977 (the spec's example sentence): TPR 0.91, FNR 0.09, FPR 0.023, TNR 0.977, precision 91/114, NPV 977/986, accuracy 1068/1100, balanced accuracy 0.9435, F1 = 182/214, F2 by formula, MCC by formula, J 0.887, prevalence 100/1100 — each as an exact fraction compared at 1e-15; undefined cases return NaN, never raise: precision with TP + FP = 0, NPV with TN + FN = 0, MCC with any zero margin; reference: `f1_score`, `fbeta_score(β=2)`, `matthews_corrcoef`, `balanced_accuracy_score`, `accuracy_score` on 200 random confusion-compatible label vectors (1e-12); KS equals `scipy.stats.ks_2samp(pos, neg).statistic` (1e-12).
@@ -424,7 +424,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_metrics.py tests/reference/test_metrics_sklearn.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T07 Metric catalog `metrics.yaml`
+### [x] M3-T07 Metric catalog `metrics.yaml`
 - **Spec:** REQ-6-01, REQ-6.1-01, REQ-6.3-01..17
 - **Files:** `ecw/core/data/metrics.yaml`, `ecw/core/catalog.py`, `tests/unit/test_catalog.py`
 - **Tests first:** catalog has exactly the 17 rows of §6.3 (log loss and Brier as two entries → 18 keys); each entry has the six fields in order `name` (+ `aliases`), `meaning`, `formula`, `your_data`, `when_it_matters`, `pitfall` (pitfall may be empty only where §6.3 shows "—"); `meaning` contains no math symbols (`/ = ≥ ≤ Σ √`); `formula`, `meaning` and `pitfall` text equal the §6.3 table cells (table transcribed in the test); every key returned by `metrics.compute` has a catalog entry and vice versa for count-based metrics; each entry's machine-readable `expr` evaluated on 100 random confusion matrices equals `metrics.compute` (1e-12).
@@ -432,7 +432,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_catalog.py -q`
 - **Depends:** M3-T06
 
-### [ ] M3-T08 "Your data now" and event sentences
+### [x] M3-T08 "Your data now" and event sentences
 - **Spec:** REQ-6.1-02, REQ-5.4-05 (sentence)
 - **Files:** `ecw/core/catalog.py`, `ecw/core/format.py`, `tests/unit/test_explanations.py`, `tests/fixtures/format_cases.json`
 - **Tests first:** `your_data("tpr", TP=91, FN=9, ...)` → formula line `91 / (91 + 9) = 91.0%` and sentence `91 of 100 true events are caught`; operating-point sentence for FPR 0.023, TPR 0.91 → exactly `At this threshold, out of 1,000 false events, 23 are flagged as true; out of 100 true events, 91 are caught.`; undefined metric → `not defined here: no events were classified true`; format cases file drives `format_rate`, `format_ci`, `format_count`, `format_threshold` for guided and expert (e.g. 0.9134 → `91.3%` / `0.913`; CI → `[88.1, 94.0]`; 12345 → `12,345`).
@@ -440,7 +440,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_explanations.py -q`
 - **Depends:** M3-T07
 
-### [ ] M3-T09 Direction detection and lock
+### [x] M3-T09 Direction detection and lock
 - **Spec:** REQ-5.1-05, REQ-5.1-06, REQ-5.1-07, S6 (single-seed)
 - **Files:** `ecw/core/direction.py`, `tests/unit/test_direction.py`
 - **Tests first:** shipped D03 → `direction == "lower"`, `badge == "direction: lower is positive"`, corrected AUC within 3 analytical SE of 0.856; shipped D02 d′ = 2 → `upper`; AUC exactly 0.5 → `upper`; `lock="upper"` on D03 keeps `upper` and reports raw AUC < 0.5; `corrected_auc == max(auc, 1 − auc)` and is labeled `direction-corrected`.
@@ -448,14 +448,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_direction.py -q`
 - **Depends:** M3-T03
 
-### [ ] M3-T10 Rule forms and exact rule text
+### [x] M3-T10 Rule forms and exact rule text
 - **Spec:** REQ-5.1-01..04, REQ-5.2-01 (text), REQ-10.3-03 (threshold digits), E8
 - **Files:** `ecw/core/rules.py`, `tests/unit/test_rules.py`
 - **Tests first:** `ThresholdRule("upper", 12.35).predict([12.35, 12.34]) == [True, False]`; lower `x ≤ t`; `BandRule("inside", a, b)` is `a ≤ x ≤ b`; `"outside"` is `x < a or x > b`; NaN input → False for every form (N35); `.text("distance_m")` → `distance_m ≥ 12.35`, `0.5 ≤ road_angle_deg ≤ 2.1`, `x < a or x > b`; threshold printed with the fewest digits that still fall strictly between the adjacent unique values (12.3 | 12.4 → `12.35`; 1e300 neighbours print in scientific notation and round-trip to a separating value); `t = +inf` prints `never true`, `−inf` `always true`; Hypothesis: the printed threshold parsed back gives identical predictions on the data.
 - **Done when:** `uv run pytest tests/unit/test_rules.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T11 Band search
+### [x] M3-T11 Band search
 - **Spec:** REQ-5.1-08, REQ-5.1-09, S7 (single-seed)
 - **Files:** `ecw/core/band.py`, `tests/unit/test_band.py`, `tests/property/test_band_front.py`
 - **Tests first:** brute force on 30 random small datasets (≤ 40 unique values): every (a, b) pair's (FPR, TPR) computed by a naive double loop in the test; the returned front equals the upper Pareto front of those points; ≤ 2,000 unique values → all midpoints are candidates; 2,001 unique → exactly 200 quantile-nearest midpoints plus ±inf; every front point's counts equal `BandRule.predict` counts; shipped D04 → Youden band edges within 0.25 of ±0.860 and J within 0.05 of 0.582 (loose single-seed sanity; calibrated tolerance in M4-T12); property: front FPR strictly increasing and TPR strictly increasing; contains (0,0) and (1,1).
@@ -463,63 +463,63 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_band.py tests/property/test_band_front.py -q`
 - **Depends:** M3-T10
 
-### [ ] M3-T12 Criterion framework
+### [x] M3-T12 Criterion framework
 - **Spec:** REQ-5.3-12 (engine half), N13, N14
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_framework.py`
 - **Tests first:** `ConfusionPoints` built from a `Curve`, a `BandFront` or raw arrays expose the same fields; `choose(points, spec)` returns `Choice(index, value, feasible, nearest_achievable, criterion, params)`; tie-break order (best value → lower FPR → higher TPR → more conservative threshold) verified on a hand-made 5-point set with exact ties; unknown criterion name raises with the list of valid names; registering a new criterion requires only one decorated function (used by the developer guide).
 - **Done when:** `uv run pytest tests/unit/criteria/test_framework.py -q`
 - **Depends:** M3-T06
 
-### [ ] M3-T13 Youden, closest-to-(0,1), balanced accuracy
+### [x] M3-T13 Youden, closest-to-(0,1), balanced accuracy
 - **Spec:** REQ-5.3-01, REQ-5.3-02, REQ-5.3-10, S4 (single-seed)
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_balanced.py`
 - **Tests first:** on a hand-made 6-point ROC the chosen indices equal brute-force argmax/argmin computed in the test; balanced accuracy picks the same index as Youden on 200 random datasets; shipped D01 Youden threshold within 0.3 of 2.0; perfect separation (E5) → threshold strictly between max(neg) and min(pos), J = 1.
 - **Done when:** `uv run pytest tests/unit/criteria/test_balanced.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T14 Target FPR, target TPR, unmet constraints
+### [x] M3-T14 Target FPR, target TPR, unmet constraints
 - **Spec:** REQ-5.3-03, REQ-5.3-04, REQ-5.3-13, P9, E13
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_targets.py`, `tests/property/test_target_fpr.py`
 - **Tests first:** P9 (Hypothesis, α ∈ (0, 1)): chosen FPR ≤ α; no other grid threshold has FPR ≤ α and higher TPR; target TPR β: chosen TPR ≥ β and no other threshold has TPR ≥ β and lower FPR; E13 — 50 negatives, α = 0.001, smallest non-zero FPR is 0.02: `feasible is False`, applied point is the trivial one (FPR = 0, TPR = 0), `nearest_achievable` is the FPR = 0.02 point, message `No threshold reaches FPR ≤ 0.1%. The nearest achievable is 2.0%.`; a feature whose top-scored rows are all positive is feasible at α = 0.001 with TPR > 0; α = 1 picks TPR = 1.
 - **Done when:** `uv run pytest tests/unit/criteria/test_targets.py tests/property/test_target_fpr.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T15 Target precision, max Fβ, max MCC
+### [x] M3-T15 Target precision, max Fβ, max MCC
 - **Spec:** REQ-5.3-05, REQ-5.3-06, REQ-5.3-09
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_scores.py`
 - **Tests first:** target precision p = 0.9 picks the max-TPR point among points with precision ≥ 0.9 (brute force in test); with `prevalence=0.01` precision is recomputed as `π·TPR / (π·TPR + (1−π)·FPR)` before the constraint; unreachable p → `feasible False` + nearest (highest-precision non-trivial point); Fβ for β ∈ {0.5, 1, 2} equals brute-force argmax and its value equals `fbeta_score` of the resulting predictions; MCC equals brute-force argmax and `matthews_corrcoef`; points with undefined score are never chosen.
 - **Done when:** `uv run pytest tests/unit/criteria/test_scores.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T16 Min expected cost, equal error rate
+### [x] M3-T16 Min expected cost, equal error rate
 - **Spec:** REQ-5.3-07, REQ-5.3-08
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_cost_eer.py`
 - **Tests first:** data prevalence: minimizes `c_FP·FP + c_FN·FN` (brute force); `c_FP = c_FN` gives the max-accuracy point; deployment prevalence π: minimizes `c_FP·(1−π)·FPR + c_FN·π·FNR`; with π equal to the data prevalence both forms choose the same point; negative or zero costs raise; EER picks the point minimizing `|FPR − FNR|`, and on analytic equal-variance data (n = 20,000, d′ = 2) FPR within 0.02 of 1 − Φ(1).
 - **Done when:** `uv run pytest tests/unit/criteria/test_cost_eer.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T17 Manual threshold, snapping and stepping
+### [x] M3-T17 Manual threshold, snapping and stepping
 - **Spec:** REQ-5.3-11, REQ-5.4-06, REQ-5.4-07
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_manual.py`
 - **Tests first:** `snap(curve, 12.31)` returns the nearest grid threshold and its index; values beyond the data snap to ±inf endpoints; `step(curve, index, +1)` / `−1` / `±10` clamp at the ends; `reset_to_criterion` returns the stored computed choice; manual band snaps each edge independently and keeps `a ≤ b`.
 - **Done when:** `uv run pytest tests/unit/criteria/test_manual.py -q`
 - **Depends:** M3-T12, M3-T11
 
-### [ ] M3-T18 Deployment prevalence
+### [x] M3-T18 Deployment prevalence
 - **Spec:** REQ-5.2-06, REQ-6.4-05, REQ-6.3-16
 - **Files:** `ecw/core/metrics.py`, `tests/unit/test_prevalence.py`
 - **Tests first:** `adjust_for_prevalence(tpr=0.91, fpr=0.023, pi=0.01)` → precision `0.0091 / (0.0091 + 0.02277)`, NPV by the analogous formula (exact fractions, 1e-15); π equal to the data prevalence reproduces in-data precision and NPV; π ∉ (0, 1) raises; result carries both in-data and deployment values; `prevalence_mismatch(data=0.15, deploy=0.05)` → True (factor > 2), `(0.15, 0.08)` → False.
 - **Done when:** `uv run pytest tests/unit/test_prevalence.py -q`
 - **Depends:** M3-T06
 
-### [ ] M3-T19 Criterion properties P8, P10
+### [x] M3-T19 Criterion properties P8, P10
 - **Spec:** P8, P10
 - **Files:** `tests/property/test_criteria_properties.py`
 - **Tests first:** P10 — for every registered criterion and Hypothesis data, the chosen (FPR, TPR) is a member of the ROC point set (or of the band front in band mode); P8 — for strictly increasing g ∈ {affine with positive slope, `exp`, cube}, the criterion chooses the same index on `g(x)` and the chosen threshold lies strictly between `g(lower neighbour)` and `g(upper neighbour)`.
 - **Done when:** `uv run pytest tests/property/test_criteria_properties.py -q`
 - **Depends:** M3-T13..T17
 
-### [ ] M3-T20 Feature ranking
+### [x] M3-T20 Feature ranking
 - **Spec:** REQ-5.5-01 (engine half), REQ-5.1-07
 - **Files:** `ecw/core/ranking.py`, `tests/unit/test_ranking.py`
 - **Tests first:** shipped D02 ranking order equals the d′ order for the five informative features; each row has `feature, direction, auc_corrected, pauc, ks, tpr_at_target_fpr, youden_j, youden_threshold, missing_pct, sparkline` (two 20-bin histograms with shared edges); `target_fpr=None` uses α = 0.1 and reports it in `target_fpr_used` (N17); V9 features have `excluded: true` and sort last; values equal the single-feature functions called directly.
@@ -527,7 +527,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_ranking.py -q`
 - **Depends:** M3-T04, M3-T09, M3-T13, M3-T14
 
-### [ ] M3-T21 Contextual warnings
+### [x] M3-T21 Contextual warnings
 - **Spec:** REQ-6.4-01, REQ-6.4-03, REQ-6.4-05
 - **Files:** `ecw/core/warnings.py`, `tests/unit/test_warnings.py`
 - **Tests first:** fewer than 30 positives → `small_counts` with text `These numbers are uncertain; the 95% range for TPR is 0.74–0.97.` (range passed in); exactly 30 → none; threshold chosen and evaluated on the same rows → `in_sample` with the spec's sentence; prevalence mismatch → `prevalence_mismatch` and both precisions attached; each warning has a stable `key`, `severity`, `text`, `attaches_to` (metric or panel).
@@ -535,14 +535,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_warnings.py -q`
 - **Depends:** M3-T18
 
-### [ ] M3-T22 Profile AUC/KS, constant and degenerate features
+### [x] M3-T22 Profile AUC/KS, constant and degenerate features
 - **Spec:** REQ-4-14, E4, E5 (threshold half), review focus 1
 - **Files:** `ecw/core/profile.py`, `ecw/core/ranking.py`, `tests/unit/test_degenerate_features.py`
 - **Tests first:** profile table has `auc_corrected` and `ks` equal to the single-feature functions; constant feature → AUC exactly 0.5, V9 present, excluded from ranking (E4); feature with all values missing, or missing for a whole class → `unavailable` with message `No values for false events after handling choices`, no exception, excluded from ranking (review focus 1); perfectly separated feature → AUC 1.0 and threshold between the classes (E5).
 - **Done when:** `uv run pytest tests/unit/test_degenerate_features.py -q` and `nox -s fast` passes with the `ecw.core` coverage gate switched on
 - **Depends:** M3-T20, M2-T12
 
-### [ ] M3-T23 Latency smoke for ranking and curves
+### [x] M3-T23 Latency smoke for ranking and curves
 - **Spec:** REQ-15-02 (early check)
 - **Files:** `tests/perf/test_engine_smoke.py`
 - **Tests first:** (`perf`) ranking 40 features × 10,000 rows (D17 model, n = 10,000) ≤ 1 s; `confusion_curve` + all criteria on 100,000 rows ≤ 300 ms. Timings are best of 5.
