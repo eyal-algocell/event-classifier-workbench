@@ -275,7 +275,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/io/test_excel.py -q`
 - **Depends:** M2-T01
 
-### [ ] M2-T03 File limits
+### [x] M2-T03 File limits
 - **Spec:** REQ-15-07, E12
 - **Files:** `ecw/core/io.py`, `tests/unit/io/test_limits.py`
 - **Tests first:** `test_size_over_200mb_refused` — a sparse 201 MB file is refused before parsing, message states the limit and the file's size; `test_rows_over_limit_refused` and `test_columns_over_limit_refused` with limits injected small (10 rows / 5 columns); `test_50mb_accepted` (`slow`) — a generated 50 MB CSV parses.

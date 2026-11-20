@@ -28,6 +28,18 @@ _POINT_DECIMAL = re.compile(r"^\s*[-+]?\d*\.\d+\s*$")
 
 EXCEL_SUFFIXES = (".xlsx", ".xlsm", ".xls")
 
+# Spec §15 file limits.
+MAX_BYTES = 200 * 2**20
+MAX_ROWS = 1_000_000
+MAX_COLS = 500
+
+
+@dataclass(frozen=True)
+class Limits:
+    max_bytes: int = MAX_BYTES
+    max_rows: int = MAX_ROWS
+    max_cols: int = MAX_COLS
+
 
 class TableReadError(Exception):
     """The file cannot be read as a table. ``rule`` is the validation rule it violates."""
@@ -379,10 +391,46 @@ def read_excel(path: Path, data: bytes, sheet: str | None) -> RawTable:
     return _finish(body, columns, renamed, source_info(path, data), sheet=chosen, notes=notes)
 
 
-def read_table(path: Path, *, sheet: str | None = None) -> RawTable:
-    """Read a CSV, TSV, XLSX or XLS file into a :class:`RawTable` of strings."""
+def _mb(n: int) -> str:
+    return f"{n / 2**20:,.0f} MB"
+
+
+def _check_size(path: Path, limits: Limits) -> None:
+    size = path.stat().st_size
+    if size > limits.max_bytes:
+        raise TableReadError(
+            f"The file is {_mb(size)}; the limit is {_mb(limits.max_bytes)}.",
+            rule="limit",
+            action="Split the file, or keep only the label and feature columns, and load it again.",
+        )
+
+
+def _check_shape(table: RawTable, limits: Limits) -> RawTable:
+    if len(table.columns) > limits.max_cols:
+        raise TableReadError(
+            f"The table has {len(table.columns):,} columns; the limit is {limits.max_cols:,}.",
+            rule="limit",
+            action="Remove columns you do not need and load the file again.",
+        )
+    if table.n_rows > limits.max_rows:
+        raise TableReadError(
+            f"The table has {table.n_rows:,} rows; the limit is {limits.max_rows:,}.",
+            rule="limit",
+            action="Load a sample or a subset of the rows.",
+        )
+    return table
+
+
+def read_table(path: Path, *, sheet: str | None = None, limits: Limits | None = None) -> RawTable:
+    """Read a CSV, TSV, XLSX or XLS file into a :class:`RawTable` of strings.
+
+    Files above the spec §15 limits are refused with a clear message; the size check
+    runs before anything is parsed.
+    """
     path = Path(path)
+    limits = limits or Limits()
+    _check_size(path, limits)
     data = path.read_bytes()
     if path.suffix.lower() in EXCEL_SUFFIXES:
-        return read_excel(path, data, sheet)
-    return read_csv_bytes(data, path)
+        return _check_shape(read_excel(path, data, sheet), limits)
+    return _check_shape(read_csv_bytes(data, path), limits)
