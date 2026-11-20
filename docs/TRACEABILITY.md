@@ -250,13 +250,13 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.3-06 | 11.3 | Free-text note per section, visibly marked as an author note | v1 | M10-T06 | — | report/test_html.py::test_author_notes_marked_and_escaped | planned |
 | REQ-11.3-07 | 11.3 | Toggles drop sections 4, 6, 7, 9; the others are always included | v1 | M10-T06, M10-T09 | — | report/test_html.py::test_section_toggles | planned |
 | REQ-11.3-08 | 11.3 | Target length 6–10 PDF pages for a typical analysis | v1 | M10-T07 | §14.7 | report/test_pdf.py::test_d17_page_count | planned |
-| REQ-12.1-01 | 12.1 | `ecw.synth`: one function per dataset, every parameter an argument | v1 | M1-T01 | — | unit/synth/test_registry.py::test_generate_is_deterministic | planned |
+| REQ-12.1-01 | 12.1 | `ecw.synth`: one function per dataset, every parameter an argument | v1 | M1-T01 | — | unit/synth/test_registry.py::test_generate_is_deterministic | passing |
 | REQ-12.1-02 | 12.1 | Pre-generated `.csv` and `.xlsx` copies ship, seed 20261120 | v1 | M1-T12 | — | unit/synth/test_shipped.py::test_shipped_csv_reproducible | planned |
 | REQ-12.1-03 | 12.1 | `<id>.truth.json` sidecar with parameters, ground truth and expected warnings | v1 | M1-T11, M1-T13 | — | unit/synth/test_truth_schema.py::test_truth_validates | planned |
-| REQ-12.1-04 | 12.1 | d′ notation: AUC = Φ(d′/√2); Youden threshold is the midpoint of the means | v1 | M1-T02 | — | unit/synth/test_truth_math.py::test_auc_table | planned |
-| D01 | 12.2 | clean_separable | v1 | M1-T03 | R1 | unit/synth/test_d01_d03.py::test_d01 | planned |
-| D02 | 12.2 | gaussian_ladder | v1 | M1-T03 | S1–S4 | unit/synth/test_d01_d03.py::test_d02 | planned |
-| D03 | 12.2 | inverted_direction | v1 | M1-T03 | S6 | unit/synth/test_d01_d03.py::test_d03 | planned |
+| REQ-12.1-04 | 12.1 | d′ notation: AUC = Φ(d′/√2); Youden threshold is the midpoint of the means | v1 | M1-T02 | — | unit/synth/test_truth_math.py::test_auc_table | passing |
+| D01 | 12.2 | clean_separable | v1 | M1-T03 | R1 | unit/synth/test_d01_d03.py::test_d01 | passing |
+| D02 | 12.2 | gaussian_ladder | v1 | M1-T03 | S1–S4 | unit/synth/test_d01_d03.py::test_d02 | passing |
+| D03 | 12.2 | inverted_direction | v1 | M1-T03 | S6 | unit/synth/test_d01_d03.py::test_d03 | passing |
 | D04 | 12.2 | band_feature | v1 | M1-T04 | S7 | unit/synth/test_d04_d11.py::test_d04 | planned |
 | D05 | 12.2 | rare_events | v1 | M1-T05 | S17 | unit/synth/test_d05.py::test_d05 | planned |
 | D06 | 12.2 | weak_features_combine | v1 | M1-T06 | S8 | unit/synth/test_d06_d08.py::test_d06 | planned |

@@ -160,7 +160,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 
 All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recorded by the generator as it injects defects.
 
-### [ ] M1-T01 Generator framework
+### [x] M1-T01 Generator framework
 - **Spec:** REQ-12.1-01
 - **Files:** `ecw/synth/registry.py`, `ecw/synth/__init__.py`, `tests/unit/synth/test_registry.py`
 - **Tests first:** `test_generate_is_deterministic` — same args → identical arrays; `test_seed_changes_data`; `test_exact_class_counts` — `generate("D02", n=1000, prevalence=0.3)` has exactly 300 positives; `test_unknown_id_raises`; `test_v2_ids_not_registered` — `"D14"`, `"D15"` raise `NotInThisVersion`.
@@ -168,14 +168,14 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_registry.py -q`
 - **Depends:** M0-T06
 
-### [ ] M1-T02 Analytical truth helpers
+### [x] M1-T02 Analytical truth helpers
 - **Spec:** REQ-12.1-04
 - **Files:** `ecw/synth/truth_math.py`, `tests/unit/synth/test_truth_math.py`
 - **Tests first:** against the spec's printed values, abs tol 5e-4: `auc_equal_variance(d)` for d = 0, 0.5, 1, 1.5, 2, 3, 4 → 0.500, 0.638, 0.760, 0.856, 0.921, 0.983, 0.998; `youden_threshold_equal_variance(0, 4, 1) == 2.0`; `auc_mahalanobis(sqrt(2)) → 0.841`, `(sqrt(3)) → 0.890`; `mahalanobis([1,0], rho=0.8)` → AUC 0.881 and direction ∝ (1, −0.8); `same_mean_band(0.5, 2.0)` → edge 0.860, TPR 0.915, FPR 0.333, J 0.582; `binormal_auc(a=0.5, b=0.5) → 0.673` (Φ(a/√(1+b²)), by hand); `poisson_auc(3, 1.5)` equals a direct double sum over k ≤ 60.
 - **Done when:** `uv run pytest tests/unit/synth/test_truth_math.py -q`
 - **Depends:** M0-T01
 
-### [ ] M1-T03 D01, D02, D03
+### [x] M1-T03 D01, D02, D03
 - **Spec:** D01, D02, D03
 - **Files:** `ecw/synth/d01.py`, `d02.py`, `d03.py`, `tests/unit/synth/test_d01_d03.py`
 - **Tests first:** default shapes (2,000×2, 5,000×6, 3,000×1 features + label) and 50% prevalence; D02 truth `auc` list equals the helper for d′ = 0…3 and `youden_threshold == d′/2`; D03 truth `direction == "lower"`, `auc == 0.856±5e-4`, `threshold == -0.75`; sample class means within 4 SE of the generating means.
