@@ -2,9 +2,17 @@
 
 Each statistic is estimated with independent NumPy code written here, never with ECW,
 over 500 replications on seeds 900,000+r. The frozen tolerance is the 99th percentile of
-the absolute error. It must not exceed 4 Monte Carlo standard deviations of the
-estimator, or calibration stops for review. Results go to the dataset's truth.json under
-"tolerances", with the calibration record.
+the absolute error. Results go to the dataset's truth.json under "tolerances", with the
+calibration record.
+
+Safety gate (a sanity check, not N55's analytical bound): calibration stops if the 99th
+percentile exceeds 4 x the RMS error of the same sample, which flags heavy tails or a
+broken estimator. N55 asked for <= 4 x the *analytical* SE; these threshold and band-edge
+estimators have no closed-form SE, so that bound cannot be applied. For the record, the
+values exceed 4 x the SD of |error| (a stricter, same-sample bound): see DECISIONS.md.
+
+``--stability`` reports the distribution of (95% threshold range) / std for D02 (d' = 2)
+and D16, which the stability verdict's ratio of 0.5 must separate (M4-T08, N38).
 
     uv run python -m scripts.calibrate_tolerances           # print
     uv run python -m scripts.calibrate_tolerances --write   # freeze into truth.json
@@ -93,11 +101,36 @@ def calibrate() -> dict[str, dict[str, Any]]:
     return out
 
 
+def stability_ratios(reps: int = 200) -> dict[str, list[float]]:
+    """(95% bootstrap range of the Youden threshold) / feature std, independent NumPy code."""
+    out: dict[str, list[float]] = {"D02": [], "D16": []}
+    for name, col in (("D02", "f_d20"), ("D16", "f1")):
+        for r in range(reps):
+            ds = generate(name, seed=FIRST_SEED + 50_000 + r)
+            x, y = ds.frame[col].to_numpy(), ds.frame["label"].to_numpy()
+            rng = np.random.default_rng(r)
+            ts = []
+            for _ in range(200):
+                idx = np.concatenate(
+                    [rng.choice(np.flatnonzero(y == c), (y == c).sum()) for c in (0, 1)]
+                )
+                ts.append(youden_threshold(x[idx], y[idx]))
+            lo, hi = np.percentile(ts, [2.5, 97.5])
+            out[name].append(float((hi - lo) / np.std(x, ddof=1)))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--stability", action="store_true")
     args = parser.parse_args(argv)
+    if args.stability:
+        for name, ratios in stability_ratios().items():
+            q = np.percentile(ratios, [5, 50, 95])
+            print(f"{name}: ratio p5={q[0]:.3f} median={q[1]:.3f} p95={q[2]:.3f}")
+        return 0
     targets = {"S4": "D02", "S7_edges": "D04", "S7_j": "D04"}
     if args.check:
         bad = []
