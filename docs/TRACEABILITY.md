@@ -164,10 +164,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.2-02 | 8.2 | Median imputation from Train; optional missing-indicator column | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_impute_and_indicator | passing |
 | REQ-8.2-03 | 8.2 | Optional transforms: log(x + c), signed square root, clipping at Train percentiles | v1 | M6-T02 | — | unit/models/test_transforms.py::test_transforms_apply_before_imputation_and_scaling | passing |
 | REQ-8.2-04 | 8.2 | Interaction and square terms generated after standardization | v1 | M6-T03 | — | unit/models/test_interactions.py::test_generated_after_standardization | passing |
-| REQ-8.3-01 | 8.3 | Manual selection from a list pre-sorted by single-feature AUC | v1 | M6-T13, M9-T15 | — | unit/models/test_selection_manual.py::test_sorted_candidates | planned |
-| REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_l1_path.py::test_path_vs_sklearn | planned |
-| REQ-8.3-03 | 8.3 | Forward stepwise: stop at gain < 0.005 or the maximum | v1 | M6-T15 | — | unit/models/test_stepwise.py::test_stop_rules | planned |
-| REQ-8.3-04 | 8.3 | Max-features constraint for all methods, default 5 | v1 | M6-T13 | — | unit/models/test_selection_manual.py::test_max_features_default | planned |
+| REQ-8.3-01 | 8.3 | Manual selection from a list pre-sorted by single-feature AUC | v1 | M6-T13, M9-T15 | — | unit/models/test_selection.py::test_sorted_candidates | in progress |
+| REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_selection.py::test_path_vs_sklearn | in progress |
+| REQ-8.3-03 | 8.3 | Forward stepwise: stop at gain < 0.005 or the maximum | v1 | M6-T15 | — | unit/models/test_selection.py::test_stop_rules | passing |
+| REQ-8.3-04 | 8.3 | Max-features constraint for all methods, default 5 | v1 | M6-T13 | — | unit/models/test_selection.py::test_max_features_default | passing |
 | REQ-8.4-01 | 8.4 | Hyperparameters by validation score (pAUC at target FPR, else AUC) or k-fold CV | v1 | M6-T08 | — | unit/models/test_tuning.py::test_selection_metric | passing |
 | REQ-8.4-02 | 8.4 | Model threshold chosen on Validation scores by the active criterion, then frozen | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_frozen | passing |
 | REQ-8.4-03 | 8.4 | Rule search: every pair/direction/AND-OR on a 50-quantile Train grid; top 20 re-scored on Validation | v1 | M6-T11 | — | unit/models/test_rulesearch.py::test_grid_and_top20_rescored | passing |

@@ -820,21 +820,21 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_rule_text.py -q`
 - **Depends:** M6-T10, M6-T11
 
-### [ ] M6-T13 Feature selection: manual order and max features
+### [x] M6-T13 Feature selection: manual order and max features
 - **Spec:** REQ-8.3-01, REQ-8.3-04
 - **Files:** `ecw/core/selection.py`, `tests/unit/models/test_selection_manual.py`
 - **Tests first:** candidate list is sorted by Train direction-corrected AUC, V9 features excluded; `max_features` defaults to 5; selecting a 6th feature raises `TooManyFeatures(limit=5)`; raising the limit allows it; the limit is enforced for L1 path and stepwise too (asserted in their tasks via the same guard).
 - **Done when:** `uv run pytest tests/unit/models/test_selection_manual.py -q`
 - **Depends:** M3-T20
 
-### [ ] M6-T14 L1 regularization path
+### [x] M6-T14 L1 regularization path
 - **Spec:** REQ-8.3-02
 - **Files:** `ecw/core/selection.py`, `tests/unit/models/test_l1_path.py`
 - **Tests first:** path over 30 log-spaced C values returns per step: C, non-zero features, Validation AUC and pAUC; the non-zero set at each C equals a direct scikit-learn L1 fit at that C; number of non-zero features is non-decreasing in C on D17 (single seed; ties allowed); on D06 the three informative features enter before any noise feature added to the fixture; steps with more than `max_features` non-zeros are marked `over_limit` and not selectable.
 - **Done when:** `uv run pytest tests/unit/models/test_l1_path.py -q`
 - **Depends:** M6-T04, M6-T13
 
-### [ ] M6-T15 Forward stepwise selection
+### [x] M6-T15 Forward stepwise selection
 - **Spec:** REQ-8.3-03
 - **Files:** `ecw/core/selection.py`, `tests/unit/models/test_stepwise.py`
 - **Tests first:** each step adds the feature with the largest Validation gain in the selection metric (verified against a brute-force loop in the test on 6 features); stops when the best gain < 0.005 and reports `stopped: "gain_below_0.005"`; stops at `max_features` with `stopped: "max_features"`; on D06 + 3 noise features selects exactly f1, f2, f3 (single seed); the returned trace lists the gain per step.
