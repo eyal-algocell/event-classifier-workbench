@@ -44,3 +44,22 @@ def test_d11() -> None:
     assert out["j"] > t["best_single_j"]
     pos, neg = by_class(ds.frame, "f1")
     assert mean_ok(pos, 1, 2) and sd_ok(pos, 2) and mean_ok(neg, 0, 1) and sd_ok(neg, 1)
+
+
+def _band_score_auc(sigma_pos: float, sigma_neg: float) -> float:
+    # P(|Xpos| < |Xneg|) for zero-mean Gaussians, by numerical integration over |Xneg|.
+    from scipy import integrate
+
+    def integrand(r: float) -> float:
+        p_inside = 2 * stats.norm.cdf(r / sigma_pos) - 1
+        return float(p_inside * 2 * stats.norm.pdf(r / sigma_neg) / sigma_neg)
+
+    return float(integrate.quad(integrand, 0, np.inf)[0])
+
+
+def test_d04_band_fields_are_explicit() -> None:
+    t = generate("D04").truth["features"]["road_angle_deg"]
+    assert "auc" not in t  # a bare "auc" is ambiguous for a band feature
+    assert t["single_threshold_auc"] == 0.5
+    assert t["band_score_auc"] == pytest.approx(_band_score_auc(0.5, 2.0), abs=1e-9)
+    assert t["band_score_auc"] == pytest.approx(0.844, abs=TOL)

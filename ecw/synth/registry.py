@@ -14,7 +14,7 @@ from __future__ import annotations
 import zlib
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -37,10 +37,9 @@ class SynthDataset:
     label_column: str = LABEL
 
 
-class Generator(Protocol):
-    def __call__(
-        self, rng: np.random.Generator, n_pos: int, n_neg: int, /, **params: Any
-    ) -> tuple[pd.DataFrame, dict[str, Any]]: ...
+# Signature: (rng, n_pos, n_neg, /, *, <dataset parameters>) -> (frame, truth).
+# A keyword the generator does not declare raises TypeError.
+Generator = Callable[..., tuple[pd.DataFrame, dict[str, Any]]]
 
 
 @dataclass(frozen=True)

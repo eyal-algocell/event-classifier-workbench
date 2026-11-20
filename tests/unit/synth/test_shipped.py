@@ -65,9 +65,18 @@ def _cell_text(v: object) -> str:
     return "" if v is None else str(v)
 
 
+def _members(path: Path) -> dict[str, bytes]:
+    # Compare unzipped content: deflate output can differ between zlib builds (zlib-ng),
+    # so archive bytes are not a portable reproducibility check.
+    import zipfile
+
+    with zipfile.ZipFile(path) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
 def test_shipped_xlsx_reproducible(tmp_path: Path) -> None:
     write_xlsx(generate("D03"), tmp_path / "D03.xlsx")
-    assert (tmp_path / "D03.xlsx").read_bytes() == (DATA / "D03.xlsx").read_bytes()
+    assert _members(tmp_path / "D03.xlsx") == _members(DATA / "D03.xlsx")
 
 
 @pytest.mark.parametrize("dataset_id", ["D01", "D09", "D12", "D13", "D17"])
@@ -102,7 +111,7 @@ def test_csv_format() -> None:
 def test_missing_values_are_empty_cells() -> None:
     rows = _csv_rows("D17")
     empty = sum(v == "" for r in rows[1:] for v in r[:-1])
-    assert empty == round(0.02 * 8000 * 40)
+    assert empty == round(0.02 * 8000)  # 2% of rows, one missing cell each
 
 
 def test_xlsx_is_deterministic(tmp_path: Path) -> None:
@@ -110,7 +119,7 @@ def test_xlsx_is_deterministic(tmp_path: Path) -> None:
     write_xlsx(ds, tmp_path / "a.xlsx")
     time.sleep(1.1)  # cross a second boundary: openpyxl stamps save time to the second
     write_xlsx(ds, tmp_path / "b.xlsx")
-    assert (tmp_path / "a.xlsx").read_bytes() == (tmp_path / "b.xlsx").read_bytes()
+    assert _members(tmp_path / "a.xlsx") == _members(tmp_path / "b.xlsx")
 
 
 @pytest.mark.slow

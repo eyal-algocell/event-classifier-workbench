@@ -35,7 +35,7 @@ NEG_LABELS = ("no", "No", "NO")
 @register(
     "D13", "dirty_data", n=2000, prevalence=0.5, demonstrates="Validation and handling choices"
 )
-def d13(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d13(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     n = n_pos + n_neg
     features = [d02_name(d) for d in D02_DPRIMES]
     y = np.concatenate([np.ones(n_pos, dtype=np.int64), np.zeros(n_neg, dtype=np.int64)])
@@ -92,7 +92,7 @@ def d13(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
         "V7": {"fires": True, "columns": {SENTINEL_COLUMN: n_sentinel}, "value": SENTINEL_VALUE},
         "V8": {"fires": True, "columns": {NA_COLUMN: NA_COUNT}},
         "V9": {"fires": True, "columns": [CONSTANT_COLUMN]},
-        "V10": {"fires": True, "rows": DUPLICATES},
+        "V10": {"fires": True, "rows": DUPLICATES, "count_convention": "extra_copies"},
         "V11": {"fires": False},
         "V12": {"fires": False},
     }

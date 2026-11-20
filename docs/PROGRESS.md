@@ -45,3 +45,38 @@ nox > * security: skipped (end-to-end network capture not implemented yet (M12-T
 $ uv run python -m scripts.check_traceability
 traceability: 376 rows, 0 problems
 ```
+
+## M1 — Synthetic datasets and ground truth (2026-11-20)
+
+**Built.** `ecw.synth`: a registry with one generator per v1 dataset (D01–D13, D16, D17, D18), each taking its own seeded stream; closed-form ground truth with SciPy only (`truth_math`); a truth.json schema, strict-JSON writer and reader; CSV/XLSX export; shipped copies of D01–D13, D16, D17 (CSV, XLSX, truth) and D18's truth, all at seed 20261120 (8.4 MB); `ecw synth <id>`; `scripts/build_synth.py` and `scripts/mc_d05_ap.py`. Nothing in `ecw.synth` imports `ecw.core`.
+
+**Tests.** Fast suite: 240 passed, 4 skipped. Slow M1 suite (Monte Carlo cross-check of every truth value at up to 2,000,000 rows with scikit-learn, D18 CLI): 26 passed. A planted +0.005 error in an AUC formula was caught. Engine coverage unchanged (100% line and branch; the engine has only `rng.py` so far). Traceability: 376 rows, 0 problems.
+
+**Independent review.** The reviewer re-derived every analytical value independently (SciPy and brute-force grids) and found all of them correct, including D08's combined AUC and D17's Bayes direction. It also regenerated every shipped file byte-identically. Fixed, each with a test seen failing first:
+- `generate()` silently accepted unknown parameters and recorded them in the truth file. Generators now reject them; `separation` is implemented for D01, D03, D16.
+- D17's per-cell 2% missingness left only 44% of rows complete. It is now 2% of rows with one missing value each.
+- D05 stored only the population AP (0.2690), but S17 compares with Monte Carlo truth, and at 100 positives the estimator's expectation is 0.2769. Both are recorded.
+- XLSX byte checks depended on the zlib build; they now compare unzipped content.
+- Band features carried an ambiguous `auc: 0.5`; they now record `single_threshold_auc` and `band_score_auc`.
+- D10's model prevalence and the V10 counting convention are now explicit, and D13's non-firing rules are checked on the data.
+
+**Deviations.** DECISIONS.md, M1 rows.
+
+**Open issues (deferred minors).**
+- Monte Carlo checks are still missing for D11 `best_single_j`, D10 `linear_auc` and D17 `tpr_at_fpr_0.01`.
+- `test_d08` compares a truth value with itself.
+- The rule-accuracy Monte Carlo test is a no-op by construction.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types fast
+nox > * lint: success
+nox > * types: success
+240 passed, 4 skipped, 1 deselected in 36.77s
+ecw.core coverage: line 100.0% (min 90%), branch 100.0% (min 80%)
+$ uv run pytest tests/statistical tests/unit/synth -m slow -q
+26 passed, 140 deselected in 104.71s (0:01:44)
+$ uv run python -m scripts.check_traceability
+traceability: 376 rows, 0 problems
+```

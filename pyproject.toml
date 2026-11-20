@@ -90,3 +90,8 @@ strict = true
 python_version = "3.11"
 files = ["ecw", "scripts"]
 warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# scikit-learn ships no type information; it is used only by scripts and tests.
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true

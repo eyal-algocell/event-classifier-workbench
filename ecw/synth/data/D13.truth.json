@@ -112,7 +112,8 @@
       },
       "V10": {
         "fires": true,
-        "rows": 15
+        "rows": 15,
+        "count_convention": "extra_copies"
       },
       "V11": {
         "fires": false

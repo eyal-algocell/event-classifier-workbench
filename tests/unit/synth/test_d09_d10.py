@@ -40,3 +40,8 @@ def test_d10() -> None:
     assert flipped == t["flipped_rows"] == 200
     assert prop_ok(int(f.label.sum()), len(f), 0.5)
     assert np.isfinite(f[["x1", "x2"]].to_numpy()).all()
+
+
+def test_d10_records_model_prevalence() -> None:
+    # x1*x2 > 0 has probability 1/2, and symmetric flips keep it at 1/2.
+    assert generate("D10").truth["prevalence_model"] == 0.5

@@ -14,7 +14,7 @@ Result = tuple[pd.DataFrame, dict[str, Any]]
 
 
 @register("D04", "band_feature", n=4000, prevalence=0.5, demonstrates="Band thresholds")
-def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     pos = {"road_angle_deg": rng.normal(0.0, 0.5, n_pos)}
     neg = {"road_angle_deg": rng.normal(0.0, 2.0, n_neg)}
     band = tm.same_mean_band(sigma_pos=0.5, sigma_neg=2.0)
@@ -24,9 +24,10 @@ def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
         "tpr": band.tpr,
         "fpr": band.fpr,
         "j": band.j,
-        # Same mean, symmetric densities: every single threshold has AUC exactly 1/2.
+        # Same mean, symmetric densities: a single threshold has AUC exactly 1/2.
         "single_threshold_auc": 0.5,
-        "auc": 0.5,
+        # AUC of the band score -|x| (what band ranking measures).
+        "band_score_auc": tm.band_score_auc(0.5, 2.0),
     }
     return two_class_frame(pos, neg), {"features": {"road_angle_deg": truth}}
 
@@ -38,7 +39,7 @@ def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.5,
     demonstrates="Non-concave ROC, band (outside)",
 )
-def d11(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d11(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     mu_p, s_p, mu_n, s_n = 1.0, 2.0, 0.0, 1.0
     pos = {"f1": rng.normal(mu_p, s_p, n_pos)}
     neg = {"f1": rng.normal(mu_n, s_n, n_neg)}
@@ -72,7 +73,7 @@ def d11(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.5,
     demonstrates="Ties, diagonal ROC segments, threshold placement",
 )
-def d12(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d12(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     pos = {"count": rng.poisson(3.0, n_pos).astype(np.int64)}
     neg = {"count": rng.poisson(1.5, n_neg).astype(np.int64)}
     truth = {"direction": "upper", "auc": tm.poisson_auc(3.0, 1.5)}

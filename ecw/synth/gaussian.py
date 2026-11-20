@@ -29,11 +29,11 @@ def gaussian_feature_truth(d_prime: float) -> dict[str, Any]:
     demonstrates="First ROC, a near-perfect feature",
 )
 def d01(
-    rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any
+    rng: np.random.Generator, n_pos: int, n_neg: int, /, *, separation: float = 4.0
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    pos = {"f1": rng.normal(4.0, 1.0, n_pos), "f2": rng.normal(0.0, 1.0, n_pos)}
+    pos = {"f1": rng.normal(separation, 1.0, n_pos), "f2": rng.normal(0.0, 1.0, n_pos)}
     neg = {"f1": rng.normal(0.0, 1.0, n_neg), "f2": rng.normal(0.0, 1.0, n_neg)}
-    feats = {"f1": gaussian_feature_truth(4.0), "f2": gaussian_feature_truth(0.0)}
+    feats = {"f1": gaussian_feature_truth(separation), "f2": gaussian_feature_truth(0.0)}
     return two_class_frame(pos, neg), {"features": feats}
 
 
@@ -47,9 +47,7 @@ def d02_name(d_prime: float) -> str:
 @register(
     "D02", "gaussian_ladder", n=5000, prevalence=0.5, demonstrates="Feature ranking, AUC accuracy"
 )
-def d02(
-    rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any
-) -> tuple[pd.DataFrame, dict[str, Any]]:
+def d02(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> tuple[pd.DataFrame, dict[str, Any]]:
     pos = {d02_name(d): rng.normal(d, 1.0, n_pos) for d in D02_DPRIMES}
     neg = {d02_name(d): rng.normal(0.0, 1.0, n_neg) for d in D02_DPRIMES}
     feats = {d02_name(d): gaussian_feature_truth(d) for d in D02_DPRIMES}
@@ -58,8 +56,8 @@ def d02(
 
 @register("D03", "inverted_direction", n=3000, prevalence=0.5, demonstrates="Direction detection")
 def d03(
-    rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any
+    rng: np.random.Generator, n_pos: int, n_neg: int, /, *, separation: float = 1.5
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    pos = {"f1": rng.normal(-1.5, 1.0, n_pos)}
+    pos = {"f1": rng.normal(-separation, 1.0, n_pos)}
     neg = {"f1": rng.normal(0.0, 1.0, n_neg)}
-    return two_class_frame(pos, neg), {"features": {"f1": gaussian_feature_truth(-1.5)}}
+    return two_class_frame(pos, neg), {"features": {"f1": gaussian_feature_truth(-separation)}}

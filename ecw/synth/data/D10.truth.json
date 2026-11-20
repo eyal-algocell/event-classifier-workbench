@@ -8,6 +8,7 @@
   "observed_prevalence": 0.48575,
   "params": {},
   "linear_auc": 0.5,
+  "prevalence_model": 0.5,
   "max_accuracy": 0.95,
   "recovering_term": "x1*x2",
   "flipped_rows": 200,

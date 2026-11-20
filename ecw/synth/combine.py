@@ -14,6 +14,21 @@ from ecw.synth.registry import register, two_class_frame
 
 Result = tuple[pd.DataFrame, dict[str, Any]]
 
+# Expected value of sklearn's average precision for D05's f1 at the dataset's own size
+# (n = 10,000, 100 positives), from scripts/mc_d05_ap.py: 5,000 replications, seeds
+# 1,000,000 + i. At this size the estimator sits above the population AP, and S17
+# compares the engine with "Monte Carlo truth", so both values are recorded.
+D05_AP_MC: dict[str, Any] = {
+    "n": 10000,
+    "n_pos": 100,
+    "value": 0.276868,
+    "sd": 0.044544,
+    "se": 0.000630,
+    "replications": 5000,
+    "first_seed": 1_000_000,
+    "method": "sklearn.metrics.average_precision_score",
+}
+
 
 def _gaussian_columns(
     rng: np.random.Generator, n_pos: int, n_neg: int, shifts: dict[str, float]
@@ -26,12 +41,16 @@ def _gaussian_columns(
 @register(
     "D05", "rare_events", n=10000, prevalence=0.01, demonstrates="PR curve, accuracy trap, wide CIs"
 )
-def d05(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d05(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     shifts = {"f1": 2.0, "f2": 1.0, "noise1": 0.0, "noise2": 0.0, "noise3": 0.0}
     pos, neg = _gaussian_columns(rng, n_pos, n_neg, shifts)
     prevalence = n_pos / (n_pos + n_neg)
     feats = {k: gaussian_feature_truth(d) for k, d in shifts.items()}
-    feats["f1"]["average_precision"] = tm.average_precision_equal_variance(2.0, prevalence)
+    feats["f1"]["average_precision_population"] = tm.average_precision_equal_variance(
+        2.0, prevalence
+    )
+    if (n_pos, n_pos + n_neg) == (D05_AP_MC["n_pos"], D05_AP_MC["n"]):
+        feats["f1"]["average_precision_mc"] = dict(D05_AP_MC)
     extra = {
         "features": feats,
         "always_false_accuracy": n_neg / (n_pos + n_neg),
@@ -43,7 +62,7 @@ def d05(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
 @register(
     "D06", "weak_features_combine", n=5000, prevalence=0.5, demonstrates="Linear combination gains"
 )
-def d06(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d06(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     shifts = {"f1": 1.0, "f2": 1.0, "f3": 1.0}
     pos, neg = _gaussian_columns(rng, n_pos, n_neg, shifts)
     combined = {
@@ -56,7 +75,7 @@ def d06(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
 
 
 @register("D07", "suppressor", n=5000, prevalence=0.5, demonstrates="A useless-alone feature helps")
-def d07(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d07(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     shift = np.array([1.0, 0.0])
     cov = np.array([[1.0, 0.8], [0.8, 1.0]])
     p = rng.multivariate_normal(shift, cov, n_pos, method="cholesky")
@@ -75,7 +94,7 @@ def d07(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.5,
     demonstrates="Collinearity warning, 'no significant gain' verdict",
 )
-def d08(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d08(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     f1p, f1n = rng.normal(1.5, 1.0, n_pos), rng.normal(0.0, 1.0, n_neg)
     f2p = f1p + rng.normal(0.0, 0.2, n_pos)
     f2n = f1n + rng.normal(0.0, 0.2, n_neg)
@@ -99,10 +118,10 @@ def d08(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.5,
     demonstrates="Uncertainty warnings, stability panel",
 )
-def d16(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
-    pos, neg = _gaussian_columns(rng, n_pos, n_neg, {"f1": 1.0})
+def d16(rng: np.random.Generator, n_pos: int, n_neg: int, /, *, separation: float = 1.0) -> Result:
+    pos, neg = _gaussian_columns(rng, n_pos, n_neg, {"f1": separation})
     expected = {"warnings": ["auc_ci_wide"], "stability": "unstable"}
     return two_class_frame(pos, neg), {
-        "features": {"f1": gaussian_feature_truth(1.0)},
+        "features": {"f1": gaussian_feature_truth(separation)},
         "expected": expected,
     }
