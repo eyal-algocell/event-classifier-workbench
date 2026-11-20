@@ -270,8 +270,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | D14 | 12.2 | grouped_leakage | v2 | — | S15 | — | deferred |
 | D15 | 12.2 | day_night_shift | v2 | — | S16 | — | deferred |
 | D16 | 12.2 | small_sample | v1 | M1-T08 | S2 | unit/synth/test_d12_d16.py::test_d16 | passing |
-| D17 | 12.2 | adas_like_mix | v1 | M1-T10 | S5 | unit/synth/test_d17_d18.py::test_d17 | planned |
-| D18 | 12.2 | large_perf | v1 | M1-T10, M1-T12 | — | unit/synth/test_d17_d18.py::test_d18 | planned |
+| D17 | 12.2 | adas_like_mix | v1 | M1-T10 | S5 | unit/synth/test_d17_d18.py::test_d17 | passing |
+| D18 | 12.2 | large_perf | v1 | M1-T10, M1-T12 | — | unit/synth/test_d17_d18.py::test_d18 | in progress |
 | REQ-13-01 | 13 | A new engineer completes T1–T5 in about 45 minutes | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#core-path-time | manual |
 | REQ-13.1-01 | 13.1 | Offered on first launch and from Home; always resumable | v1 | M11-T03, M11-T04 | — | api/test_tutorials_api.py::test_resume_after_restart | planned |
 | REQ-13.1-02 | 13.1 | Runs in a sandbox session separate from the user's sessions | v1 | M11-T03 | — | api/test_tutorials_api.py::test_sandbox_not_listed | planned |

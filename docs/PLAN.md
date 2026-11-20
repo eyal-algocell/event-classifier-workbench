@@ -226,7 +226,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d13.py -q`
 - **Depends:** M1-T03
 
-### [ ] M1-T10 D17 and D18
+### [x] M1-T10 D17 and D18
 - **Spec:** D17, D18
 - **Files:** `ecw/synth/d17.py`, `d18.py`, `ecw/synth/adas_features.py`, `tests/unit/synth/test_d17_d18.py`
 - **Tests first:** D17 has 8,000 rows, 1,200 positives, 40 features; the feature table defines 5 informative (d′ = 0.5, 1.0, 1.5, 2.0, 2.5), 1 inverted, 1 band, 1 redundant pair, 1 suppressor pair, 29 noise (counts asserted); every feature has a name with a unit suffix (`ttc_s`, `distance_m`, `road_angle_deg`, …) and names are unique; missing cells are 2% ± 0.2% overall; truth has an analytical AUC per feature (affine unit transforms do not change it — asserted for one feature by recomputing from the standardized latent), `bayes_linear_direction` over the Gaussian features, and `tpr_at_fpr_0.01` for the best feature = Φ(2.5 − Φ⁻¹(0.99)) = 0.569 ± 5e-4. D18 = same model, n = 100,000, prevalence 10%, truth equal to D17's except n and prevalence.
