@@ -143,9 +143,11 @@ def fixed_threshold_cis(
     P, N = int(pos.sum()), int(neg.sum())
     full = compute(tp, fp, P - tp, N - fp, beta=beta)
     if groups is None:
-        rng = rng_for(seed, "bootstrap", purpose)
-        TP = rng.binomial(P, tp / P, B) if P else np.zeros(B)
-        FP = rng.binomial(N, fp / N, B) if N else np.zeros(B)
+        # Separate streams for TP and FP, so B = 200 is a prefix of B = 2,000 for both.
+        rng_tp = rng_for(seed, "bootstrap", purpose, "tp")
+        rng_fp = rng_for(seed, "bootstrap", purpose, "fp")
+        TP = rng_tp.binomial(P, tp / P, B) if P else np.zeros(B)
+        FP = rng_fp.binomial(N, fp / N, B) if N else np.zeros(B)
         m = compute(TP, FP, P - TP, N - FP, beta=beta)
         method = "binomial"
     else:
@@ -267,6 +269,7 @@ class RocBand:
     lower: NDArray[np.float64]
     upper: NDArray[np.float64]
     empirical: NDArray[np.float64]
+    n_failed: int = 0
 
 
 def roc_band(
@@ -278,21 +281,35 @@ def roc_band(
     seed: int,
     groups: NDArray[np.int64] | None = None,
     purpose: str = "roc_band",
+    cancel: threading.Event | None = None,
+    progress: Callable[[float], None] | None = None,
 ) -> RocBand:
-    """Pointwise 95% band by vertical averaging of bootstrap ROC curves on a 101-point grid."""
+    """Pointwise 95% band by vertical averaging of bootstrap ROC curves on a 101-point grid.
+
+    Resamples without both classes are skipped and counted; if none is usable the band
+    collapses to the empirical curve.
+    """
     empirical = tpr_on_grid(confusion_curve(x, y, direction))
     rows = []
-    for w in resample_weights(y, groups=groups, B=B, seed=seed, purpose=purpose):
+    failed = 0
+    for b, w in enumerate(resample_weights(y, groups=groups, B=B, seed=seed, purpose=purpose)):
+        if cancel is not None and cancel.is_set():
+            raise Cancelled()
         try:
             rows.append(tpr_on_grid(confusion_curve(x, y, direction, weights=w)))
         except ValueError:
-            continue
-    curves = np.vstack(rows)
-    lower = np.minimum(np.percentile(curves, 2.5, axis=0), empirical)
-    upper = np.maximum(np.percentile(curves, 97.5, axis=0), empirical)
+            failed += 1
+        if progress is not None and ((b + 1) % 50 == 0 or b + 1 == B):
+            progress((b + 1) / B)
+    if rows:
+        curves = np.vstack(rows)
+        lower = np.minimum(np.percentile(curves, 2.5, axis=0), empirical)
+        upper = np.maximum(np.percentile(curves, 97.5, axis=0), empirical)
+    else:
+        lower, upper = empirical.copy(), empirical.copy()
     lower, upper = np.maximum.accumulate(lower), np.maximum.accumulate(upper)
     lower[-1] = upper[-1] = 1.0
-    return RocBand(ROC_GRID.copy(), lower, upper, empirical)
+    return RocBand(ROC_GRID.copy(), lower, upper, empirical, failed)
 
 
 # --- Paired differences (spec §8.6: bootstrap p-values for pAUC and TPR) -----------------
@@ -304,6 +321,7 @@ class PairedBoot:
     samples: NDArray[np.float64]
     ci: tuple[float, float]
     p: float
+    n_failed: int = 0
 
 
 def paired_bootstrap(
@@ -320,14 +338,15 @@ def paired_bootstrap(
     """Δ = stat(s1) − stat(s2) on the same resamples; two-sided p from the Δ* distribution."""
     ones = np.ones(len(y), dtype=np.int64)
     delta = float(stat(s1, ones) - stat(s2, ones))
-    samples = np.array(
-        [
-            stat(s1, w) - stat(s2, w)
-            for w in resample_weights(y, groups=groups, B=B, seed=seed, purpose=purpose)
-        ]
-    )
+    values = []
+    for w in resample_weights(y, groups=groups, B=B, seed=seed, purpose=purpose):
+        try:
+            values.append(stat(s1, w) - stat(s2, w))
+        except ValueError:  # a grouped resample without both classes
+            values.append(np.nan)
+    samples = np.array(values, dtype=np.float64)
     ci, _ = percentile_ci(samples, delta)
     ok = samples[~np.isnan(samples)]
     p = 2.0 * min(float((ok <= 0).mean()), float((ok >= 0).mean())) if ok.size else np.nan
     p = float(np.clip(p, 1.0 / B, 1.0))
-    return PairedBoot(delta, samples, ci, p)
+    return PairedBoot(delta, samples, ci, p, int(np.isnan(samples).sum()))
