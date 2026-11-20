@@ -1,0 +1,27 @@
+{
+  "id": "D10",
+  "name": "xor",
+  "demonstrates": "Limits of linear models, interaction terms",
+  "seed": 20261120,
+  "n": 4000,
+  "prevalence": null,
+  "observed_prevalence": 0.48575,
+  "params": {},
+  "linear_auc": 0.5,
+  "prevalence_model": 0.5,
+  "max_accuracy": 0.95,
+  "recovering_term": "x1*x2",
+  "flipped_rows": 200,
+  "features": {
+    "x1": {
+      "auc": 0.5
+    },
+    "x2": {
+      "auc": 0.5
+    }
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

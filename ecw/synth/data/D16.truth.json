@@ -1,0 +1,25 @@
+{
+  "id": "D16",
+  "name": "small_sample",
+  "demonstrates": "Uncertainty warnings, stability panel",
+  "seed": 20261120,
+  "n": 60,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "f1": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    }
+  },
+  "expected": {
+    "warnings": [
+      "auc_ci_wide"
+    ],
+    "stability": "unstable"
+  },
+  "tolerances": {}
+}

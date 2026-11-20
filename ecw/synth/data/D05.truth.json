@@ -1,0 +1,61 @@
+{
+  "id": "D05",
+  "name": "rare_events",
+  "demonstrates": "PR curve, accuracy trap, wide CIs",
+  "seed": 20261120,
+  "n": 10000,
+  "prevalence": 0.01,
+  "observed_prevalence": 0.01,
+  "params": {},
+  "features": {
+    "f1": {
+      "d_prime": 2.0,
+      "direction": "upper",
+      "auc": 0.9213503964748574,
+      "threshold": 1.0,
+      "average_precision_population": 0.26902032036013074,
+      "average_precision_mc": {
+        "n": 10000,
+        "n_pos": 100,
+        "value": 0.276868,
+        "sd": 0.044544,
+        "se": 0.00063,
+        "replications": 5000,
+        "first_seed": 1000000,
+        "method": "sklearn.metrics.average_precision_score"
+      }
+    },
+    "f2": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    },
+    "noise1": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "noise2": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "noise3": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    }
+  },
+  "always_false_accuracy": 0.99,
+  "expected": {
+    "pr_promoted": true,
+    "warnings": [
+      "V11"
+    ]
+  },
+  "tolerances": {}
+}

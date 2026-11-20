@@ -1,0 +1,36 @@
+{
+  "id": "D07",
+  "name": "suppressor",
+  "demonstrates": "A useless-alone feature helps",
+  "seed": 20261120,
+  "n": 5000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "f1": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    },
+    "f2": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    }
+  },
+  "combined": {
+    "auc": 0.8807035853417822,
+    "direction": [
+      0.7808688094430303,
+      -0.6246950475544243
+    ]
+  },
+  "within_class_correlation": 0.8,
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

@@ -11,6 +11,9 @@ requires-python = ">=3.11"
 license = { text = "Proprietary" }
 dependencies = [
     "numpy==2.4.6",
+    "openpyxl==3.1.5",
+    "pandas==3.1.1",
+    "scipy==1.17.1",
 ]
 
 [project.scripts]
@@ -33,6 +36,11 @@ dev = [
   "hypothesis==6.170.16",
   "pytest-cov==7.1.0",
   "types-pyyaml==6.0.12.20261113",
+  "scikit-learn==1.9.1",
+  "jsonschema==4.26.0",
+  "pandas-stubs==3.1.0.261029",
+  "scipy-stubs==1.17.1.5",
+  "types-openpyxl==3.1.5.20261017",
 ]
 
 [tool.uv]
@@ -80,3 +88,8 @@ strict = true
 python_version = "3.11"
 files = ["ecw", "scripts"]
 warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# scikit-learn ships no type information; it is used only by scripts and tests.
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true

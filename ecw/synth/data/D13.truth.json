@@ -1,0 +1,136 @@
+{
+  "id": "D13",
+  "name": "dirty_data",
+  "demonstrates": "Validation and handling choices",
+  "seed": 20261120,
+  "n": 2015,
+  "prevalence": 0.5,
+  "observed_prevalence": null,
+  "params": {},
+  "features": {
+    "f_d00": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "f_d05": {
+      "d_prime": 0.5,
+      "direction": "upper",
+      "auc": 0.6381631950841185,
+      "threshold": 0.25
+    },
+    "f_d10": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    },
+    "f_d15": {
+      "d_prime": 1.5,
+      "direction": "upper",
+      "auc": 0.8555778168267576,
+      "threshold": 0.75
+    },
+    "f_d20": {
+      "d_prime": 2.0,
+      "direction": "upper",
+      "auc": 0.9213503964748574,
+      "threshold": 1.0
+    },
+    "f_d30": {
+      "d_prime": 3.0,
+      "direction": "upper",
+      "auc": 0.9830525732376554,
+      "threshold": 1.5
+    }
+  },
+  "label_values": {
+    "positive": [
+      "Yes",
+      "yes",
+      "YES"
+    ],
+    "negative": [
+      "no",
+      "No",
+      "NO"
+    ]
+  },
+  "expected": {
+    "findings": {
+      "V2": {
+        "fires": false
+      },
+      "V3": {
+        "fires": false
+      },
+      "V4": {
+        "fires": true,
+        "rows": 2
+      },
+      "V5": {
+        "fires": true,
+        "columns": {
+          "f_d00": 60,
+          "f_d05": 60,
+          "f_d10": 60,
+          "f_d15": 60,
+          "f_d20": 60,
+          "f_d30": 60
+        }
+      },
+      "V6": {
+        "fires": true,
+        "columns": {
+          "f_d00": 10,
+          "f_d05": 10,
+          "f_d10": 10,
+          "f_d15": 10,
+          "f_d20": 10,
+          "f_d30": 10
+        }
+      },
+      "V7": {
+        "fires": true,
+        "columns": {
+          "f_d15": 120
+        },
+        "value": -999.0
+      },
+      "V8": {
+        "fires": true,
+        "columns": {
+          "f_d20": 20
+        }
+      },
+      "V9": {
+        "fires": true,
+        "columns": [
+          "calib_const"
+        ]
+      },
+      "V10": {
+        "fires": true,
+        "rows": 15,
+        "count_convention": "extra_copies"
+      },
+      "V11": {
+        "fires": false
+      },
+      "V12": {
+        "fires": false
+      }
+    },
+    "warnings": [
+      "V10",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9"
+    ]
+  },
+  "tolerances": {}
+}

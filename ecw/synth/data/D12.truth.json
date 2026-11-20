@@ -1,0 +1,21 @@
+{
+  "id": "D12",
+  "name": "discrete_ties",
+  "demonstrates": "Ties, diagonal ROC segments, threshold placement",
+  "seed": 20261120,
+  "n": 3000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "count": {
+      "direction": "upper",
+      "auc": 0.7566310097687272
+    }
+  },
+  "expected": {
+    "has_ties": true,
+    "warnings": []
+  },
+  "tolerances": {}
+}

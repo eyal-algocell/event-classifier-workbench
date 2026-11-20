@@ -1,0 +1,28 @@
+{
+  "id": "D01",
+  "name": "clean_separable",
+  "demonstrates": "First ROC, a near-perfect feature",
+  "seed": 20261120,
+  "n": 2000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "f1": {
+      "d_prime": 4.0,
+      "direction": "upper",
+      "auc": 0.9976611325094764,
+      "threshold": 2.0
+    },
+    "f2": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    }
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

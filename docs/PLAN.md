@@ -160,7 +160,7 @@ Time-ordered split; manual row-range/brush split; linear SVM; direct operating-p
 
 All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recorded by the generator as it injects defects.
 
-### [ ] M1-T01 Generator framework
+### [x] M1-T01 Generator framework
 - **Spec:** REQ-12.1-01
 - **Files:** `ecw/synth/registry.py`, `ecw/synth/__init__.py`, `tests/unit/synth/test_registry.py`
 - **Tests first:** `test_generate_is_deterministic` — same args → identical arrays; `test_seed_changes_data`; `test_exact_class_counts` — `generate("D02", n=1000, prevalence=0.3)` has exactly 300 positives; `test_unknown_id_raises`; `test_v2_ids_not_registered` — `"D14"`, `"D15"` raise `NotInThisVersion`.
@@ -168,21 +168,21 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_registry.py -q`
 - **Depends:** M0-T06
 
-### [ ] M1-T02 Analytical truth helpers
+### [x] M1-T02 Analytical truth helpers
 - **Spec:** REQ-12.1-04
 - **Files:** `ecw/synth/truth_math.py`, `tests/unit/synth/test_truth_math.py`
 - **Tests first:** against the spec's printed values, abs tol 5e-4: `auc_equal_variance(d)` for d = 0, 0.5, 1, 1.5, 2, 3, 4 → 0.500, 0.638, 0.760, 0.856, 0.921, 0.983, 0.998; `youden_threshold_equal_variance(0, 4, 1) == 2.0`; `auc_mahalanobis(sqrt(2)) → 0.841`, `(sqrt(3)) → 0.890`; `mahalanobis([1,0], rho=0.8)` → AUC 0.881 and direction ∝ (1, −0.8); `same_mean_band(0.5, 2.0)` → edge 0.860, TPR 0.915, FPR 0.333, J 0.582; `binormal_auc(a=0.5, b=0.5) → 0.673` (Φ(a/√(1+b²)), by hand); `poisson_auc(3, 1.5)` equals a direct double sum over k ≤ 60.
 - **Done when:** `uv run pytest tests/unit/synth/test_truth_math.py -q`
 - **Depends:** M0-T01
 
-### [ ] M1-T03 D01, D02, D03
+### [x] M1-T03 D01, D02, D03
 - **Spec:** D01, D02, D03
 - **Files:** `ecw/synth/d01.py`, `d02.py`, `d03.py`, `tests/unit/synth/test_d01_d03.py`
 - **Tests first:** default shapes (2,000×2, 5,000×6, 3,000×1 features + label) and 50% prevalence; D02 truth `auc` list equals the helper for d′ = 0…3 and `youden_threshold == d′/2`; D03 truth `direction == "lower"`, `auc == 0.856±5e-4`, `threshold == -0.75`; sample class means within 4 SE of the generating means.
 - **Done when:** `uv run pytest tests/unit/synth/test_d01_d03.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T04 D04 and D11
+### [x] M1-T04 D04 and D11
 - **Spec:** D04, D11
 - **Files:** `ecw/synth/d04.py`, `d11.py`, `tests/unit/synth/test_d04_d11.py`
 - **Tests first:** D04 truth `band == [-0.860, 0.860]±5e-4`, `tpr 0.915`, `fpr 0.333`, `j 0.582`, `single_threshold_auc == 0.5`; D11 truth has `a == 0.5`, `b == 0.5`, `auc == 0.673`, an `analytical_roc` (101 points, `TPR = Φ(a + b·Φ⁻¹(FPR))`), `best_single_j` and `best_outside_band_j` with `best_outside_band_j > best_single_j`; sample variances per class within 4 SE.
@@ -190,35 +190,35 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d04_d11.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T05 D05 rare events
+### [x] M1-T05 D05 rare events
 - **Spec:** D05
 - **Files:** `ecw/synth/d05.py`, `tests/unit/synth/test_d05.py`
 - **Tests first:** 10,000 rows, exactly 100 positives, 5 features; truth `auc` = [0.921, 0.760, 0.5, 0.5, 0.5]; `always_false_accuracy == 0.99`; `average_precision_f1` equals `scipy.integrate.quad` of precision(t) d TPR(t) at prevalence 0.01 recomputed in the test with a different parametrization (integrating over FPR), rel tol 1e-6; `expected.pr_promoted is True`.
 - **Done when:** `uv run pytest tests/unit/synth/test_d05.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T06 D06, D07, D08
+### [x] M1-T06 D06, D07, D08
 - **Spec:** D06, D07, D08
 - **Files:** `ecw/synth/d06.py`, `d07.py`, `d08.py`, `tests/unit/synth/test_d06_d08.py`
 - **Tests first:** D06 truth single 0.760, best pair 0.841, all three 0.890, `direction == (1,1,1)/√3`; D07 truth `auc == [0.760, 0.500]`, `combined == 0.881`, `direction ∝ (1, −0.8)`, sample within-class correlation 0.8 ± 4 SE; D08 truth `combined == single == 0.856`, `expected.warnings` contains `V12` for (f1, f2), sample Pearson r > 0.95.
 - **Done when:** `uv run pytest tests/unit/synth/test_d06_d08.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T07 D09 and D10
+### [x] M1-T07 D09 and D10
 - **Spec:** D09, D10
 - **Files:** `ecw/synth/d09.py`, `d10.py`, `tests/unit/synth/test_d09_d10.py`
 - **Tests first:** D09 columns `distance_m` ∈ [0, 60], `angle_deg` ∈ [−5, 10]; truth `rule == {"op": "AND", "terms": [["distance_m", "<", 20], ["angle_deg", ">", 2]]}`, `max_accuracy == 0.95`, `prevalence == 0.2100±1e-4` (= 0.95·(1/3)(8/15) + 0.05·(1 − (1/3)(8/15))); observed prevalence within 4 SE; exactly `round(0.05·n)` labels flipped (recorded in truth). D10 truth `linear_auc == 0.5`, `max_accuracy == 0.95`, `recovering_term == "x1*x2"`.
 - **Done when:** `uv run pytest tests/unit/synth/test_d09_d10.py -q`
 - **Depends:** M1-T01
 
-### [ ] M1-T08 D12 and D16
+### [x] M1-T08 D12 and D16
 - **Spec:** D12, D16
 - **Files:** `ecw/synth/d12.py`, `d16.py`, `tests/unit/synth/test_d12_d16.py`
 - **Tests first:** D12 values are non-negative integers; truth `auc == poisson_auc(3, 1.5)`; `expected.has_ties is True`; D12 truth `expected.warnings` does not contain `V7` (N20). D16 has 60 rows, 30 per class, truth `auc == 0.760`, `expected.warnings` contains `auc_ci_wide` and `expected.stability == "unstable"`.
 - **Done when:** `uv run pytest tests/unit/synth/test_d12_d16.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T09 D13 dirty data
+### [x] M1-T09 D13 dirty data
 - **Spec:** D13, E1
 - **Files:** `ecw/synth/d13.py`, `tests/unit/synth/test_d13.py`
 - **Tests first:** (assertions made with plain pandas on the written CSV, not ECW) 2,000 base rows + 15 duplicates; labels drawn from {"Yes", "yes", "YES", "no", "No", "NO"}; exactly 2 empty labels; one column constant; one column has −999 in exactly `round(0.06·n)` rows; `"N/A"` strings present; ±inf count equals truth; NaN count per column equals truth. Truth has an entry for each of V2…V10 with `fires` and `rows`/`columns`: V2 `fires: false`, V3 `false`, V4 `rows: 2`, V10 `rows: 15`.
@@ -226,21 +226,21 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d13.py -q`
 - **Depends:** M1-T03
 
-### [ ] M1-T10 D17 and D18
+### [x] M1-T10 D17 and D18
 - **Spec:** D17, D18
 - **Files:** `ecw/synth/d17.py`, `d18.py`, `ecw/synth/adas_features.py`, `tests/unit/synth/test_d17_d18.py`
 - **Tests first:** D17 has 8,000 rows, 1,200 positives, 40 features; the feature table defines 5 informative (d′ = 0.5, 1.0, 1.5, 2.0, 2.5), 1 inverted, 1 band, 1 redundant pair, 1 suppressor pair, 29 noise (counts asserted); every feature has a name with a unit suffix (`ttc_s`, `distance_m`, `road_angle_deg`, …) and names are unique; missing cells are 2% ± 0.2% overall; truth has an analytical AUC per feature (affine unit transforms do not change it — asserted for one feature by recomputing from the standardized latent), `bayes_linear_direction` over the Gaussian features, and `tpr_at_fpr_0.01` for the best feature = Φ(2.5 − Φ⁻¹(0.99)) = 0.569 ± 5e-4. D18 = same model, n = 100,000, prevalence 10%, truth equal to D17's except n and prevalence.
 - **Done when:** `uv run pytest tests/unit/synth/test_d17_d18.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T11 `truth.json` schema and writer
+### [x] M1-T11 `truth.json` schema and writer
 - **Spec:** REQ-12.1-03
 - **Files:** `ecw/synth/truth.py`, `ecw/synth/truth.schema.json`, `tests/unit/synth/test_truth_schema.py`
 - **Tests first:** every registered dataset's truth validates against the schema; required keys `id`, `name`, `seed`, `n`, `prevalence`, `params`, `features` (each with `auc`, `direction`, optional `threshold`/`band`), `expected.warnings`, `tolerances` (empty until calibrated); JSON round-trips losslessly; no NaN/Infinity literals in the file.
 - **Done when:** `uv run pytest tests/unit/synth/test_truth_schema.py -q`
 - **Depends:** M1-T03..T10
 
-### [ ] M1-T12 CSV/XLSX export and shipped copies
+### [x] M1-T12 CSV/XLSX export and shipped copies
 - **Spec:** REQ-12.1-02
 - **Files:** `ecw/synth/export.py`, `scripts/build_synth.py`, `ecw/synth/data/*`, `ecw/cli.py` (`ecw synth <id> [--out]`), `tests/unit/synth/test_shipped.py`
 - **Tests first:** `test_shipped_csv_reproducible` — regenerating each shipped dataset with seed 20261120 gives byte-identical CSV; `test_xlsx_matches_csv` — values equal cell by cell; `test_shipped_set` — csv, xlsx and truth.json exist for D01–D13, D16, D17; only truth.json for D18 (N08); `test_cli_synth_d18` — writes 100,000 rows (marked `slow`).
@@ -248,7 +248,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth -q`
 - **Depends:** M1-T11
 
-### [ ] M1-T13 Monte Carlo cross-check of the truth files
+### [x] M1-T13 Monte Carlo cross-check of the truth files
 - **Spec:** REQ-12.1-03, prompt §4.3
 - **Files:** `tests/statistical/test_truth_monte_carlo.py`
 - **Tests first:** (`slow`, `statistical`) for each dataset generate n = 2,000,000 and compare to truth using scikit-learn/NumPy only: per-feature `roc_auc_score` within 4 SE (Hanley–McNeil SE); D04 band TPR/FPR at ±0.860 within 4 binomial SE; D05 AP via `average_precision_score` within 4 empirical SE (20 draws); D09/D10 accuracy of the true rule within 4 SE of 0.95; D06/D07 AUC of the truth direction's projection within 4 SE.
