@@ -215,8 +215,11 @@ def _eer(
 def _manual(
     p: ConfusionPoints, params: dict[str, Any]
 ) -> tuple[NDArray[np.float64], NDArray[np.bool_]]:
+    index = int(params["index"])
+    if not 0 <= index < len(p.tp):
+        raise ValueError(f"manual index {index} is outside 0..{len(p.tp) - 1}")
     score = np.zeros(len(p.tp))
-    score[int(params["index"])] = 1.0
+    score[index] = 1.0
     return score, score > 0
 
 
@@ -247,15 +250,40 @@ def _unmet_message(
     return f"No threshold reaches {target}.{near}"
 
 
+_UNDEFINED_NAMES = {"max_mcc": "MCC", "max_fbeta": "Fβ"}
+
+
+def _useful(points: ConfusionPoints, name: str, feasible: NDArray[np.bool_]) -> NDArray[np.bool_]:
+    """Points that meet a constraint in a non-trivial way (N12): a false-alarm or precision
+    target must still catch a true event; a catch-rate target must still reject a false one."""
+    if name == "target_tpr":
+        return np.asarray(feasible & (points.fp < points.N), dtype=bool)
+    return np.asarray(feasible & (points.tp > 0), dtype=bool)
+
+
 def choose(points: ConfusionPoints, spec: CriterionSpec) -> Choice:
     if spec.name not in CRITERIA:
         raise ValueError(f"unknown criterion {spec.name!r}; valid: {', '.join(sorted(CRITERIA))}")
     crit = CRITERIA[spec.name]
     score, feasible = crit.fn(points, dict(spec.params))
-    useful = feasible & points.nontrivial
-    if crit.constraint is None or useful.any():
-        mask = feasible if feasible.any() else np.ones_like(feasible)
-        i = _best(points, score, mask, crit.maximize)
+    defined = feasible & ~np.isnan(score)
+    if crit.constraint is None:
+        if not defined.any():  # e.g. MCC on a constant feature: no threshold has a value
+            label = _UNDEFINED_NAMES.get(spec.name, spec.name)
+            return Choice(
+                0,
+                float("nan"),
+                False,
+                None,
+                spec.name,
+                dict(spec.params),
+                f"{label} is not defined for any threshold here.",
+            )
+        i = _best(points, score, defined, crit.maximize)
+        return Choice(i, float(score[i]), True, None, spec.name, dict(spec.params))
+    useful = _useful(points, spec.name, defined)
+    if useful.any():
+        i = _best(points, score, useful, crit.maximize)
         return Choice(i, float(score[i]), True, None, spec.name, dict(spec.params))
     # Constraint met only by trivial points (or none): apply the trivial point, report nearest.
     trivial_everything = spec.name == "target_tpr"
@@ -266,7 +294,8 @@ def choose(points: ConfusionPoints, spec: CriterionSpec) -> Choice:
     )
     applied = int(np.flatnonzero(trivial)[0]) if trivial.any() else 0
     nearest: int | None = None
-    if points.nontrivial.any():
+    candidates = _useful(points, spec.name, np.ones(len(points.tp), dtype=bool))
+    if candidates.any():
         if spec.name == "target_fpr":
             gap = points.fpr - float(spec.params["alpha"])
         elif spec.name == "target_tpr":
@@ -275,7 +304,7 @@ def choose(points: ConfusionPoints, spec: CriterionSpec) -> Choice:
             gap = float(spec.params["p"]) - np.nan_to_num(
                 precision_at(points, spec.params.get("prevalence")), nan=-np.inf
             )
-        nearest = _best(points, -gap, points.nontrivial, maximize=True)
+        nearest = _best(points, -gap, candidates, maximize=True)
     message = _unmet_message(spec.name, dict(spec.params), points, nearest)
     return Choice(
         applied, float(score[applied]), False, nearest, spec.name, dict(spec.params), message
@@ -288,12 +317,14 @@ def choose(points: ConfusionPoints, spec: CriterionSpec) -> Choice:
 def snap(curve: Curve, value: float) -> int:
     """Index of the grid threshold nearest to ``value`` (beyond the data: the ends)."""
     t = curve.thresholds
-    finite = np.isfinite(t)
-    if value > np.nanmax(np.where(finite, t, -np.inf)):
-        return int(np.argmax(t)) if curve.direction == "upper" else int(np.argmax(t))
-    if value < np.nanmin(np.where(finite, t, np.inf)):
+    # Beyond the data, the rule calls nothing or everything positive.
+    if value > curve.x_max:
+        return int(np.argmax(t))
+    if value < curve.x_min:
         return int(np.argmin(t))
-    candidates = np.flatnonzero(finite)
+    candidates = np.flatnonzero(np.isfinite(t))
+    if candidates.size == 0:  # a single unique value
+        return int(np.argmax(t)) if value >= curve.x_max else int(np.argmin(t))
     return int(candidates[np.argmin(np.abs(t[candidates] - value))])
 
 

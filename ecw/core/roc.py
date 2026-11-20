@@ -48,6 +48,8 @@ class Curve:
     P: int
     N: int
     direction: Direction
+    x_min: float = float("nan")  # data range, used to snap manual thresholds
+    x_max: float = float("nan")
 
     @property
     def fn(self) -> NDArray[np.int64]:
@@ -111,8 +113,9 @@ def confusion_curve(
         thresholds = -neg_thresholds
     else:
         raise ValueError(f"unknown direction {direction!r}")
-    P = int(tp[-1])
-    return Curve(thresholds, tp, fp, P, int(fp[-1]), direction)
+    return Curve(
+        thresholds, tp, fp, int(tp[-1]), int(fp[-1]), direction, float(x.min()), float(x.max())
+    )
 
 
 def roc_points(curve: Curve) -> tuple[NDArray[np.float64], NDArray[np.float64]]:

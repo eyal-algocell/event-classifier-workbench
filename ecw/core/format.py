@@ -67,6 +67,7 @@ def format_threshold(t: float, low: float = math.nan, high: float = math.nan) ->
     """Shortest rounding of ``t`` within 5% of the gap to its neighbours ``low``/``high``."""
     if t is None or math.isnan(t):
         return DASH
+    t = float(t) + 0.0  # plain float; turns -0.0 into 0.0
     if math.isinf(t):
         return "∞" if t > 0 else "−∞"
     gaps = [abs(t - b) for b in (low, high) if b is not None and math.isfinite(b)]
@@ -76,7 +77,7 @@ def format_threshold(t: float, low: float = math.nan, high: float = math.nan) ->
         v = float(s)
         if abs(v - t) <= tol and (math.isnan(low) or v > low) and (math.isnan(high) or v < high):
             return s
-    return repr(t)
+    return repr(float(t))
 
 
 def operating_point_sentence(tpr: float, fpr: float) -> str:

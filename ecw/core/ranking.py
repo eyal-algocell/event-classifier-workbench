@@ -45,7 +45,7 @@ def _sparkline(values: np.ndarray, y: np.ndarray) -> dict[str, list[float] | lis
 
 
 def feature_row(
-    ds: Dataset, name: str, *, target_fpr: float | None = None, pauc_alpha: float = DEFAULT_ALPHA
+    ds: Dataset, name: str, *, target_fpr: float | None = None, pauc_alpha: float | None = None
 ) -> dict[str, Any]:
     j = ds.features.index(name)
     missing_pct = 100.0 * float(np.isnan(ds.X[:, j]).mean()) if len(ds.y) else 0.0
@@ -74,7 +74,8 @@ def feature_row(
     pts = ConfusionPoints.from_curve(curve)
     youden = choose(pts, CriterionSpec("youden"))
     target = choose(pts, CriterionSpec("target_fpr", {"alpha": row["target_fpr_used"]}))
-    p = partial_auc(curve, pauc_alpha)
+    # N17: pAUC is measured up to the target FPR when one is set, else up to 0.1.
+    p = partial_auc(curve, pauc_alpha if pauc_alpha is not None else row["target_fpr_used"])
     return row | {
         "unavailable": None,
         "direction": d.direction,
@@ -93,7 +94,7 @@ def rank_features(
     *,
     excluded: set[str] | None = None,
     target_fpr: float | None = None,
-    pauc_alpha: float = DEFAULT_ALPHA,
+    pauc_alpha: float | None = None,
 ) -> list[dict[str, Any]]:
     """All features, sorted by direction-corrected AUC; excluded and unavailable last."""
     excluded = excluded or set()
