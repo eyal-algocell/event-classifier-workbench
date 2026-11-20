@@ -561,7 +561,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_delong.py -q`
 - **Depends:** M3-T03
 
-### [ ] M4-T02 AUC confidence interval; S1, S2
+### [x] M4-T02 AUC confidence interval; S1, S2
 - **Spec:** REQ-9.1-01, REQ-9-01, S1, S2
 - **Files:** `ecw/core/ci.py`, `tests/unit/test_auc_ci.py`, `tests/statistical/test_s01_s02.py`
 - **Tests first:** unit — CI = AUC ± z₀.₉₇₅·SE clipped to [0, 1]; contains the estimate; S1 (`statistical`) — D02, 500 replications: each feature's AUC within 3 × DeLong SE of Φ(d′/√2) in ≥ 99%; S2 — 95% CI covers the analytical AUC with coverage ∈ [0.93, 0.97] for D02 (six features) and D16.
