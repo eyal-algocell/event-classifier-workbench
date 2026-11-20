@@ -944,7 +944,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 
 All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` pointed at a tmp dir and the network guard active.
 
-### [ ] M8-T01 App factory and security middleware
+### [x] M8-T01 App factory and security middleware
 - **Spec:** REQ-3-08, REQ-3-09, REQ-3-03
 - **Files:** `ecw/api/app.py`, `ecw/api/security.py`, `tests/api/test_security.py`
 - **Tests first:** every response carries `Content-Security-Policy` with `default-src 'self'`, no external origin, `connect-src 'self'`, `frame-ancestors 'none'`; request with `Host: evil.example` → 400; state-changing request with a foreign `Origin` → 403; a request whose client address is not loopback → 403 (client address injected in the test); `serve(host="0.0.0.0")` raises `ValueError("ECW binds to 127.0.0.1 only")`; the uvicorn config built by `serve()` has `host == "127.0.0.1"`; no CORS headers are emitted.

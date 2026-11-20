@@ -18,13 +18,13 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | planned |
 | REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_prints_loopback_url | planned |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
-| REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | in progress |
+| REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | passing |
 | REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
 | REQ-3-05 | 3 | React + TypeScript; all JS, CSS and fonts shipped in the package, no CDN | v1 | M0-T09, M9-T01 | — | security/test_static_assets.py::test_built_assets_have_no_external_urls | in progress |
 | REQ-3-06 | 3 | Report: Jinja2 HTML → PDF via a bundled headless renderer, offline | v1 | M10-T01, M10-T06 | — | report/test_pdf_renderer.py::test_renderer_makes_no_outbound_connection | planned |
 | REQ-3-07 | 3 | Sessions in `~/.ecw/sessions/<id>/` with session JSON and input copy or hash | v1 | M8-T02 | — | api/test_session_store.py::test_create_layout | planned |
-| REQ-3-08 | 3 | Server binds 127.0.0.1 only and refuses non-loopback connections | v1 | M8-T01 | — | api/test_security.py::test_non_loopback_refused | planned |
-| REQ-3-09 | 3 | Content-Security-Policy forbids external origins | v1 | M8-T01 | — | api/test_security.py::test_csp_header | planned |
+| REQ-3-08 | 3 | Server binds 127.0.0.1 only and refuses non-loopback connections | v1 | M8-T01 | — | api/test_security.py::test_non_loopback_client_is_rejected | passing |
+| REQ-3-09 | 3 | Content-Security-Policy forbids external origins | v1 | M8-T01 | — | api/test_security.py::test_csp_on_every_response | passing |
 | REQ-3-10 | 3 | A CI test asserts zero outbound requests during an end-to-end run | v1 | M0-T05, M12-T06 | §14.1 Security | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-3-11 | 3 | Uploads processed in memory or the session folder; no temp files elsewhere | v1 | M8-T04 | — | api/test_dataset.py::test_no_files_outside_home | planned |
 | REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | in progress |
@@ -292,7 +292,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | in progress |
 | REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
 | REQ-14.1-04 | 14.1 | Statistical level: nightly, all §14.4 tolerances met | v1 | M0-T07, M12-T11 | S1–S17 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
-| REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
+| REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-06 | 14.1 | E2E level: Playwright Chromium and Firefox; zero serious axe-core violations | v1 | M9-T23, M12-T05 | — | e2e/test_a11y.py::test_axe_zero_serious | planned |
 | REQ-14.1-07 | 14.1 | Report level: numbers equal engine output; layout snapshot unchanged or approved | v1 | M10-T10 | — | report/test_snapshot.py::test_layout_snapshot | planned |
 | REQ-14.1-08 | 14.1 | Performance level: pytest-benchmark and Playwright traces, nightly | v1 | M12-T01, M12-T02 | — | perf/test_budgets.py::test_engine_budgets | planned |

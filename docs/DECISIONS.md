@@ -16,6 +16,9 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | openpyxl | 3.1.5 | M1-T12 | Write shipped XLSX copies; read .xlsx uploads (M2) |
 | xlrd | 2.0.2 | M2-T02 | Read legacy .xls uploads (spec §4) |
 | pyyaml | 6.0.3 | M3-T07 | Read `metrics.yaml` (moved from dev to runtime) |
+| fastapi | 0.124.4 | M8-T01 | HTTP API (spec tech stack); docs/OpenAPI UIs disabled since they load CDN assets |
+| uvicorn | 0.38.0 | M8-T01 | ASGI server bound to 127.0.0.1; proxy headers off |
+| python-multipart | 0.0.20 | M8-T04 | Multipart file upload parsing for `POST /api/dataset` |
 
 ### Development (Python)
 
@@ -30,6 +33,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pre-commit | 4.7.0 | M0-T02 | Run ruff, mypy and the traceability check before each commit |
 | hypothesis | 6.170.16 | M0-T03 | Property-based tests (spec §14.3) |
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
+| httpx | 0.28.1 | M8-T01 | Transport for FastAPI's in-process TestClient (no sockets) |
+| psutil | 7.1.3 | M8-T16 | Check the server's listening socket is bound to 127.0.0.1 only; RSS in perf tests |
 | pytest-xdist (+ execnet 2.1.2) | 3.8.0 | M6 | Runs the fast suite in parallel (`-n auto`): with coverage on Python 3.11 it had grown to 5:13, over the 5-minute budget. Every test uses explicit seeds, so results do not depend on worker order |
 | scikit-learn | 1.9.1 | M1-T13 | Independent reference for Monte Carlo truth checks; moves to runtime in M6 (models) |
 | jsonschema | 4.26.0 | M1-T11 | Validate truth.json files against their schema |
