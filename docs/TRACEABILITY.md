@@ -66,7 +66,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.1-04 | 5.1 | Band (outside): x < a or x > b | v1 | M3-T10 | — | unit/test_rules.py::test_band_outside | passing |
 | REQ-5.1-05 | 5.1 | Direction auto-switches to x ≤ t when AUC < 0.5, with a badge | v1 | M3-T09 | S6 | unit/test_direction.py::test_d03_lower | passing |
 | REQ-5.1-06 | 5.1 | The user can lock a direction | v1 | M3-T09 | — | unit/test_direction.py::test_lock | passing |
-| REQ-5.1-07 | 5.1 | Ranking uses direction-corrected AUC and labels it | v1 | M3-T09, M3-T20 | — | unit/test_ranking.py::test_d02_order | in progress |
+| REQ-5.1-07 | 5.1 | Ranking uses direction-corrected AUC and labels it | v1 | M3-T09, M3-T20 | — | unit/test_ranking.py::test_d02_order | passing |
 | REQ-5.1-08 | 5.1 | Band candidates: unique values, or 200 quantiles above 2,000 unique | v1 | M3-T11 | — | unit/test_band.py::test_candidate_edges | passing |
 | REQ-5.1-09 | 5.1 | Band ROC is the upper Pareto front of all (a, b) points | v1 | M3-T11 | S7 | unit/test_band.py::test_front_equals_bruteforce | passing |
 | REQ-5.1-10 | 5.1 | UI states that bands overfit more easily; bands are confirmed on validation | v1 | M5-T10, M9-T09 | — | e2e/test_distribution.py::test_band_note | planned |
@@ -75,7 +75,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | passing |
 | REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | passing |
 | REQ-5.2-05 | 5.2 | PR curve with step-wise AP; promoted when minority < 10% | v1 | M3-T05, M2-T10, M9-T10 | R3 | reference/test_pr.py::test_ap_vs_sklearn | in progress |
-| REQ-5.2-06 | 5.2 | Deployment prevalence: precision and NPV recomputed and shown beside in-data values | v1 | M3-T18, M9-T11 | — | unit/test_prevalence.py::test_adjust_formula | planned |
+| REQ-5.2-06 | 5.2 | Deployment prevalence: precision and NPV recomputed and shown beside in-data values | v1 | M3-T18, M9-T11 | — | unit/test_prevalence.py::test_adjust_formula | in progress |
 | REQ-5.3-01 | 5.3 | Youden's J | v1 | M3-T13 | S4, P10 | unit/criteria/test_balanced.py::test_youden_bruteforce | passing |
 | REQ-5.3-02 | 5.3 | Closest to (0, 1) | v1 | M3-T13 | P10 | unit/criteria/test_balanced.py::test_closest_bruteforce | passing |
 | REQ-5.3-03 | 5.3 | Target FPR: max TPR subject to FPR ≤ α | v1 | M3-T14 | P9, S5 | property/test_target_fpr.py::test_p9_target_fpr | passing |
@@ -97,7 +97,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.4-06 | 5.4 | Slider snaps to midpoints; arrows one step, Shift+arrow ten | v1 | M3-T17, M9-T09 | — | e2e/test_distribution.py::test_keyboard_steps | in progress |
 | REQ-5.4-07 | 5.4 | "Reset to criterion" returns to the computed optimum | v1 | M3-T17, M9-T12 | — | e2e/test_criterion_picker.py::test_reset_to_criterion | in progress |
 | REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | planned |
-| REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | planned |
+| REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | in progress |
 | REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_row_opens_feature | planned |
 | REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | planned |
 | REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | in progress |
@@ -119,13 +119,13 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-6.3-13 | 6.3 | Partial AUC | v1 | M3-T04, M3-T07 | — | reference/test_pauc.py::test_standardized_vs_sklearn | passing |
 | REQ-6.3-14 | 6.3 | Average precision | v1 | M3-T05, M3-T07 | R3 | reference/test_pr.py::test_ap_vs_sklearn | passing |
 | REQ-6.3-15 | 6.3 | KS statistic | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_ks_vs_scipy | passing |
-| REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | in progress |
+| REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | passing |
 | REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | in progress |
-| REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | planned |
+| REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | in progress |
 | REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | planned |
-| REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | planned |
+| REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | in progress |
 | REQ-6.4-04 | 6.4 | Warning: test set evaluated more than once | v1 | M5-T08, M9-T19 | — | unit/test_testlock.py::test_second_evaluation_warns | planned |
-| REQ-6.4-05 | 6.4 | Warning: prevalence differs from deployment by > 2×; precision shown for both | v1 | M3-T18, M3-T21, M9-T19 | — | unit/test_prevalence.py::test_mismatch_factor | planned |
+| REQ-6.4-05 | 6.4 | Warning: prevalence differs from deployment by > 2×; precision shown for both | v1 | M3-T18, M3-T21, M9-T19 | — | unit/test_prevalence.py::test_mismatch_factor | in progress |
 | REQ-7-01 | 7 | Fit on Train, tune on Validation, report once on Test | v1 | M5-T10 | — | unit/test_parts.py::test_models_parts | planned |
 | REQ-7.1-01 | 7.1 | Stratified random split (default) | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | planned |
 | REQ-7.1-02 | 7.1 | Random split (expert) | v1 | M5-T02 | — | property/test_split_random.py::test_random_sizes | planned |
@@ -314,9 +314,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | P5 | 14.3 | TP + FN = P and FP + TN = N at every threshold | v1 | M3-T01 | P5 | property/test_counts.py::test_p5_counts_sum | passing |
 | P6 | 14.3 | TPR and FPR non-increasing as the threshold rises | v1 | M3-T01 | P6 | property/test_counts.py::test_p6_monotone | passing |
 | P7 | 14.3 | ROC starts at (0, 0), ends at (1, 1); AUC ∈ [0, 1] | v1 | M3-T02, M3-T03 | P7 | property/test_auc_invariants.py::test_p7_endpoints | passing |
-| P8 | 14.3 | Under increasing g the chosen threshold maps to g(t) | v1 | M3-T19 | P8 | property/test_criteria_properties.py::test_p8_threshold_equivariance | planned |
+| P8 | 14.3 | Under increasing g the chosen threshold maps to g(t) | v1 | M3-T19 | P8 | property/test_criteria_properties.py::test_p8_threshold_equivariance | passing |
 | P9 | 14.3 | Target FPR: in-sample FPR ≤ α; no better feasible threshold | v1 | M3-T14 | P9 | property/test_target_fpr.py::test_p9_target_fpr | passing |
-| P10 | 14.3 | Every criterion's point lies on the ROC or band front | v1 | M3-T19 | P10 | property/test_criteria_properties.py::test_p10_point_on_curve | planned |
+| P10 | 14.3 | Every criterion's point lies on the ROC or band front | v1 | M3-T19 | P10 | property/test_criteria_properties.py::test_p10_point_on_curve | passing |
 | P11 | 14.3 | Same seed → identical splits, bootstraps, models; different seed → different splits | v1 | M5-T02, M4-T05, M8-T15 | P11 | property/test_split_random.py::test_p11_seed | planned |
 | P12 | 14.3 | Stratified split: class counts within ±1 of exact proportion | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | planned |
 | P13 | 14.3 | Grouped split: no group in two parts | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | planned |
@@ -341,7 +341,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | passing |
 | E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
-| E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | in progress |
+| E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | passing |
 | E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | in progress |
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | passing |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
@@ -368,7 +368,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.8-03 | 14.8 | System Usability Scale ≥ 75 | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#sus | manual |
 | REQ-14.8-04 | 14.8 | ≥ 4 of 5 explain TPR, FPR and precision correctly after T1–T3 | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#comprehension-rubric | manual |
 | REQ-15-01 | 15 | Slider update ≤ 100 ms at 10,000 rows, ≤ 300 ms at 100,000 | v1 | M8-T07, M9-T25, M12-T02 | — | perf/test_slider_trace.py::test_slider_latency | planned |
-| REQ-15-02 | 15 | Ranking of 40 features ≤ 1 s at 10,000 rows | v1 | M3-T23, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | planned |
+| REQ-15-02 | 15 | Ranking of 40 features ≤ 1 s at 10,000 rows | v1 | M3-T23, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | in progress |
 | REQ-15-03 | 15 | Logistic regression fit ≤ 2 s | v1 | M6-T04, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | planned |
 | REQ-15-04 | 15 | Rule search over all pairs ≤ 30 s with progress | v1 | M6-T24, M8-T10, M12-T01 | — | perf/test_models_smoke.py::test_rule_search_all_pairs | planned |
 | REQ-15-05 | 15 | Bootstrap B = 200 ≤ 2 s; B = 2,000 ≤ 20 s at 10,000 rows; cancellable | v1 | M4-T13, M8-T10, M12-T01 | — | perf/test_bootstrap_smoke.py::test_bootstrap_budgets | planned |

@@ -505,21 +505,21 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/criteria/test_manual.py -q`
 - **Depends:** M3-T12, M3-T11
 
-### [ ] M3-T18 Deployment prevalence
+### [x] M3-T18 Deployment prevalence
 - **Spec:** REQ-5.2-06, REQ-6.4-05, REQ-6.3-16
 - **Files:** `ecw/core/metrics.py`, `tests/unit/test_prevalence.py`
 - **Tests first:** `adjust_for_prevalence(tpr=0.91, fpr=0.023, pi=0.01)` → precision `0.0091 / (0.0091 + 0.02277)`, NPV by the analogous formula (exact fractions, 1e-15); π equal to the data prevalence reproduces in-data precision and NPV; π ∉ (0, 1) raises; result carries both in-data and deployment values; `prevalence_mismatch(data=0.15, deploy=0.05)` → True (factor > 2), `(0.15, 0.08)` → False.
 - **Done when:** `uv run pytest tests/unit/test_prevalence.py -q`
 - **Depends:** M3-T06
 
-### [ ] M3-T19 Criterion properties P8, P10
+### [x] M3-T19 Criterion properties P8, P10
 - **Spec:** P8, P10
 - **Files:** `tests/property/test_criteria_properties.py`
 - **Tests first:** P10 — for every registered criterion and Hypothesis data, the chosen (FPR, TPR) is a member of the ROC point set (or of the band front in band mode); P8 — for strictly increasing g ∈ {affine with positive slope, `exp`, cube}, the criterion chooses the same index on `g(x)` and the chosen threshold lies strictly between `g(lower neighbour)` and `g(upper neighbour)`.
 - **Done when:** `uv run pytest tests/property/test_criteria_properties.py -q`
 - **Depends:** M3-T13..T17
 
-### [ ] M3-T20 Feature ranking
+### [x] M3-T20 Feature ranking
 - **Spec:** REQ-5.5-01 (engine half), REQ-5.1-07
 - **Files:** `ecw/core/ranking.py`, `tests/unit/test_ranking.py`
 - **Tests first:** shipped D02 ranking order equals the d′ order for the five informative features; each row has `feature, direction, auc_corrected, pauc, ks, tpr_at_target_fpr, youden_j, youden_threshold, missing_pct, sparkline` (two 20-bin histograms with shared edges); `target_fpr=None` uses α = 0.1 and reports it in `target_fpr_used` (N17); V9 features have `excluded: true` and sort last; values equal the single-feature functions called directly.
@@ -527,7 +527,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_ranking.py -q`
 - **Depends:** M3-T04, M3-T09, M3-T13, M3-T14
 
-### [ ] M3-T21 Contextual warnings
+### [x] M3-T21 Contextual warnings
 - **Spec:** REQ-6.4-01, REQ-6.4-03, REQ-6.4-05
 - **Files:** `ecw/core/warnings.py`, `tests/unit/test_warnings.py`
 - **Tests first:** fewer than 30 positives → `small_counts` with text `These numbers are uncertain; the 95% range for TPR is 0.74–0.97.` (range passed in); exactly 30 → none; threshold chosen and evaluated on the same rows → `in_sample` with the spec's sentence; prevalence mismatch → `prevalence_mismatch` and both precisions attached; each warning has a stable `key`, `severity`, `text`, `attaches_to` (metric or panel).
@@ -535,14 +535,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_warnings.py -q`
 - **Depends:** M3-T18
 
-### [ ] M3-T22 Profile AUC/KS, constant and degenerate features
+### [x] M3-T22 Profile AUC/KS, constant and degenerate features
 - **Spec:** REQ-4-14, E4, E5 (threshold half), review focus 1
 - **Files:** `ecw/core/profile.py`, `ecw/core/ranking.py`, `tests/unit/test_degenerate_features.py`
 - **Tests first:** profile table has `auc_corrected` and `ks` equal to the single-feature functions; constant feature → AUC exactly 0.5, V9 present, excluded from ranking (E4); feature with all values missing, or missing for a whole class → `unavailable` with message `No values for false events after handling choices`, no exception, excluded from ranking (review focus 1); perfectly separated feature → AUC 1.0 and threshold between the classes (E5).
 - **Done when:** `uv run pytest tests/unit/test_degenerate_features.py -q` and `nox -s fast` passes with the `ecw.core` coverage gate switched on
 - **Depends:** M3-T20, M2-T12
 
-### [ ] M3-T23 Latency smoke for ranking and curves
+### [x] M3-T23 Latency smoke for ranking and curves
 - **Spec:** REQ-15-02 (early check)
 - **Files:** `tests/perf/test_engine_smoke.py`
 - **Tests first:** (`perf`) ranking 40 features × 10,000 rows (D17 model, n = 10,000) ≤ 1 s; `confusion_curve` + all criteria on 100,000 rows ≤ 300 ms. Timings are best of 5.

@@ -62,3 +62,31 @@ def ks(curve: Curve) -> float:
     tpr: NDArray[np.float64] = curve.tp / curve.P
     fpr: NDArray[np.float64] = curve.fp / curve.N
     return float(np.max(np.abs(tpr - fpr)))
+
+
+def adjust_for_prevalence(
+    *, tp: int, fp: int, fn: int, tn: int, prevalence: float
+) -> dict[str, Any]:
+    """Precision and NPV in the data and at an expected deployment prevalence (spec §5.2).
+
+    TPR and FPR do not depend on prevalence; precision and NPV are recomputed from them:
+    precision = π·TPR / (π·TPR + (1−π)·FPR), NPV = (1−π)·TNR / ((1−π)·TNR + π·FNR).
+    """
+    if not 0.0 < prevalence < 1.0:
+        raise ValueError(f"deployment prevalence must be in (0, 1), got {prevalence}")
+    m = compute(tp, fp, fn, tn)
+    pi, tpr, fpr = prevalence, m["tpr"], m["fpr"]
+    return {
+        "in_data": {"precision": m["precision"], "npv": m["npv"]},
+        "deployment": {
+            "precision": _div(pi * tpr, pi * tpr + (1 - pi) * fpr),
+            "npv": _div((1 - pi) * (1 - fpr), (1 - pi) * (1 - fpr) + pi * (1 - tpr)),
+        },
+        "prevalence_data": m["prevalence"],
+        "prevalence_deployment": pi,
+    }
+
+
+def prevalence_mismatch(data: float, deployment: float) -> bool:
+    """Spec §6.4: the two prevalences differ by more than a factor of 2."""
+    return max(data, deployment) > 2.0 * min(data, deployment)
