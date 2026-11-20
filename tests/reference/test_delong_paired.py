@@ -20,8 +20,14 @@ def correlated(seed: int, rho: float, n: int = 120) -> tuple[np.ndarray, np.ndar
     return y, a, b
 
 
-@pytest.mark.parametrize("seed", range(200))
-def test_r5_paired_vs_reference(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_r5_paired_vs_reference(block: int) -> None:
+    """200 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 20, (block + 1) * 20):
+        _test_r5_paired_vs_reference_case(seed)
+
+
+def _test_r5_paired_vs_reference_case(seed: int) -> None:
     rho = [0.0, 0.5, 0.95][seed % 3]
     y, a, b = correlated(seed, rho)
     ref_delta, ref_var = paired(a, b, y)

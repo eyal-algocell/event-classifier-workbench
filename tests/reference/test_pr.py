@@ -34,8 +34,14 @@ def test_ap_vs_sklearn(dataset_id: str) -> None:
         )
 
 
-@pytest.mark.parametrize("seed", range(500))
-def test_pr_arrays_vs_sklearn(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_pr_arrays_vs_sklearn(block: int) -> None:
+    """500 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 50, (block + 1) * 50):
+        _test_pr_arrays_vs_sklearn_case(seed)
+
+
+def _test_pr_arrays_vs_sklearn_case(seed: int) -> None:
     x, y = random_binary(
         int(np.random.default_rng(seed).integers(2, 200)), ties=seed % 2 == 0, seed=seed
     )
