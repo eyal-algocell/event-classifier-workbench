@@ -93,7 +93,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.4-02 | 5.4 | ROC panel: curve, chance line, operating point, CI band, criterion point distinct from manual | v1 | M9-T10 | — | e2e/test_roc_pr_panels.py::test_roc_panel_contents | planned |
 | REQ-5.4-03 | 5.4 | PR panel with the same operating point | v1 | M9-T10 | — | e2e/test_roc_pr_panels.py::test_pr_point | planned |
 | REQ-5.4-04 | 5.4 | Confusion matrix: counts and row percentages, correct/incorrect coloring | v1 | M9-T11 | — | e2e/test_cards.py::test_confusion_matrix | planned |
-| REQ-5.4-05 | 5.4 | Metric cards with CI and ⓘ, plus the plain sentence | v1 | M3-T08, M9-T11 | — | unit/test_explanations.py::test_operating_point_sentence | planned |
+| REQ-5.4-05 | 5.4 | Metric cards with CI and ⓘ, plus the plain sentence | v1 | M3-T08, M9-T11 | — | unit/test_explanations.py::test_operating_point_sentence | in progress |
 | REQ-5.4-06 | 5.4 | Slider snaps to midpoints; arrows one step, Shift+arrow ten | v1 | M3-T17, M9-T09 | — | e2e/test_distribution.py::test_keyboard_steps | planned |
 | REQ-5.4-07 | 5.4 | "Reset to criterion" returns to the computed optimum | v1 | M3-T17, M9-T12 | — | e2e/test_criterion_picker.py::test_reset_to_criterion | planned |
 | REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | planned |
@@ -102,7 +102,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | planned |
 | REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | in progress |
 | REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | in progress |
-| REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | planned |
+| REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | in progress |
 | REQ-6.2-01 | 6.2 | TP/FP/TN/FN vocabulary; P = TP + FN, N = FP + TN | v1 | M3-T06 | P5 | property/test_counts.py::test_p5_counts_sum | passing |
 | REQ-6.3-01 | 6.3 | TPR = TP / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
 | REQ-6.3-02 | 6.3 | FNR = FN / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
@@ -218,7 +218,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | planned |
 | REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::class colors are colorblind safe | planned |
 | REQ-10.3-02 | 10.3 | ROC/PR: square plot, axes 0–1, dashed grey chance line, large marker with crosshair | v1 | M9-T04, M9-T10, M10-T05 | — | e2e/test_roc_pr_panels.py::test_roc_is_square | planned |
-| REQ-10.3-03 | 10.3 | Number formats: guided %, expert 3 significant digits, bracketed CIs, thousands separators, separating threshold digits | v1 | M3-T08, M3-T10, M9-T03 | — | unit/test_explanations.py::test_format_cases | planned |
+| REQ-10.3-03 | 10.3 | Number formats: guided %, expert 3 significant digits, bracketed CIs, thousands separators, separating threshold digits | v1 | M3-T08, M3-T10, M9-T03 | — | unit/test_explanations.py::test_format_cases | in progress |
 | REQ-10.3-04 | 10.3 | One bundled sans-serif family; tabular figures in tables | v1 | M9-T01 | — | frontend/tests/theme.test.ts::single font family with tabular numerals | planned |
 | REQ-10.3-05 | 10.3 | Guided: larger charts, fewer columns; expert: compact tables | v1 | M9-T20 | — | e2e/test_modes.py::test_density_by_mode | planned |
 | REQ-10.3-06 | 10.3 | Light (default) and dark themes, both WCAG 2.1 AA | v1 | M9-T01, M9-T23 | — | frontend/tests/theme.test.ts::token pairs meet AA contrast | planned |

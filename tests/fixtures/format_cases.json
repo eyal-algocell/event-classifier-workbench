@@ -1,0 +1,31 @@
+{
+  "_comment": "Shared number-formatting vectors (spec §10.3). Read by tests/unit/test_explanations.py and, from M9-T03, by the frontend formatter test. NaN is written as null.",
+  "rate": [
+    {"value": 0.9134, "guided": "91.3%", "expert": "0.913"},
+    {"value": 0.023, "guided": "2.3%", "expert": "0.0230"},
+    {"value": 1.0, "guided": "100.0%", "expert": "1.00"},
+    {"value": 0.0, "guided": "0.0%", "expert": "0"},
+    {"value": 0.0004, "guided": "0.04%", "expert": "0.000400"},
+    {"value": 0.00004, "guided": "0.004%", "expert": "0.0000400"},
+    {"value": 0.0009999, "guided": "0.1%", "expert": "0.00100"},
+    {"value": 0.99951, "guided": "100.0%", "expert": "1.00"},
+    {"value": null, "guided": "—", "expert": "—"}
+  ],
+  "ci": [
+    {"low": 0.881, "high": 0.94, "guided": "[88.1, 94.0]", "expert": "[0.881, 0.940]"},
+    {"low": null, "high": 0.5, "guided": "[—, 50.0]", "expert": "[—, 0.500]"}
+  ],
+  "count": [
+    {"value": 12345, "text": "12,345"},
+    {"value": 0, "text": "0"},
+    {"value": 1000000, "text": "1,000,000"}
+  ],
+  "threshold": [
+    {"value": 12.35, "low": 12.3, "high": 12.4, "text": "12.35"},
+    {"value": 2.0, "low": 1.0, "high": 3.0, "text": "2"},
+    {"value": 0.123456789, "low": 0.1234, "high": 0.1235, "text": "0.12346"},
+    {"value": -0.75, "low": -1.0, "high": -0.5, "text": "-0.75"},
+    {"value": 1e300, "low": 9.9e299, "high": 1.01e300, "text": "1e+300"},
+    {"value": null, "low": null, "high": null, "text": "—"}
+  ]
+}

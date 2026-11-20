@@ -432,7 +432,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_catalog.py -q`
 - **Depends:** M3-T06
 
-### [ ] M3-T08 "Your data now" and event sentences
+### [x] M3-T08 "Your data now" and event sentences
 - **Spec:** REQ-6.1-02, REQ-5.4-05 (sentence)
 - **Files:** `ecw/core/catalog.py`, `ecw/core/format.py`, `tests/unit/test_explanations.py`, `tests/fixtures/format_cases.json`
 - **Tests first:** `your_data("tpr", TP=91, FN=9, ...)` → formula line `91 / (91 + 9) = 91.0%` and sentence `91 of 100 true events are caught`; operating-point sentence for FPR 0.023, TPR 0.91 → exactly `At this threshold, out of 1,000 false events, 23 are flagged as true; out of 100 true events, 91 are caught.`; undefined metric → `not defined here: no events were classified true`; format cases file drives `format_rate`, `format_ci`, `format_count`, `format_threshold` for guided and expert (e.g. 0.9134 → `91.3%` / `0.913`; CI → `[88.1, 94.0]`; 12345 → `12,345`).

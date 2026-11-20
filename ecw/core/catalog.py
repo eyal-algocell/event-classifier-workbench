@@ -70,3 +70,65 @@ def evaluate(expr: str, *, tp: float, fp: float, fn: float, tn: float, beta: flo
     except SyntaxError as e:
         raise ValueError(f"not an arithmetic expression: {expr!r}") from e
     return ev(tree)
+
+
+_UNDEFINED = {
+    "precision": "not defined here: no events were classified true",
+    "npv": "not defined here: no events were classified false",
+    "mcc": "not defined here: a row or column of the confusion matrix is empty",
+    "tpr": "not defined here: there are no true events",
+    "fnr": "not defined here: there are no true events",
+    "tnr": "not defined here: there are no false events",
+    "fpr": "not defined here: there are no false events",
+}
+
+
+def _live_formula(expr: str, counts: dict[str, int]) -> str:
+    """The catalog expression with live counts: 'TP / P' -> '91 / (91 + 9)'."""
+    import re
+
+    from ecw.core.format import format_count
+
+    text = re.sub(r"\bP\b", "(TP + FN)", expr)
+    text = re.sub(r"\bN\b", "(FP + TN)", text)
+    return re.sub(r"\b(TP|FP|FN|TN)\b", lambda m: format_count(counts[m.group(1)]), text)
+
+
+def your_data(
+    metric: str, *, tp: int, fp: int, fn: int, tn: int, mode: str, beta: float = 1.0
+) -> tuple[str, str]:
+    """(formula with live counts and value, sentence in event terms) for one metric."""
+    from ecw.core.format import format_count, format_rate
+    from ecw.core.metrics import compute
+
+    entry = load_catalog()[metric]
+    m = compute(tp, fp, fn, tn, beta=beta)
+    fmt_mode = "guided" if mode == "guided" else "expert"
+    value = m.get(metric, math.nan)
+    shown = format_rate(value, fmt_mode)  # type: ignore[arg-type]
+    counts = {"TP": tp, "FP": fp, "FN": fn, "TN": tn}
+    line = f"{_live_formula(entry['expr'], counts)} = {shown}" if "expr" in entry else shown
+    if isinstance(value, float) and math.isnan(value):
+        return line, _UNDEFINED.get(metric, "not defined for these counts")
+    P, N = tp + fn, fp + tn
+    fields = {
+        "TP": format_count(tp),
+        "FP": format_count(fp),
+        "TN": format_count(tn),
+        "FN": format_count(fn),
+        "P": format_count(P),
+        "N": format_count(N),
+        "total": format_count(P + N),
+        "TP_FP": format_count(tp + fp),
+        "TN_FN": format_count(tn + fn),
+        "TP_TN": format_count(tp + tn),
+        "tpr_pct": format_rate(m["tpr"], "guided"),
+        "tnr_pct": format_rate(m["tnr"], "guided"),
+        "fpr_pct": format_rate(m["fpr"], "guided"),
+        "precision_pct": format_rate(m["precision"], "guided"),
+        "prevalence_pct": format_rate(m["prevalence"], "guided"),
+        "value": shown,
+        "beta": f"{beta:g}",
+        "alpha_pct": "",
+    }
+    return line, str(entry["your_data"]).format(**fields)
