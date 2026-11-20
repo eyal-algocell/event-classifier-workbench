@@ -54,3 +54,49 @@ def test_cv_threshold_on_pooled_out_of_fold_scores() -> None:
     )
     assert fm.refit_on == "train+validation" and np.isfinite(fm.model.threshold)
     assert fm.oof_scores is not None and len(fm.oof_scores) == len(Y)
+
+
+def _sk_points(spec: CriterionSpec) -> tuple[float, np.ndarray, np.ndarray, int, int]:
+    from sklearn.metrics import roc_curve
+
+    fm = fit_and_freeze("logistic", X[TR], Y[TR], X[VA], Y[VA], NAMES, spec, seed=1)
+    s = fm.model.score(X[VA])
+    fpr, tpr, _ = roc_curve(Y[VA], s, drop_intermediate=False)
+    p = s >= fm.model.threshold
+    yv = Y[VA] == 1
+    return float(p[yv].mean() - p[~yv].mean()), fpr, tpr, int(yv.sum()), int((~yv).sum())
+
+
+def test_youden_threshold_matches_sklearn() -> None:
+    """Independent oracle: the frozen threshold reaches scikit-learn's best TPR − FPR."""
+    j, fpr, tpr, _, _ = _sk_points(CriterionSpec("youden"))
+    assert abs(j - float(np.max(tpr - fpr))) < 1e-12
+
+
+def test_target_fpr_threshold_matches_sklearn() -> None:
+    spec = CriterionSpec("target_fpr", {"alpha": 0.05})
+    fm = fit_and_freeze("logistic", X[TR], Y[TR], X[VA], Y[VA], NAMES, spec, seed=1)
+    from sklearn.metrics import roc_curve
+
+    s = fm.model.score(X[VA])
+    fpr, tpr, _ = roc_curve(Y[VA], s, drop_intermediate=False)
+    p = s >= fm.model.threshold
+    yv = Y[VA] == 1
+    assert p[~yv].mean() <= 0.05
+    assert abs(p[yv].mean() - float(np.max(tpr[fpr <= 0.05]))) < 1e-12
+
+
+def test_min_cost_threshold_matches_sklearn() -> None:
+    spec = CriterionSpec("min_cost", {"c_fp": 1.0, "c_fn": 3.0})
+    fm = fit_and_freeze("logistic", X[TR], Y[TR], X[VA], Y[VA], NAMES, spec, seed=1)
+    from sklearn.metrics import roc_curve
+
+    s = fm.model.score(X[VA])
+    yv = Y[VA] == 1
+    P, N = int(yv.sum()), int((~yv).sum())
+    fpr, tpr, _ = roc_curve(Y[VA], s, drop_intermediate=False)
+    best = float(np.min(1.0 * fpr * N + 3.0 * (1 - tpr) * P))
+    best = min(best, 3.0 * P, 1.0 * N)  # predict nothing / everything
+    p = s >= fm.model.threshold
+    cost = 1.0 * p[~yv].sum() + 3.0 * (~p[yv]).sum()
+    assert abs(cost - best) < 1e-9

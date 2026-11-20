@@ -113,6 +113,8 @@ def export_definition(
     data_sha256: str | None = None,
     validation_metrics: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if isinstance(model, LinearModel) and not math.isfinite(model.threshold):
+        raise ValueError("freeze the model threshold on Validation before exporting")
     kind, block, policy = _model_block(model)
     feats = list(features) if features is not None else list(getattr(model, "features", []))
     d: dict[str, Any] = {

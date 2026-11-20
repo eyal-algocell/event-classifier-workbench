@@ -37,7 +37,8 @@ def _model():  # type: ignore[no-untyped-def]
 def test_default_and_grid() -> None:
     fm, Xv, yv = _model()
     r3 = round_model(fm.model, Xv, yv)
-    assert all(t.coef == round_sig(t.coef, 3) for t in r3.model.terms if t.coef)
+    # independent oracle: Python's own 3-significant-digit formatting
+    assert all(t.coef == float(f"{t.coef:.3g}") for t in r3.model.terms if t.coef)
     rg = round_model(fm.model, Xv, yv, grid=2**-8)
     assert all(abs(t.coef * 256 - round(t.coef * 256)) < 1e-12 for t in rg.model.terms)
 
@@ -54,11 +55,17 @@ def test_e14_one_digit() -> None:
 
 
 def test_threshold_crossing_is_reported() -> None:
-    fm, Xv, yv = _model()
-    r = round_model(fm.model, Xv, yv, digits=1)
-    assert isinstance(r.threshold_crossed, bool)
-    s = fm.model.score(Xv)
-    rs = r.model.score(Xv)
-    assert r.threshold_crossed == bool(
-        ((s >= fm.model.threshold) != (rs >= r.model.threshold)).any()
+    """Hand-built: 1.04·x ≥ 1 rounds to 1·x ≥ 1, so x = 0.97 (1.0088 → 0.97) flips."""
+    import numpy as np
+
+    from ecw.core.deploy import LinearModel, Term
+    from ecw.core.preprocess import Transform
+
+    m = LinearModel(
+        ("x",), {"x": Transform.identity()}, {"x": 0.0}, (Term("linear", ("x",), 1.04),), 0.0, 1.0
     )
+    yv = np.array([1, 1, 0], dtype=np.int8)
+    flips = round_model(m, np.array([[0.97], [2.0], [0.5]]), yv, digits=1)
+    assert flips.threshold_crossed is True
+    stays = round_model(m, np.array([[1.2], [2.0], [0.5]]), yv, digits=1)
+    assert stays.threshold_crossed is False

@@ -49,6 +49,8 @@ class Transform:
             return cls("signed_sqrt")
         if kind == "clip":
             lo_p, hi_p = float(opts.get("lo", 1.0)), float(opts.get("hi", 99.0))
+            if present.size == 0:
+                raise ValueError("clipping needs percentiles, but the column has no Train values")
             low, high = (float(v) for v in np.percentile(present, [lo_p, hi_p]))
             return cls("clip", {"lo_pct": lo_p, "hi_pct": hi_p, "low": low, "high": high})
         raise ValueError(f"unknown transform {kind!r}")
@@ -56,8 +58,10 @@ class Transform:
     def apply(self, x: NDArray[np.float64]) -> NDArray[np.float64]:
         x = np.asarray(x, dtype=np.float64)
         if self.kind == "log":
+            z = x + self.params["c"]
             with np.errstate(invalid="ignore", divide="ignore"):
-                return np.asarray(np.log(x + self.params["c"]), dtype=np.float64)
+                # out of domain (x + c <= 0) reads as missing, like the exported snippet
+                return np.asarray(np.where(z > 0, np.log(z), np.nan), dtype=np.float64)
         if self.kind == "signed_sqrt":
             return np.asarray(np.sign(x) * np.sqrt(np.abs(x)), dtype=np.float64)
         if self.kind == "clip":

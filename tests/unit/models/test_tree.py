@@ -87,6 +87,7 @@ def test_rule_model_basics() -> None:
 
 # --- Optimal depth-2 tree (user decision on S12) ---------------------------------------
 
+
 def _gini(p: float, q: float) -> float:
     n = p + q
     return 0.0 if n == 0 else n - (p * p + q * q) / n
@@ -107,8 +108,9 @@ def _bruteforce_depth2(X: np.ndarray, y: np.ndarray) -> float:
                 right = mask & (X[:, g] > s)
                 if left.sum() == 0 or right.sum() == 0:
                     continue
-                v = sum(_gini(float((y[m] == 1).sum()), float((y[m] == 0).sum()))
-                        for m in (left, right))
+                v = sum(
+                    _gini(float((y[m] == 1).sum()), float((y[m] == 0).sum())) for m in (left, right)
+                )
                 best = min(best, v)
         return best
 

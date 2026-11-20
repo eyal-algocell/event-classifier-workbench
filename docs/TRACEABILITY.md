@@ -180,7 +180,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.6-01 | 8.6 | Comparison panel on Validation (Test after explicit evaluation): baseline and each model | v1 | M6-T19, M9-T16 | — | unit/models/test_compare.py::test_rows_and_columns | in progress |
 | REQ-8.6-02 | 8.6 | Paired p-values: DeLong for AUC, bootstrap for pAUC and TPR | v1 | M4-T03, M4-T10, M6-T19 | S10 | unit/models/test_compare.py::test_paired_tests | passing |
 | REQ-8.6-03 | 8.6 | Overlaid ROC curves of baseline and models | v1 | M6-T19, M9-T16 | — | e2e/test_comparison_gate.py::test_roc_overlay | in progress |
-| REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_verdict.py::test_spec_example_sentence | in progress |
+| REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_compare.py::test_spec_example_sentence | in progress |
 | REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | in progress |
 | REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | in progress |
 | REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | in progress |

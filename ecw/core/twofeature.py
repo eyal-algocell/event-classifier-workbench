@@ -31,12 +31,87 @@ def _rows(
     return R
 
 
+def _straight(model: LinearModel, fx: str, fy: str) -> bool:
+    """True when the score is linear in (fx, fy) with the other features held fixed."""
+    for f in (fx, fy):
+        if f in model.transforms and model.transforms[f].kind != "identity":
+            return False
+    for t in model.terms:
+        if t.kind == "square" and t.features[0] in (fx, fy):
+            return False
+        if t.kind == "product" and {fx, fy} <= set(t.features):
+            return False
+    return True
+
+
+def _contour(
+    g: Any, xr: tuple[float, ...], yr: tuple[float, ...], grid: int = GRID
+) -> list[list[list[float]]]:
+    """Segments of the curve g(x, y) = 0 over the view (marching squares); each crossing is
+    refined by bisection on g along its cell edge, so endpoints lie on the boundary."""
+    gx = np.linspace(xr[0], xr[1], grid + 1)
+    gy = np.linspace(yr[0], yr[1], grid + 1)
+    PX, PY = np.meshgrid(gx, gy, indexing="ij")
+    pos = (g(PX.ravel(), PY.ravel()) >= 0).reshape(PX.shape)
+
+    def crossings(
+        ax: NDArray[np.float64],
+        ay: NDArray[np.float64],
+        bx: NDArray[np.float64],
+        by: NDArray[np.float64],
+        a_pos: NDArray[np.bool_],
+    ) -> NDArray[np.float64]:
+        lo_x, lo_y, hi_x, hi_y = ax.copy(), ay.copy(), bx.copy(), by.copy()
+        for _ in range(60):
+            mx, my = (lo_x + hi_x) / 2, (lo_y + hi_y) / 2
+            same = (g(mx, my) >= 0) == a_pos
+            lo_x, lo_y = np.where(same, mx, lo_x), np.where(same, my, lo_y)
+            hi_x, hi_y = np.where(same, hi_x, mx), np.where(same, hi_y, my)
+        return np.column_stack([(lo_x + hi_x) / 2, (lo_y + hi_y) / 2])
+
+    # horizontal edges (i, j)-(i+1, j) and vertical edges (i, j)-(i, j+1)
+    h = pos[:-1, :] != pos[1:, :]
+    v = pos[:, :-1] != pos[:, 1:]
+    hi_, hj = np.nonzero(h)
+    vi, vj = np.nonzero(v)
+    hp = crossings(gx[hi_], gy[hj], gx[hi_ + 1], gy[hj], pos[hi_, hj])
+    vp = crossings(gx[vi], gy[vj], gx[vi], gy[vj + 1], pos[vi, vj])
+    hpt = {(int(i), int(j)): hp[k] for k, (i, j) in enumerate(zip(hi_, hj, strict=True))}
+    vpt = {(int(i), int(j)): vp[k] for k, (i, j) in enumerate(zip(vi, vj, strict=True))}
+    segs: list[list[list[float]]] = []
+    for i in range(grid):
+        for j in range(grid):
+            e = {
+                "b": hpt.get((i, j)),
+                "t": hpt.get((i, j + 1)),
+                "l": vpt.get((i, j)),
+                "r": vpt.get((i + 1, j)),
+            }
+            have = [k for k in "btlr" if e[k] is not None]
+            if len(have) == 2:
+                pairs = [(have[0], have[1])]
+            elif len(have) == 4:  # saddle: decide by the cell centre
+                cx = np.array([(gx[i] + gx[i + 1]) / 2])
+                cy = np.array([(gy[j] + gy[j + 1]) / 2])
+                centre_like_00 = bool(g(cx, cy)[0] >= 0) == bool(pos[i, j])
+                pairs = [("b", "r"), ("t", "l")] if centre_like_00 else [("b", "l"), ("t", "r")]
+            else:
+                continue
+            for a, b in pairs:
+                pa, pb = e[a], e[b]
+                assert pa is not None and pb is not None
+                segs.append([[float(pa[0]), float(pa[1])], [float(pb[0]), float(pb[1])]])
+    return segs
+
+
 def two_feature_view(
     model: Any, X: NDArray[np.float64], y: NDArray[np.int8], fx: str, fy: str, names: list[str]
 ) -> dict[str, Any]:
     ix, iy = names.index(fx), names.index(fy)
     x, yv = X[:, ix], X[:, iy]
     ok = ~np.isnan(x) & ~np.isnan(yv)
+    if not ok.any():
+        raise ValueError(f"no row has both features present ({fx}, {fy})")
     xr = tuple(float(v) for v in np.percentile(x[ok], [0.5, 99.5]))
     yr = tuple(float(v) for v in np.percentile(yv[ok], [0.5, 99.5]))
     medians = {n: float(np.nanmedian(X[:, j])) for j, n in enumerate(names)}
@@ -66,7 +141,14 @@ def two_feature_view(
             "neg": neg.tolist(),
             "levels": [float(top * q) for q in (0.1, 0.3, 0.5, 0.7, 0.9)],
         }
-    if isinstance(model, LinearModel):
+    if isinstance(model, LinearModel) and not _straight(model, fx, fy):
+
+        def g(px: NDArray[np.float64], py: NDArray[np.float64]) -> NDArray[np.float64]:
+            rows = _rows(model_names, fx, fy, px, py, medians)
+            return np.asarray(model.score(rows) - model.threshold, dtype=np.float64)
+
+        out["boundary"] = {"kind": "contour", "segments": _contour(g, xr, yr)}
+    elif isinstance(model, LinearModel):
 
         def f(px: float, py: float) -> float:
             row = _rows(model_names, fx, fy, np.array([px]), np.array([py]), medians)

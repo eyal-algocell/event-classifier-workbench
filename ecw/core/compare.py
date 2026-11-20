@@ -61,6 +61,12 @@ def verdict(delta_tpr: float, ci: tuple[float, float], n_features: int) -> str:
             f"feature (95% CI: {_signed(lo)} to {_signed(hi)} true events per 100)."
         )
     k = _per100(delta_tpr)
+    if k == 0:  # significant but under half an event per 100
+        verb = "catches" if delta_tpr > 0 else "misses"
+        return (
+            f"The {n_features}-feature model {verb} fewer than 1 more true event per 100 "
+            f"at the same false-alarm rate (95% CI: {_signed(lo)} to {_signed(hi)})."
+        )
     word = "more" if k >= 0 else "fewer"
     events = "true event" if abs(k) == 1 else "true events"
     return (

@@ -15,11 +15,21 @@ from numpy.typing import NDArray
 
 from ecw.core.criteria import ConfusionPoints, CriterionSpec, choose
 from ecw.core.deploy import LinearModel, to_deployable
+from ecw.core.models.diagnostics import collinearity, separation_warning
 from ecw.core.models.lda import fit_lda
 from ecw.core.models.logistic import fit_logistic
 from ecw.core.models.tuning import tune_logistic
 from ecw.core.preprocess import Preprocessor
 from ecw.core.roc import confusion_curve
+from ecw.core.warnings import Warning
+
+NOT_CONVERGED = Warning(
+    "not_converged",
+    "warning",
+    "The logistic fit stopped before converging; coefficients may be imprecise. "
+    "Try stronger regularization (a smaller C).",
+    "model",
+)
 
 
 @dataclass(frozen=True)
@@ -33,7 +43,7 @@ class FittedModel:
     refit_on: str = "train"
     oof_scores: NDArray[np.float64] | None = None
     tuning: list[dict[str, Any]] = field(default_factory=list)
-    warnings: tuple[str, ...] = ()
+    warnings: tuple[Warning, ...] = ()
 
 
 def _fit(
@@ -44,7 +54,7 @@ def _fit(
     settings: dict[str, Any],
     seed: int,
     pre_opts: dict[str, Any],
-) -> LinearModel:
+) -> tuple[LinearModel, tuple[Warning, ...]]:
     pre = Preprocessor.fit(X, names, **pre_opts)
     Z = pre.transform(X)
     if family == "logistic":
@@ -60,7 +70,17 @@ def _fit(
         fit = fit_lda(Z, y, shrinkage=settings.get("shrinkage", "auto"))
     else:
         raise ValueError(f"unknown linear family {family!r}")
-    return to_deployable(pre, fit.coef, fit.intercept)
+    found: list[Warning] = []
+    if family == "logistic":
+        sep = separation_warning(Z, y)
+        if sep is not None:
+            found.append(sep)
+        if "not_converged" in fit.warnings:
+            found.append(NOT_CONVERGED)
+    col = collinearity(X, names)
+    if col is not None:
+        found.append(col)
+    return to_deployable(pre, fit.coef, fit.intercept), tuple(found)
 
 
 def _threshold(scores: NDArray[np.float64], y: NDArray[np.int8], spec: CriterionSpec) -> float:
@@ -88,8 +108,8 @@ def fit_and_freeze(
     pre_opts = dict(pre_opts or {})
     tuning: list[dict[str, Any]] = []
     if family == "logistic" and "C" not in settings:
-        pre = Preprocessor.fit(X_train, names, **pre_opts)
         if folds is None:
+            pre = Preprocessor.fit(X_train, names, **pre_opts)
             assert X_val is not None and y_val is not None
             res = tune_logistic(
                 pre.transform(X_train),
@@ -98,17 +118,27 @@ def fit_and_freeze(
                 y_val,
                 target_fpr=target_fpr,
                 l1_ratio=settings.get("l1_ratio", 0.0),
+                class_weight=settings.get("class_weight"),
                 seed=seed,
             )
         else:
+
+            def per_fold(
+                fit_rows: NDArray[np.float64], hold_rows: NDArray[np.float64]
+            ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+                fold_pre = Preprocessor.fit(fit_rows, names, **pre_opts)
+                return fold_pre.transform(fit_rows), fold_pre.transform(hold_rows)
+
             res = tune_logistic(
-                pre.transform(X_train),
+                X_train,
                 y_train,
                 None,
                 None,
                 folds=folds,
+                fold_transform=per_fold,
                 target_fpr=target_fpr,
                 l1_ratio=settings.get("l1_ratio", 0.0),
+                class_weight=settings.get("class_weight"),
                 seed=seed,
             )
         settings["C"] = res.best["C"]
@@ -116,7 +146,7 @@ def fit_and_freeze(
     criterion = {"name": spec.name, "params": dict(spec.params)}
     if folds is None:
         assert X_val is not None and y_val is not None
-        model = _fit(family, X_train, y_train, names, settings, seed, pre_opts)
+        model, warns = _fit(family, X_train, y_train, names, settings, seed, pre_opts)
         t = _threshold(model.score(X_val), y_val, spec)
         return FittedModel(
             family,
@@ -128,13 +158,14 @@ def fit_and_freeze(
             "train",
             None,
             tuning,
+            warns,
         )
     oof = np.full(len(y_train), np.nan)
     for fit_idx, hold_idx in folds:
-        m = _fit(family, X_train[fit_idx], y_train[fit_idx], names, settings, seed, pre_opts)
+        m, _ = _fit(family, X_train[fit_idx], y_train[fit_idx], names, settings, seed, pre_opts)
         oof[hold_idx] = m.score(X_train[hold_idx])
     t = _threshold(oof, y_train, spec)
-    model = _fit(family, X_train, y_train, names, settings, seed, pre_opts)
+    model, warns = _fit(family, X_train, y_train, names, settings, seed, pre_opts)
     return FittedModel(
         family,
         replace(model, threshold=t),
@@ -145,4 +176,5 @@ def fit_and_freeze(
         "train+validation",
         oof,
         tuning,
+        warns,
     )

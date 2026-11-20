@@ -236,7 +236,10 @@ def fit_tree_rules(
         raise ValueError("tree depth must be between 1 and 4")
     X = np.asarray(X, dtype=np.float64)
     y = np.asarray(y, dtype=np.int8)
-    medians = {f: float(np.nanmedian(X[:, j])) for j, f in enumerate(names)}
+    medians = {  # an all-missing Train column imputes 0.0, as the Preprocessor does
+        f: float(np.nanmedian(X[:, j])) if (~np.isnan(X[:, j])).any() else 0.0
+        for j, f in enumerate(names)
+    }
     Xf = np.where(np.isnan(X), np.array([medians[f] for f in names]), X)
     method: Literal["optimal", "cart"]
     if depth == 2:

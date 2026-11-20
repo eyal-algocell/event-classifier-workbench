@@ -52,10 +52,28 @@ def tune_logistic(
     folds: list[tuple[NDArray[np.int64], NDArray[np.int64]]] | None = None,
     seed: int,
     on_rows: Callable[[list[int]], None] | None = None,
+    fold_transform: Callable[
+        [NDArray[np.float64], NDArray[np.float64]],
+        tuple[NDArray[np.float64], NDArray[np.float64]],
+    ]
+    | None = None,
 ) -> TuningResult:
     """With ``folds``, Z_train/y_train is the Train ∪ Validation pool and the fold indices
-    point into it; otherwise Z_val/y_val is the Validation part."""
+    point into it; otherwise Z_val/y_val is the Validation part. ``fold_transform`` maps
+    (fit rows, held-out rows) to their preprocessed forms, fitted on the fit rows only, so a
+    held-out fold never shapes the preprocessing it is scored with."""
     metric, _ = select_validation_metric(target_fpr)
+    if folds is None:
+        if y_val is None or len(np.unique(y_val)) < 2:
+            raise ValueError("Validation needs both classes to choose C")
+    elif any(len(np.unique(y_train[h])) < 2 for _, h in folds):
+        raise ValueError("every held-out fold needs both classes to choose C")
+    prepared = []
+    for fit_idx, hold_idx in folds or []:
+        Zf, Zh = Z_train[fit_idx], Z_train[hold_idx]
+        if fold_transform is not None:
+            Zf, Zh = fold_transform(Zf, Zh)
+        prepared.append((fit_idx, hold_idx, Zf, Zh))
     rows = []
     for C in grid:
         if folds is None:
@@ -66,20 +84,18 @@ def tune_logistic(
             score = validation_score(fit.decision(Z_val), y_val, target_fpr)
         else:
             parts = []
-            for fit_idx, hold_idx in folds:
+            for fit_idx, hold_idx, Zf, Zh in prepared:
                 if on_rows is not None:
                     on_rows([*fit_idx.tolist(), *hold_idx.tolist()])
                 fit = fit_logistic(
-                    Z_train[fit_idx],
+                    Zf,
                     y_train[fit_idx],
                     C=C,
                     l1_ratio=l1_ratio,
                     class_weight=class_weight,
                     seed=seed,
                 )
-                parts.append(
-                    validation_score(fit.decision(Z_train[hold_idx]), y_train[hold_idx], target_fpr)
-                )
+                parts.append(validation_score(fit.decision(Zh), y_train[hold_idx], target_fpr))
             score = float(np.mean(parts))
         rows.append({"C": C, "score": float(score)})
     top = max(r["score"] for r in rows)

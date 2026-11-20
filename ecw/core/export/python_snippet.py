@@ -51,7 +51,7 @@ def _linear(m: dict[str, Any], features: list[str]) -> str:
             lines += [
                 "    if not math.isnan(x):",
                 f"        z = x + {c}",
-                "        x = math.log(z) if z > 0 else (-math.inf if z == 0 else math.nan)",
+                "        x = math.log(z) if z > 0 else math.nan",
             ]
         elif t["kind"] == "signed_sqrt":
             lines += [
