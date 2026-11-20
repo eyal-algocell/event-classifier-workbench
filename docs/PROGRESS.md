@@ -273,3 +273,59 @@ nox > * types: success
 936 passed, 4 skipped, 4 deselected in 228.41s (0:03:48)
 ecw.core coverage: line 96.7% (min 90%), branch 90.2% (min 80%)
 ```
+
+## M6 — Models (2026-11-20)
+
+**Built.**
+- `ecw.core.preprocess`: Train-only transforms (log, signed sqrt, clip), median imputation, z-scores, missing indicators, interactions and squares.
+- `ecw.core.models`: logistic regression (L2/L1/elastic net) and LDA; separability and collinearity diagnostics; C tuning on Validation or k-fold; `fit_and_freeze`, which picks the threshold on Validation and freezes it; trees exported as AND/OR rules.
+- `ecw.core.deploy`: the deployable original-unit linear form, plus coefficient rounding with its effect on the metrics.
+- `ecw.core.rule_model` and `rulesearch`: two-feature AND/OR rule search.
+- `ecw.core.selection`: manual order, L1 path, forward stepwise.
+- `ecw.core.export`: the JSON definition (schema), load, and a dependency-free Python snippet.
+- `ecw.core.compare`: baseline comparison table and the verdict sentence.
+- `ecw.core.twofeature`: data for the two-feature view, plus manual boundaries.
+
+**Spec stop (S12).** Greedy CART depth 2 solved D10 (XOR) in only 8% of replications. On the user's ruling, depth 2 now uses an exhaustive optimal search (DECISIONS M6-T10) and reaches validation AUC > 0.90 in 200/200. Depths 3–4 still use CART.
+
+**Tests.** Fast suite: 1104 passed. Engine coverage: line 97.0%, branch 90.5%. The fast suite now runs under pytest-xdist; on Python 3.11 with coverage it had reached 5:13 and now takes 2:33. S8–S12 tolerances are calibrated and frozen (DECISIONS, tolerance tables).
+
+**Independent review.** No critical findings. The reviewer confirmed:
+- the original-unit form against the transformed model, to 2e-14;
+- an exact JSON and snippet round-trip;
+- depth-2 optimality against their own weighted brute force: 72/72 across class weights and min_leaf values;
+- no use of Test during fitting.
+
+Fixed, each with a test seen failing first:
+- The two-feature boundary was wrong or empty for models that are not linear in the plane. It now uses contour segments.
+- Model warnings (separation, non-convergence, collinearity) were dropped from fit results.
+- C tuning ignored `class_weight`.
+- All-NaN Train columns broke tree export and clipping.
+- Minors:
+  - CV tuning now fits preprocessing per fold.
+  - log(0) is treated as missing in both the app and the snippet.
+  - Exporting an unfrozen model is refused.
+  - The verdict no longer says "0 more".
+  - Tuning refuses a single-class Validation set.
+  - Three tests took their expected values from the code under test; they now use scikit-learn, `%g` formatting and a hand-built model.
+  - Fixed a stale traceability reference.
+
+**Open issues (deferred minors).**
+- Out-of-domain log values on Validation/Test are read as missing without a user-facing note. The UI note is due in M9.
+- The verdict and two-feature view UI is due in M9.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+nox > * lint: success, took a second
+nox > * types: success, took 2 seconds
+$ uv run nox -s fast
+1104 passed, 4 skipped in 153.80s (0:02:33)
+ecw.core coverage: line 97.0% (min 90%), branch 90.5% (min 80%)
+$ uv run nox -s slow
+46 passed, 1118 deselected in 658.16s (0:10:58)
+nox > Session slow was successful in 11 minutes.
+$ uv run python scripts/check_traceability.py
+traceability: 376 rows, 0 problems
+```

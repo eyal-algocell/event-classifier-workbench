@@ -734,28 +734,28 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 
 Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, direction)` where a `Term` is a coefficient times a product of one or two raw features (after their `Transform`); `RuleModel(op, clauses)` in disjunctive normal form. `score(model, X_raw) -> ndarray` sums terms left to right in a fixed order (N32).
 
-### [ ] M6-T01 Standardization and imputation
+### [x] M6-T01 Standardization and imputation
 - **Spec:** REQ-8.2-01, REQ-8.2-02
 - **Files:** `ecw/core/preprocess.py`, `tests/unit/models/test_preprocess.py`
 - **Tests first:** `fit(X_train)` stores mean, std (ddof = 0, as `StandardScaler`) and median from Train rows only — changing Validation/Test rows leaves the fitted parameters bit-identical; transform equals `sklearn.preprocessing.StandardScaler` + `SimpleImputer(strategy="median")` fitted on Train (1e-12); zero-variance column → scale 1 and a `constant_in_train` note; `missing_indicator=True` appends one 0/1 column per feature that has any Train missing value, named `<feature>__missing`.
 - **Done when:** `uv run pytest tests/unit/models/test_preprocess.py -q`
 - **Depends:** M5-T01
 
-### [ ] M6-T02 Per-feature transforms
+### [x] M6-T02 Per-feature transforms
 - **Spec:** REQ-8.2-03
 - **Files:** `ecw/core/preprocess.py`, `tests/unit/models/test_transforms.py`
 - **Tests first:** `log(x + c)` with c fixed at fit time; raises a clear error if `min(Train) + c ≤ 0`; signed square root `sign(x)·√|x|`; clipping at Train percentiles (p_lo, p_hi) computed on Train only and applied to all parts; each transform serializes to `{"kind", "params"}` and its `apply` equals the Python snippet's implementation on 1,000 values (1e-15); transforms are applied before imputation and standardization.
 - **Done when:** `uv run pytest tests/unit/models/test_transforms.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T03 Interaction and square terms
+### [x] M6-T03 Interaction and square terms
 - **Spec:** REQ-8.2-04, REQ-8.1-05 (terms)
 - **Files:** `ecw/core/preprocess.py`, `tests/unit/models/test_interactions.py`
 - **Tests first:** terms are products of standardized columns (`z_i·z_j`), generated after standardization; `pairs="all"` on 4 features gives 6 pair terms; `pairs=[("a","b")]` gives one; `squares=True` adds `z_i²`; values equal `PolynomialFeatures(degree=2, include_bias=False)` on standardized input after column alignment (1e-12); term names are `a*b`, `a^2`.
 - **Done when:** `uv run pytest tests/unit/models/test_interactions.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T04 Logistic regression
+### [x] M6-T04 Logistic regression
 - **Spec:** REQ-8.1-01, R7 (logistic), REQ-15-03 (early check)
 - **Files:** `ecw/core/models/logistic.py`, `ecw/core/models/__init__.py` (family registry), `tests/reference/test_logistic.py`
 - **Tests first:** R7 — standardized coefficients and intercept equal a scikit-learn pipeline built independently in the test (`StandardScaler` → `LogisticRegression` with the same penalty, C, class_weight, solver, tol, max_iter) to 1e-6 relative, for L2 (C ∈ {0.01, 1, 100}), L1, elastic net (l1_ratio 0.5), `class_weight="balanced"`, on D06, D07 and D17; L1 with small C yields exact zeros and reports the non-zero feature list; fit is deterministic for a seed; fit on 10,000 × 5 completes in ≤ 2 s (`perf`); bit-identical coefficients across two fresh processes.
@@ -763,49 +763,49 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/reference/test_logistic.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T05 LDA
+### [x] M6-T05 LDA
 - **Spec:** REQ-8.1-02, R7 (LDA)
 - **Files:** `ecw/core/models/lda.py`, `tests/reference/test_lda.py`
 - **Tests first:** R7 — `w`, `b` equal `LinearDiscriminantAnalysis(solver="lsqr", shrinkage=s)` for s ∈ {`"auto"`, 0.0, 0.3} to 1e-6 relative on D06, D07, D17; on D07 the direction's cosine with (1, −0.8)/‖·‖ is ≥ 0.98 (single seed); score is the log-posterior-odds so a probability is available.
 - **Done when:** `uv run pytest tests/reference/test_lda.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T06 Deployable linear form in original units
+### [x] M6-T06 Deployable linear form in original units
 - **Spec:** REQ-8.5-01, R8
 - **Files:** `ecw/core/deploy.py`, `tests/reference/test_original_units.py`, `tests/property/test_deploy_linear.py`
 - **Tests first:** R8 — scores from `score(to_deployable(fitted), X_raw)` equal the standardized scikit-learn pipeline's `decision_function` to 1e-9 on 10,000 rows (D17 model, n = 10,000) for plain LR, LDA, LR with interactions and squares, with median imputation and with a log transform; plain linear case: `w′ = w/σ`, `b′ = b − Σ wᵢμᵢ/σᵢ` asserted on a 2-feature hand example (μ = (10, −2), σ = (2, 0.5), w = (1, 3), b = 0.5 → w′ = (0.5, 6), b′ = 0.5 − 5 + 12 = 7.5); interaction expansion: `v·z_i·z_j` expands to four raw-unit terms whose sum matches (property test, 1e-9 relative); missing-indicator and imputation appear in the deployable definition.
 - **Done when:** `uv run pytest tests/reference/test_original_units.py tests/property/test_deploy_linear.py -q`
 - **Depends:** M6-T03, M6-T04, M6-T05
 
-### [ ] M6-T07 Separation and collinearity warnings
+### [x] M6-T07 Separation and collinearity warnings
 - **Spec:** E5 (model half), V12 (model link), S10 (warning half)
 - **Files:** `ecw/core/models/diagnostics.py`, `tests/unit/models/test_diagnostics.py`
 - **Tests first:** perfectly separable Train data → fit converges (regularized), result carries `perfect_separation` with text `The classes are perfectly separated on Train; coefficients are limited only by regularization.` (E5); D08 features (f1, f2) → `collinear_features` naming the pair and its correlation; D06 features → no collinearity warning; unregularized request (C = ∞) on separable data is refused with a suggested action.
 - **Done when:** `uv run pytest tests/unit/models/test_diagnostics.py -q`
 - **Depends:** M6-T04
 
-### [ ] M6-T08 Hyperparameter selection
+### [x] M6-T08 Hyperparameter selection
 - **Spec:** REQ-8.4-01
 - **Files:** `ecw/core/models/tuning.py`, `tests/unit/models/test_tuning.py`
 - **Tests first:** default grid is 13 log-spaced C values 1e-3…1e3 (N37); selection metric is pAUC at `target_fpr` when set, else AUC; the chosen C equals the argmax of validation scores computed directly in the test with scikit-learn; ties → the more regularized model; with `cv=k` the score is the mean over folds from `kfold` and Test rows are never passed to `fit` or `score` (asserted with a spy on row indices); returns the full grid of scores for display.
 - **Done when:** `uv run pytest tests/unit/models/test_tuning.py -q`
 - **Depends:** M6-T04, M5-T04
 
-### [ ] M6-T09 Model threshold on validation, frozen
+### [x] M6-T09 Model threshold on validation, frozen
 - **Spec:** REQ-8-01, REQ-8.4-02
 - **Files:** `ecw/core/models/fitted.py`, `tests/unit/models/test_model_threshold.py`
 - **Tests first:** the threshold equals `criteria.choose` applied to the deployable-form Validation scores for each of Youden, target FPR 5%, min cost; with CV it is chosen on pooled out-of-fold scores and the final model is refit on Train ∪ Validation (N29); after `freeze()`, changing the active criterion does not change the model's threshold and a new `FittedModel` must be created; the frozen model records criterion, parameters, split version, seed.
 - **Done when:** `uv run pytest tests/unit/models/test_model_threshold.py -q`
 - **Depends:** M6-T06, M6-T08, M3-T19
 
-### [ ] M6-T10 Decision tree to rules
+### [x] M6-T10 Decision tree to rules
 - **Spec:** REQ-8.1-04, S11 (tree, single-seed), S12 (tree, single-seed)
 - **Files:** `ecw/core/models/tree.py`, `ecw/core/tree_rules.py`, `tests/unit/models/test_tree.py`
 - **Tests first:** depth limited to 1–4 (0 or 5 raises); `min_leaf` and class weights passed through; the extracted DNF's float64 predictions equal `tree.predict` on Train for all rows not within float32 rounding of a split, and ECW's leaf statistics are recomputed from its own evaluator (N33); a rule list for depth 2 has at most 4 clauses, each an AND of ≤ 2 conditions; adjacent leaves with the same class are merged (`x<5 AND y<2 OR x<5 AND y≥2` → `x<5`); shipped D09 depth-2 tree → an AND clause with `distance_m` threshold within 3 of 20 and `angle_deg` within 1 of 2; shipped D10 depth-2 tree Validation AUC > 0.85; NaN → imputed with Train median before evaluation, stated in the definition.
 - **Done when:** `uv run pytest tests/unit/models/test_tree.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T11 Two-feature rule search
+### [x] M6-T11 Two-feature rule search
 - **Spec:** REQ-8.1-03, REQ-8.4-03, S11 (rule, single-seed)
 - **Files:** `ecw/core/rulesearch.py`, `tests/unit/models/test_rulesearch.py`
 - **Tests first:** brute force on a small case (2 features, 8-quantile grid, 200 rows): for every (direction pair, AND/OR, t_i, t_j) the counts from the search equal counts from evaluating the rule row by row in the test; the grid has 50 quantile thresholds per feature computed on Train; candidates are ranked by the active criterion via `ConfusionPoints` (target FPR 5% and Youden both tested against brute force); exactly the top 20 are re-scored on Validation and returned with Train and Validation metrics; `pairs="all"` over 6 features evaluates 15 pairs; progress callback and cancel work; shipped D09 top rule is `distance_m < t1 AND angle_deg > t2` with t1 within 3 of 20, t2 within 1 of 2.
@@ -813,42 +813,42 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_rulesearch.py -q`
 - **Depends:** M3-T12, M5-T10
 
-### [ ] M6-T12 Rule text
+### [x] M6-T12 Rule text
 - **Spec:** REQ-8.5-03
 - **Files:** `ecw/core/rules.py`, `tests/unit/models/test_rule_text.py`
 - **Tests first:** `RuleModel.text()` → `IF distance_m < 18.2 AND road_angle_deg > 2.1 THEN true` (exact string from §8.5 for those inputs); OR of two clauses uses parentheses: `IF (a < 1 AND b > 2) OR (c ≥ 3) THEN true`; thresholds use `format_threshold`; parsing the text back (`RuleModel.parse`) gives an equal model.
 - **Done when:** `uv run pytest tests/unit/models/test_rule_text.py -q`
 - **Depends:** M6-T10, M6-T11
 
-### [ ] M6-T13 Feature selection: manual order and max features
+### [x] M6-T13 Feature selection: manual order and max features
 - **Spec:** REQ-8.3-01, REQ-8.3-04
 - **Files:** `ecw/core/selection.py`, `tests/unit/models/test_selection_manual.py`
 - **Tests first:** candidate list is sorted by Train direction-corrected AUC, V9 features excluded; `max_features` defaults to 5; selecting a 6th feature raises `TooManyFeatures(limit=5)`; raising the limit allows it; the limit is enforced for L1 path and stepwise too (asserted in their tasks via the same guard).
 - **Done when:** `uv run pytest tests/unit/models/test_selection_manual.py -q`
 - **Depends:** M3-T20
 
-### [ ] M6-T14 L1 regularization path
+### [x] M6-T14 L1 regularization path
 - **Spec:** REQ-8.3-02
 - **Files:** `ecw/core/selection.py`, `tests/unit/models/test_l1_path.py`
 - **Tests first:** path over 30 log-spaced C values returns per step: C, non-zero features, Validation AUC and pAUC; the non-zero set at each C equals a direct scikit-learn L1 fit at that C; number of non-zero features is non-decreasing in C on D17 (single seed; ties allowed); on D06 the three informative features enter before any noise feature added to the fixture; steps with more than `max_features` non-zeros are marked `over_limit` and not selectable.
 - **Done when:** `uv run pytest tests/unit/models/test_l1_path.py -q`
 - **Depends:** M6-T04, M6-T13
 
-### [ ] M6-T15 Forward stepwise selection
+### [x] M6-T15 Forward stepwise selection
 - **Spec:** REQ-8.3-03
 - **Files:** `ecw/core/selection.py`, `tests/unit/models/test_stepwise.py`
 - **Tests first:** each step adds the feature with the largest Validation gain in the selection metric (verified against a brute-force loop in the test on 6 features); stops when the best gain < 0.005 and reports `stopped: "gain_below_0.005"`; stops at `max_features` with `stopped: "max_features"`; on D06 + 3 noise features selects exactly f1, f2, f3 (single seed); the returned trace lists the gain per step.
 - **Done when:** `uv run pytest tests/unit/models/test_stepwise.py -q`
 - **Depends:** M6-T08, M6-T13
 
-### [ ] M6-T16 Coefficient rounding
+### [x] M6-T16 Coefficient rounding
 - **Spec:** REQ-8.5-02, E14
 - **Files:** `ecw/core/deploy.py`, `tests/unit/models/test_rounding.py`
 - **Tests first:** `round_sig(0.012345, 3) == 0.0123`, `round_sig(-98765, 1) == -100000`, `round_sig(0, 3) == 0`; default k = 3; fixed-point grid `2^-8` rounds each coefficient to the nearest multiple; `round_model` returns the rounded model plus a metric-change table (AUC, TPR, FPR, J at the frozen threshold: before, after, Δ) computed by re-evaluating on Validation; E14 — rounding to 1 significant digit shows non-zero Δ on D06 and the export of that model contains the rounded values, not the originals; the threshold is rounded with the same rule and never across an adjacent score value without reporting it.
 - **Done when:** `uv run pytest tests/unit/models/test_rounding.py -q`
 - **Depends:** M6-T09
 
-### [ ] M6-T17 JSON export
+### [x] M6-T17 JSON export
 - **Spec:** REQ-8.5-04, REQ-11.1-03 (definition half)
 - **Files:** `ecw/core/export/json_def.py`, `ecw/core/export/schema.json`, `ecw/core/export/__init__.py` (exporter registry), `tests/unit/export/test_json.py`
 - **Tests first:** output validates against `schema.json`; contains `schema_version`, `kind` (`threshold`, `band`, `linear`, `rules`), feature names, transforms, coefficients or rules, threshold, direction, criterion + parameters, split version, seed, data SHA-256, Validation metrics with CIs, missing-value policy, ECW version; a single-feature threshold and a band export in the same schema; `load(dump(model))` gives a model with identical scores on 1,000 rows (exact equality); floats are written with `repr` precision; exporters are discovered through the registry (a dummy exporter registered in the test appears in `available_formats()`).
@@ -856,42 +856,42 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/export/test_json.py -q`
 - **Depends:** M6-T16, M6-T12
 
-### [ ] M6-T18 Python snippet
+### [x] M6-T18 Python snippet
 - **Spec:** REQ-8.5-05, R9 (Python)
 - **Files:** `ecw/core/export/python_snippet.py`, `tests/reference/test_python_snippet.py`
 - **Tests first:** R9 — the generated source is written to a temp file inside the test's tmp dir, imported in a fresh subprocess with only the standard library available, and run on 10,000 rows: labels identical to engine predictions, scores within 1e-9, for a threshold, a band, LR, LR with interactions + log transform + imputation, a tree rule list and a two-feature rule; NaN inputs follow the documented policy; the snippet is generated from the JSON alone (`generate(json_def)`), contains the JSON's hash in a comment, and passes `ast.parse` and `ruff`.
 - **Done when:** `uv run pytest tests/reference/test_python_snippet.py -q`
 - **Depends:** M6-T17
 
-### [ ] M6-T19 Baseline and comparison table
+### [x] M6-T19 Baseline and comparison table
 - **Spec:** REQ-8.6-01, REQ-8.6-02, REQ-8.6-03 (data)
 - **Files:** `ecw/core/compare.py`, `tests/unit/models/test_compare.py`
 - **Tests first:** baseline is the feature with the highest Train direction-corrected AUC (N36), overridable; rows: baseline + each fitted model with AUC [CI], pAUC, TPR at target FPR, Δ vs baseline, paired p (DeLong for AUC; paired bootstrap for pAUC and TPR) on Validation; values equal the M4 functions called directly; Test columns are absent until that named configuration has a test-log entry, then present and equal to the logged results; ROC overlay data for baseline and models is included; rule models (no continuous score) report TPR/FPR at their operating point and `n/a` for AUC-based cells.
 - **Done when:** `uv run pytest tests/unit/models/test_compare.py -q`
 - **Depends:** M6-T09, M4-T10, M5-T08
 
-### [ ] M6-T20 Verdict sentence
+### [x] M6-T20 Verdict sentence
 - **Spec:** REQ-8.6-04
 - **Files:** `ecw/core/compare.py`, `tests/unit/models/test_verdict.py`
 - **Tests first:** ΔTPR = 0.06, CI [0.02, 0.10], 3 features → exactly `The 3-feature model catches 6 more true events per 100 at the same false-alarm rate (95% CI: 2 to 10).`; CI spanning 0 → `The 2-feature model shows no significant gain over the best single feature (95% CI: −3 to 4 true events per 100).`; negative gain → `… catches 4 fewer …`; singular/plural (`1 more true event`); on shipped D08 the verdict is the "no significant gain" form.
 - **Done when:** `uv run pytest tests/unit/models/test_verdict.py -q`
 - **Depends:** M6-T19
 
-### [ ] M6-T21 Two-feature view data and manual boundary
+### [x] M6-T21 Two-feature view data and manual boundary
 - **Spec:** REQ-8.7-01, REQ-8.7-02, REQ-8.7-03
 - **Files:** `ecw/core/twofeature.py`, `tests/unit/models/test_twofeature.py`
 - **Tests first:** linear model on two features → boundary segment endpoints clipped to the plot range satisfy `score == threshold` (1e-9); rules/trees → rectangles covering the positive region, whose union agrees with model predictions on a 50 × 50 grid; other features of a > 2-feature model are held at their Train median and that is stated in the result; n ≤ 5,000 → points returned; n > 5,000 → per-class density grid (64 × 64) and contour levels, no raw points; `manual_line(p1, p2, positive_side)` produces a `LinearModel` whose boundary passes through both points and which is evaluated like any model; `manual_rule(t_i, t_j, …)` likewise.
 - **Done when:** `uv run pytest tests/unit/models/test_twofeature.py -q`
 - **Depends:** M6-T09, M6-T11
 
-### [ ] M6-T22 Log loss and Brier score
+### [x] M6-T22 Log loss and Brier score
 - **Spec:** REQ-6.3-17
 - **Files:** `ecw/core/metrics.py`, `tests/reference/test_proba_metrics.py`
 - **Tests first:** equal `sklearn.metrics.log_loss` and `brier_score_loss` to 1e-12 on LR probabilities; probabilities clipped to [1e-15, 1 − 1e-15]; reported only for probabilistic models (LR, LDA, tree) and `not applicable` for rules and single thresholds.
 - **Done when:** `uv run pytest tests/reference/test_proba_metrics.py -q`
 - **Depends:** M6-T04
 
-### [ ] M6-T23 Model statistical suite
+### [x] M6-T23 Model statistical suite
 - **Spec:** S8, S9, S10, S11, S12
 - **Files:** `tests/statistical/test_s08_s12.py`, `scripts/calibrate_tolerances.py`, `ecw/synth/data/*.truth.json`
 - **Tests first:** (`statistical`, 500 replications; tree/rule checks 200) S8 — D06: cosine(w, (1,1,1)) ≥ 0.99 and Validation AUC within tol of 0.890 (provisional 0.015) in ≥ 99%; S9 — D07: w₂/w₁ within tol of −0.8 (0.10) and AUC within tol of 0.881 (0.015); S10 — D08: paired DeLong p > 0.05 in ≥ 90% and the collinearity warning in 100%; S11 — D09: depth-2 tree and rule search both give an AND structure with distance threshold within ±1.5 of 20 and angle within ±0.5 of 2 (pass rate reported; required ≥ 95%); S12 — D10: linear AUC < 0.55, depth-2 tree AUC > 0.90 and x1·x2 model AUC > 0.90 in ≥ 99%.
@@ -899,7 +899,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/statistical/test_s08_s12.py -q -m statistical`
 - **Depends:** M6-T05, M6-T10, M6-T11, M6-T19, M6-T07
 
-### [ ] M6-T24 Rule-search latency smoke
+### [x] M6-T24 Rule-search latency smoke
 - **Spec:** REQ-15-04 (early check)
 - **Files:** `tests/perf/test_models_smoke.py`
 - **Tests first:** (`perf`) rule search over all 780 pairs of 40 features at 10,000 rows ≤ 30 s, with progress events at least every second; depth-4 tree fit ≤ 1 s.

@@ -35,7 +35,40 @@ from ecw.synth.truth import read_truth, write_truth
 DATA = Path(__file__).resolve().parents[1] / "ecw" / "synth" / "data"
 REPS = 500
 FIRST_SEED = 900_000
-PROVISIONAL = {"S4": 0.15, "S7_edges": 0.10, "S7_j": 0.03}
+PROVISIONAL = {
+    "S4": 0.15,
+    "S7_edges": 0.10,
+    "S7_j": 0.03,
+    "S8_auc": 0.015,
+    "S9_ratio": 0.10,
+    "S9_auc": 0.015,
+}
+MODEL_TARGETS = {"S8_auc": "D06", "S9_ratio": "D07", "S9_auc": "D07"}
+
+
+def model_errors() -> dict[str, list[float]]:
+    """S8/S9 errors from scikit-learn logistic regression (independent of ECW), 60/40 split."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score
+
+    errs: dict[str, list[float]] = {k: [] for k in MODEL_TARGETS}
+    for r in range(REPS):
+        for name in ("D06", "D07"):
+            ds = generate(name, seed=FIRST_SEED + r)
+            cols = [c for c in ds.frame.columns if c != "label"]
+            X, y = ds.frame[cols].to_numpy(), ds.frame["label"].to_numpy()
+            tr = np.random.default_rng(r).random(len(y)) < 0.6
+            mu, sd = X[tr].mean(axis=0), X[tr].std(axis=0)
+            m = LogisticRegression(C=1.0, tol=1e-10, max_iter=100_000).fit((X[tr] - mu) / sd, y[tr])
+            auc = roc_auc_score(y[~tr], m.decision_function((X[~tr] - mu) / sd))
+            w = m.coef_[0] / sd
+            truth = ds.truth["combined"]["auc"]
+            if name == "D06":
+                errs["S8_auc"].append(abs(auc - truth))
+            else:
+                errs["S9_ratio"].append(abs(w[1] / w[0] + 0.8))
+                errs["S9_auc"].append(abs(auc - truth))
+    return errs
 
 
 def youden_threshold(x: np.ndarray, y: np.ndarray) -> float:
@@ -81,7 +114,8 @@ def calibrate() -> dict[str, dict[str, Any]]:
         s7_edges.append(max(abs(a + edge), abs(b - edge)))
         s7_j.append(abs(j - d04.truth["features"]["road_angle_deg"]["j"]))
     out = {}
-    for key, errs in (("S4", s4), ("S7_edges", s7_edges), ("S7_j", s7_j)):
+    pairs = [("S4", s4), ("S7_edges", s7_edges), ("S7_j", s7_j)] + list(model_errors().items())
+    for key, errs in pairs:
         e = np.asarray(errs)
         p99, sd = float(np.percentile(e, 99)), float(np.std(e, ddof=1))
         rms = float(np.sqrt(np.mean(e**2)))
@@ -131,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
             q = np.percentile(ratios, [5, 50, 95])
             print(f"{name}: ratio p5={q[0]:.3f} median={q[1]:.3f} p95={q[2]:.3f}")
         return 0
-    targets = {"S4": "D02", "S7_edges": "D04", "S7_j": "D04"}
+    targets = {"S4": "D02", "S7_edges": "D04", "S7_j": "D04", **MODEL_TARGETS}
     if args.check:
         bad = []
         for key, ds in targets.items():

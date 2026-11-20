@@ -30,6 +30,7 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pre-commit | 4.7.0 | M0-T02 | Run ruff, mypy and the traceability check before each commit |
 | hypothesis | 6.170.16 | M0-T03 | Property-based tests (spec §14.3) |
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
+| pytest-xdist (+ execnet 2.1.2) | 3.8.0 | M6 | Runs the fast suite in parallel (`-n auto`): with coverage on Python 3.11 it had grown to 5:13, over the 5-minute budget. Every test uses explicit seeds, so results do not depend on worker order |
 | scikit-learn | 1.9.1 | M1-T13 | Independent reference for Monte Carlo truth checks; moves to runtime in M6 (models) |
 | jsonschema | 4.26.0 | M1-T11 | Validate truth.json files against their schema |
 | types-xlrd | pinned in pyproject | M2-T02 | Type information for xlrd |
@@ -107,6 +108,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M5-T08 | Test numbers exist only as `TestLock.evaluate`'s return value, logged with a name, time and split version. The log stores JSON-safe deep snapshots, so neither the caller nor later code can change what was logged. | None |
 | M5-T09 | `SplitHistory.evaluate` logs against the active version. Confirming a split with no test evaluation on the active, latest version replaces it; otherwise a new version is appended. An active-version pointer (`activate`) lets undo move back without deleting anything (N27). | None |
 | M5 review | Grouped k-fold needs at least k groups, stratifies groups by majority class, and refuses a fold with one class. Checks on an empty part report `error` / `not_applicable` rather than `pass`. | None |
+| M6-T10 | Depth-2 trees are fitted by exhaustive search (user ruling on S12): every root split and, per side, the best second split or none, over at most 50 midpoint thresholds per feature (nearest the quantiles), minimizing total weighted Gini; ties go to the tree with fewer leaves. Greedy CART solved D10 (XOR) in 8% of replications; the search solves it in 200/200. Depths 1, 3 and 4 stay CART. Checked against a brute-force search on 15 seeded datasets. | Threshold grid capped at 50 per feature |
+| M6 review | Fit results carry model warnings (`perfect_separation`, `not_converged`, `collinear_features`). C tuning uses the fit's `class_weight`, and with k-fold CV each fold's preprocessing is fitted on that fold's fit rows only. A log transform reads x + c ≤ 0 (including 0) as missing, in the app and the snippet alike. The two-feature view draws a line only when the score is linear in the two shown features; otherwise it returns contour segments (marching squares on a 64 × 64 grid, endpoints refined by bisection onto the threshold). An all-missing Train column imputes 0.0 in trees as in linear models; clipping such a column is refused. | Out-of-domain log values fire the missing indicator |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
@@ -125,4 +128,12 @@ Calibrated by `scripts/calibrate_tolerances.py` (M4-T12, N55): 500 replications 
 
 All three calibrated values are larger than the spec's provisional ones. The spec marks those as initial values to be confirmed by this Monte Carlo run. The Youden objective is flat near its optimum, so the chosen threshold varies more at n = 5,000 than the provisional numbers assumed.
 
-S8/S9 (models) are calibrated in M6-T23.
+Models (M6-T23), estimated with scikit-learn logistic regression on a 60/40 split, frozen the same way:
+
+| Test | Quantity | Spec provisional | Calibrated (frozen) |
+| --- | --- | --- | --- |
+| S8 | D06 validation AUC vs 0.890 | 0.015 | **0.0182** |
+| S9 | D07 weight ratio w₂/w₁ vs −0.8 | 0.10 | **0.0475** |
+| S9 | D07 validation AUC vs 0.881 | 0.015 | **0.0184** |
+
+The AUC tolerances come out slightly larger than provisional, consistent with the standard error of a validation AUC on about 2,000 rows (≈ 0.007). The ratio tolerance comes out tighter than provisional.

@@ -90,3 +90,21 @@ def adjust_for_prevalence(
 def prevalence_mismatch(data: float, deployment: float) -> bool:
     """Spec §6.4: the two prevalences differ by more than a factor of 2."""
     return max(data, deployment) > 2.0 * min(data, deployment)
+
+
+PROB_EPS = 1e-15
+
+
+def probability_metrics(p: NDArray[np.float64] | None, y: NDArray[np.int8]) -> dict[str, Any]:
+    """Log loss and Brier score for probabilistic models; not applicable otherwise (§6.3)."""
+    if p is None:
+        return {
+            "log_loss": None,
+            "brier": None,
+            "note": "not applicable: the model gives no probabilities",
+        }
+    q = np.clip(np.asarray(p, dtype=np.float64), PROB_EPS, 1.0 - PROB_EPS)
+    t = np.asarray(y, dtype=np.float64)
+    log_loss = float(-np.mean(t * np.log(q) + (1.0 - t) * np.log(1.0 - q)))
+    brier = float(np.mean((np.asarray(p, dtype=np.float64) - t) ** 2))
+    return {"log_loss": log_loss, "brier": brier}
