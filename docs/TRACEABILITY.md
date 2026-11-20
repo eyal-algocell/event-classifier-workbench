@@ -201,8 +201,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.3-04 | 9.3 | Per-event contribution bar for linear models | v1 | M7-T02, M9-T18 | — | unit/test_contributions.py::test_sum_to_score | in progress |
 | REQ-9.3-05 | 9.3 | CSV export with original row IDs | v1 | M7-T03, M8-T11, M9-T18 | — | unit/test_error_csv.py::test_row_ids_match_source | in progress |
 | REQ-9.4-01 | 9.4 | Slices by metadata column | v2 | — | S16 | — | deferred |
-| REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | planned |
-| REQ-9.4-03 | 9.4 | Slices with < 20 events in either class greyed out and not flagged | v1 | M7-T04 | — | unit/test_slices.py::test_small_slices_greyed | planned |
+| REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | in progress |
+| REQ-9.4-03 | 9.4 | Slices with < 20 events in either class greyed out and not flagged | v1 | M7-T04 | — | unit/test_slices.py::test_small_slices_greyed | passing |
 | REQ-10.1-01 | 10.1 | Top bar: dataset name and row count, split version and seed, Expert toggle, Undo/Redo, Save, Generate report | v1 | M9-T01, M9-T21, M8-T17 | — | e2e/test_shell.py::test_top_bar_contents | planned |
 | REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | planned |
 | REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |

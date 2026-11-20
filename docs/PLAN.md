@@ -931,7 +931,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/test_error_csv.py -q`
 - **Depends:** M7-T01
 
-### [ ] M7-T04 Feature-quantile slices
+### [x] M7-T04 Feature-quantile slices
 - **Spec:** REQ-9.4-02, REQ-9.4-03
 - **Files:** `ecw/core/slices.py`, `tests/unit/test_slices.py`
 - **Tests first:** ten slices at the deciles of the chosen feature (ties keep equal values in one slice; fewer slices reported if deciles coincide); per slice: range label (`distance_m 40.1–48.7`), n, prevalence, TPR and FPR with Wilson CIs equal to M4-T04; TPR flagged when the CI's upper bound is below the overall TPR, FPR flagged when the lower bound is above the overall FPR (N40); a slice with < 20 positives or < 20 negatives is `greyed: true` and never flagged; flagged slices sort first; a `SliceProvider` protocol is used so metadata slices (v2) can be added without changing callers; fixture where true events with `distance > 40` are mostly missed → that decile is flagged.
