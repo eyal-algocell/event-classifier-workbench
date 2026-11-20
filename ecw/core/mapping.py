@@ -126,7 +126,7 @@ def _canonical_number(value: str) -> float | None:
 
 def choose_positive(values: set[str]) -> tuple[str, bool]:
     """(positive value, needs_confirmation) for a two-valued label (spec §4)."""
-    pair = sorted(values)
+    pair = sorted({v.strip().casefold() for v in values})
     for v in pair:
         if v in POSITIVE_TOKENS:
             return v, False
@@ -185,7 +185,8 @@ class ColumnMapping:
         if self.label is not None:
             roles[self.label] = Role.IGNORE
         roles[column] = Role.LABEL
-        vals = values if values is not None else set(self._label_values_hint.get(column, ()))
+        raw_vals = values if values is not None else set(self._label_values_hint.get(column, ()))
+        vals = {v.strip().casefold() for v in raw_vals}  # labels are compared case-folded
         positive, negative, confirm = None, None, False
         if len(vals) == 2:
             positive, confirm = choose_positive(vals)

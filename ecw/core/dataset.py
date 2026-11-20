@@ -122,9 +122,17 @@ class Dataset:
         return int(len(self.y) - self.y.sum())
 
 
-def _fingerprint(table: RawTable, mapping: ColumnMapping, choices: HandlingChoices) -> str:
+def _fingerprint(
+    table: RawTable,
+    mapping: ColumnMapping,
+    choices: HandlingChoices,
+    sentinels: dict[str, float],
+) -> str:
     h = hashlib.sha256()
     h.update(table.source.sha256.encode())
+    read = {"sheet": table.sheet, "delimiter": table.delimiter, "encoding": table.encoding}
+    h.update(json.dumps(read, sort_keys=True).encode())
+    h.update(json.dumps({k: repr(v) for k, v in sorted(sentinels.items())}).encode())
     h.update(mapping.to_json().encode())
     h.update(json.dumps(choices.to_dict(), sort_keys=True).encode())
     return h.hexdigest()
@@ -185,7 +193,14 @@ def prepare(
         if choices.missing_policy(f) == MissingPolicy.IMPUTE_MEDIAN
     }
     return Dataset(
-        features, X, y, rows, choices, medians, counts, _fingerprint(table, mapping, choices)
+        features,
+        X,
+        y,
+        rows,
+        choices,
+        medians,
+        counts,
+        _fingerprint(table, mapping, choices, sentinels),
     )
 
 

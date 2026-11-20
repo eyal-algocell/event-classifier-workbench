@@ -88,12 +88,29 @@ MIN_BINS, MAX_BINS = 10, 60
 KDE_POINTS = 200
 
 
+def _scale_of(v: np.ndarray) -> float:
+    """Largest magnitude, used to work in [-1, 1] so nothing overflows (E8)."""
+    m = float(np.abs(v).max()) if v.size else 0.0
+    return m if m > 0 and np.isfinite(m) else 1.0
+
+
+def _bin_edges_unit(v: np.ndarray) -> np.ndarray:
+    lo, hi = float(v.min()), float(v.max())
+    if lo == hi:
+        return np.array([lo - 0.5, hi + 0.5])
+    q75, q25 = np.percentile(v, [75, 25])
+    width = 2.0 * (q75 - q25) / np.cbrt(v.size)
+    n_bins = int(np.ceil((hi - lo) / width)) if width > 0 else MIN_BINS
+    return np.linspace(lo, hi, int(np.clip(n_bins, MIN_BINS, MAX_BINS)) + 1)
+
+
 def bin_edges(values: np.ndarray) -> np.ndarray:
     """Shared histogram edges for both classes.
 
     Integer-valued features with a span of at most 60 get one bin per integer, centred on
     it; otherwise Freedman–Diaconis on the pooled data, clamped to 10–60 bins. A constant
-    feature gets a single bin.
+    feature gets a single bin. Computed on values scaled to [-1, 1], so extreme
+    magnitudes cannot overflow.
     """
     v = values[np.isfinite(values)]
     if v.size == 0:
@@ -101,12 +118,16 @@ def bin_edges(values: np.ndarray) -> np.ndarray:
     lo, hi = float(v.min()), float(v.max())
     if lo == hi:
         return np.array([lo - 0.5, hi + 0.5])
-    if np.all(v == np.round(v)) and hi - lo <= MAX_BINS:
+    if np.all(v == np.round(v)) and abs(hi) < 2**52 and abs(lo) < 2**52 and hi - lo <= MAX_BINS:
         return np.arange(lo - 0.5, hi + 1.0, 1.0)
-    q75, q25 = np.percentile(v, [75, 25])
-    width = 2.0 * (q75 - q25) / np.cbrt(v.size)
-    n_bins = int(np.ceil((hi - lo) / width)) if width > 0 else MIN_BINS
-    return np.linspace(lo, hi, int(np.clip(n_bins, MIN_BINS, MAX_BINS)) + 1)
+    scale = _scale_of(v)
+    return _bin_edges_unit(v / scale) * scale
+
+
+def _histogram(values: np.ndarray, edges: np.ndarray) -> list[int]:
+    """Counts on the given edges, computed in scaled space so subnormal edges stay ordered."""
+    scale = max(_scale_of(edges[np.isfinite(edges)]), _scale_of(values))
+    return [int(c) for c in np.histogram(values / scale, bins=edges / scale)[0]]
 
 
 def box_stats(values: np.ndarray) -> dict[str, Any] | None:
@@ -114,27 +135,37 @@ def box_stats(values: np.ndarray) -> dict[str, Any] | None:
     v = np.sort(values[np.isfinite(values)])
     if v.size == 0:
         return None
-    q1, med, q3 = (float(q) for q in np.percentile(v, [25, 50, 75]))
+    scale = _scale_of(v)
+    u = v / scale  # percentiles interpolate (a + b); scaling keeps that finite
+    q1, med, q3 = (float(q) for q in np.percentile(u, [25, 50, 75]))
     iqr = q3 - q1
-    lo_fence, hi_fence = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-    inside = v[(v >= lo_fence) & (v <= hi_fence)]
+    inside = u[(u >= q1 - 1.5 * iqr) & (u <= q3 + 1.5 * iqr)]
     return {
-        "q1": q1,
-        "median": med,
-        "q3": q3,
-        "whisker_low": float(inside.min()),
-        "whisker_high": float(inside.max()),
+        "q1": q1 * scale,
+        "median": med * scale,
+        "q3": q3 * scale,
+        "whisker_low": float(inside.min()) * scale,
+        "whisker_high": float(inside.max()) * scale,
         "outliers": int(v.size - inside.size),
     }
 
 
 def _kde(values: np.ndarray, grid: np.ndarray) -> list[float] | None:
+    """Gaussian KDE on the grid, or None when it is not defined or not representable."""
     from scipy import stats
 
     v = values[np.isfinite(values)]
     if v.size < 2 or np.ptp(v) == 0:
         return None
-    return [float(d) for d in stats.gaussian_kde(v)(grid)]
+    scale = _scale_of(v)
+    try:
+        with np.errstate(all="ignore"):
+            density = stats.gaussian_kde(v / scale)(grid / scale) / scale
+    except (np.linalg.LinAlgError, ValueError):
+        return None  # singular covariance, e.g. all values in a few subnormal steps
+    if not np.all(np.isfinite(density)):
+        return None
+    return [float(d) for d in density]
 
 
 def distribution(ds: Dataset, feature: str) -> dict[str, Any]:
@@ -143,12 +174,12 @@ def distribution(ds: Dataset, feature: str) -> dict[str, Any]:
     x, y = view.values, view.y
     edges = bin_edges(x)
     pos, neg = x[y == 1], x[y == 0]
-    grid = np.linspace(edges[0], edges[-1], KDE_POINTS)
+    grid = np.linspace(edges[0] / 2, edges[-1] / 2, KDE_POINTS) * 2  # no overflow at ±max
     return {
         "feature": feature,
         "edges": [float(e) for e in edges],
-        "pos_counts": np.histogram(pos, bins=edges)[0].tolist(),
-        "neg_counts": np.histogram(neg, bins=edges)[0].tolist(),
+        "pos_counts": _histogram(pos, edges),
+        "neg_counts": _histogram(neg, edges),
         "kde_grid": [float(g) for g in grid],
         "pos_kde": _kde(pos, grid),
         "neg_kde": _kde(neg, grid),

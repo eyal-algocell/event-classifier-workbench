@@ -77,6 +77,21 @@ def _fmt_counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{v or '(empty)'} ({n:,})" for v, n in counts.items())
 
 
+def _missing_columns(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
+    gone = [c for c in mapping.roles if c not in table.frame.columns]
+    if not gone:
+        return []
+    return [
+        Finding(
+            "mapping",
+            Severity.ERROR,
+            f"The mapping names columns that are not in this file: {', '.join(gone)}.",
+            columns=tuple(gone),
+            details={"action": "Check the column mapping against the loaded file."},
+        )
+    ]
+
+
 def _check_mapping(mapping: ColumnMapping) -> list[Finding]:
     out: list[Finding] = []
     if mapping.label is None:
@@ -113,6 +128,16 @@ def _check_labels(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
         )
     present = labels[labels != ""]
     counts = dict(sorted(Counter(present).items(), key=lambda kv: (-kv[1], kv[0])))
+    if mapping.positive is not None and len(counts) == 2 and mapping.positive not in counts:
+        out.append(
+            Finding(
+                "mapping",
+                Severity.ERROR,
+                f"The positive value '{mapping.positive}' does not occur in label column "
+                f"'{mapping.label}' (values: {', '.join(counts)}).",
+                columns=(mapping.label or "",),
+            )
+        )
     if len(counts) != 2:
         out.append(
             Finding(
@@ -350,6 +375,8 @@ def excluded_from_ranking(report: ValidationReport) -> set[str]:
 
 
 def validate(table: RawTable, mapping: ColumnMapping) -> ValidationReport:
+    if gone := _missing_columns(table, mapping):  # e.g. a restored session, another file
+        return ValidationReport(tuple(gone))
     findings = _check_mapping(mapping)
     if mapping.label is not None:
         findings += _check_labels(table, mapping)
