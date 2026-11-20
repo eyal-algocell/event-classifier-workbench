@@ -54,8 +54,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | passing |
 | V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | passing |
 | V12 | 4 | Highly correlated features (> 0.95): pairs listed; collinearity warning in linear models | v1 | M2-T10, M6-T07 | V12 | unit/validate/test_info.py::test_v12_pairs | in progress |
-| REQ-4-13 | 4 | Profile summary bar: rows, features, class counts and ratio, missing total | v1 | M2-T12, M9-T07 | — | unit/test_profile.py::test_summary | planned |
-| REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | planned |
+| REQ-4-13 | 4 | Profile summary bar: rows, features, class counts and ratio, missing total | v1 | M2-T12, M9-T07 | — | unit/test_profile.py::test_summary | in progress |
+| REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | in progress |
 | REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | planned |
 | REQ-4-16 | 4 | Clustered Spearman correlation heatmap | v1 | M2-T14, M9-T07 | — | unit/test_correlation.py::test_matrix_vs_scipy | planned |
 | REQ-4-17 | 4 | Handling choices V5–V8 recorded in the session and printed in the report | v1 | M2-T11, M9-T06, M10-T06 | — | unit/test_handling_choices.py::test_summary_lists_choices | in progress |
@@ -147,7 +147,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.4-02 | 7.4 | Each evaluation logged; button shows the count and the repeated-evaluation warning | v1 | M5-T08, M9-T16 | — | unit/test_testlock.py::test_log_and_warning | planned |
 | REQ-7.4-03 | 7.4 | The report lists every test evaluation | v1 | M5-T08, M10-T06 | — | report/test_html.py::test_test_log_lists_every_evaluation | planned |
 | REQ-7.4-04 | 7.4 | Changing the split after a test evaluation starts a new split version; old results stay attached | v1 | M5-T09, M8-T08 | — | unit/split/test_versions.py::test_new_version_after_evaluation | planned |
-| REQ-7.5-01 | 7.5 | Profile uses all rows, labeled "all data, descriptive only" | v1 | M5-T10, M2-T12 | — | unit/test_parts.py::test_profile_all_rows | planned |
+| REQ-7.5-01 | 7.5 | Profile uses all rows, labeled "all data, descriptive only" | v1 | M5-T10, M2-T12 | — | unit/test_parts.py::test_profile_all_rows | in progress |
 | REQ-7.5-02 | 7.5 | Single feature before a split: all rows with an in-sample warning | v1 | M5-T10 | — | unit/test_parts.py::test_single_feature_no_split | planned |
 | REQ-7.5-03 | 7.5 | Single feature after a split: threshold on Train; Train and Validation metrics side by side | v1 | M5-T10, M9-T11 | — | unit/test_parts.py::test_single_feature_with_split | planned |
 | REQ-7.5-04 | 7.5 | Models: fit on Train, tune on Validation or CV, Test on request | v1 | M5-T10, M6-T08 | — | unit/models/test_tuning.py::test_test_rows_never_used | planned |

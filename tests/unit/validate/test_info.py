@@ -59,7 +59,10 @@ def test_v12_threshold_is_strict() -> None:
     e = e - a * (a @ e) / (a @ a)
     e = (e - e.mean()) / e.std()
     b = 0.95 * a + np.sqrt(1 - 0.95**2) * e
-    t, m = table(["1", "0"] * (n // 2), a=[repr(v) for v in a], b=[repr(v) for v in b])
+    t, m = table(
+        ["1", "0"] * (n // 2), a=[repr(float(v)) for v in a], b=[repr(float(v)) for v in b]
+    )
+    assert m.features == ("a", "b")  # guard: the cells must parse as numbers
     report = validate(t, m)
     assert abs(stats.pearsonr(a, b).statistic - 0.95) < 1e-12
     v12 = report.by_rule("V12")

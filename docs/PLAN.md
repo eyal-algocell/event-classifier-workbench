@@ -341,7 +341,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_handling_choices.py -q`
 - **Depends:** M2-T08
 
-### [ ] M2-T12 Profile statistics
+### [x] M2-T12 Profile statistics
 - **Spec:** REQ-4-13, REQ-4-14
 - **Files:** `ecw/core/profile.py`, `tests/unit/test_profile.py`
 - **Tests first:** summary — rows, features, class counts, ratio, missing total, on a hand-made 8-row table; per-feature min, max, mean, median, std (ddof = 1), missing %, unique count vs NumPy on random data (1e-12); default sort key is AUC descending with V9 features last; label "all data, descriptive only" present in the result.
