@@ -349,7 +349,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_profile.py -q`
 - **Depends:** M2-T11
 
-### [ ] M2-T13 Histograms, KDE, box-plot statistics
+### [x] M2-T13 Histograms, KDE, box-plot statistics
 - **Spec:** REQ-4-15
 - **Files:** `ecw/core/profile.py`, `tests/unit/test_distributions.py`
 - **Tests first:** both classes share identical bin edges; counts per class sum to class sizes; counts equal `numpy.histogram` with the same edges; integer features get integer-centered bins; KDE values equal `scipy.stats.gaussian_kde` on a grid (1e-9); box stats (quartiles, whiskers at 1.5 IQR, outlier count) equal a hand computation on 11 values; constant feature → single bin, no exception.
