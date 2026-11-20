@@ -120,7 +120,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-6.3-14 | 6.3 | Average precision | v1 | M3-T05, M3-T07 | R3 | reference/test_pr.py::test_ap_vs_sklearn | passing |
 | REQ-6.3-15 | 6.3 | KS statistic | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_ks_vs_scipy | passing |
 | REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | passing |
-| REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | in progress |
+| REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | passing |
 | REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | in progress |
 | REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | in progress |
 | REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | in progress |
@@ -177,13 +177,13 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.5-04 | 8.5 | JSON export with names, transforms, coefficients or rules, threshold, criterion, split version, seed, data hash, validation metrics | v1 | M6-T17, M9-T16 | — | unit/export/test_json.py::test_schema_and_fields | in progress |
 | REQ-8.5-05 | 8.5 | Python snippet generated from the same JSON | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | passing |
 | REQ-8.5-06 | 8.5 | C snippet generated from the same JSON | v2 | — | R9 (C) | — | deferred |
-| REQ-8.6-01 | 8.6 | Comparison panel on Validation (Test after explicit evaluation): baseline and each model | v1 | M6-T19, M9-T16 | — | unit/models/test_compare.py::test_rows_and_columns | planned |
-| REQ-8.6-02 | 8.6 | Paired p-values: DeLong for AUC, bootstrap for pAUC and TPR | v1 | M4-T03, M4-T10, M6-T19 | S10 | unit/models/test_compare.py::test_paired_tests | in progress |
-| REQ-8.6-03 | 8.6 | Overlaid ROC curves of baseline and models | v1 | M6-T19, M9-T16 | — | e2e/test_comparison_gate.py::test_roc_overlay | planned |
-| REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_verdict.py::test_spec_example_sentence | planned |
-| REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | planned |
-| REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | planned |
-| REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | planned |
+| REQ-8.6-01 | 8.6 | Comparison panel on Validation (Test after explicit evaluation): baseline and each model | v1 | M6-T19, M9-T16 | — | unit/models/test_compare.py::test_rows_and_columns | in progress |
+| REQ-8.6-02 | 8.6 | Paired p-values: DeLong for AUC, bootstrap for pAUC and TPR | v1 | M4-T03, M4-T10, M6-T19 | S10 | unit/models/test_compare.py::test_paired_tests | passing |
+| REQ-8.6-03 | 8.6 | Overlaid ROC curves of baseline and models | v1 | M6-T19, M9-T16 | — | e2e/test_comparison_gate.py::test_roc_overlay | in progress |
+| REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_verdict.py::test_spec_example_sentence | in progress |
+| REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | in progress |
+| REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | in progress |
+| REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | in progress |
 | REQ-9-01 | 9 | Every reported metric carries a 95% confidence interval | v1 | M4-T02, M4-T06, M8-T07, M9-T11 | — | api/test_threshold.py::test_every_metric_has_ci | in progress |
 | REQ-9.1-01 | 9.1 | AUC CI by DeLong variance | v1 | M4-T01, M4-T02 | R5, S1, S2 | reference/test_delong.py::test_r5_variance_vs_reference | passing |
 | REQ-9.1-02 | 9.1 | ΔAUC by paired DeLong test | v1 | M4-T03 | R5 | reference/test_delong_paired.py::test_r5_paired_vs_reference | passing |

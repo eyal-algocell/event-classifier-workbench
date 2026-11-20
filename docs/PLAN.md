@@ -863,28 +863,28 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/reference/test_python_snippet.py -q`
 - **Depends:** M6-T17
 
-### [ ] M6-T19 Baseline and comparison table
+### [x] M6-T19 Baseline and comparison table
 - **Spec:** REQ-8.6-01, REQ-8.6-02, REQ-8.6-03 (data)
 - **Files:** `ecw/core/compare.py`, `tests/unit/models/test_compare.py`
 - **Tests first:** baseline is the feature with the highest Train direction-corrected AUC (N36), overridable; rows: baseline + each fitted model with AUC [CI], pAUC, TPR at target FPR, Δ vs baseline, paired p (DeLong for AUC; paired bootstrap for pAUC and TPR) on Validation; values equal the M4 functions called directly; Test columns are absent until that named configuration has a test-log entry, then present and equal to the logged results; ROC overlay data for baseline and models is included; rule models (no continuous score) report TPR/FPR at their operating point and `n/a` for AUC-based cells.
 - **Done when:** `uv run pytest tests/unit/models/test_compare.py -q`
 - **Depends:** M6-T09, M4-T10, M5-T08
 
-### [ ] M6-T20 Verdict sentence
+### [x] M6-T20 Verdict sentence
 - **Spec:** REQ-8.6-04
 - **Files:** `ecw/core/compare.py`, `tests/unit/models/test_verdict.py`
 - **Tests first:** ΔTPR = 0.06, CI [0.02, 0.10], 3 features → exactly `The 3-feature model catches 6 more true events per 100 at the same false-alarm rate (95% CI: 2 to 10).`; CI spanning 0 → `The 2-feature model shows no significant gain over the best single feature (95% CI: −3 to 4 true events per 100).`; negative gain → `… catches 4 fewer …`; singular/plural (`1 more true event`); on shipped D08 the verdict is the "no significant gain" form.
 - **Done when:** `uv run pytest tests/unit/models/test_verdict.py -q`
 - **Depends:** M6-T19
 
-### [ ] M6-T21 Two-feature view data and manual boundary
+### [x] M6-T21 Two-feature view data and manual boundary
 - **Spec:** REQ-8.7-01, REQ-8.7-02, REQ-8.7-03
 - **Files:** `ecw/core/twofeature.py`, `tests/unit/models/test_twofeature.py`
 - **Tests first:** linear model on two features → boundary segment endpoints clipped to the plot range satisfy `score == threshold` (1e-9); rules/trees → rectangles covering the positive region, whose union agrees with model predictions on a 50 × 50 grid; other features of a > 2-feature model are held at their Train median and that is stated in the result; n ≤ 5,000 → points returned; n > 5,000 → per-class density grid (64 × 64) and contour levels, no raw points; `manual_line(p1, p2, positive_side)` produces a `LinearModel` whose boundary passes through both points and which is evaluated like any model; `manual_rule(t_i, t_j, …)` likewise.
 - **Done when:** `uv run pytest tests/unit/models/test_twofeature.py -q`
 - **Depends:** M6-T09, M6-T11
 
-### [ ] M6-T22 Log loss and Brier score
+### [x] M6-T22 Log loss and Brier score
 - **Spec:** REQ-6.3-17
 - **Files:** `ecw/core/metrics.py`, `tests/reference/test_proba_metrics.py`
 - **Tests first:** equal `sklearn.metrics.log_loss` and `brier_score_loss` to 1e-12 on LR probabilities; probabilities clipped to [1e-15, 1 − 1e-15]; reported only for probabilistic models (LR, LDA, tree) and `not applicable` for rules and single thresholds.
