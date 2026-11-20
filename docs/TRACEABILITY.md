@@ -257,19 +257,19 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | D01 | 12.2 | clean_separable | v1 | M1-T03 | R1 | unit/synth/test_d01_d03.py::test_d01 | passing |
 | D02 | 12.2 | gaussian_ladder | v1 | M1-T03 | S1–S4 | unit/synth/test_d01_d03.py::test_d02 | passing |
 | D03 | 12.2 | inverted_direction | v1 | M1-T03 | S6 | unit/synth/test_d01_d03.py::test_d03 | passing |
-| D04 | 12.2 | band_feature | v1 | M1-T04 | S7 | unit/synth/test_d04_d11.py::test_d04 | planned |
-| D05 | 12.2 | rare_events | v1 | M1-T05 | S17 | unit/synth/test_d05.py::test_d05 | planned |
-| D06 | 12.2 | weak_features_combine | v1 | M1-T06 | S8 | unit/synth/test_d06_d08.py::test_d06 | planned |
-| D07 | 12.2 | suppressor | v1 | M1-T06 | S9 | unit/synth/test_d06_d08.py::test_d07 | planned |
-| D08 | 12.2 | redundant_pair | v1 | M1-T06 | S10 | unit/synth/test_d06_d08.py::test_d08 | planned |
-| D09 | 12.2 | and_rule | v1 | M1-T07 | S11 | unit/synth/test_d09_d10.py::test_d09 | planned |
-| D10 | 12.2 | xor | v1 | M1-T07 | S12 | unit/synth/test_d09_d10.py::test_d10 | planned |
-| D11 | 12.2 | unequal_variance | v1 | M1-T04 | S13 | unit/synth/test_d04_d11.py::test_d11 | planned |
-| D12 | 12.2 | discrete_ties | v1 | M1-T08 | S14 | unit/synth/test_d12_d16.py::test_d12 | planned |
+| D04 | 12.2 | band_feature | v1 | M1-T04 | S7 | unit/synth/test_d04_d11.py::test_d04 | passing |
+| D05 | 12.2 | rare_events | v1 | M1-T05 | S17 | unit/synth/test_d05.py::test_d05_truth | passing |
+| D06 | 12.2 | weak_features_combine | v1 | M1-T06 | S8 | unit/synth/test_d06_d08.py::test_d06 | passing |
+| D07 | 12.2 | suppressor | v1 | M1-T06 | S9 | unit/synth/test_d06_d08.py::test_d07 | passing |
+| D08 | 12.2 | redundant_pair | v1 | M1-T06 | S10 | unit/synth/test_d06_d08.py::test_d08 | passing |
+| D09 | 12.2 | and_rule | v1 | M1-T07 | S11 | unit/synth/test_d09_d10.py::test_d09 | passing |
+| D10 | 12.2 | xor | v1 | M1-T07 | S12 | unit/synth/test_d09_d10.py::test_d10 | passing |
+| D11 | 12.2 | unequal_variance | v1 | M1-T04 | S13 | unit/synth/test_d04_d11.py::test_d11 | passing |
+| D12 | 12.2 | discrete_ties | v1 | M1-T08 | S14 | unit/synth/test_d12_d16.py::test_d12 | passing |
 | D13 | 12.2 | dirty_data | v1 | M1-T09, M2-T15 | E1 | unit/synth/test_d13.py::test_d13_truth_bookkeeping | planned |
 | D14 | 12.2 | grouped_leakage | v2 | — | S15 | — | deferred |
 | D15 | 12.2 | day_night_shift | v2 | — | S16 | — | deferred |
-| D16 | 12.2 | small_sample | v1 | M1-T08 | S2 | unit/synth/test_d12_d16.py::test_d16 | planned |
+| D16 | 12.2 | small_sample | v1 | M1-T08 | S2 | unit/synth/test_d12_d16.py::test_d16 | passing |
 | D17 | 12.2 | adas_like_mix | v1 | M1-T10 | S5 | unit/synth/test_d17_d18.py::test_d17 | planned |
 | D18 | 12.2 | large_perf | v1 | M1-T10, M1-T12 | — | unit/synth/test_d17_d18.py::test_d18 | planned |
 | REQ-13-01 | 13 | A new engineer completes T1–T5 in about 45 minutes | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#core-path-time | manual |

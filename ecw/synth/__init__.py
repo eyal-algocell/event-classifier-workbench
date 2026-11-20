@@ -1,6 +1,10 @@
 """Synthetic datasets with independent ground truth (spec §12). Must not import ecw.core."""
 
-from ecw.synth import gaussian as _gaussian  # noqa: F401  (registers D01–D03)
+# Importing the generator modules registers their datasets.
+from ecw.synth import combine as _combine  # noqa: F401
+from ecw.synth import gaussian as _gaussian  # noqa: F401
+from ecw.synth import rules as _rules  # noqa: F401
+from ecw.synth import shapes as _shapes  # noqa: F401
 from ecw.synth.registry import (
     DEFAULT_SEED,
     NotInThisVersion,

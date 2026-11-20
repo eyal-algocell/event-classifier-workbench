@@ -182,7 +182,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d01_d03.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T04 D04 and D11
+### [x] M1-T04 D04 and D11
 - **Spec:** D04, D11
 - **Files:** `ecw/synth/d04.py`, `d11.py`, `tests/unit/synth/test_d04_d11.py`
 - **Tests first:** D04 truth `band == [-0.860, 0.860]±5e-4`, `tpr 0.915`, `fpr 0.333`, `j 0.582`, `single_threshold_auc == 0.5`; D11 truth has `a == 0.5`, `b == 0.5`, `auc == 0.673`, an `analytical_roc` (101 points, `TPR = Φ(a + b·Φ⁻¹(FPR))`), `best_single_j` and `best_outside_band_j` with `best_outside_band_j > best_single_j`; sample variances per class within 4 SE.
@@ -190,28 +190,28 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d04_d11.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T05 D05 rare events
+### [x] M1-T05 D05 rare events
 - **Spec:** D05
 - **Files:** `ecw/synth/d05.py`, `tests/unit/synth/test_d05.py`
 - **Tests first:** 10,000 rows, exactly 100 positives, 5 features; truth `auc` = [0.921, 0.760, 0.5, 0.5, 0.5]; `always_false_accuracy == 0.99`; `average_precision_f1` equals `scipy.integrate.quad` of precision(t) d TPR(t) at prevalence 0.01 recomputed in the test with a different parametrization (integrating over FPR), rel tol 1e-6; `expected.pr_promoted is True`.
 - **Done when:** `uv run pytest tests/unit/synth/test_d05.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T06 D06, D07, D08
+### [x] M1-T06 D06, D07, D08
 - **Spec:** D06, D07, D08
 - **Files:** `ecw/synth/d06.py`, `d07.py`, `d08.py`, `tests/unit/synth/test_d06_d08.py`
 - **Tests first:** D06 truth single 0.760, best pair 0.841, all three 0.890, `direction == (1,1,1)/√3`; D07 truth `auc == [0.760, 0.500]`, `combined == 0.881`, `direction ∝ (1, −0.8)`, sample within-class correlation 0.8 ± 4 SE; D08 truth `combined == single == 0.856`, `expected.warnings` contains `V12` for (f1, f2), sample Pearson r > 0.95.
 - **Done when:** `uv run pytest tests/unit/synth/test_d06_d08.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T07 D09 and D10
+### [x] M1-T07 D09 and D10
 - **Spec:** D09, D10
 - **Files:** `ecw/synth/d09.py`, `d10.py`, `tests/unit/synth/test_d09_d10.py`
 - **Tests first:** D09 columns `distance_m` ∈ [0, 60], `angle_deg` ∈ [−5, 10]; truth `rule == {"op": "AND", "terms": [["distance_m", "<", 20], ["angle_deg", ">", 2]]}`, `max_accuracy == 0.95`, `prevalence == 0.2100±1e-4` (= 0.95·(1/3)(8/15) + 0.05·(1 − (1/3)(8/15))); observed prevalence within 4 SE; exactly `round(0.05·n)` labels flipped (recorded in truth). D10 truth `linear_auc == 0.5`, `max_accuracy == 0.95`, `recovering_term == "x1*x2"`.
 - **Done when:** `uv run pytest tests/unit/synth/test_d09_d10.py -q`
 - **Depends:** M1-T01
 
-### [ ] M1-T08 D12 and D16
+### [x] M1-T08 D12 and D16
 - **Spec:** D12, D16
 - **Files:** `ecw/synth/d12.py`, `d16.py`, `tests/unit/synth/test_d12_d16.py`
 - **Tests first:** D12 values are non-negative integers; truth `auc == poisson_auc(3, 1.5)`; `expected.has_ties is True`; D12 truth `expected.warnings` does not contain `V7` (N20). D16 has 60 rows, 30 per class, truth `auc == 0.760`, `expected.warnings` contains `auc_ci_wide` and `expected.stability == "unstable"`.
