@@ -692,21 +692,21 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/split/test_summary.py -q`
 - **Depends:** M5-T02, M2-T13
 
-### [ ] M5-T06 Checks: class counts, prevalence drift
+### [x] M5-T06 Checks: class counts, prevalence drift
 - **Spec:** REQ-7.3-01, REQ-7.3-02
 - **Files:** `ecw/core/split_checks.py`, `tests/unit/split/test_checks_counts.py`
 - **Tests first:** a part with 29 positives → warn, 30 → pass, 4 → error (`blocks_fit is True`), 5 → warn; prevalence drift: overall 0.20, part 0.27 (35% relative) → warn, part 0.26 (30%) → pass; each check returns `CheckResult(key, status ∈ {pass, warn, error}, message, details)`.
 - **Done when:** `uv run pytest tests/unit/split/test_checks_counts.py -q`
 - **Depends:** M5-T05
 
-### [ ] M5-T07 Checks: distribution drift, leakage, duplicates
+### [x] M5-T07 Checks: distribution drift, leakage, duplicates
 - **Spec:** REQ-7.3-03, REQ-7.3-04, REQ-7.3-05
 - **Files:** `ecw/core/split_checks.py`, `tests/unit/split/test_checks_drift.py`
 - **Tests first:** KS p-values equal `scipy.stats.ks_2samp(train, test)`; Holm adjustment equals `statsmodels.stats.multitest.multipletests(method="holm")`; a feature shifted by 1 σ in Test is flagged, 39 unshifted features are not (seeded); group leakage check is skipped (status `not_applicable`) with no group column, warns listing leaked group IDs when a row split is used with groups mapped, passes for a grouped split; duplicate check counts identical feature vectors present in both Train and Test (NaN-aware).
 - **Done when:** `uv run pytest tests/unit/split/test_checks_drift.py -q`
 - **Depends:** M5-T06
 
-### [ ] M5-T08 Test-set lock and evaluation log
+### [x] M5-T08 Test-set lock and evaluation log
 - **Spec:** REQ-7.4-01, REQ-7.4-02, REQ-7.4-03, REQ-6.4-04
 - **Files:** `ecw/core/testlock.py`, `ecw/core/warnings.py`, `tests/unit/test_testlock.py`
 - **Tests first:** `TestLock.evaluate(config_name, config, evaluator, clock)` requires a non-empty name, appends `TestEvaluation(n, timestamp, config_name, config, split_version, results)` and returns results; `entries` is a tuple (immutable); after the first evaluation `count == 1` and `warning == "Repeated test evaluations bias the result. Use validation to compare options."`; a second evaluation raises the `test_reused` contextual warning on its results; evaluating the same named config twice logs two entries; there is no method that returns Test-part results without logging (asserted by enumerating the public API); serialization round-trip preserves order and timestamps.
@@ -714,14 +714,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_testlock.py -q`
 - **Depends:** M5-T01, M3-T21
 
-### [ ] M5-T09 Split versions
+### [x] M5-T09 Split versions
 - **Spec:** REQ-7.4-04
 - **Files:** `ecw/core/split.py`, `ecw/core/testlock.py`, `tests/unit/split/test_versions.py`
 - **Tests first:** confirming a split creates version 1; changing it before any test evaluation replaces the active version's content and bumps the number; changing it after a test evaluation creates a new version and the earlier version, with its assignment and log entries, stays retrievable and unmodified; log entries carry their `split_version`; versions are append-only (no delete in the public API).
 - **Done when:** `uv run pytest tests/unit/split/test_versions.py -q`
 - **Depends:** M5-T08
 
-### [ ] M5-T10 Data-part resolution per screen
+### [x] M5-T10 Data-part resolution per screen
 - **Spec:** REQ-7-01, REQ-7.5-01..04, REQ-5.1-10 (validation half)
 - **Files:** `ecw/core/parts.py`, `tests/unit/test_parts.py`
 - **Tests first:** `resolve("profile")` → all rows, label `all data, descriptive only`; single feature without a split → all rows + `in_sample` warning; with a split → threshold chosen on Train, metrics returned for Train and Validation; band thresholds always carry Validation metrics when a split exists and an `unconfirmed_band` note when not; models → fit Train, tune Validation (or CV), Test only through `TestLock`; requesting `part="test"` through `resolve` for anything involving a threshold or model raises `TestLocked`.
