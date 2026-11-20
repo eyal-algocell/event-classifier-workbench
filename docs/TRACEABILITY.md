@@ -188,11 +188,11 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.1-01 | 9.1 | AUC CI by DeLong variance | v1 | M4-T01, M4-T02 | R5, S1, S2 | reference/test_delong.py::test_r5_variance_vs_reference | passing |
 | REQ-9.1-02 | 9.1 | ΔAUC by paired DeLong test | v1 | M4-T03 | R5 | reference/test_delong_paired.py::test_r5_paired_vs_reference | passing |
 | REQ-9.1-03 | 9.1 | Wilson intervals for TPR, FPR, precision at a fixed threshold | v1 | M4-T04 | R6, S3 | reference/test_wilson.py::test_r6_vs_statsmodels | passing |
-| REQ-9.1-04 | 9.1 | Stratified percentile bootstrap for pAUC, TPR at target FPR, F1, MCC; B = 200 live, 2,000 on Refine and in the report | v1 | M4-T05, M4-T06, M4-T07, M8-T10, M9-T13 | P14, S3 | unit/test_bootstrap_curve_stats.py::test_ci_contains_analytical | planned |
+| REQ-9.1-04 | 9.1 | Stratified percentile bootstrap for pAUC, TPR at target FPR, F1, MCC; B = 200 live, 2,000 on Refine and in the report | v1 | M4-T05, M4-T06, M4-T07, M8-T10, M9-T13 | P14, S3 | unit/test_bootstrap_curve_stats.py::test_ci_contains_analytical | in progress |
 | REQ-9.1-05 | 9.1 | Threshold bootstrap: criterion re-run per resample, shown as a histogram | v1 | M4-T08 | — | unit/test_stability.py::test_threshold_distribution | planned |
 | REQ-9.1-06 | 9.1 | ROC band by vertical averaging on a 101-point FPR grid | v1 | M4-T09 | — | unit/test_roc_band.py::test_grid_and_band | planned |
-| REQ-9.1-07 | 9.1 | With a group column, bootstraps resample groups | v1 | M4-T05 | — | unit/test_bootstrap_engine.py::test_grouped_resampling | planned |
-| REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | in progress |
+| REQ-9.1-07 | 9.1 | With a group column, bootstraps resample groups | v1 | M4-T05 | — | unit/test_bootstrap_engine.py::test_grouped_resampling | passing |
+| REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | passing |
 | REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | planned |
 | REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | planned |
 | REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | planned |
@@ -317,10 +317,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | P8 | 14.3 | Under increasing g the chosen threshold maps to g(t) | v1 | M3-T19 | P8 | property/test_criteria_properties.py::test_p8_threshold_equivariance | passing |
 | P9 | 14.3 | Target FPR: in-sample FPR ≤ α; no better feasible threshold | v1 | M3-T14 | P9 | property/test_target_fpr.py::test_p9_target_fpr | passing |
 | P10 | 14.3 | Every criterion's point lies on the ROC or band front | v1 | M3-T19 | P10 | property/test_criteria_properties.py::test_p10_point_on_curve | passing |
-| P11 | 14.3 | Same seed → identical splits, bootstraps, models; different seed → different splits | v1 | M5-T02, M4-T05, M8-T15 | P11 | property/test_split_random.py::test_p11_seed | planned |
+| P11 | 14.3 | Same seed → identical splits, bootstraps, models; different seed → different splits | v1 | M5-T02, M4-T05, M8-T15 | P11 | property/test_split_random.py::test_p11_seed | in progress |
 | P12 | 14.3 | Stratified split: class counts within ±1 of exact proportion | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | planned |
 | P13 | 14.3 | Grouped split: no group in two parts | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | planned |
-| P14 | 14.3 | Bootstrap CI contains the point estimate (B ≥ 200) | v1 | M4-T05 | P14 | property/test_bootstrap.py::test_p14_ci_contains_estimate | planned |
+| P14 | 14.3 | Bootstrap CI contains the point estimate (B ≥ 200) | v1 | M4-T05 | P14 | property/test_bootstrap.py::test_p14_ci_contains_estimate | passing |
 | S1 | 14.4 | D02: AUC within 3 × DeLong SE of Φ(d′/√2) in ≥ 99% of 500 | v1 | M4-T02 | S1 | statistical/test_s01_s02.py::test_s1_auc_accuracy | passing |
 | S2 | 14.4 | D02, D16: 95% AUC CI coverage ∈ [0.93, 0.97] | v1 | M4-T02 | S2 | statistical/test_s01_s02.py::test_s2_ci_coverage | passing |
 | S3 | 14.4 | D02: Wilson and bootstrap CI coverage for TPR ∈ [0.93, 0.97] | v1 | M4-T06 | S3 | statistical/test_s03.py::test_s3_tpr_coverage | planned |

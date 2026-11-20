@@ -584,7 +584,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_wilson.py -q`
 - **Depends:** M3-T06
 
-### [ ] M4-T05 Bootstrap engine
+### [x] M4-T05 Bootstrap engine
 - **Spec:** REQ-9.1-04 (engine), REQ-9.1-07, REQ-9.1-08, P11 (bootstrap), P14
 - **Files:** `ecw/core/bootstrap.py`, `tests/unit/test_bootstrap_engine.py`, `tests/property/test_bootstrap.py`
 - **Tests first:** stratified — every resample has exactly n₊ positives and n₋ negatives; grouped — resample weights are constant within a group and whole groups are drawn (ad-hoc fixture of 40 groups, N02); weights-based result equals an index-based resample of the same draw for AUC (1e-12); same seed → identical draws, different seed → different (P11); `cancel` event stops within one batch and raises `Cancelled`; progress callback reaches 1.0; P14 (Hypothesis, B = 200) — reported CI contains the point estimate for AUC, pAUC, F1, MCC, TPR@FPR; when the raw percentile interval excludes the estimate the result has `widened is True` (constructed case: TPR@FPR on 12 rows).
