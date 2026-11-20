@@ -298,7 +298,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_mapping.py -q`
 - **Depends:** M2-T04
 
-### [ ] M2-T06 Validation framework; V1, V2, V3
+### [x] M2-T06 Validation framework; V1, V2, V3
 - **Spec:** REQ-4-12, V1, V2, V3, E2, E3, E7
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_errors.py`
 - **Tests first:** `Finding` has `rule`, `severity ∈ {error, warning, info}`, `message`, `rows`, `columns`, `details`; V2 with labels `{" Yes", "yes", "NO", "no "}` passes (trim + case-fold); V2 with three values lists each value and count (E3); one class only → V2 error and `analysis_allowed is False` (E2); V3: 9 rows in a class → error, 10 → warning, 29 → warning, 30 → none; n = 2 per class → V3 error, no exception (E7); Hypothesis: `validate` never raises for any table of 0–50 rows with arbitrary cell strings.

@@ -41,10 +41,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-09 | 4 | Time/order role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
 | REQ-4-10 | 4 | Metadata role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
 | REQ-4-11 | 4 | Everything else is ignored | v1 | M2-T05 | — | unit/test_mapping.py::test_other_columns_ignored | passing |
-| REQ-4-12 | 4 | Each rule yields an error (blocks analysis) or a warning (acknowledged once) | v1 | M2-T06, M8-T04, M9-T06 | — | unit/validate/test_errors.py::test_finding_model | planned |
-| V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | in progress |
-| V2 | 4 | Label has exactly 2 values after trim and case-fold (error; values and counts listed) | v1 | M2-T06 | V2, E2, E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | planned |
-| V3 | 4 | Each class ≥ 10 rows (error), warning below 30 | v1 | M2-T06 | V3, E7 | unit/validate/test_errors.py::test_v3_boundaries | planned |
+| REQ-4-12 | 4 | Each rule yields an error (blocks analysis) or a warning (acknowledged once) | v1 | M2-T06, M8-T04, M9-T06 | — | unit/validate/test_errors.py::test_finding_model | in progress |
+| V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
+| V2 | 4 | Label has exactly 2 values after trim and case-fold (error; values and counts listed) | v1 | M2-T06 | V2, E2, E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
+| V3 | 4 | Each class ≥ 10 rows (error), warning below 30 | v1 | M2-T06 | V3, E7 | unit/validate/test_errors.py::test_v3_boundaries | passing |
 | V4 | 4 | Missing label: rows dropped, count reported | v1 | M2-T07 | V4 | unit/validate/test_missing.py::test_v4_rows_dropped | planned |
 | V5 | 4 | Missing feature value: per-feature policy (exclude / impute median / drop row) | v1 | M2-T07 | V5 | unit/validate/test_missing.py::test_v5_policies | planned |
 | V6 | 4 | Infinite values: missing unless clipped | v1 | M2-T08 | V6 | unit/validate/test_values.py::test_v6_inf | planned |
@@ -339,12 +339,12 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | S16 | 14.4 | D15: night slice flagged in ≥ 95%; per-slice AUCs within 3 SE | v2 | — | S16 | — | deferred |
 | S17 | 14.4 | D05: PR promoted; accuracy-trap note; AP within 3 SE of truth | v1 | M4-T12, M11-T08 | S17 | statistical/test_s04_s17.py::test_s17_imbalance | planned |
 | E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | planned |
-| E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | planned |
-| E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | planned |
+| E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
+| E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
 | E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | planned |
 | E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | planned |
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | planned |
-| E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | planned |
+| E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
 | E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | planned |
 | E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | planned |
 | E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | passing |
