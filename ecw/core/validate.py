@@ -16,8 +16,9 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
+from ecw.core.correlate import pairwise_pearson, pairwise_spearman
 from ecw.core.io import RawTable, TableReadError
-from ecw.core.mapping import MISSING_TOKENS, ColumnMapping, parse_numeric, type_column
+from ecw.core.mapping import MISSING_TOKENS, ColumnMapping, parsed, type_column
 
 MIN_CLASS_ERROR = 10  # V3: error below 10 rows in a class
 MIN_CLASS_WARNING = 30  # V3: warning below 30
@@ -76,6 +77,21 @@ def _fmt_counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{v or '(empty)'} ({n:,})" for v, n in counts.items())
 
 
+def _missing_columns(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
+    gone = [c for c in mapping.roles if c not in table.frame.columns]
+    if not gone:
+        return []
+    return [
+        Finding(
+            "mapping",
+            Severity.ERROR,
+            f"The mapping names columns that are not in this file: {', '.join(gone)}.",
+            columns=tuple(gone),
+            details={"action": "Check the column mapping against the loaded file."},
+        )
+    ]
+
+
 def _check_mapping(mapping: ColumnMapping) -> list[Finding]:
     out: list[Finding] = []
     if mapping.label is None:
@@ -112,6 +128,16 @@ def _check_labels(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
         )
     present = labels[labels != ""]
     counts = dict(sorted(Counter(present).items(), key=lambda kv: (-kv[1], kv[0])))
+    if mapping.positive is not None and len(counts) == 2 and mapping.positive not in counts:
+        out.append(
+            Finding(
+                "mapping",
+                Severity.ERROR,
+                f"The positive value '{mapping.positive}' does not occur in label column "
+                f"'{mapping.label}' (values: {', '.join(counts)}).",
+                columns=(mapping.label or "",),
+            )
+        )
     if len(counts) != 2:
         out.append(
             Finding(
@@ -143,7 +169,7 @@ def _check_labels(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
 def _check_missing_features(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
     counts: dict[str, int] = {}
     for f in mapping.features:
-        _values, missing, _bad = parse_numeric(table.frame[f])
+        _values, missing, _bad = parsed(table, f)
         if int(missing.sum()):
             counts[f] = int(missing.sum())
     if not counts:
@@ -163,8 +189,7 @@ def _check_missing_features(table: RawTable, mapping: ColumnMapping) -> list[Fin
 
 
 def _numeric(table: RawTable, column: str) -> NDArray[np.float64]:
-    values, _missing, _bad = parse_numeric(table.frame[column])
-    return values
+    return parsed(table, column)[0]
 
 
 def is_near_constant(values: NDArray[np.float64], n_rows: int) -> bool:
@@ -211,7 +236,7 @@ def _check_values(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
     bad_counts: dict[str, int] = {}
     examples: dict[str, list[tuple[str, int]]] = {}
     for f in mapping.features:
-        t = type_column(table.frame[f], table.row_ids)
+        t = type_column(table.frame[f], table.row_ids, parsed(table, f))
         values = _numeric(table, f)
         if n_inf := int(np.isinf(values).sum()):
             inf_counts[f] = n_inf
@@ -318,8 +343,9 @@ def _check_structure(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
     usable = [f for f in mapping.features if f not in constant]
     if len(usable) >= 2:
         sub = frame[usable]
-        pearson = sub.corr(method="pearson", min_periods=3).to_numpy(dtype=np.float64)
-        spearman = sub.corr(method="spearman", min_periods=3).to_numpy(dtype=np.float64)
+        values = sub.to_numpy(dtype=np.float64)
+        pearson = pairwise_pearson(values)
+        spearman = pairwise_spearman(values)
         pairs: list[dict[str, Any]] = []
         names: list[tuple[str, str]] = []
         for i, a in enumerate(usable):
@@ -349,6 +375,8 @@ def excluded_from_ranking(report: ValidationReport) -> set[str]:
 
 
 def validate(table: RawTable, mapping: ColumnMapping) -> ValidationReport:
+    if gone := _missing_columns(table, mapping):  # e.g. a restored session, another file
+        return ValidationReport(tuple(gone))
     findings = _check_mapping(mapping)
     if mapping.label is not None:
         findings += _check_labels(table, mapping)

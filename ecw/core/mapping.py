@@ -31,7 +31,6 @@ NUMERIC_SHARE = 0.95
 POSITIVE_TOKENS = ("true", "1", "yes", "t", "pos")
 NEGATIVE_TOKENS = ("false", "0", "no", "f", "neg")
 LABEL_NAME = re.compile(r"^(label|class|gt|is_.+)$", re.IGNORECASE)
-_INF = re.compile(r"^([+-]?)(inf|infinity)$", re.IGNORECASE)
 
 
 class MappingError(ValueError):
@@ -47,22 +46,35 @@ class Role(StrEnum):
     IGNORE = "ignore"
 
 
-def parse_numeric(
-    cells: pd.Series,
-) -> tuple[NDArray[np.float64], NDArray[np.bool_], NDArray[np.bool_]]:
+_POS_INF = frozenset({"inf", "+inf", "infinity", "+infinity"})
+_NEG_INF = frozenset({"-inf", "-infinity"})
+
+Parsed = tuple[NDArray[np.float64], NDArray[np.bool_], NDArray[np.bool_]]
+
+
+def parse_numeric(cells: pd.Series) -> Parsed:
     """Parse string cells: (values with NaN where not a number, missing mask, non-numeric mask)."""
     stripped = cells.astype(str).str.strip()
     lowered = stripped.str.lower()
     missing = lowered.isin(MISSING_TOKENS).to_numpy()
-    inf_match = lowered.str.extract(_INF)
-    is_inf = inf_match[1].notna().to_numpy()
+    pos_inf = lowered.isin(_POS_INF).to_numpy()
+    neg_inf = lowered.isin(_NEG_INF).to_numpy()
+    is_inf = pos_inf | neg_inf
     numbers = pd.to_numeric(stripped.where(~(missing | is_inf)), errors="coerce").to_numpy(
         dtype=np.float64
     )
-    signs = np.where(inf_match[0].to_numpy() == "-", -np.inf, np.inf)
-    values = np.where(is_inf, signs, numbers)
+    values = np.where(pos_inf, np.inf, np.where(neg_inf, -np.inf, numbers))
     bad = ~missing & ~is_inf & np.isnan(numbers)
     return values.astype(np.float64), missing, bad
+
+
+def parsed(table: RawTable, column: str) -> Parsed:
+    """``parse_numeric`` of one table column, computed once and cached on the table."""
+    key = f"parsed:{column}"
+    if key not in table.cache:
+        table.cache[key] = parse_numeric(table.frame[column])
+    result: Parsed = table.cache[key]  # type: ignore[assignment]
+    return result
 
 
 @dataclass(frozen=True)
@@ -85,22 +97,22 @@ def _distinct(cells: pd.Series, limit: int = 3) -> set[str]:
     return out
 
 
-def type_column(cells: pd.Series, row_ids: NDArray[np.int64] | None = None) -> ColumnType:
-    values, missing, bad = parse_numeric(cells)
+def type_column(
+    cells: pd.Series,
+    row_ids: NDArray[np.int64] | None = None,
+    parsed_cells: Parsed | None = None,
+) -> ColumnType:
+    _values, missing, bad = parsed_cells if parsed_cells is not None else parse_numeric(cells)
     present = int((~missing).sum())
     n_bad = int(bad.sum())
     numeric = present > 0 and (present - n_bad) >= NUMERIC_SHARE * present
     ids = row_ids if row_ids is not None else np.arange(2, len(cells) + 2)
     examples: list[tuple[str, int]] = []
-    seen: set[str] = set()
-    raw = cells.astype(str).to_numpy()
-    for i in np.flatnonzero(bad):
-        text = str(raw[i]).strip()
-        if text not in seen:
-            seen.add(text)
-            examples.append((text, int(ids[i])))
-            if len(examples) == 5:
-                break
+    if n_bad:
+        texts = cells[bad].astype(str).str.strip()
+        first = texts.drop_duplicates(keep="first").head(5)  # vectorised, in file order
+        positions = np.flatnonzero(bad)[texts.index.get_indexer(first.index)]
+        examples = [(str(t), int(ids[i])) for t, i in zip(first, positions, strict=True)]
     return ColumnType(numeric, int(missing.sum()), n_bad, examples, _distinct(cells))
 
 
@@ -114,7 +126,7 @@ def _canonical_number(value: str) -> float | None:
 
 def choose_positive(values: set[str]) -> tuple[str, bool]:
     """(positive value, needs_confirmation) for a two-valued label (spec §4)."""
-    pair = sorted(values)
+    pair = sorted({v.strip().casefold() for v in values})
     for v in pair:
         if v in POSITIVE_TOKENS:
             return v, False
@@ -173,7 +185,8 @@ class ColumnMapping:
         if self.label is not None:
             roles[self.label] = Role.IGNORE
         roles[column] = Role.LABEL
-        vals = values if values is not None else set(self._label_values_hint.get(column, ()))
+        raw_vals = values if values is not None else set(self._label_values_hint.get(column, ()))
+        vals = {v.strip().casefold() for v in raw_vals}  # labels are compared case-folded
         positive, negative, confirm = None, None, False
         if len(vals) == 2:
             positive, confirm = choose_positive(vals)
@@ -225,12 +238,8 @@ class ColumnMapping:
 
 def infer_mapping(table: RawTable) -> ColumnMapping:
     """Pre-fill roles: one label, numeric features, everything else ignored (spec §4)."""
-    types = {c: type_column(table.frame[c], table.row_ids) for c in table.columns}
-    binary = {
-        c: t.distinct
-        for c, t in types.items()
-        if len(t.distinct) == 2 and len(_distinct(table.frame[c], limit=3)) == 2
-    }
+    types = {c: type_column(table.frame[c], table.row_ids, parsed(table, c)) for c in table.columns}
+    binary = {c: t.distinct for c, t in types.items() if len(t.distinct) == 2}
     notes = [
         Note("binary_column", "Column has exactly two values.", f"{c}={'|'.join(sorted(v))}")
         for c, v in binary.items()

@@ -25,7 +25,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ecw.core.io import RawTable
-from ecw.core.mapping import ColumnMapping, parse_numeric
+from ecw.core.mapping import ColumnMapping, parsed
 from ecw.core.validate import label_cells
 
 
@@ -122,9 +122,17 @@ class Dataset:
         return int(len(self.y) - self.y.sum())
 
 
-def _fingerprint(table: RawTable, mapping: ColumnMapping, choices: HandlingChoices) -> str:
+def _fingerprint(
+    table: RawTable,
+    mapping: ColumnMapping,
+    choices: HandlingChoices,
+    sentinels: dict[str, float],
+) -> str:
     h = hashlib.sha256()
     h.update(table.source.sha256.encode())
+    read = {"sheet": table.sheet, "delimiter": table.delimiter, "encoding": table.encoding}
+    h.update(json.dumps(read, sort_keys=True).encode())
+    h.update(json.dumps({k: repr(v) for k, v in sorted(sentinels.items())}).encode())
     h.update(mapping.to_json().encode())
     h.update(json.dumps(choices.to_dict(), sort_keys=True).encode())
     return h.hexdigest()
@@ -134,7 +142,8 @@ def feature_column(
     table: RawTable, column: str, choices: HandlingChoices, sentinel: float | None = None
 ) -> NDArray[np.float64]:
     """One feature column parsed and handled for V6–V8 (all rows of the table)."""
-    values, _missing, _bad = parse_numeric(table.frame[column])  # bad and missing -> NaN
+    values, _missing, _bad = parsed(table, column)  # bad and missing -> NaN
+    values = values.copy()
     inf = np.isinf(values)
     if inf.any():
         if choices.infinite_policy(column) == InfinitePolicy.CLIP:
@@ -184,7 +193,14 @@ def prepare(
         if choices.missing_policy(f) == MissingPolicy.IMPUTE_MEDIAN
     }
     return Dataset(
-        features, X, y, rows, choices, medians, counts, _fingerprint(table, mapping, choices)
+        features,
+        X,
+        y,
+        rows,
+        choices,
+        medians,
+        counts,
+        _fingerprint(table, mapping, choices, sentinels),
     )
 
 
@@ -200,7 +216,7 @@ def handling_summary(
 
     out: list[dict[str, Any]] = []
     for f in mapping.features:
-        values, missing, bad = parse_numeric(table.frame[f])
+        values, missing, bad = parsed(table, f)
         sentinel = sentinel_value(values, table.n_rows)
         out.append(
             {

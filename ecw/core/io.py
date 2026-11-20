@@ -86,6 +86,9 @@ class RawTable:
     encoding: str | None = None
     sheet: str | None = None
     notes: tuple[Note, ...] = field(default_factory=tuple)
+    # Per-column parse results, filled lazily by ecw.core.mapping.parsed(); not part of
+    # the table's identity.
+    cache: dict[str, object] = field(default_factory=dict, compare=False, repr=False)
 
     def rows(self) -> list[list[str]]:
         return [list(r) for r in self.frame.itertuples(index=False, name=None)]
@@ -105,6 +108,19 @@ def source_info(path: Path, data: bytes) -> SourceInfo:
 def _decode(data: bytes) -> tuple[str, str]:
     if data.startswith(b"\xef\xbb\xbf"):
         return data[3:].decode("utf-8"), "utf-8-sig"
+    for bom, codec in ((b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be")):
+        if data.startswith(bom):  # Excel's "Unicode Text" export
+            try:
+                return data[len(bom) :].decode(codec), codec
+            except UnicodeDecodeError as e:
+                raise TableReadError(
+                    "The file starts like UTF-16 text but cannot be decoded."
+                ) from e
+    if b"\x00" in data[:4096]:
+        raise TableReadError(
+            "The file contains NUL bytes: it looks like UTF-16 text without a byte-order mark.",
+            action="Save the file as CSV (UTF-8) and load it again.",
+        )
     try:
         return data.decode("utf-8"), "utf-8"
     except UnicodeDecodeError:
@@ -220,6 +236,7 @@ def _finish(
     encoding: str | None = None,
     sheet: str | None = None,
     notes: list[Note] | None = None,
+    row_ids: NDArray[np.int64] | None = None,
 ) -> RawTable:
     if len(columns) < 2:
         raise TableReadError(
@@ -248,7 +265,8 @@ def _finish(
                     ", ".join(converted),
                 )
             )
-    row_ids = np.arange(2, len(body) + 2, dtype=np.int64)
+    if row_ids is None:
+        row_ids = np.arange(2, len(body) + 2, dtype=np.int64)
     return RawTable(columns, body, row_ids, source, delimiter, encoding, sheet, tuple(notes))
 
 
@@ -271,8 +289,11 @@ def list_sheets(path: Path) -> list[str]:
 
         try:
             return [str(n) for n in xlrd.open_workbook(str(path), on_demand=True).sheet_names()]
-        except xlrd.biffh.XLRDError as e:
-            raise TableReadError(f"The file is not a readable Excel workbook: {e}") from e
+        except Exception as e:  # xlrd raises IndexError, struct.error, ... on damaged files
+            raise TableReadError(
+                "The file is not a readable Excel workbook.",
+                action="Open it in Excel and save it as .xlsx, or export it as CSV.",
+            ) from e
     import openpyxl
 
     try:
@@ -330,7 +351,7 @@ def _xlsx_rows(path: Path, sheet: str) -> tuple[list[list[object]], list[str]]:
     try:
         rows: list[list[object]] = [list(r) for r in values_wb[sheet].iter_rows(values_only=True)]
         uncached: list[str] = []
-        for r_idx, row in enumerate(formula_wb[sheet].iter_rows(values_only=True)):
+        for r_idx, row in enumerate(formula_wb[sheet].iter_rows(min_row=1, values_only=True)):
             for c_idx, v in enumerate(row):
                 if isinstance(v, str) and v.startswith("="):
                     cached = rows[r_idx][c_idx] if c_idx < len(rows[r_idx]) else None
@@ -351,8 +372,14 @@ def read_excel(path: Path, data: bytes, sheet: str | None) -> RawTable:
     if path.suffix.lower() == ".xls":
         import xlrd
 
-        book = xlrd.open_workbook(str(path))
-        ws = book.sheet_by_name(chosen)
+        try:
+            book = xlrd.open_workbook(str(path))
+            ws = book.sheet_by_name(chosen)
+        except Exception as e:
+            raise TableReadError(
+                "The file is not a readable Excel workbook.",
+                action="Open it in Excel and save it as .xlsx, or export it as CSV.",
+            ) from e
         rows: list[list[object]] = []
         for r in range(ws.nrows):
             row: list[object] = []
@@ -381,14 +408,19 @@ def read_excel(path: Path, data: bytes, sheet: str | None) -> RawTable:
                     ", ".join(merged),
                 )
             )
-    rows = [r for r in rows if any(v is not None and v != "" for v in r)]
-    if not rows:
+    # Keep each row's sheet row number (1-based) so row IDs match what Excel shows (N24);
+    # empty rows are skipped but do not renumber the rows after them.
+    numbered = [(i + 1, r) for i, r in enumerate(rows) if any(v is not None and v != "" for v in r)]
+    if not numbered:
         raise TableReadError("The sheet is empty.")
-    width = max(len(r) for r in rows)
-    text = [[_excel_text(v) for v in r] + [""] * (width - len(r)) for r in rows]
+    width = max(len(r) for _, r in numbered)
+    text = [[_excel_text(v) for v in r] + [""] * (width - len(r)) for _, r in numbered]
     columns, renamed = _unique_headers(text[0])
     body = pd.DataFrame(text[1:], columns=list(columns), dtype=str)
-    return _finish(body, columns, renamed, source_info(path, data), sheet=chosen, notes=notes)
+    ids = np.array([n for n, _ in numbered[1:]], dtype=np.int64)
+    return _finish(
+        body, columns, renamed, source_info(path, data), sheet=chosen, notes=notes, row_ids=ids
+    )
 
 
 def _mb(n: int) -> str:
