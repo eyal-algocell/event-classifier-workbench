@@ -248,7 +248,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth -q`
 - **Depends:** M1-T11
 
-### [ ] M1-T13 Monte Carlo cross-check of the truth files
+### [x] M1-T13 Monte Carlo cross-check of the truth files
 - **Spec:** REQ-12.1-03, prompt §4.3
 - **Files:** `tests/statistical/test_truth_monte_carlo.py`
 - **Tests first:** (`slow`, `statistical`) for each dataset generate n = 2,000,000 and compare to truth using scikit-learn/NumPy only: per-feature `roc_auc_score` within 4 SE (Hanley–McNeil SE); D04 band TPR/FPR at ±0.860 within 4 binomial SE; D05 AP via `average_precision_score` within 4 empirical SE (20 draws); D09/D10 accuracy of the true rule within 4 SE of 0.95; D06/D07 AUC of the truth direction's projection within 4 SE.
