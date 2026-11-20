@@ -99,7 +99,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | planned |
 | REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | in progress |
 | REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_row_opens_feature | planned |
-| REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | planned |
+| REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | in progress |
 | REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | in progress |
 | REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | in progress |
 | REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | in progress |
@@ -122,7 +122,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | passing |
 | REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | in progress |
 | REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | in progress |
-| REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | planned |
+| REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | in progress |
 | REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | in progress |
 | REQ-6.4-04 | 6.4 | Warning: test set evaluated more than once | v1 | M5-T08, M9-T19 | — | unit/test_testlock.py::test_second_evaluation_warns | planned |
 | REQ-6.4-05 | 6.4 | Warning: prevalence differs from deployment by > 2×; precision shown for both | v1 | M3-T18, M3-T21, M9-T19 | — | unit/test_prevalence.py::test_mismatch_factor | in progress |
@@ -189,12 +189,12 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.1-02 | 9.1 | ΔAUC by paired DeLong test | v1 | M4-T03 | R5 | reference/test_delong_paired.py::test_r5_paired_vs_reference | passing |
 | REQ-9.1-03 | 9.1 | Wilson intervals for TPR, FPR, precision at a fixed threshold | v1 | M4-T04 | R6, S3 | reference/test_wilson.py::test_r6_vs_statsmodels | passing |
 | REQ-9.1-04 | 9.1 | Stratified percentile bootstrap for pAUC, TPR at target FPR, F1, MCC; B = 200 live, 2,000 on Refine and in the report | v1 | M4-T05, M4-T06, M4-T07, M8-T10, M9-T13 | P14, S3 | unit/test_bootstrap_curve_stats.py::test_ci_contains_analytical | in progress |
-| REQ-9.1-05 | 9.1 | Threshold bootstrap: criterion re-run per resample, shown as a histogram | v1 | M4-T08 | — | unit/test_stability.py::test_threshold_distribution | planned |
-| REQ-9.1-06 | 9.1 | ROC band by vertical averaging on a 101-point FPR grid | v1 | M4-T09 | — | unit/test_roc_band.py::test_grid_and_band | planned |
+| REQ-9.1-05 | 9.1 | Threshold bootstrap: criterion re-run per resample, shown as a histogram | v1 | M4-T08 | — | unit/test_stability.py::test_threshold_distribution | passing |
+| REQ-9.1-06 | 9.1 | ROC band by vertical averaging on a 101-point FPR grid | v1 | M4-T09 | — | unit/test_roc_band.py::test_grid_and_band | passing |
 | REQ-9.1-07 | 9.1 | With a group column, bootstraps resample groups | v1 | M4-T05 | — | unit/test_bootstrap_engine.py::test_grouped_resampling | passing |
 | REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | passing |
-| REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | planned |
-| REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | planned |
+| REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | in progress |
+| REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | in progress |
 | REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | planned |
 | REQ-9.3-02 | 9.3 | Columns: row ID, label, prediction, score, margin (score and Train-std units), features, metadata | v1 | M7-T01 | — | unit/test_error_table.py::test_columns | planned |
 | REQ-9.3-03 | 9.3 | Sorted by absolute margin, largest first | v1 | M7-T01 | — | unit/test_error_table.py::test_sort | planned |
@@ -323,7 +323,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | P14 | 14.3 | Bootstrap CI contains the point estimate (B ≥ 200) | v1 | M4-T05 | P14 | property/test_bootstrap.py::test_p14_ci_contains_estimate | passing |
 | S1 | 14.4 | D02: AUC within 3 × DeLong SE of Φ(d′/√2) in ≥ 99% of 500 | v1 | M4-T02 | S1 | statistical/test_s01_s02.py::test_s1_auc_accuracy | passing |
 | S2 | 14.4 | D02, D16: 95% AUC CI coverage ∈ [0.93, 0.97] | v1 | M4-T02 | S2 | statistical/test_s01_s02.py::test_s2_ci_coverage | passing |
-| S3 | 14.4 | D02: Wilson and bootstrap CI coverage for TPR ∈ [0.93, 0.97] | v1 | M4-T06 | S3 | statistical/test_s03.py::test_s3_tpr_coverage | planned |
+| S3 | 14.4 | D02: Wilson and bootstrap CI coverage for TPR ∈ [0.93, 0.97] | v1 | M4-T06 | S3 | statistical/test_s03.py::test_s3_tpr_coverage | passing |
 | S4 | 14.4 | D02: Youden threshold within 0.15* of d′/2 | v1 | M4-T12 | S4 | statistical/test_s04_s17.py::test_s4_youden_threshold | planned |
 | S5 | 14.4 | D17: realized FPR ≤ 1% + 3 SE in ≥ 95% of replications | v1 | M4-T12 | S5 | statistical/test_s04_s17.py::test_s5_target_fpr_generalizes | planned |
 | S6 | 14.4 | D03: "lower is positive" in 100% of replications | v1 | M4-T12 | S6 | statistical/test_s04_s17.py::test_s6_direction | planned |

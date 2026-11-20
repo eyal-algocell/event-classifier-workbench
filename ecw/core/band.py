@@ -63,27 +63,40 @@ class BandFront:
 
 
 def _pair_counts(
-    x: NDArray[np.float64], flag: NDArray[np.bool_], edges: NDArray[np.float64]
+    x: NDArray[np.float64],
+    flag: NDArray[np.bool_],
+    edges: NDArray[np.float64],
+    weights: NDArray[np.int64] | None = None,
 ) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
-    """Per edge: number of flagged values < edge and <= edge."""
-    v = np.sort(x[flag])
-    lt = np.searchsorted(v, edges, side="left").astype(np.int64)
-    le = np.searchsorted(v, edges, side="right").astype(np.int64)
-    return lt, le
+    """Per edge: (weighted) number of flagged values < edge and <= edge."""
+    order = np.argsort(x[flag], kind="stable")
+    v = x[flag][order]
+    w = np.ones(len(v), dtype=np.int64) if weights is None else weights[flag][order]
+    cum = np.concatenate([[0], np.cumsum(w)])
+    lt = cum[np.searchsorted(v, edges, side="left")]
+    le = cum[np.searchsorted(v, edges, side="right")]
+    return lt.astype(np.int64), le.astype(np.int64)
 
 
-def band_front(x: NDArray[np.float64], y: NDArray[np.int8], mode: BandMode) -> BandFront:
+def band_front(
+    x: NDArray[np.float64],
+    y: NDArray[np.int8],
+    mode: BandMode,
+    weights: NDArray[np.int64] | None = None,
+) -> BandFront:
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y)
     if np.isnan(x).any():
         raise ValueError("x contains missing values; drop them before a band search")
     pos, neg = y == 1, y != 1
-    P, N = int(pos.sum()), int(neg.sum())
+    w = None if weights is None else np.asarray(weights, dtype=np.int64)
+    P = int(pos.sum()) if w is None else int(w[pos].sum())
+    N = int(neg.sum()) if w is None else int(w[neg].sum())
     if P == 0 or N == 0:
         raise ValueError("a band search needs both classes")
     edges = band_candidates(x)
-    lt_p, le_p = _pair_counts(x, pos, edges)
-    lt_n, le_n = _pair_counts(x, neg, edges)
+    lt_p, le_p = _pair_counts(x, pos, edges, w)
+    lt_n, le_n = _pair_counts(x, neg, edges, w)
     i, j = np.triu_indices(len(edges))  # all pairs a = edges[i] <= b = edges[j]
     tp = le_p[j] - lt_p[i]
     fp = le_n[j] - lt_n[i]

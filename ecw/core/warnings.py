@@ -64,3 +64,20 @@ def prevalence_mismatch_warning(
             "prevalence_deployment": deployment,
         },
     )
+
+
+AUC_CI_WIDTH = 0.1  # spec §6.4: warn when the AUC interval is wider than this
+
+
+def auc_ci_wide(ci: tuple[float, float]) -> Warning | None:
+    lo, hi = ci
+    if not (hi - lo) > AUC_CI_WIDTH + 1e-12:
+        return None
+    return Warning(
+        "auc_ci_wide",
+        "warning",
+        f"The 95% range for AUC is wide ({lo:.2f}–{hi:.2f}); collect more data "
+        "before relying on small differences.",
+        "auc",
+        {"ci": [lo, hi]},
+    )

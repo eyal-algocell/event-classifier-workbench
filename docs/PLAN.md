@@ -592,21 +592,21 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_bootstrap_engine.py tests/property/test_bootstrap.py -q`
 - **Depends:** M0-T06, M3-T04
 
-### [ ] M4-T06 Fixed-threshold metric CIs; S3
+### [x] M4-T06 Fixed-threshold metric CIs; S3
 - **Spec:** REQ-9.1-04 (F1, MCC), REQ-9-01, S3
 - **Files:** `ecw/core/bootstrap.py`, `tests/unit/test_bootstrap_metrics.py`, `tests/statistical/test_s03.py`
 - **Tests first:** unit — F1 and MCC CIs at a fixed threshold from the binomial shortcut (TP ~ Bin(P, TPR), FP ~ Bin(N, FPR)) agree with the generic weight bootstrap on the same data within Monte Carlo error (B = 2,000, CI ends within 0.01); grouped data falls back to the generic path; S3 (`statistical`) — D02 d′ = 1.5 at fixed t = 0.75: Wilson and bootstrap 95% CIs for TPR cover Φ(0.75) with coverage ∈ [0.93, 0.97] over 500 replications.
 - **Done when:** `uv run pytest tests/unit/test_bootstrap_metrics.py -q && uv run pytest tests/statistical/test_s03.py -q -m statistical`
 - **Depends:** M4-T05, M4-T04
 
-### [ ] M4-T07 Bootstrap CIs for pAUC and TPR at target FPR
+### [x] M4-T07 Bootstrap CIs for pAUC and TPR at target FPR
 - **Spec:** REQ-9.1-04 (pAUC, TPR@FPR)
 - **Files:** `ecw/core/bootstrap.py`, `tests/unit/test_bootstrap_curve_stats.py`
 - **Tests first:** on equal-variance Gaussian data (n = 4,000, d′ = 2) the B = 2,000 CI for pAUC(0.1) contains the analytical pAUC (numerical integral in the test) and for TPR@FPR = 0.05 contains Φ(2 − Φ⁻¹(0.95)); B = 200 and B = 2,000 use the same seed stream prefix (first 200 samples identical); interval is deterministic for a seed.
 - **Done when:** `uv run pytest tests/unit/test_bootstrap_curve_stats.py -q`
 - **Depends:** M4-T05, M3-T14
 
-### [ ] M4-T08 Threshold stability
+### [x] M4-T08 Threshold stability
 - **Spec:** REQ-9.1-05, REQ-9.2-01, REQ-9.2-02
 - **Files:** `ecw/core/stability.py`, `tests/unit/test_stability.py`, `tests/statistical/test_stability_verdict.py`, `scripts/calibrate_tolerances.py`
 - **Tests first:** unit — returns the bootstrap thresholds, a histogram, the 95% threshold range and the resulting TPR and FPR ranges; each bootstrap threshold is a member of the original grid's value range; verdict text `Stable: 95% of resamples choose a threshold between 12.1 and 12.6` / `Unstable: thresholds range from 8 to 19; collect more data or use a coarser criterion.` (numbers formatted by `format_threshold`); band mode returns ranges for both edges; statistical — D02 d′ = 2 reads `stable` and D16 reads `unstable` in ≥ 95% of 200 replications each.
@@ -614,7 +614,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_stability.py -q && uv run pytest tests/statistical/test_stability_verdict.py -q -m statistical`
 - **Depends:** M4-T05, M3-T19
 
-### [ ] M4-T09 ROC confidence band
+### [x] M4-T09 ROC confidence band
 - **Spec:** REQ-9.1-06
 - **Files:** `ecw/core/bootstrap.py`, `tests/unit/test_roc_band.py`
 - **Tests first:** grid is exactly `linspace(0, 1, 101)`; lower ≤ interpolated empirical TPR ≤ upper at every grid point (after widening); lower and upper are both 1 at FPR = 1; each bound is non-decreasing in FPR; on Gaussian data (n = 2,000) the analytical ROC lies inside the pointwise band at ≥ 90 of 101 grid points.
@@ -622,14 +622,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_roc_band.py -q`
 - **Depends:** M4-T05
 
-### [ ] M4-T10 Paired bootstrap for differences
+### [x] M4-T10 Paired bootstrap for differences
 - **Spec:** REQ-8.6-02 (bootstrap half)
 - **Files:** `ecw/core/bootstrap.py`, `tests/unit/test_bootstrap_paired.py`
 - **Tests first:** `paired_bootstrap(stat, y, s1, s2, ...)` uses the same resample for both scores (delta of identical scores is exactly 0 in every sample, p = 1); for a clearly better score (d′ 2 vs 1, n = 2,000) the ΔTPR@FPR CI excludes 0 and p < 0.01; p-value is two-sided, `2·min(P(Δ* ≤ 0), P(Δ* ≥ 0))` clipped to [1/B, 1].
 - **Done when:** `uv run pytest tests/unit/test_bootstrap_paired.py -q`
 - **Depends:** M4-T07
 
-### [ ] M4-T11 Ranking CIs, pairwise DeLong, AUC-CI warning
+### [x] M4-T11 Ranking CIs, pairwise DeLong, AUC-CI warning
 - **Spec:** REQ-5.5-01 (CI column), REQ-5.5-03, REQ-6.4-02
 - **Files:** `ecw/core/ranking.py`, `ecw/core/warnings.py`, `tests/unit/test_ranking_ci.py`
 - **Tests first:** every rank row has `auc_ci` equal to M4-T02's function; `pairwise_delong(top_k=5)` returns a symmetric k×k p-value matrix with NaN diagonal, entries equal `delong_paired` on direction-corrected scores restricted to rows where both features are present; CI width > 0.1 raises `auc_ci_wide`; width exactly 0.1 does not; shipped D16 raises it, shipped D02 d′ = 2 does not.

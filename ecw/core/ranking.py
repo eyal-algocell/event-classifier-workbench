@@ -11,11 +11,13 @@ from typing import Any
 
 import numpy as np
 
+from ecw.core.ci import delong, delong_paired
 from ecw.core.criteria import ConfusionPoints, CriterionSpec, choose
 from ecw.core.dataset import Dataset
 from ecw.core.direction import resolve_direction
 from ecw.core.metrics import ks
 from ecw.core.roc import confusion_curve, partial_auc
+from ecw.core.warnings import auc_ci_wide
 
 DEFAULT_ALPHA = 0.1  # spec §5.2 default pAUC range; also the target FPR when none is set
 SPARK_BINS = 20
@@ -76,10 +78,14 @@ def feature_row(
     target = choose(pts, CriterionSpec("target_fpr", {"alpha": row["target_fpr_used"]}))
     # N17: pAUC is measured up to the target FPR when one is set, else up to 0.1.
     p = partial_auc(curve, pauc_alpha if pauc_alpha is not None else row["target_fpr_used"])
+    ci = delong(v.values, v.y, d.direction).ci()
+    wide = auc_ci_wide(ci)
     return row | {
         "unavailable": None,
         "direction": d.direction,
         "auc_corrected": d.corrected_auc,
+        "auc_ci": ci,
+        "warnings": [wide.key] if wide else [],
         "pauc": {"raw": p.raw, "standardized": p.standardized, "alpha": p.alpha},
         "ks": ks(curve),
         "tpr_at_target_fpr": float(curve.tpr[target.index]),
@@ -118,3 +124,25 @@ def with_separation(rows: list[dict[str, Any]], ds: Dataset) -> list[dict[str, A
         fr = feature_row(ds, r["feature"])
         out.append(r | {"auc": fr["auc_corrected"], "ks": fr["ks"]})
     return out
+
+
+def pairwise_delong(ds: Dataset, rows: list[dict[str, Any]], top_k: int = 5) -> dict[str, Any]:
+    """Paired DeLong p-values between the top-k available features (expert mode, §5.5).
+
+    Each pair uses the rows where both features are present, each score oriented by its
+    own direction so both read "higher = more likely true".
+    """
+    top = [r for r in rows if r.get("auc_corrected") is not None][:top_k]
+    names = [r["feature"] for r in top]
+    k = len(names)
+    p = np.full((k, k), np.nan)
+    for i in range(k):
+        for j in range(i + 1, k):
+            X, y, _ = ds.matrix([names[i], names[j]])
+            keep = ~np.isnan(X).any(axis=1)
+            if (y[keep] == 1).sum() < 2 or (y[keep] == 0).sum() < 2:
+                continue
+            sign = [1.0 if top[t]["direction"] == "upper" else -1.0 for t in (i, j)]
+            res = delong_paired(y[keep], sign[0] * X[keep, 0], sign[1] * X[keep, 1])
+            p[i, j] = p[j, i] = res.p
+    return {"features": names, "p": [[None if np.isnan(v) else float(v) for v in row] for row in p]}
