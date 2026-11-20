@@ -53,7 +53,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V9 | 4 | Constant / near-constant feature (> 99%): excluded from ranking, kept visible | v1 | M2-T09 | V9, E4 | unit/validate/test_constant_dup.py::test_v9_boundaries | passing |
 | V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | passing |
 | V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | passing |
-| V12 | 4 | Highly correlated features (> 0.95): pairs listed; collinearity warning in linear models | v1 | M2-T10, M6-T07 | V12 | unit/validate/test_info.py::test_v12_pairs | in progress |
+| V12 | 4 | Highly correlated features (> 0.95): pairs listed; collinearity warning in linear models | v1 | M2-T10, M6-T07 | V12 | unit/validate/test_info.py::test_v12_pairs | passing |
 | REQ-4-13 | 4 | Profile summary bar: rows, features, class counts and ratio, missing total | v1 | M2-T12, M9-T07 | — | unit/test_profile.py::test_summary | in progress |
 | REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | in progress |
 | REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | in progress |
@@ -152,11 +152,11 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.5-03 | 7.5 | Single feature after a split: threshold on Train; Train and Validation metrics side by side | v1 | M5-T10, M9-T11 | — | unit/test_parts.py::test_single_feature_with_split | in progress |
 | REQ-7.5-04 | 7.5 | Models: fit on Train, tune on Validation or CV, Test on request | v1 | M5-T10, M6-T08 | — | unit/models/test_tuning.py::test_test_rows_never_used | in progress |
 | REQ-8-01 | 8 | Model score thresholded with the same criteria as §5 | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_threshold_equals_criteria_choose | planned |
-| REQ-8.1-01 | 8.1 | Logistic regression: L2 / L1 / elastic net, C, class weights | v1 | M6-T04 | R7, S8 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | planned |
-| REQ-8.1-02 | 8.1 | LDA with shrinkage (auto or fixed) | v1 | M6-T05 | R7, S9 | reference/test_lda.py::test_r7_lda_vs_sklearn | planned |
+| REQ-8.1-01 | 8.1 | Logistic regression: L2 / L1 / elastic net, C, class weights | v1 | M6-T04 | R7, S8 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | passing |
+| REQ-8.1-02 | 8.1 | LDA with shrinkage (auto or fixed) | v1 | M6-T05 | R7, S9 | reference/test_lda.py::test_r7_lda_vs_sklearn | passing |
 | REQ-8.1-03 | 8.1 | Two-feature rule search: (xᵢ op tᵢ) AND/OR (xⱼ op tⱼ) | v1 | M6-T11 | S11 | unit/models/test_rulesearch.py::test_counts_equal_bruteforce | planned |
 | REQ-8.1-04 | 8.1 | Decision tree depth 1–4, exported as an AND/OR rule list | v1 | M6-T10 | S11, S12 | unit/models/test_tree.py::test_dnf_matches_tree | planned |
-| REQ-8.1-05 | 8.1 | Logistic regression with interaction and square terms | v1 | M6-T03, M6-T04, M6-T06 | S12 | unit/models/test_interactions.py::test_terms_vs_polynomial_features | in progress |
+| REQ-8.1-05 | 8.1 | Logistic regression with interaction and square terms | v1 | M6-T03, M6-T04, M6-T06 | S12 | unit/models/test_interactions.py::test_terms_vs_polynomial_features | passing |
 | REQ-8.1-06 | 8.1 | Linear SVM | v2 | — | — | — | deferred |
 | REQ-8.1-07 | 8.1 | Direct operating-point optimizer | v2 | — | — | — | deferred |
 | REQ-8.1-08 | 8.1 | Gradient-boosted trees as a reference ceiling | v2 | — | — | — | deferred |
@@ -171,7 +171,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.4-01 | 8.4 | Hyperparameters by validation score (pAUC at target FPR, else AUC) or k-fold CV | v1 | M6-T08 | — | unit/models/test_tuning.py::test_selection_metric | planned |
 | REQ-8.4-02 | 8.4 | Model threshold chosen on Validation scores by the active criterion, then frozen | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_frozen | planned |
 | REQ-8.4-03 | 8.4 | Rule search: every pair/direction/AND-OR on a 50-quantile Train grid; top 20 re-scored on Validation | v1 | M6-T11 | — | unit/models/test_rulesearch.py::test_top20_rescored | planned |
-| REQ-8.5-01 | 8.5 | Coefficients converted to original units | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | planned |
+| REQ-8.5-01 | 8.5 | Coefficients converted to original units | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | passing |
 | REQ-8.5-02 | 8.5 | Coefficient rounding to k significant digits or a fixed-point grid, with the metric change shown | v1 | M6-T16, M9-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | planned |
 | REQ-8.5-03 | 8.5 | Trees and rule searches shown as readable rules | v1 | M6-T12 | — | unit/models/test_rule_text.py::test_spec_example_text | planned |
 | REQ-8.5-04 | 8.5 | JSON export with names, transforms, coefficients or rules, threshold, criterion, split version, seed, data hash, validation metrics | v1 | M6-T17, M9-T16 | — | unit/export/test_json.py::test_schema_and_fields | planned |
@@ -304,8 +304,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | R4 | 14.2 | AUC = Mann–Whitney U / (n₊·n₋) via SciPy, 1e-12 | v1 | M3-T03 | R4 | reference/test_auc.py::test_auc_vs_mannwhitneyu | passing |
 | R5 | 14.2 | DeLong variance and paired test vs a reference implementation and worked examples, 1e-6 | v1 | M4-T01, M4-T03 | R5 | reference/test_delong.py::test_r5_variance_vs_reference | passing |
 | R6 | 14.2 | Wilson vs statsmodels, 1e-10 | v1 | M4-T04 | R6 | reference/test_wilson.py::test_r6_vs_statsmodels | passing |
-| R7 | 14.2 | Logistic regression and LDA coefficients vs scikit-learn, 1e-6 relative | v1 | M6-T04, M6-T05 | R7 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | planned |
-| R8 | 14.2 | Original-unit formula vs standardized pipeline on 10,000 rows, 1e-9 | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | planned |
+| R7 | 14.2 | Logistic regression and LDA coefficients vs scikit-learn, 1e-6 relative | v1 | M6-T04, M6-T05 | R7 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | passing |
+| R8 | 14.2 | Original-unit formula vs standardized pipeline on 10,000 rows, 1e-9 | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | passing |
 | R9 | 14.2 | Generated Python snippet vs engine on 10,000 rows: identical labels, scores 1e-9 (C half is v2) | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | planned |
 | P1 | 14.3 | AUC invariant under strictly increasing transforms | v1 | M3-T03 | P1 | property/test_auc_invariants.py::test_p1_monotone_transform | passing |
 | P2 | 14.3 | Swapping labels or negating the feature gives 1 − AUC | v1 | M3-T03 | P2 | property/test_auc_invariants.py::test_p2_swap_negate | passing |
@@ -330,7 +330,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | S7 | 14.4 | D04: band edges within ±0.10* of ±0.860; J within 0.03* of 0.582 | v1 | M4-T12 | S7 | statistical/test_s04_s17.py::test_s7_band | passing |
 | S8 | 14.4 | D06: cosine ≥ 0.99 with (1,1,1); validation AUC within 0.015* of 0.890 | v1 | M6-T23 | S8 | statistical/test_s08_s12.py::test_s8_direction_and_auc | planned |
 | S9 | 14.4 | D07: w₂/w₁ within ±0.10* of −0.8; AUC within 0.015* of 0.881 | v1 | M6-T23 | S9 | statistical/test_s08_s12.py::test_s9_suppressor | planned |
-| S10 | 14.4 | D08: paired DeLong p > 0.05 in ≥ 90%; collinearity warning raised | v1 | M6-T23, M6-T07 | S10 | statistical/test_s08_s12.py::test_s10_no_gain | planned |
+| S10 | 14.4 | D08: paired DeLong p > 0.05 in ≥ 90%; collinearity warning raised | v1 | M6-T23, M6-T07 | S10 | statistical/test_s08_s12.py::test_s10_no_gain | in progress |
 | S11 | 14.4 | D09: tree and rule search recover the rule (±1.5, ±0.5, AND) | v1 | M6-T23 | S11 | statistical/test_s08_s12.py::test_s11_rule_recovery | planned |
 | S12 | 14.4 | D10: linear AUC < 0.55; depth-2 tree and x1·x2 model AUC > 0.90 | v1 | M6-T23 | S12 | statistical/test_s08_s12.py::test_s12_xor | planned |
 | S13 | 14.4 | D11: empirical ROC within the 95% simultaneous band of the analytical curve | v1 | M4-T12 | S13 | statistical/test_s04_s17.py::test_s13_binormal_band | passing |
@@ -342,7 +342,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
 | E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | passing |
-| E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | in progress |
+| E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | passing |
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | passing |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
 | E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | passing |
@@ -369,7 +369,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.8-04 | 14.8 | ≥ 4 of 5 explain TPR, FPR and precision correctly after T1–T3 | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#comprehension-rubric | manual |
 | REQ-15-01 | 15 | Slider update ≤ 100 ms at 10,000 rows, ≤ 300 ms at 100,000 | v1 | M8-T07, M9-T25, M12-T02 | — | perf/test_slider_trace.py::test_slider_latency | planned |
 | REQ-15-02 | 15 | Ranking of 40 features ≤ 1 s at 10,000 rows | v1 | M3-T23, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | in progress |
-| REQ-15-03 | 15 | Logistic regression fit ≤ 2 s | v1 | M6-T04, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | planned |
+| REQ-15-03 | 15 | Logistic regression fit ≤ 2 s | v1 | M6-T04, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | in progress |
 | REQ-15-04 | 15 | Rule search over all pairs ≤ 30 s with progress | v1 | M6-T24, M8-T10, M12-T01 | — | perf/test_models_smoke.py::test_rule_search_all_pairs | planned |
 | REQ-15-05 | 15 | Bootstrap B = 200 ≤ 2 s; B = 2,000 ≤ 20 s at 10,000 rows; cancellable | v1 | M4-T13, M8-T10, M12-T01 | — | perf/test_bootstrap_smoke.py::test_bootstrap_budgets | in progress |
 | REQ-15-06 | 15 | Report: HTML ≤ 5 s, PDF ≤ 20 s | v1 | M10-T11 | — | perf/test_report_perf.py::test_report_budgets | planned |

@@ -755,7 +755,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_interactions.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T04 Logistic regression
+### [x] M6-T04 Logistic regression
 - **Spec:** REQ-8.1-01, R7 (logistic), REQ-15-03 (early check)
 - **Files:** `ecw/core/models/logistic.py`, `ecw/core/models/__init__.py` (family registry), `tests/reference/test_logistic.py`
 - **Tests first:** R7 — standardized coefficients and intercept equal a scikit-learn pipeline built independently in the test (`StandardScaler` → `LogisticRegression` with the same penalty, C, class_weight, solver, tol, max_iter) to 1e-6 relative, for L2 (C ∈ {0.01, 1, 100}), L1, elastic net (l1_ratio 0.5), `class_weight="balanced"`, on D06, D07 and D17; L1 with small C yields exact zeros and reports the non-zero feature list; fit is deterministic for a seed; fit on 10,000 × 5 completes in ≤ 2 s (`perf`); bit-identical coefficients across two fresh processes.
@@ -763,21 +763,21 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/reference/test_logistic.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T05 LDA
+### [x] M6-T05 LDA
 - **Spec:** REQ-8.1-02, R7 (LDA)
 - **Files:** `ecw/core/models/lda.py`, `tests/reference/test_lda.py`
 - **Tests first:** R7 — `w`, `b` equal `LinearDiscriminantAnalysis(solver="lsqr", shrinkage=s)` for s ∈ {`"auto"`, 0.0, 0.3} to 1e-6 relative on D06, D07, D17; on D07 the direction's cosine with (1, −0.8)/‖·‖ is ≥ 0.98 (single seed); score is the log-posterior-odds so a probability is available.
 - **Done when:** `uv run pytest tests/reference/test_lda.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T06 Deployable linear form in original units
+### [x] M6-T06 Deployable linear form in original units
 - **Spec:** REQ-8.5-01, R8
 - **Files:** `ecw/core/deploy.py`, `tests/reference/test_original_units.py`, `tests/property/test_deploy_linear.py`
 - **Tests first:** R8 — scores from `score(to_deployable(fitted), X_raw)` equal the standardized scikit-learn pipeline's `decision_function` to 1e-9 on 10,000 rows (D17 model, n = 10,000) for plain LR, LDA, LR with interactions and squares, with median imputation and with a log transform; plain linear case: `w′ = w/σ`, `b′ = b − Σ wᵢμᵢ/σᵢ` asserted on a 2-feature hand example (μ = (10, −2), σ = (2, 0.5), w = (1, 3), b = 0.5 → w′ = (0.5, 6), b′ = 0.5 − 5 + 12 = 7.5); interaction expansion: `v·z_i·z_j` expands to four raw-unit terms whose sum matches (property test, 1e-9 relative); missing-indicator and imputation appear in the deployable definition.
 - **Done when:** `uv run pytest tests/reference/test_original_units.py tests/property/test_deploy_linear.py -q`
 - **Depends:** M6-T03, M6-T04, M6-T05
 
-### [ ] M6-T07 Separation and collinearity warnings
+### [x] M6-T07 Separation and collinearity warnings
 - **Spec:** E5 (model half), V12 (model link), S10 (warning half)
 - **Files:** `ecw/core/models/diagnostics.py`, `tests/unit/models/test_diagnostics.py`
 - **Tests first:** perfectly separable Train data → fit converges (regularized), result carries `perfect_separation` with text `The classes are perfectly separated on Train; coefficients are limited only by regularization.` (E5); D08 features (f1, f2) → `collinear_features` naming the pair and its correlation; D06 features → no collinearity warning; unregularized request (C = ∞) on separable data is refused with a suggested action.
