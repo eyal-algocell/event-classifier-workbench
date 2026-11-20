@@ -958,7 +958,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_session_store.py -q`
 - **Depends:** M8-T01
 
-### [ ] M8-T03 Session state, undo/redo, revision guard
+### [x] M8-T03 Session state, undo/redo, revision guard
 - **Spec:** REQ-10.4-01 (server half), REQ-10.4-04, review focus 5
 - **Files:** `ecw/api/state.py`, `tests/api/test_state.py`
 - **Tests first:** state = `config` (mapping, handling choices, split config + active version, per-feature threshold/criterion state, target FPR, deployment prevalence, models list, UI mode) + `log` (test evaluations, split versions, acknowledged warnings; append-only); every committed change pushes the previous `config` on the undo stack; undo then redo restores a byte-identical `config` JSON; undo/redo cover mapping, handling choices, split changes and threshold changes; undo never removes a test-log entry or a split version (N27); a new change after undo clears redo; each write carries the client's `revision`, a stale one → 409 `Session changed elsewhere. Reload to continue.`; derived results are cached by a hash of the relevant config and are never stored in `config`.
