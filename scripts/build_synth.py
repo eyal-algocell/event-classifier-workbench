@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ecw.synth import DEFAULT_SEED, generate
 from ecw.synth.export import write_dataset
-from ecw.synth.truth import write_truth
+from ecw.synth.truth import read_truth, write_truth
 
 DATA = Path(__file__).resolve().parents[1] / "ecw" / "synth" / "data"
 SHIPPED = [
@@ -32,11 +32,24 @@ SHIPPED = [
 ]
 
 
+def _with_frozen_tolerances(dataset_id: str, truth: dict[str, object]) -> dict[str, object]:
+    """Keep tolerances frozen by scripts/calibrate_tolerances.py across regenerations."""
+    path = DATA / f"{dataset_id}.truth.json"
+    if path.exists():
+        truth["tolerances"] = read_truth(path).get("tolerances", {})
+    return truth
+
+
 def main() -> None:
     for dataset_id in SHIPPED:
-        write_dataset(generate(dataset_id, seed=DEFAULT_SEED), DATA, formats=("csv", "xlsx"))
+        ds = generate(dataset_id, seed=DEFAULT_SEED)
+        _with_frozen_tolerances(dataset_id, ds.truth)
+        write_dataset(ds, DATA, formats=("csv", "xlsx"))
         print(f"wrote {dataset_id}")
-    write_truth(DATA / "D18.truth.json", generate("D18", seed=DEFAULT_SEED).truth)
+    write_truth(
+        DATA / "D18.truth.json",
+        _with_frozen_tolerances("D18", generate("D18", seed=DEFAULT_SEED).truth),
+    )
     print("wrote D18 truth")
 
 

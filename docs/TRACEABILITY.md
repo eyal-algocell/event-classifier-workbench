@@ -324,20 +324,20 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | S1 | 14.4 | D02: AUC within 3 × DeLong SE of Φ(d′/√2) in ≥ 99% of 500 | v1 | M4-T02 | S1 | statistical/test_s01_s02.py::test_s1_auc_accuracy | passing |
 | S2 | 14.4 | D02, D16: 95% AUC CI coverage ∈ [0.93, 0.97] | v1 | M4-T02 | S2 | statistical/test_s01_s02.py::test_s2_ci_coverage | passing |
 | S3 | 14.4 | D02: Wilson and bootstrap CI coverage for TPR ∈ [0.93, 0.97] | v1 | M4-T06 | S3 | statistical/test_s03.py::test_s3_tpr_coverage | passing |
-| S4 | 14.4 | D02: Youden threshold within 0.15* of d′/2 | v1 | M4-T12 | S4 | statistical/test_s04_s17.py::test_s4_youden_threshold | planned |
-| S5 | 14.4 | D17: realized FPR ≤ 1% + 3 SE in ≥ 95% of replications | v1 | M4-T12 | S5 | statistical/test_s04_s17.py::test_s5_target_fpr_generalizes | planned |
-| S6 | 14.4 | D03: "lower is positive" in 100% of replications | v1 | M4-T12 | S6 | statistical/test_s04_s17.py::test_s6_direction | planned |
-| S7 | 14.4 | D04: band edges within ±0.10* of ±0.860; J within 0.03* of 0.582 | v1 | M4-T12 | S7 | statistical/test_s04_s17.py::test_s7_band | planned |
+| S4 | 14.4 | D02: Youden threshold within 0.15* of d′/2 | v1 | M4-T12 | S4 | statistical/test_s04_s17.py::test_s4_youden_threshold | passing |
+| S5 | 14.4 | D17: realized FPR ≤ 1% + 3 SE in ≥ 95% of replications | v1 | M4-T12 | S5 | statistical/test_s04_s17.py::test_s5_target_fpr_generalizes | passing |
+| S6 | 14.4 | D03: "lower is positive" in 100% of replications | v1 | M4-T12 | S6 | statistical/test_s04_s17.py::test_s6_direction | passing |
+| S7 | 14.4 | D04: band edges within ±0.10* of ±0.860; J within 0.03* of 0.582 | v1 | M4-T12 | S7 | statistical/test_s04_s17.py::test_s7_band | passing |
 | S8 | 14.4 | D06: cosine ≥ 0.99 with (1,1,1); validation AUC within 0.015* of 0.890 | v1 | M6-T23 | S8 | statistical/test_s08_s12.py::test_s8_direction_and_auc | planned |
 | S9 | 14.4 | D07: w₂/w₁ within ±0.10* of −0.8; AUC within 0.015* of 0.881 | v1 | M6-T23 | S9 | statistical/test_s08_s12.py::test_s9_suppressor | planned |
 | S10 | 14.4 | D08: paired DeLong p > 0.05 in ≥ 90%; collinearity warning raised | v1 | M6-T23, M6-T07 | S10 | statistical/test_s08_s12.py::test_s10_no_gain | planned |
 | S11 | 14.4 | D09: tree and rule search recover the rule (±1.5, ±0.5, AND) | v1 | M6-T23 | S11 | statistical/test_s08_s12.py::test_s11_rule_recovery | planned |
 | S12 | 14.4 | D10: linear AUC < 0.55; depth-2 tree and x1·x2 model AUC > 0.90 | v1 | M6-T23 | S12 | statistical/test_s08_s12.py::test_s12_xor | planned |
-| S13 | 14.4 | D11: empirical ROC within the 95% simultaneous band of the analytical curve | v1 | M4-T12 | S13 | statistical/test_s04_s17.py::test_s13_binormal_band | planned |
-| S14 | 14.4 | D12: AUC within 3 SE of the PMF value; diagonal segments present | v1 | M4-T12 | S14 | statistical/test_s04_s17.py::test_s14_ties | planned |
+| S13 | 14.4 | D11: empirical ROC within the 95% simultaneous band of the analytical curve | v1 | M4-T12 | S13 | statistical/test_s04_s17.py::test_s13_binormal_band | passing |
+| S14 | 14.4 | D12: AUC within 3 SE of the PMF value; diagonal segments present | v1 | M4-T12 | S14 | statistical/test_s04_s17.py::test_s14_ties | passing |
 | S15 | 14.4 | D14: grouped bootstrap CI ≥ 1.5× row bootstrap; leakage warning | v2 | — | S15 | — | deferred |
 | S16 | 14.4 | D15: night slice flagged in ≥ 95%; per-slice AUCs within 3 SE | v2 | — | S16 | — | deferred |
-| S17 | 14.4 | D05: PR promoted; accuracy-trap note; AP within 3 SE of truth | v1 | M4-T12, M11-T08 | S17 | statistical/test_s04_s17.py::test_s17_imbalance | planned |
+| S17 | 14.4 | D05: PR promoted; accuracy-trap note; AP within 3 SE of truth | v1 | M4-T12, M11-T08 | S17 | statistical/test_s04_s17.py::test_s17_imbalance | in progress |
 | E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | passing |
 | E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
@@ -371,7 +371,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-02 | 15 | Ranking of 40 features ≤ 1 s at 10,000 rows | v1 | M3-T23, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | in progress |
 | REQ-15-03 | 15 | Logistic regression fit ≤ 2 s | v1 | M6-T04, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | planned |
 | REQ-15-04 | 15 | Rule search over all pairs ≤ 30 s with progress | v1 | M6-T24, M8-T10, M12-T01 | — | perf/test_models_smoke.py::test_rule_search_all_pairs | planned |
-| REQ-15-05 | 15 | Bootstrap B = 200 ≤ 2 s; B = 2,000 ≤ 20 s at 10,000 rows; cancellable | v1 | M4-T13, M8-T10, M12-T01 | — | perf/test_bootstrap_smoke.py::test_bootstrap_budgets | planned |
+| REQ-15-05 | 15 | Bootstrap B = 200 ≤ 2 s; B = 2,000 ≤ 20 s at 10,000 rows; cancellable | v1 | M4-T13, M8-T10, M12-T01 | — | perf/test_bootstrap_smoke.py::test_bootstrap_budgets | in progress |
 | REQ-15-06 | 15 | Report: HTML ≤ 5 s, PDF ≤ 20 s | v1 | M10-T11 | — | perf/test_report_perf.py::test_report_budgets | planned |
 | REQ-15-07 | 15 | Up to 200 MB or 1,000,000 rows × 500 columns accepted; above that a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_size_over_200mb_refused | passing |
 | REQ-15-08 | 15 | ≤ 2 GB RAM at 100,000 rows | v1 | M12-T03 | — | perf/test_memory.py::test_peak_rss | planned |

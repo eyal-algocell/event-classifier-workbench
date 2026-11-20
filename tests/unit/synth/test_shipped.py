@@ -14,7 +14,7 @@ import pytest
 
 from ecw.synth import DEFAULT_SEED, generate
 from ecw.synth.export import csv_bytes, write_xlsx
-from ecw.synth.truth import dumps_truth
+from ecw.synth.truth import dumps_truth, read_truth
 
 DATA = Path(__file__).resolve().parents[3] / "ecw" / "synth" / "data"
 SHIPPED = [
@@ -48,12 +48,17 @@ def test_shipped_set() -> None:
 def test_shipped_csv_reproducible(dataset_id: str) -> None:
     ds = generate(dataset_id, seed=DEFAULT_SEED)
     assert (DATA / f"{dataset_id}.csv").read_bytes() == csv_bytes(ds)
-    assert (DATA / f"{dataset_id}.truth.json").read_text(encoding="utf-8") == dumps_truth(ds.truth)
+    shipped = read_truth(DATA / f"{dataset_id}.truth.json")
+    # Tolerances are added by scripts/calibrate_tolerances.py; everything else regenerates.
+    ds.truth["tolerances"] = shipped["tolerances"]
+    assert dumps_truth(shipped) == dumps_truth(ds.truth)
 
 
 def test_d18_truth_reproducible() -> None:
     truth = generate("D18").truth
-    assert (DATA / "D18.truth.json").read_text(encoding="utf-8") == dumps_truth(truth)
+    shipped = read_truth(DATA / "D18.truth.json")
+    truth["tolerances"] = shipped["tolerances"]
+    assert dumps_truth(shipped) == dumps_truth(truth)
 
 
 def _csv_rows(dataset_id: str) -> list[list[str]]:

@@ -636,7 +636,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_ranking_ci.py -q`
 - **Depends:** M4-T02, M4-T03, M3-T20
 
-### [ ] M4-T12 Tolerance calibration and single-feature statistical suite
+### [x] M4-T12 Tolerance calibration and single-feature statistical suite
 - **Spec:** S4, S5, S6, S7, S13, S14, S17, prompt §5.4
 - **Files:** `scripts/calibrate_tolerances.py`, `ecw/synth/data/*.truth.json` (`tolerances`), `tests/statistical/test_s04_s17.py`, `docs/DECISIONS.md`
 - **Tests first:** (`statistical`, 500 replications unless stated) S4 — D02 Youden threshold `|t̂ − d′/2| ≤ tol` in ≥ 99%, tol from truth (provisional 0.15); S5 — D17 best feature: target FPR 1% chosen on a Train draw, realized FPR on a fresh 100,000-row draw ≤ 0.01 + 3·√(0.01·0.99/n₋,train) in ≥ 95%; S6 — D03 "lower" in 100%; S7 — D04 band edges within tol of ±0.860 and J within tol of 0.582 (provisional 0.10, 0.03); S13 — D11 empirical ROC inside the Campbell simultaneous 95% band of the analytical curve in ≥ 93% (N56); S14 — D12 AUC within 3 SE of the PMF value in ≥ 99% and ≥ 1 diagonal segment in every replication; S17 — D05 PR promoted, accuracy-trap note raised, AP within 3 SE of the truth AP in ≥ 99%.
@@ -644,7 +644,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run python scripts/calibrate_tolerances.py --check && uv run pytest tests/statistical/test_s04_s17.py -q -m statistical`
 - **Depends:** M4-T08, M3-T11, M3-T14, M1-T13
 
-### [ ] M4-T13 Bootstrap latency smoke
+### [x] M4-T13 Bootstrap latency smoke
 - **Spec:** REQ-15-05 (early check)
 - **Files:** `tests/perf/test_bootstrap_smoke.py`
 - **Tests first:** (`perf`) at 10,000 rows: B = 200 for pAUC + TPR@FPR + threshold + ROC band ≤ 2 s; B = 2,000 ≤ 20 s; cancel returns within 200 ms.

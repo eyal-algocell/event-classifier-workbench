@@ -95,8 +95,24 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M3-T14 | Unmet constraint (N12): a false-alarm or precision target counts as met only by a point with TPR > 0; a catch-rate target only by a point with FPR < 1. When unmet, the trivial point is applied and the nearest achievable point is returned with a message, never applied. | None |
 | M3-T20 | A feature with no values, or none for one class, gets a ranking row with a message and sorts last as excluded. pAUC uses the target FPR when one is set, else 0.1 (N17). | None |
 | M3 review | A threshold equal to a data value (adjacent floats) prints its exact shortest repr; manual thresholds snap to the nearest grid threshold within the data range, and to "nothing / everything positive" beyond it. | None |
+| M4 | R5's "published worked examples" need a pROC fixture not available offline. The DeLong reference is an independent O(n₊n₋) implementation from the 1988 definitions, plus a hand-worked case (N54). | An error shared by both implementations |
+| M4-T05 | Bootstrap resamples are integer weight vectors over the once-sorted data; percentile CIs that miss the estimate are widened and flagged (N31). B = 200 is a prefix of B = 2,000 for the same seed. | None |
+| M4-T06 | Fixed-threshold CIs without groups draw TP ~ Bin(P, TP/P) and FP ~ Bin(N, FP/N), the same law as the stratified bootstrap. | None |
+| M4-T08 | Stability verdict "unstable" when the 95% threshold range exceeds 0.5 × the feature's standard deviation (N38); D02 reads stable and D16 unstable in ≥ 95% of 200 replications. | Verdict wording only |
+| M4-T09 | The ROC band interpolates TPR linearly at each grid FPR (top of a vertical segment), is widened to include the empirical curve, and is made monotone. | Band shape only |
+| M4-T12 | An "accuracy trap" info note (spec §6.3 pitfall) appears when the minority class is below 10%, the PR-promotion threshold, for S17. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
 
-None yet (M4-T12, M6-T23).
+Calibrated by `scripts/calibrate_tolerances.py` (M4-T12, N55): 500 replications on seeds 900,000+r, estimated with independent NumPy code (not ECW), frozen as the 99th percentile of the absolute error in the dataset's truth.json. Each is within 4× the RMS error. The statistical tests use other seeds (950,000+r) and require at least 97% of replications within the frozen value (99% expected; 97% is 4.5 binomial SD below).
+
+| Test | Quantity | Spec provisional | Calibrated (frozen) | RMS error |
+| --- | --- | --- | --- | --- |
+| S4 | D02 Youden threshold vs d′/2 (f_d20, n = 5,000) | 0.15 | **0.185** | 0.079 |
+| S7 | D04 band edges vs ±0.860 | 0.10 | **0.185** | 0.088 |
+| S7 | D04 band J vs 0.582 | 0.03 | **0.036** | 0.013 |
+
+All three calibrated values are larger than the spec's provisional ones. The spec marks those as initial values to be confirmed by this Monte Carlo run. The Youden objective is flat near its optimum, so the chosen threshold varies more at n = 5,000 than the provisional numbers assumed.
+
+S8/S9 (models) are calibrated in M6-T23.

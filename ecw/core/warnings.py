@@ -81,3 +81,19 @@ def auc_ci_wide(ci: tuple[float, float]) -> Warning | None:
         "auc",
         {"ci": [lo, hi]},
     )
+
+
+def accuracy_trap(prevalence: float) -> Warning | None:
+    """Spec §6.3 pitfall, shown with imbalance (minority below 10%, where PR is promoted)."""
+    minority = min(prevalence, 1.0 - prevalence)
+    if not minority < 0.10:
+        return None
+    majority_label = "false" if prevalence < 0.5 else "true"
+    return Warning(
+        "accuracy_trap",
+        "info",
+        f'Accuracy is misleading here: always saying "{majority_label}" scores '
+        f"{1.0 - minority:.1%}.",
+        "accuracy",
+        {"prevalence": prevalence},
+    )

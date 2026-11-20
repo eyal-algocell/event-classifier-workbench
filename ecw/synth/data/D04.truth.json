@@ -24,5 +24,32 @@
   "expected": {
     "warnings": []
   },
-  "tolerances": {}
+  "tolerances": {
+    "S7_edges": {
+      "value": 0.1851,
+      "calibration": {
+        "replications": 500,
+        "first_seed": 900000,
+        "p99_abs_error": 0.18511677183317488,
+        "rms_error": 0.08801292937571992,
+        "sd_abs_error": 0.041337302996477136,
+        "provisional": 0.1,
+        "within_4_rms": true,
+        "method": "independent NumPy estimator in scripts/calibrate_tolerances.py"
+      }
+    },
+    "S7_j": {
+      "value": 0.0362,
+      "calibration": {
+        "replications": 500,
+        "first_seed": 900000,
+        "p99_abs_error": 0.0362367886858751,
+        "rms_error": 0.012797772471549604,
+        "sd_abs_error": 0.00787126595003132,
+        "provisional": 0.03,
+        "within_4_rms": true,
+        "method": "independent NumPy estimator in scripts/calibrate_tolerances.py"
+      }
+    }
+  }
 }
