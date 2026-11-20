@@ -30,9 +30,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | in progress |
 | REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | planned |
 | REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_processes_identical | planned |
-| REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | planned |
+| REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
 | REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | planned |
-| REQ-4-03 | 4 | One header row, one event per row | v1 | M2-T01 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | planned |
+| REQ-4-03 | 4 | One header row, one event per row | v1 | M2-T01 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
 | REQ-4-04 | 4 | Mapping screen pre-filled by inference and confirmed by the user | v1 | M2-T05, M8-T04, M9-T06 | — | e2e/test_load_map.py::test_inferred_mapping_shown | planned |
 | REQ-4-05 | 4 | Label: column with exactly two distinct values, by name or the only one | v1 | M2-T05 | — | unit/test_mapping.py::test_label_inference | planned |
 | REQ-4-06 | 4 | Positive value from `true/1/yes/T/pos`; user can swap | v1 | M2-T05 | — | unit/test_mapping.py::test_positive_value_and_swap | planned |
@@ -42,7 +42,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-10 | 4 | Metadata role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | planned |
 | REQ-4-11 | 4 | Everything else is ignored | v1 | M2-T05 | — | unit/test_mapping.py::test_other_columns_ignored | planned |
 | REQ-4-12 | 4 | Each rule yields an error (blocks analysis) or a warning (acknowledged once) | v1 | M2-T06, M8-T04, M9-T06 | — | unit/validate/test_errors.py::test_finding_model | planned |
-| V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | planned |
+| V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | in progress |
 | V2 | 4 | Label has exactly 2 values after trim and case-fold (error; values and counts listed) | v1 | M2-T06 | V2, E2, E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | planned |
 | V3 | 4 | Each class ≥ 10 rows (error), warning below 30 | v1 | M2-T06 | V3, E7 | unit/validate/test_errors.py::test_v3_boundaries | planned |
 | V4 | 4 | Missing label: rows dropped, count reported | v1 | M2-T07 | V4 | unit/validate/test_missing.py::test_v4_rows_dropped | planned |
@@ -348,7 +348,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | planned |
 | E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | planned |
 | E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | planned |
-| E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | planned |
+| E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | passing |
 | E12 | 14.5 | 50 MB file accepted under the limit, or a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_50mb_accepted | planned |
 | E13 | 14.5 | Target FPR unreachable → message plus nearest achievable point | v1 | M3-T14 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | planned |
 | E14 | 14.5 | Rounding to 1 significant digit → metric change shown; export uses rounded values | v1 | M6-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | planned |

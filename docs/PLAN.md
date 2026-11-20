@@ -259,7 +259,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 
 ## M2 — Ingestion, mapping, validation, profile (§4)
 
-### [ ] M2-T01 CSV/TSV reader
+### [x] M2-T01 CSV/TSV reader
 - **Spec:** REQ-4-01, REQ-4-03, V1, E11
 - **Files:** `ecw/core/io.py`, `tests/unit/io/test_csv.py`
 - **Tests first:** parametrized over delimiter {`,` `;` tab `|`} × encoding {utf-8, utf-8-sig, cp1252} × newline {LF, CRLF}: same table read back; `test_decimal_comma` — `1,5;2,25` with `;` reads 1.5, 2.25; `test_ambiguous_decimal_is_clear_error` — message names the column; `test_header_only_or_one_column_is_V1_error`; `test_empty_file_is_V1_error`; `test_duplicate_and_blank_headers_renamed` — `a,a,,` → `a`, `a_2`, `column_3`, `column_4` and the rename is reported (review focus 2).
