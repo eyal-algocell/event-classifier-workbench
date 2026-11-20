@@ -1,0 +1,175 @@
+"""Session store (spec §3, §15): one folder per session under ``ECW_HOME`` (default
+``~/.ecw``) holding ``session.json`` and the uploaded file in ``input/``. Every write is
+atomic: a temporary file in the same folder, then ``os.replace``."""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ecw import __version__
+from ecw.api.migrations import CURRENT_SCHEMA, migrate
+
+_ID = re.compile(r"^[0-9a-f]{12}(-[0-9]{1,6})?$")
+_BAD_CHARS = re.compile(r'[<>:"|?*\x00-\x1f]')
+
+
+class SessionTooNew(Exception):
+    pass
+
+
+def ecw_home() -> Path:
+    env = os.environ.get("ECW_HOME")
+    return Path(env) if env else Path.home() / ".ecw"
+
+
+def safe_name(name: str) -> str:
+    """The last path component of an uploaded file name, without unsafe characters."""
+    base = name.replace("\\", "/").split("/")[-1]
+    base = _BAD_CHARS.sub("_", base).strip().strip(".")
+    return base or "upload"
+
+
+def atomic_write(path: Path, data: bytes) -> None:
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC)
+
+
+@dataclass(frozen=True)
+class SessionRef:
+    id: str
+    folder: Path
+
+    @property
+    def input_dir(self) -> Path:
+        return self.folder / "input"
+
+
+class SessionStore:
+    def __init__(self, home: Path | None = None, *, clock: Callable[[], dt.datetime] = _now):
+        self.home = home or ecw_home()
+        self.root = self.home / "sessions"
+        self.clock = clock
+
+    def _folder(self, sid: str) -> Path:
+        if not _ID.match(sid) and not (self.root / sid / "session.json").is_file():
+            raise KeyError(sid)
+        folder = self.root / sid
+        if folder.resolve().parent != self.root.resolve() or not folder.is_dir():
+            raise KeyError(sid)
+        return folder
+
+    def create(
+        self, original_name: str, data: bytes, *, dataset_name: str | None = None
+    ) -> SessionRef:
+        digest = hashlib.sha256(data).hexdigest()
+        self.root.mkdir(parents=True, exist_ok=True)
+        sid, n = digest[:12], 1
+        while (self.root / sid).exists():
+            n += 1
+            sid = f"{digest[:12]}-{n}"
+        folder = self.root / sid
+        (folder / "input").mkdir(parents=True)
+        name = safe_name(original_name)
+        atomic_write(folder / "input" / name, data)
+        now = self.clock().isoformat()
+        doc = {
+            "schema_version": CURRENT_SCHEMA,
+            "app_version": __version__,
+            "id": sid,
+            "created": now,
+            "updated": now,
+            "dataset": {
+                "name": dataset_name or Path(name).stem,
+                "original_name": name,
+                "sha256": digest,
+                "rows": None,
+            },
+            "config": {},
+            "log": {},
+        }
+        self.save(sid, doc, touch=False)
+        return SessionRef(sid, folder)
+
+    def ref(self, sid: str) -> SessionRef:
+        return SessionRef(sid, self._folder(sid))
+
+    def input_path(self, sid: str) -> Path:
+        doc = self.load(sid)
+        return self._folder(sid) / "input" / str(doc["dataset"]["original_name"])
+
+    def save(self, sid: str, doc: dict[str, Any], *, touch: bool = True) -> Path:
+        folder = self.root / sid
+        if touch:
+            doc = {**doc, "updated": self.clock().isoformat()}
+        doc = {**doc, "app_version": __version__, "schema_version": CURRENT_SCHEMA}
+        path = folder / "session.json"
+        atomic_write(path, json.dumps(doc, indent=1, sort_keys=True).encode("utf-8"))
+        return path
+
+    def load(self, sid: str) -> dict[str, Any]:
+        folder = self._folder(sid)
+        d = json.loads((folder / "session.json").read_text(encoding="utf-8"))
+        if int(d.get("schema_version", 0)) > CURRENT_SCHEMA:
+            raise SessionTooNew(
+                f"This session was saved by a newer version of ECW ({d.get('app_version')}). "
+                "Update ECW to open it."
+            )
+        d, changed = migrate(d)
+        if changed:
+            self.save(sid, d, touch=False)
+        return d
+
+    def update(self, sid: str, **fields: Any) -> dict[str, Any]:
+        doc = self.load(sid)
+        for k, v in fields.items():
+            if k in ("rows", "name"):
+                doc["dataset"][k] = v
+            else:
+                doc[k] = v
+        self.save(sid, doc)
+        return doc
+
+    def list(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        if not self.root.is_dir():
+            return out
+        for folder in self.root.iterdir():
+            p = folder / "session.json"
+            if not p.is_file():
+                continue
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            ds = d.get("dataset") or {}
+            out.append(
+                {
+                    "id": d.get("id", folder.name),
+                    "dataset_name": ds.get("name", d.get("dataset_name")),
+                    "rows": ds.get("rows", d.get("rows")),
+                    "updated": d.get("updated") or d.get("created") or "",
+                    "sandbox": bool(d.get("sandbox", False)),
+                }
+            )
+        out.sort(key=lambda s: s["updated"], reverse=True)
+        return out

@@ -1,0 +1,11 @@
+{
+  "schema_version": 0,
+  "app_version": "0.0.1",
+  "id": "legacy0000001",
+  "created": "2026-10-01T09:00:00+00:00",
+  "dataset_name": "pump_events",
+  "original_name": "pump_events.csv",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "rows": 1234,
+  "mapping": {"label": "label", "positive": "1", "features": ["x"]}
+}

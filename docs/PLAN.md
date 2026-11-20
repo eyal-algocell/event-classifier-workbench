@@ -951,7 +951,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_security.py -q`
 - **Depends:** M0-T05
 
-### [ ] M8-T02 Session store
+### [x] M8-T02 Session store
 - **Spec:** REQ-3-07, REQ-15-16
 - **Files:** `ecw/api/session.py`, `ecw/api/migrations.py`, `tests/api/test_session_store.py`
 - **Tests first:** `create()` makes `<ECW_HOME>/sessions/<id>/session.json` and `input/<original name>`; default home is `~/.ecw`; session JSON has `app_version` and `schema_version`; the stored input's SHA-256 equals the upload's; `list()` returns recent sessions newest first with dataset name and row count; loading a session written with `schema_version` 0 (fixture) runs the migration chain and saves version current; a session from a newer app version is refused with a clear message; writes are atomic (temp file in the same folder + `os.replace`).
