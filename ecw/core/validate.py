@@ -12,13 +12,17 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from ecw.core.io import RawTable, TableReadError
-from ecw.core.mapping import MISSING_TOKENS, ColumnMapping, parse_numeric
+from ecw.core.mapping import MISSING_TOKENS, ColumnMapping, parse_numeric, type_column
 
 MIN_CLASS_ERROR = 10  # V3: error below 10 rows in a class
 MIN_CLASS_WARNING = 30  # V3: warning below 30
+SENTINEL_SHARE = 0.05  # V7: one value on more than 5% of rows at a column extreme
+NEAR_CONSTANT_SHARE = 0.99  # V9: one value on more than 99% of rows
 
 
 class Severity(StrEnum):
@@ -154,9 +158,106 @@ def _check_missing_features(table: RawTable, mapping: ColumnMapping) -> list[Fin
     ]
 
 
+def _numeric(table: RawTable, column: str) -> NDArray[np.float64]:
+    values, _missing, _bad = parse_numeric(table.frame[column])
+    return values
+
+
+def is_near_constant(values: NDArray[np.float64], n_rows: int) -> bool:
+    """V9: one value on more than 99% of rows (missing cells count as rows, not values)."""
+    finite = values[~np.isnan(values)]
+    if finite.size == 0:
+        return True
+    _, counts = np.unique(finite, return_counts=True)
+    return bool(counts.max() > NEAR_CONSTANT_SHARE * n_rows) or len(counts) == 1
+
+
+def sentinel_value(values: NDArray[np.float64], n_rows: int) -> float | None:
+    """V7 (with N20): a value on more than 5% of rows at a column extreme, isolated from the rest.
+
+    Needs at least 3 distinct values, and the gap between the extreme value and its
+    nearest neighbour must exceed the range of all the other values, so a legitimate
+    mode at the edge (zero in a count column) is not called a sentinel.
+    """
+    finite = values[np.isfinite(values)]
+    uniq, counts = np.unique(finite, return_counts=True)
+    if len(uniq) < 3 or is_near_constant(values, n_rows):
+        return None
+    for idx, neighbour, rest in ((0, 1, uniq[1:]), (-1, -2, uniq[:-1])):
+        if counts[idx] > SENTINEL_SHARE * n_rows:
+            gap = abs(float(uniq[idx] - uniq[neighbour]))
+            if gap > float(rest.max() - rest.min()):
+                return float(uniq[idx])
+    return None
+
+
+def detect_sentinels(table: RawTable, mapping: ColumnMapping) -> dict[str, float]:
+    found: dict[str, float] = {}
+    for f in mapping.features:
+        v = sentinel_value(_numeric(table, f), table.n_rows)
+        if v is not None:
+            found[f] = v
+    return found
+
+
+def _check_values(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
+    out: list[Finding] = []
+    inf_counts: dict[str, int] = {}
+    bad_counts: dict[str, int] = {}
+    examples: dict[str, list[tuple[str, int]]] = {}
+    for f in mapping.features:
+        t = type_column(table.frame[f], table.row_ids)
+        values = _numeric(table, f)
+        if n_inf := int(np.isinf(values).sum()):
+            inf_counts[f] = n_inf
+        if t.n_non_numeric:
+            bad_counts[f] = t.n_non_numeric
+            examples[f] = t.non_numeric_examples
+    if inf_counts:
+        out.append(
+            Finding(
+                "V6",
+                Severity.WARNING,
+                f"{sum(inf_counts.values()):,} infinite values; they are treated as missing unless "
+                "you choose to clip them to the column's finite minimum and maximum.",
+                rows=sum(inf_counts.values()),
+                columns=tuple(inf_counts),
+                details={"counts": inf_counts},
+            )
+        )
+    sentinels = detect_sentinels(table, mapping)
+    if sentinels:
+        counts = {f: int((_numeric(table, f) == v).sum()) for f, v in sentinels.items()}
+        listing = ", ".join(f"{v:g} in '{f}' ({counts[f]:,} rows)" for f, v in sentinels.items())
+        out.append(
+            Finding(
+                "V7",
+                Severity.WARNING,
+                f"Possible placeholder values: {listing}. Confirm whether they mean 'missing'.",
+                rows=sum(counts.values()),
+                columns=tuple(sentinels),
+                details={"sentinels": sentinels, "counts": counts},
+            )
+        )
+    if bad_counts:
+        out.append(
+            Finding(
+                "V8",
+                Severity.WARNING,
+                f"{sum(bad_counts.values()):,} text values in numeric columns are treated as "
+                "missing.",
+                rows=sum(bad_counts.values()),
+                columns=tuple(bad_counts),
+                details={"counts": bad_counts, "examples": examples},
+            )
+        )
+    return out
+
+
 def validate(table: RawTable, mapping: ColumnMapping) -> ValidationReport:
     findings = _check_mapping(mapping)
     if mapping.label is not None:
         findings += _check_labels(table, mapping)
     findings += _check_missing_features(table, mapping)
+    findings += _check_values(table, mapping)
     return ValidationReport(tuple(findings))

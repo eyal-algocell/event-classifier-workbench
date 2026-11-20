@@ -313,7 +313,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/validate/test_missing.py -q`
 - **Depends:** M2-T06
 
-### [ ] M2-T08 V6, V7, V8
+### [x] M2-T08 V6, V7, V8
 - **Spec:** V6, V7, V8
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_values.py`
 - **Tests first:** V6 — ±inf counted; default treats as missing; `clip` option replaces with the finite min/max; V7 — fires for −999 in 6% of rows of a N(0,1) column; does not fire at 5.0% exactly ("> 5%"), on Poisson counts (0 is 14% of rows), on a two-valued column, or on a column flagged V9 (N20); confirming "treat as missing" turns those cells into missing; V8 — `"N/A"` strings in a numeric column → warning with first 5 examples; cells become missing.

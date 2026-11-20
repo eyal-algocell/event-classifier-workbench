@@ -47,9 +47,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V3 | 4 | Each class ≥ 10 rows (error), warning below 30 | v1 | M2-T06 | V3, E7 | unit/validate/test_errors.py::test_v3_boundaries | passing |
 | V4 | 4 | Missing label: rows dropped, count reported | v1 | M2-T07 | V4 | unit/validate/test_missing.py::test_v4_rows_dropped | passing |
 | V5 | 4 | Missing feature value: per-feature policy (exclude / impute median / drop row) | v1 | M2-T07 | V5 | unit/validate/test_missing.py::test_v5_policy_exclude_is_per_feature | passing |
-| V6 | 4 | Infinite values: missing unless clipped | v1 | M2-T08 | V6 | unit/validate/test_values.py::test_v6_inf | planned |
-| V7 | 4 | Sentinel values (> 5% at the extreme): user confirms | v1 | M2-T08 | V7 | unit/validate/test_values.py::test_v7_sentinel | planned |
-| V8 | 4 | Non-numeric strings in a numeric column: missing, first 5 shown | v1 | M2-T04, M2-T08 | V8 | unit/validate/test_values.py::test_v8_strings | in progress |
+| V6 | 4 | Infinite values: missing unless clipped | v1 | M2-T08 | V6 | unit/validate/test_values.py::test_v6_inf | passing |
+| V7 | 4 | Sentinel values (> 5% at the extreme): user confirms | v1 | M2-T08 | V7 | unit/validate/test_values.py::test_v7_sentinel | passing |
+| V8 | 4 | Non-numeric strings in a numeric column: missing, first 5 shown | v1 | M2-T04, M2-T08 | V8 | unit/validate/test_values.py::test_v8_strings | passing |
 | V9 | 4 | Constant / near-constant feature (> 99%): excluded from ranking, kept visible | v1 | M2-T09 | V9, E4 | unit/validate/test_constant_dup.py::test_v9_boundaries | planned |
 | V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | planned |
 | V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | planned |
