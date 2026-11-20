@@ -189,7 +189,7 @@ def _build(rng: np.random.Generator, n_pos: int, n_neg: int) -> Result:
     prevalence=0.15,
     demonstrates="Main walkthrough dataset, end-to-end demo",
 )
-def d17(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d17(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     return _build(rng, n_pos, n_neg)
 
 
@@ -200,5 +200,5 @@ def d17(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.10,
     demonstrates="Performance tests (10x the expected size)",
 )
-def d18(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d18(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     return _build(rng, n_pos, n_neg)

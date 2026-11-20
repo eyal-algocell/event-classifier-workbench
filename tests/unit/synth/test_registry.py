@@ -62,3 +62,32 @@ def test_invalid_prevalence_rejected() -> None:
         generate("D02", n=100, prevalence=1.0)
     with pytest.raises(ValueError, match="both classes"):
         generate("D02", n=10, prevalence=0.01)
+
+
+# --- M1 review fixes -----------------------------------------------------------------
+
+
+def test_unknown_parameter_rejected() -> None:
+    with pytest.raises(TypeError, match="sep"):
+        generate("D01", sep=9.0)
+
+
+@pytest.mark.parametrize("dataset_id", ["D02", "D04", "D06", "D09", "D13", "D17"])
+def test_datasets_without_parameters_reject_any(dataset_id: str) -> None:
+    with pytest.raises(TypeError):
+        generate(dataset_id, separation=2.0)
+
+
+@pytest.mark.parametrize(("dataset_id", "default"), [("D01", 4.0), ("D03", 1.5), ("D16", 1.0)])
+def test_separation_parameter_changes_data_and_truth(dataset_id: str, default: float) -> None:
+    from scipy import stats
+
+    base = generate(dataset_id, n=4000, prevalence=0.5)
+    wide = generate(dataset_id, n=4000, prevalence=0.5, separation=2.5)
+    assert base.truth["params"] == {} and wide.truth["params"] == {"separation": 2.5}
+    f = wide.truth["features"]["f1"]
+    assert abs(f["d_prime"]) == 2.5 and abs(base.truth["features"]["f1"]["d_prime"]) == default
+    assert f["auc"] == pytest.approx(stats.norm.cdf(2.5 / 2**0.5), abs=1e-12)
+    x, y = wide.frame["f1"], wide.frame["label"]
+    gap = abs(float(x[y == 1].mean() - x[y == 0].mean()))
+    assert abs(gap - 2.5) < 4 * (2 / 2000) ** 0.5

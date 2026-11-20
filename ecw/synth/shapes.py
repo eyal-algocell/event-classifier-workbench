@@ -14,7 +14,7 @@ Result = tuple[pd.DataFrame, dict[str, Any]]
 
 
 @register("D04", "band_feature", n=4000, prevalence=0.5, demonstrates="Band thresholds")
-def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     pos = {"road_angle_deg": rng.normal(0.0, 0.5, n_pos)}
     neg = {"road_angle_deg": rng.normal(0.0, 2.0, n_neg)}
     band = tm.same_mean_band(sigma_pos=0.5, sigma_neg=2.0)
@@ -38,7 +38,7 @@ def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.5,
     demonstrates="Non-concave ROC, band (outside)",
 )
-def d11(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d11(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     mu_p, s_p, mu_n, s_n = 1.0, 2.0, 0.0, 1.0
     pos = {"f1": rng.normal(mu_p, s_p, n_pos)}
     neg = {"f1": rng.normal(mu_n, s_n, n_neg)}
@@ -72,7 +72,7 @@ def d11(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result
     prevalence=0.5,
     demonstrates="Ties, diagonal ROC segments, threshold placement",
 )
-def d12(rng: np.random.Generator, n_pos: int, n_neg: int, /, **_: Any) -> Result:
+def d12(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     pos = {"count": rng.poisson(3.0, n_pos).astype(np.int64)}
     neg = {"count": rng.poisson(1.5, n_neg).astype(np.int64)}
     truth = {"direction": "upper", "auc": tm.poisson_auc(3.0, 1.5)}

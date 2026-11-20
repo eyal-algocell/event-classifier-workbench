@@ -22,7 +22,7 @@ def _flip(rng: np.random.Generator, labels: np.ndarray) -> tuple[np.ndarray, int
 
 
 @register("D09", "and_rule", n=5000, prevalence=None, demonstrates="Rule search, depth-2 tree")
-def d09(rng: np.random.Generator, n: int, _unused: int, /, **_: Any) -> Result:
+def d09(rng: np.random.Generator, n: int, _unused: int, /) -> Result:
     distance = rng.uniform(0.0, 60.0, n)
     angle = rng.uniform(-5.0, 10.0, n)
     rule = ((distance < 20.0) & (angle > 2.0)).astype(np.int64)
@@ -45,7 +45,7 @@ def d09(rng: np.random.Generator, n: int, _unused: int, /, **_: Any) -> Result:
 @register(
     "D10", "xor", n=4000, prevalence=None, demonstrates="Limits of linear models, interaction terms"
 )
-def d10(rng: np.random.Generator, n: int, _unused: int, /, **_: Any) -> Result:
+def d10(rng: np.random.Generator, n: int, _unused: int, /) -> Result:
     x1, x2 = rng.normal(0.0, 1.0, n), rng.normal(0.0, 1.0, n)
     labels, k = _flip(rng, (x1 * x2 > 0).astype(np.int64))
     truth = {
