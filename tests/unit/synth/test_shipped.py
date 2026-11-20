@@ -6,6 +6,7 @@ import csv
 import io
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import openpyxl
@@ -64,6 +65,11 @@ def _cell_text(v: object) -> str:
     return "" if v is None else str(v)
 
 
+def test_shipped_xlsx_reproducible(tmp_path: Path) -> None:
+    write_xlsx(generate("D03"), tmp_path / "D03.xlsx")
+    assert (tmp_path / "D03.xlsx").read_bytes() == (DATA / "D03.xlsx").read_bytes()
+
+
 @pytest.mark.parametrize("dataset_id", ["D01", "D09", "D12", "D13", "D17"])
 def test_xlsx_matches_csv(dataset_id: str) -> None:
     rows = _csv_rows(dataset_id)
@@ -102,6 +108,7 @@ def test_missing_values_are_empty_cells() -> None:
 def test_xlsx_is_deterministic(tmp_path: Path) -> None:
     ds = generate("D03")
     write_xlsx(ds, tmp_path / "a.xlsx")
+    time.sleep(1.1)  # cross a second boundary: openpyxl stamps save time to the second
     write_xlsx(ds, tmp_path / "b.xlsx")
     assert (tmp_path / "a.xlsx").read_bytes() == (tmp_path / "b.xlsx").read_bytes()
 

@@ -15,6 +15,7 @@ import csv
 import datetime as dt
 import io
 import math
+import re
 from pathlib import Path
 
 import openpyxl
@@ -80,9 +81,18 @@ def write_xlsx(ds: SynthDataset, path: Path) -> None:
     path.write_bytes(_normalize_zip(buf.getvalue()))
 
 
+_MODIFIED_RE = re.compile(rb"(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)")
+
+
 def _normalize_zip(data: bytes) -> bytes:
-    """Rewrite the archive with fixed member timestamps so output is byte-stable."""
+    """Rewrite the archive so output is byte-stable.
+
+    Member timestamps are fixed, and ``dcterms:modified`` is reset: openpyxl stamps it
+    with the current time on save, whatever the workbook property says.
+    """
     import zipfile
+
+    stamp = _FIXED_TIME.strftime("%Y-%m-%dT%H:%M:%SZ").encode()
 
     src = zipfile.ZipFile(io.BytesIO(data))
     out = io.BytesIO()
@@ -91,7 +101,10 @@ def _normalize_zip(data: bytes) -> bytes:
             fixed = zipfile.ZipInfo(info.filename, date_time=_FIXED_TIME.timetuple()[:6])
             fixed.compress_type = zipfile.ZIP_DEFLATED
             fixed.external_attr = info.external_attr
-            dst.writestr(fixed, src.read(info.filename))
+            body = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                body = _MODIFIED_RE.sub(rb"\g<1>" + stamp + rb"\g<2>", body)
+            dst.writestr(fixed, body)
     return out.getvalue()
 
 
