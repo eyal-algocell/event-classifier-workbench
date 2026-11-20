@@ -784,14 +784,14 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_diagnostics.py -q`
 - **Depends:** M6-T04
 
-### [ ] M6-T08 Hyperparameter selection
+### [x] M6-T08 Hyperparameter selection
 - **Spec:** REQ-8.4-01
 - **Files:** `ecw/core/models/tuning.py`, `tests/unit/models/test_tuning.py`
 - **Tests first:** default grid is 13 log-spaced C values 1e-3…1e3 (N37); selection metric is pAUC at `target_fpr` when set, else AUC; the chosen C equals the argmax of validation scores computed directly in the test with scikit-learn; ties → the more regularized model; with `cv=k` the score is the mean over folds from `kfold` and Test rows are never passed to `fit` or `score` (asserted with a spy on row indices); returns the full grid of scores for display.
 - **Done when:** `uv run pytest tests/unit/models/test_tuning.py -q`
 - **Depends:** M6-T04, M5-T04
 
-### [ ] M6-T09 Model threshold on validation, frozen
+### [x] M6-T09 Model threshold on validation, frozen
 - **Spec:** REQ-8-01, REQ-8.4-02
 - **Files:** `ecw/core/models/fitted.py`, `tests/unit/models/test_model_threshold.py`
 - **Tests first:** the threshold equals `criteria.choose` applied to the deployable-form Validation scores for each of Youden, target FPR 5%, min cost; with CV it is chosen on pooled out-of-fold scores and the final model is refit on Train ∪ Validation (N29); after `freeze()`, changing the active criterion does not change the model's threshold and a new `FittedModel` must be created; the frozen model records criterion, parameters, split version, seed.

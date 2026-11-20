@@ -150,8 +150,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.5-01 | 7.5 | Profile uses all rows, labeled "all data, descriptive only" | v1 | M5-T10, M2-T12 | — | unit/test_parts.py::test_profile_all_rows | passing |
 | REQ-7.5-02 | 7.5 | Single feature before a split: all rows with an in-sample warning | v1 | M5-T10 | — | unit/test_parts.py::test_single_feature_no_split | passing |
 | REQ-7.5-03 | 7.5 | Single feature after a split: threshold on Train; Train and Validation metrics side by side | v1 | M5-T10, M9-T11 | — | unit/test_parts.py::test_single_feature_with_split | in progress |
-| REQ-7.5-04 | 7.5 | Models: fit on Train, tune on Validation or CV, Test on request | v1 | M5-T10, M6-T08 | — | unit/models/test_tuning.py::test_test_rows_never_used | in progress |
-| REQ-8-01 | 8 | Model score thresholded with the same criteria as §5 | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_threshold_equals_criteria_choose | planned |
+| REQ-7.5-04 | 7.5 | Models: fit on Train, tune on Validation or CV, Test on request | v1 | M5-T10, M6-T08 | — | unit/models/test_tuning.py::test_test_rows_never_used | passing |
+| REQ-8-01 | 8 | Model score thresholded with the same criteria as §5 | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_threshold_equals_criteria_choose | passing |
 | REQ-8.1-01 | 8.1 | Logistic regression: L2 / L1 / elastic net, C, class weights | v1 | M6-T04 | R7, S8 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | passing |
 | REQ-8.1-02 | 8.1 | LDA with shrinkage (auto or fixed) | v1 | M6-T05 | R7, S9 | reference/test_lda.py::test_r7_lda_vs_sklearn | passing |
 | REQ-8.1-03 | 8.1 | Two-feature rule search: (xᵢ op tᵢ) AND/OR (xⱼ op tⱼ) | v1 | M6-T11 | S11 | unit/models/test_rulesearch.py::test_counts_equal_bruteforce | planned |
@@ -168,8 +168,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_l1_path.py::test_path_vs_sklearn | planned |
 | REQ-8.3-03 | 8.3 | Forward stepwise: stop at gain < 0.005 or the maximum | v1 | M6-T15 | — | unit/models/test_stepwise.py::test_stop_rules | planned |
 | REQ-8.3-04 | 8.3 | Max-features constraint for all methods, default 5 | v1 | M6-T13 | — | unit/models/test_selection_manual.py::test_max_features_default | planned |
-| REQ-8.4-01 | 8.4 | Hyperparameters by validation score (pAUC at target FPR, else AUC) or k-fold CV | v1 | M6-T08 | — | unit/models/test_tuning.py::test_selection_metric | planned |
-| REQ-8.4-02 | 8.4 | Model threshold chosen on Validation scores by the active criterion, then frozen | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_frozen | planned |
+| REQ-8.4-01 | 8.4 | Hyperparameters by validation score (pAUC at target FPR, else AUC) or k-fold CV | v1 | M6-T08 | — | unit/models/test_tuning.py::test_selection_metric | passing |
+| REQ-8.4-02 | 8.4 | Model threshold chosen on Validation scores by the active criterion, then frozen | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_frozen | passing |
 | REQ-8.4-03 | 8.4 | Rule search: every pair/direction/AND-OR on a 50-quantile Train grid; top 20 re-scored on Validation | v1 | M6-T11 | — | unit/models/test_rulesearch.py::test_top20_rescored | planned |
 | REQ-8.5-01 | 8.5 | Coefficients converted to original units | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | passing |
 | REQ-8.5-02 | 8.5 | Coefficient rounding to k significant digits or a fixed-point grid, with the metric change shown | v1 | M6-T16, M9-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | planned |
