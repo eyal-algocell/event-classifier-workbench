@@ -233,7 +233,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d17_d18.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T11 `truth.json` schema and writer
+### [x] M1-T11 `truth.json` schema and writer
 - **Spec:** REQ-12.1-03
 - **Files:** `ecw/synth/truth.py`, `ecw/synth/truth.schema.json`, `tests/unit/synth/test_truth_schema.py`
 - **Tests first:** every registered dataset's truth validates against the schema; required keys `id`, `name`, `seed`, `n`, `prevalence`, `params`, `features` (each with `auc`, `direction`, optional `threshold`/`band`), `expected.warnings`, `tolerances` (empty until calibrated); JSON round-trips losslessly; no NaN/Infinity literals in the file.

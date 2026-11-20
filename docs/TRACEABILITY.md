@@ -252,7 +252,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.3-08 | 11.3 | Target length 6–10 PDF pages for a typical analysis | v1 | M10-T07 | §14.7 | report/test_pdf.py::test_d17_page_count | planned |
 | REQ-12.1-01 | 12.1 | `ecw.synth`: one function per dataset, every parameter an argument | v1 | M1-T01 | — | unit/synth/test_registry.py::test_generate_is_deterministic | passing |
 | REQ-12.1-02 | 12.1 | Pre-generated `.csv` and `.xlsx` copies ship, seed 20261120 | v1 | M1-T12 | — | unit/synth/test_shipped.py::test_shipped_csv_reproducible | planned |
-| REQ-12.1-03 | 12.1 | `<id>.truth.json` sidecar with parameters, ground truth and expected warnings | v1 | M1-T11, M1-T13 | — | unit/synth/test_truth_schema.py::test_truth_validates | planned |
+| REQ-12.1-03 | 12.1 | `<id>.truth.json` sidecar with parameters, ground truth and expected warnings | v1 | M1-T11, M1-T13 | — | unit/synth/test_truth_schema.py::test_truth_validates | in progress |
 | REQ-12.1-04 | 12.1 | d′ notation: AUC = Φ(d′/√2); Youden threshold is the midpoint of the means | v1 | M1-T02 | — | unit/synth/test_truth_math.py::test_auc_equal_variance_matches_spec_table | passing |
 | D01 | 12.2 | clean_separable | v1 | M1-T03 | R1 | unit/synth/test_d01_d03.py::test_d01 | passing |
 | D02 | 12.2 | gaussian_ladder | v1 | M1-T03 | S1–S4 | unit/synth/test_d01_d03.py::test_d02 | passing |
