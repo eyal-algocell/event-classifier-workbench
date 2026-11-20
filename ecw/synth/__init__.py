@@ -2,6 +2,7 @@
 
 # Importing the generator modules registers their datasets.
 from ecw.synth import combine as _combine  # noqa: F401
+from ecw.synth import dirty as _dirty  # noqa: F401
 from ecw.synth import gaussian as _gaussian  # noqa: F401
 from ecw.synth import rules as _rules  # noqa: F401
 from ecw.synth import shapes as _shapes  # noqa: F401

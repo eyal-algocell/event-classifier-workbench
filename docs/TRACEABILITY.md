@@ -266,7 +266,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | D10 | 12.2 | xor | v1 | M1-T07 | S12 | unit/synth/test_d09_d10.py::test_d10 | passing |
 | D11 | 12.2 | unequal_variance | v1 | M1-T04 | S13 | unit/synth/test_d04_d11.py::test_d11 | passing |
 | D12 | 12.2 | discrete_ties | v1 | M1-T08 | S14 | unit/synth/test_d12_d16.py::test_d12 | passing |
-| D13 | 12.2 | dirty_data | v1 | M1-T09, M2-T15 | E1 | unit/synth/test_d13.py::test_d13_truth_bookkeeping | planned |
+| D13 | 12.2 | dirty_data | v1 | M1-T09, M2-T15 | E1 | unit/synth/test_d13.py::test_d13_truth_bookkeeping | in progress |
 | D14 | 12.2 | grouped_leakage | v2 | — | S15 | — | deferred |
 | D15 | 12.2 | day_night_shift | v2 | — | S16 | — | deferred |
 | D16 | 12.2 | small_sample | v1 | M1-T08 | S2 | unit/synth/test_d12_d16.py::test_d16 | passing |

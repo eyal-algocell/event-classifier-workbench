@@ -218,7 +218,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_d12_d16.py -q`
 - **Depends:** M1-T01, M1-T02
 
-### [ ] M1-T09 D13 dirty data
+### [x] M1-T09 D13 dirty data
 - **Spec:** D13, E1
 - **Files:** `ecw/synth/d13.py`, `tests/unit/synth/test_d13.py`
 - **Tests first:** (assertions made with plain pandas on the written CSV, not ECW) 2,000 base rows + 15 duplicates; labels drawn from {"Yes", "yes", "YES", "no", "No", "NO"}; exactly 2 empty labels; one column constant; one column has −999 in exactly `round(0.06·n)` rows; `"N/A"` strings present; ±inf count equals truth; NaN count per column equals truth. Truth has an entry for each of V2…V10 with `fires` and `rows`/`columns`: V2 `fires: false`, V3 `false`, V4 `rows: 2`, V10 `rows: 15`.
