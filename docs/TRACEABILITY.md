@@ -50,10 +50,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V6 | 4 | Infinite values: missing unless clipped | v1 | M2-T08 | V6 | unit/validate/test_values.py::test_v6_inf | passing |
 | V7 | 4 | Sentinel values (> 5% at the extreme): user confirms | v1 | M2-T08 | V7 | unit/validate/test_values.py::test_v7_sentinel | passing |
 | V8 | 4 | Non-numeric strings in a numeric column: missing, first 5 shown | v1 | M2-T04, M2-T08 | V8 | unit/validate/test_values.py::test_v8_strings | passing |
-| V9 | 4 | Constant / near-constant feature (> 99%): excluded from ranking, kept visible | v1 | M2-T09 | V9, E4 | unit/validate/test_constant_dup.py::test_v9_boundaries | planned |
-| V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | planned |
-| V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | planned |
-| V12 | 4 | Highly correlated features (> 0.95): pairs listed; collinearity warning in linear models | v1 | M2-T10, M6-T07 | V12 | unit/validate/test_info.py::test_v12_pairs | planned |
+| V9 | 4 | Constant / near-constant feature (> 99%): excluded from ranking, kept visible | v1 | M2-T09 | V9, E4 | unit/validate/test_constant_dup.py::test_v9_boundaries | passing |
+| V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | passing |
+| V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | passing |
+| V12 | 4 | Highly correlated features (> 0.95): pairs listed; collinearity warning in linear models | v1 | M2-T10, M6-T07 | V12 | unit/validate/test_info.py::test_v12_pairs | in progress |
 | REQ-4-13 | 4 | Profile summary bar: rows, features, class counts and ratio, missing total | v1 | M2-T12, M9-T07 | — | unit/test_profile.py::test_summary | planned |
 | REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | planned |
 | REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | planned |
@@ -74,7 +74,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.2-02 | 5.2 | Ties across classes give a diagonal ROC segment | v1 | M3-T02 | R2, E6 | reference/test_roc_points.py::test_roc_points_vs_sklearn | planned |
 | REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | planned |
 | REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | planned |
-| REQ-5.2-05 | 5.2 | PR curve with step-wise AP; promoted when minority < 10% | v1 | M3-T05, M2-T10, M9-T10 | R3 | reference/test_pr.py::test_ap_vs_sklearn | planned |
+| REQ-5.2-05 | 5.2 | PR curve with step-wise AP; promoted when minority < 10% | v1 | M3-T05, M2-T10, M9-T10 | R3 | reference/test_pr.py::test_ap_vs_sklearn | in progress |
 | REQ-5.2-06 | 5.2 | Deployment prevalence: precision and NPV recomputed and shown beside in-data values | v1 | M3-T18, M9-T11 | — | unit/test_prevalence.py::test_adjust_formula | planned |
 | REQ-5.3-01 | 5.3 | Youden's J | v1 | M3-T13 | S4, P10 | unit/criteria/test_balanced.py::test_youden_bruteforce | planned |
 | REQ-5.3-02 | 5.3 | Closest to (0, 1) | v1 | M3-T13 | P10 | unit/criteria/test_balanced.py::test_closest_bruteforce | planned |
@@ -341,7 +341,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | planned |
 | E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
-| E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | planned |
+| E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | in progress |
 | E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | planned |
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | planned |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |

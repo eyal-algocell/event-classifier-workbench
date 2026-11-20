@@ -320,14 +320,14 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/validate/test_values.py -q`
 - **Depends:** M2-T07
 
-### [ ] M2-T09 V9, V10
+### [x] M2-T09 V9, V10
 - **Spec:** V9, V10, E4 (validation half)
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_constant_dup.py`
 - **Tests first:** V9 — constant column fires; 99.1% one value fires; exactly 99.0% does not; feature is marked `excluded_from_ranking` but stays in the dataset; V10 — 15 copied rows → `rows == 15` (copies beyond the first occurrence); rows equal on features but different label are not duplicates; NaN in the same positions compares equal; duplicates are kept.
 - **Done when:** `uv run pytest tests/unit/validate/test_constant_dup.py -q`
 - **Depends:** M2-T07
 
-### [ ] M2-T10 V11, V12
+### [x] M2-T10 V11, V12
 - **Spec:** V11, V12
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_info.py`
 - **Tests first:** V11 — minority 4.9% → info; 5.0% → none; `pr_promoted(prevalence)` true below 10%, false at 10% (N09); V12 — a pair with Pearson 0.96 listed; Spearman-only case (monotone nonlinear, Pearson 0.90, Spearman 1.0) listed; 0.95 exactly not listed; correlations use pairwise-complete rows; reference values from `scipy.stats.pearsonr`/`spearmanr`.

@@ -21,8 +21,12 @@ from ecw.core.mapping import MISSING_TOKENS, ColumnMapping, parse_numeric, type_
 
 MIN_CLASS_ERROR = 10  # V3: error below 10 rows in a class
 MIN_CLASS_WARNING = 30  # V3: warning below 30
-SENTINEL_SHARE = 0.05  # V7: one value on more than 5% of rows at a column extreme
-NEAR_CONSTANT_SHARE = 0.99  # V9: one value on more than 99% of rows
+SENTINEL_PERCENT = 5  # V7: one value on more than 5% of rows at a column extreme
+NEAR_CONSTANT_PERCENT = 99  # V9: one value on more than 99% of rows
+IMBALANCE_SHARE = 0.05  # V11: minority class below 5%
+PR_PROMOTION_PREVALENCE = 0.10  # spec §5.2: PR curve promoted below 10% (N09)
+CORRELATION_LIMIT = 0.95  # V12: |Pearson| or |Spearman| above 0.95
+_EPS = 1e-12  # "above 0.95" must not fire on 0.95 plus rounding noise
 
 
 class Severity(StrEnum):
@@ -169,7 +173,8 @@ def is_near_constant(values: NDArray[np.float64], n_rows: int) -> bool:
     if finite.size == 0:
         return True
     _, counts = np.unique(finite, return_counts=True)
-    return bool(counts.max() > NEAR_CONSTANT_SHARE * n_rows) or len(counts) == 1
+    # Integer comparison: 0.99 * 1000 is not exactly 990 in floating point.
+    return bool(counts.max() * 100 > NEAR_CONSTANT_PERCENT * n_rows) or len(counts) == 1
 
 
 def sentinel_value(values: NDArray[np.float64], n_rows: int) -> float | None:
@@ -184,7 +189,7 @@ def sentinel_value(values: NDArray[np.float64], n_rows: int) -> float | None:
     if len(uniq) < 3 or is_near_constant(values, n_rows):
         return None
     for idx, neighbour, rest in ((0, 1, uniq[1:]), (-1, -2, uniq[:-1])):
-        if counts[idx] > SENTINEL_SHARE * n_rows:
+        if counts[idx] * 100 > SENTINEL_PERCENT * n_rows:
             gap = abs(float(uniq[idx] - uniq[neighbour]))
             if gap > float(rest.max() - rest.min()):
                 return float(uniq[idx])
@@ -254,10 +259,100 @@ def _check_values(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
     return out
 
 
+def pr_promoted(prevalence: float) -> bool:
+    """Spec §5.2: the PR curve leads when the minority class is below 10%."""
+    return min(prevalence, 1.0 - prevalence) < PR_PROMOTION_PREVALENCE
+
+
+def _feature_frame(table: RawTable, mapping: ColumnMapping) -> pd.DataFrame:
+    data = {f: _numeric(table, f) for f in mapping.features}
+    return pd.DataFrame(data).replace([np.inf, -np.inf], np.nan)
+
+
+def _check_structure(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
+    out: list[Finding] = []
+    frame = _feature_frame(table, mapping)
+    constant = [f for f in mapping.features if is_near_constant(_numeric(table, f), table.n_rows)]
+    if constant:
+        out.append(
+            Finding(
+                "V9",
+                Severity.WARNING,
+                f"{len(constant)} feature(s) have one value on more than 99% of rows: "
+                f"{', '.join(constant)}. They stay visible but are left out of the ranking.",
+                columns=tuple(constant),
+                details={"excluded_from_ranking": constant},
+            )
+        )
+    if mapping.label is not None and mapping.features:
+        keyed = frame.copy()
+        keyed["__label__"] = label_cells(table, mapping).to_numpy()
+        dups = int(keyed.duplicated(keep="first").sum())
+        if dups:
+            out.append(
+                Finding(
+                    "V10",
+                    Severity.WARNING,
+                    f"{dups:,} rows repeat an earlier row exactly (all features and the label). "
+                    "They are kept.",
+                    rows=dups,
+                    details={"count_convention": "extra_copies"},
+                )
+            )
+    if mapping.label is not None and mapping.positive is not None:
+        labels = label_cells(table, mapping)
+        present = labels[labels != ""]
+        if len(present) and present.nunique() == 2:
+            share = float((present == mapping.positive).mean())
+            minority = min(share, 1.0 - share)
+            if minority < IMBALANCE_SHARE:
+                out.append(
+                    Finding(
+                        "V11",
+                        Severity.INFO,
+                        f"The minority class is {minority:.1%} of rows. The PR curve is shown "
+                        "first on the single-feature screen.",
+                        details={"minority_share": minority},
+                    )
+                )
+    usable = [f for f in mapping.features if f not in constant]
+    if len(usable) >= 2:
+        sub = frame[usable]
+        pearson = sub.corr(method="pearson", min_periods=3).to_numpy(dtype=np.float64)
+        spearman = sub.corr(method="spearman", min_periods=3).to_numpy(dtype=np.float64)
+        pairs: list[dict[str, Any]] = []
+        names: list[tuple[str, str]] = []
+        for i, a in enumerate(usable):
+            for j in range(i + 1, len(usable)):
+                rp, rs = float(pearson[i, j]), float(spearman[i, j])
+                if max(abs(rp), abs(rs)) > CORRELATION_LIMIT + _EPS:
+                    pairs.append({"pair": [a, usable[j]], "pearson": rp, "spearman": rs})
+                    names.append((a, usable[j]))
+        if pairs:
+            listing = ", ".join(f"{a} ~ {b}" for a, b in names)
+            out.append(
+                Finding(
+                    "V12",
+                    Severity.INFO,
+                    f"Highly correlated features: {listing}. Linear models that use both will "
+                    "show a collinearity warning.",
+                    columns=tuple(sorted({c for pair in names for c in pair})),
+                    details={"pairs": pairs},
+                )
+            )
+    return out
+
+
+def excluded_from_ranking(report: ValidationReport) -> set[str]:
+    v9 = report.by_rule("V9")
+    return set(v9.details["excluded_from_ranking"]) if v9 else set()
+
+
 def validate(table: RawTable, mapping: ColumnMapping) -> ValidationReport:
     findings = _check_mapping(mapping)
     if mapping.label is not None:
         findings += _check_labels(table, mapping)
     findings += _check_missing_features(table, mapping)
     findings += _check_values(table, mapping)
+    findings += _check_structure(table, mapping)
     return ValidationReport(tuple(findings))
