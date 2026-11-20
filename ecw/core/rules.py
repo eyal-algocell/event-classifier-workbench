@@ -60,9 +60,15 @@ class ThresholdRule:
             never = (t > 0) == (self.direction == "upper")
             return "never true" if never else "always true"
         op = "≥" if self.direction == "upper" else "≤"
-        if self.direction == "lower" and not math.isnan(self.low) and t == self.low:
-            return f"{feature} {op} {format_threshold(t, math.nan, self.high)}"
-        return f"{feature} {op} {format_threshold(t, self.low, self.high)}"
+        return f"{feature} {op} {_edge_text(t, self.low, self.high)}"
+
+
+def _edge_text(t: float, low: float, high: float) -> str:
+    """Threshold text. A threshold equal to a data value (the adjacent-float case) can only
+    separate that value from its neighbour if printed exactly, so it prints in full."""
+    if t == low or t == high:
+        return repr(float(t) + 0.0)
+    return format_threshold(t, low, high)
 
 
 @dataclass(frozen=True)
@@ -70,6 +76,17 @@ class BandRule:
     mode: BandMode
     a: float
     b: float
+    a_low: float = math.nan  # neighbouring unique values of each edge, for printing
+    a_high: float = math.nan
+    b_low: float = math.nan
+    b_high: float = math.nan
+
+    @classmethod
+    def from_data(cls, mode: BandMode, a: float, b: float, x: NDArray[np.float64]) -> BandRule:
+        xs = np.asarray(x, dtype=np.float64)
+        al, ah = _neighbours(xs, a)
+        bl, bh = _neighbours(xs, b)
+        return cls(mode, a, b, al, ah, bl, bh)
 
     def __post_init__(self) -> None:
         if self.a > self.b:
@@ -83,7 +100,21 @@ class BandRule:
         return np.asarray(out & ~np.isnan(x))
 
     def text(self, feature: str) -> str:
-        a, b = format_threshold(self.a), format_threshold(self.b)
+        a = _edge_text(self.a, self.a_low, self.a_high)
+        b = _edge_text(self.b, self.b_low, self.b_high)
+        lo_open, hi_open = math.isinf(self.a), math.isinf(self.b)
         if self.mode == "inside":
+            if lo_open and hi_open:
+                return "always true"
+            if lo_open:
+                return f"{feature} ≤ {b}"
+            if hi_open:
+                return f"{feature} ≥ {a}"
             return f"{a} ≤ {feature} ≤ {b}"
+        if lo_open and hi_open:
+            return "never true"
+        if lo_open:
+            return f"{feature} > {b}"
+        if hi_open:
+            return f"{feature} < {a}"
         return f"{feature} < {a} or {feature} > {b}"
