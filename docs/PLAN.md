@@ -924,7 +924,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/test_contributions.py -q`
 - **Depends:** M7-T01
 
-### [ ] M7-T03 Error table CSV export
+### [x] M7-T03 Error table CSV export
 - **Spec:** REQ-9.3-05
 - **Files:** `ecw/core/errors.py`, `tests/unit/test_error_csv.py`
 - **Tests first:** CSV has a header and one line per row of the chosen tab; `row_id` values match the source file's row numbers (looked up in the original CSV by line number in the test); floats written with `repr` precision; cells starting with `= + - @` in string columns are prefixed with `'` (formula-injection guard); UTF-8 with BOM so Excel opens it correctly.

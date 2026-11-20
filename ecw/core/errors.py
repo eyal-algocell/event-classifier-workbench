@@ -9,6 +9,8 @@ Near misses are rows with |margin| ≤ δ, δ = 0.25 Train-std of the score by d
 
 from __future__ import annotations
 
+import csv
+import io
 import math
 from dataclasses import dataclass
 from typing import Any
@@ -202,3 +204,34 @@ def contributions(
         imputed = all(missing[f] for f in fs)
         out.append({"term": _label(t.kind, fs), "value": float(v), "imputed": imputed})
     return out
+
+
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+BOM = "\ufeff"
+
+
+def _cell(v: Any) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        return "" if math.isnan(v) else repr(v)
+    text = str(v)
+    # spreadsheet formula-injection guard for text cells
+    return "'" + text if text.startswith(_FORMULA_START) else text
+
+
+def error_csv(table: ErrorTable, tab: str) -> bytes:
+    """One tab of the error table as CSV: header, one line per row, floats at full
+    (``repr``) precision, missing values empty, UTF-8 with BOM so Excel reads it."""
+    if tab not in table.tabs:
+        raise ValueError(f"unknown tab {tab!r}; choose one of {', '.join(TABS)}")
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow(table.columns)
+    for r in table.tabs[tab]:
+        w.writerow([_cell(r[c]) for c in table.columns])
+    return (BOM + buf.getvalue()).encode("utf-8")
