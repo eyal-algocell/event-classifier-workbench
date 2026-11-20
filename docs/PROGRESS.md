@@ -80,3 +80,51 @@ $ uv run pytest tests/statistical tests/unit/synth -m slow -q
 $ uv run python -m scripts.check_traceability
 traceability: 376 rows, 0 problems
 ```
+
+## M2 — Ingestion, mapping, validation, profile (2026-11-20)
+
+**Built.**
+- `ecw.core.io`: CSV/TSV (encoding incl. UTF-16, delimiter and decimal-comma detection) and Excel (sheet picker, cached formula results, merged headers, .xls). Size, row and column limits are checked before parsing.
+- `ecw.core.mapping`: column typing, label/positive/feature inference, and an immutable mapping.
+- `ecw.core.validate`: V1–V12 plus mapping checks.
+- `ecw.core.dataset`: handling policies for V5–V8, the prepared `Dataset`, a fingerprint, and a handling summary for the report.
+- `ecw.core.profile`: summary, per-feature statistics, shared-bin histograms, KDE, box statistics and a clustered Spearman heatmap.
+- `ecw.core.correlate`: fast masked pairwise correlations.
+
+**Tests.** Fast suite: 410 passed, 4 skipped. Slow and perf: 3 passed (50 MB file; 200k×40 inference and validation; Spearman at 100k×40 with missing values). Engine coverage: line 96.8%, branch 92.7%. D13's findings equal its truth file exactly, from both the CSV and the XLSX.
+
+**Independent review.** The reviewer confirmed D13, every validation boundary, E2/E3/E7 and the reader edge cases. Fixed, each with a test seen failing first:
+- **Critical: Spearman cost.** It took 22 s at 100k×40 with 1% missing, and would take about an hour at 100k×500. Replaced by masked matrix correlations.
+- **Validation re-parsed every cell about six times** (93 s at 200k×40). Each column is now parsed once.
+- **The profile crashed at E8 magnitudes.** It now computes in scaled space.
+- **Excel row IDs were renumbered past blank rows.** They are now sheet row numbers.
+- **A damaged .xls raised an unhandled exception.**
+- **UTF-16 files were read as garbage.**
+- **A raw-case positive value gave zero positives.**
+- **The fingerprint ignored the sheet and the sentinels.**
+- **A stale mapping raised KeyError.**
+
+**Deviations.** DECISIONS.md, M2 rows.
+
+**Open issues (deferred minors).**
+- Memory: every cell is held as a Python string, about 0.8 GB for a 72 MB file. The spec budget of 2 GB at 100k rows is checked in M12-T03.
+- V7 is a heuristic: it misses sentinels inside the data range.
+- `1.234,5` style numbers are not converted.
+- Exact `label`/`class`/`gt` names should outrank `is_*` columns in label inference.
+- V10 treats inf, N/A and empty cells as equal.
+- Reader gaps: short ragged rows are padded silently; an Excel `sep=` line is ignored; two-row merged headers are not flagged.
+- Two weak assertions in `test_extremes.py`.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types fast
+nox > * lint: success
+nox > * types: success
+410 passed, 4 skipped, 2 deselected in 45.00s
+ecw.core coverage: line 96.8% (min 90%), branch 92.7% (min 80%)
+$ uv run pytest tests/unit/io tests/perf -m "slow or perf" -q
+3 passed, 53 deselected in 33.47s
+$ uv run python -m scripts.check_traceability
+traceability: 376 rows, 0 problems
+```

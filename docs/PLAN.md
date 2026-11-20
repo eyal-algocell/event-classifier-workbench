@@ -259,7 +259,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 
 ## M2 — Ingestion, mapping, validation, profile (§4)
 
-### [ ] M2-T01 CSV/TSV reader
+### [x] M2-T01 CSV/TSV reader
 - **Spec:** REQ-4-01, REQ-4-03, V1, E11
 - **Files:** `ecw/core/io.py`, `tests/unit/io/test_csv.py`
 - **Tests first:** parametrized over delimiter {`,` `;` tab `|`} × encoding {utf-8, utf-8-sig, cp1252} × newline {LF, CRLF}: same table read back; `test_decimal_comma` — `1,5;2,25` with `;` reads 1.5, 2.25; `test_ambiguous_decimal_is_clear_error` — message names the column; `test_header_only_or_one_column_is_V1_error`; `test_empty_file_is_V1_error`; `test_duplicate_and_blank_headers_renamed` — `a,a,,` → `a`, `a_2`, `column_3`, `column_4` and the rename is reported (review focus 2).
@@ -267,7 +267,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/io/test_csv.py -q`
 - **Depends:** M0-T01
 
-### [ ] M2-T02 Excel reader
+### [x] M2-T02 Excel reader
 - **Spec:** REQ-4-02, E10
 - **Files:** `ecw/core/io.py`, `tests/unit/io/test_excel.py`, `tests/fixtures/make_excel.py`
 - **Tests first:** `test_list_sheets` — a 3-sheet workbook returns 3 names and `read_table` without `sheet` raises `SheetChoiceRequired(names)`; `test_formula_cached_values_read` — a cell `=A2*2` saved with cached value 6 reads 6; `test_formula_without_cached_value_is_clear_error`; `test_merged_header_flagged` — merged header cells add a `merged_header` note naming the range; `test_xls_read` — a `.xls` fixture reads the same values.
@@ -275,7 +275,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/io/test_excel.py -q`
 - **Depends:** M2-T01
 
-### [ ] M2-T03 File limits
+### [x] M2-T03 File limits
 - **Spec:** REQ-15-07, E12
 - **Files:** `ecw/core/io.py`, `tests/unit/io/test_limits.py`
 - **Tests first:** `test_size_over_200mb_refused` — a sparse 201 MB file is refused before parsing, message states the limit and the file's size; `test_rows_over_limit_refused` and `test_columns_over_limit_refused` with limits injected small (10 rows / 5 columns); `test_50mb_accepted` (`slow`) — a generated 50 MB CSV parses.
@@ -283,14 +283,14 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/io/test_limits.py -q`
 - **Depends:** M2-T01
 
-### [ ] M2-T04 Column typing
+### [x] M2-T04 Column typing
 - **Spec:** REQ-4-07, V8
 - **Files:** `ecw/core/mapping.py`, `tests/unit/test_typing.py`
 - **Tests first:** `test_numeric_at_95_percent` — 95 floats + 5 strings is numeric; 94 + 6 is not; missing cells (empty, `NaN`, `null`, case-insensitive) are excluded from the denominator; `test_non_numeric_examples` — returns the first 5 distinct offending strings and their row IDs; `test_inf_tokens_parse` — `inf`, `-inf`, `Infinity` parse to ±inf.
 - **Done when:** `uv run pytest tests/unit/test_typing.py -q`
 - **Depends:** M2-T01
 
-### [ ] M2-T05 Role inference and mapping model
+### [x] M2-T05 Role inference and mapping model
 - **Spec:** REQ-4-04..06, REQ-4-08..11
 - **Files:** `ecw/core/mapping.py`, `tests/unit/test_mapping.py`
 - **Tests first:** label picked by name among several two-valued columns (`label`, `class`, `gt`, `is_event`, case-insensitive); the only two-valued column is picked whatever its name; several unnamed two-valued columns → `label is None`; positive value for each of `true/1/yes/T/pos` in mixed case; `0.0/1.0` and Excel booleans map like `0/1` (review focus 3); unknown pair (`event`/`noise`) → last in sort order with `needs_confirmation`; `swap_positive()` flips it; group/time/metadata are never inferred; non-numeric, non-label columns default to `ignore`; assigning two labels raises.
@@ -298,14 +298,14 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_mapping.py -q`
 - **Depends:** M2-T04
 
-### [ ] M2-T06 Validation framework; V1, V2, V3
+### [x] M2-T06 Validation framework; V1, V2, V3
 - **Spec:** REQ-4-12, V1, V2, V3, E2, E3, E7
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_errors.py`
 - **Tests first:** `Finding` has `rule`, `severity ∈ {error, warning, info}`, `message`, `rows`, `columns`, `details`; V2 with labels `{" Yes", "yes", "NO", "no "}` passes (trim + case-fold); V2 with three values lists each value and count (E3); one class only → V2 error and `analysis_allowed is False` (E2); V3: 9 rows in a class → error, 10 → warning, 29 → warning, 30 → none; n = 2 per class → V3 error, no exception (E7); Hypothesis: `validate` never raises for any table of 0–50 rows with arbitrary cell strings.
 - **Done when:** `uv run pytest tests/unit/validate/test_errors.py -q`
 - **Depends:** M2-T05
 
-### [ ] M2-T07 V4, V5 and missing-value policies
+### [x] M2-T07 V4, V5 and missing-value policies
 - **Spec:** V4, V5
 - **Files:** `ecw/core/validate.py`, `ecw/core/dataset.py`, `tests/unit/validate/test_missing.py`
 - **Tests first:** V4 — 2 empty labels → warning with `rows == 2`, those rows absent from the prepared dataset; V5 — per-feature missing counts; policy `exclude` (default) drops the row only for that feature (other features keep it); `impute_median` fills with the median of non-missing values; `drop_row` removes the row for all features; counts of affected rows reported per policy.
@@ -313,35 +313,35 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/validate/test_missing.py -q`
 - **Depends:** M2-T06
 
-### [ ] M2-T08 V6, V7, V8
+### [x] M2-T08 V6, V7, V8
 - **Spec:** V6, V7, V8
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_values.py`
 - **Tests first:** V6 — ±inf counted; default treats as missing; `clip` option replaces with the finite min/max; V7 — fires for −999 in 6% of rows of a N(0,1) column; does not fire at 5.0% exactly ("> 5%"), on Poisson counts (0 is 14% of rows), on a two-valued column, or on a column flagged V9 (N20); confirming "treat as missing" turns those cells into missing; V8 — `"N/A"` strings in a numeric column → warning with first 5 examples; cells become missing.
 - **Done when:** `uv run pytest tests/unit/validate/test_values.py -q`
 - **Depends:** M2-T07
 
-### [ ] M2-T09 V9, V10
+### [x] M2-T09 V9, V10
 - **Spec:** V9, V10, E4 (validation half)
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_constant_dup.py`
 - **Tests first:** V9 — constant column fires; 99.1% one value fires; exactly 99.0% does not; feature is marked `excluded_from_ranking` but stays in the dataset; V10 — 15 copied rows → `rows == 15` (copies beyond the first occurrence); rows equal on features but different label are not duplicates; NaN in the same positions compares equal; duplicates are kept.
 - **Done when:** `uv run pytest tests/unit/validate/test_constant_dup.py -q`
 - **Depends:** M2-T07
 
-### [ ] M2-T10 V11, V12
+### [x] M2-T10 V11, V12
 - **Spec:** V11, V12
 - **Files:** `ecw/core/validate.py`, `tests/unit/validate/test_info.py`
 - **Tests first:** V11 — minority 4.9% → info; 5.0% → none; `pr_promoted(prevalence)` true below 10%, false at 10% (N09); V12 — a pair with Pearson 0.96 listed; Spearman-only case (monotone nonlinear, Pearson 0.90, Spearman 1.0) listed; 0.95 exactly not listed; correlations use pairwise-complete rows; reference values from `scipy.stats.pearsonr`/`spearmanr`.
 - **Done when:** `uv run pytest tests/unit/validate/test_info.py -q`
 - **Depends:** M2-T07
 
-### [ ] M2-T11 Handling choices record
+### [x] M2-T11 Handling choices record
 - **Spec:** REQ-4-17
 - **Files:** `ecw/core/dataset.py`, `tests/unit/test_handling_choices.py`
 - **Tests first:** `HandlingChoices` round-trips through JSON; `summary()` lists for V5–V8 the choice per feature and the affected row counts; changing a choice changes `Dataset.fingerprint`; default choices equal the spec defaults (V5 exclude, V6 missing, V7 unconfirmed = keep, V8 missing).
 - **Done when:** `uv run pytest tests/unit/test_handling_choices.py -q`
 - **Depends:** M2-T08
 
-### [ ] M2-T12 Profile statistics
+### [x] M2-T12 Profile statistics
 - **Spec:** REQ-4-13, REQ-4-14
 - **Files:** `ecw/core/profile.py`, `tests/unit/test_profile.py`
 - **Tests first:** summary — rows, features, class counts, ratio, missing total, on a hand-made 8-row table; per-feature min, max, mean, median, std (ddof = 1), missing %, unique count vs NumPy on random data (1e-12); default sort key is AUC descending with V9 features last; label "all data, descriptive only" present in the result.
@@ -349,7 +349,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_profile.py -q`
 - **Depends:** M2-T11
 
-### [ ] M2-T13 Histograms, KDE, box-plot statistics
+### [x] M2-T13 Histograms, KDE, box-plot statistics
 - **Spec:** REQ-4-15
 - **Files:** `ecw/core/profile.py`, `tests/unit/test_distributions.py`
 - **Tests first:** both classes share identical bin edges; counts per class sum to class sizes; counts equal `numpy.histogram` with the same edges; integer features get integer-centered bins; KDE values equal `scipy.stats.gaussian_kde` on a grid (1e-9); box stats (quartiles, whiskers at 1.5 IQR, outlier count) equal a hand computation on 11 values; constant feature → single bin, no exception.
@@ -357,7 +357,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_distributions.py -q`
 - **Depends:** M2-T12
 
-### [ ] M2-T14 Clustered Spearman heatmap
+### [x] M2-T14 Clustered Spearman heatmap
 - **Spec:** REQ-4-16
 - **Files:** `ecw/core/profile.py`, `tests/unit/test_correlation.py`
 - **Tests first:** matrix equals `scipy.stats.spearmanr` (pairwise complete) to 1e-12; symmetric with unit diagonal; order is a permutation of the features; two blocks of mutually correlated features come out contiguous; constant features are placed last with NaN correlations.
@@ -365,7 +365,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_correlation.py -q`
 - **Depends:** M2-T12
 
-### [ ] M2-T15 D13 exact warnings; extreme values
+### [x] M2-T15 D13 exact warnings; extreme values
 - **Spec:** E1, E8 (ingestion half), D13
 - **Files:** `tests/unit/validate/test_d13_exact.py`, `tests/unit/io/test_extremes.py`
 - **Tests first:** `test_d13_findings_equal_truth` — reading the shipped D13 CSV and XLSX gives exactly the findings in `D13.truth.json`: same rule set, severities, row counts, columns; `test_extreme_values_survive` — a CSV with `1e300`, `-1e300`, `-0.0`, `5e-324` reads back bit-identical and profile statistics are finite.

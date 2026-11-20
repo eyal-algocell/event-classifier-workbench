@@ -14,6 +14,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | scipy | 1.17.1 | M1-T02 | Closed-form ground truth (normal, Poisson); later DeLong/KS in the engine |
 | pandas | 3.1.1 | M1-T01 | Tabular data and the C CSV parser for 200 MB / 1M-row files (N26) |
 | openpyxl | 3.1.5 | M1-T12 | Write shipped XLSX copies; read .xlsx uploads (M2) |
+| xlrd | 2.0.2 | M2-T02 | Read legacy .xls uploads (spec §4) |
+| pyyaml | 6.0.3 | M3-T07 | Read `metrics.yaml` (moved from dev to runtime) |
 
 ### Development (Python)
 
@@ -30,6 +32,7 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
 | scikit-learn | 1.9.1 | M1-T13 | Independent reference for Monte Carlo truth checks; moves to runtime in M6 (models) |
 | jsonschema | 4.26.0 | M1-T11 | Validate truth.json files against their schema |
+| types-xlrd | pinned in pyproject | M2-T02 | Type information for xlrd |
 | pandas-stubs, scipy-stubs, types-openpyxl | 3.1.0.261029, 1.17.1.5, 3.1.5.20261017 | M1 | Type information for mypy strict |
 
 ### Frontend (npm, exact versions, resolved with `--before=2026-11-06`)
@@ -71,6 +74,22 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M1 review | Band features record `single_threshold_auc` (0.5) and `band_score_auc` (AUC of −\|x\|, 0.844) instead of an ambiguous `auc`. | None |
 | M1-T12 | XLSX files are written with fixed zip timestamps and a reset `dcterms:modified`; reproducibility tests compare unzipped content, because deflate bytes differ between zlib builds. Shipped data: 8.4 MB. | None |
 | M1-T13 | D17 Monte Carlo checks use n = 500,000 (40 columns at 2M rows is ~650 MB). | Weaker check on D17 only |
+| M2-T01 | Decimal comma is converted when a ';'/tab column has comma-decimal cells and no point-decimal cells; a column mixing both is an error naming it (stricter than N23's 95% rule; it never guesses). | A few files need cleanup |
+| M2-T01 | CSV blank lines are skipped, so CSV row IDs count records (header = 1). Excel row IDs are sheet row numbers (blank rows keep their numbers). | CSV IDs off by blank lines above a row |
+| M2-T02 | .xlsx is read twice in openpyxl read-only mode (cached values, then formulas) to find formulas with no saved result; merged ranges come from the sheet XML. | 2x read time for large workbooks |
+| M2-T04 | Missing tokens are exactly empty, `NaN` and `null` (case-insensitive, trimmed); `N/A` is a V8 non-numeric string, as D13's truth requires. | V5/V8 counts move between rules |
+| M2-T05 | When two or more two-valued columns match the label-name rule, inference leaves the label unset; label values are compared case-folded. | One extra click |
+| M2-T06 | A missing label or no features is a `mapping` error; a mapping naming columns absent from the file is a `mapping` error and stops further checks. | None |
+| M2-T07 | V5 counts missing cells over all file rows; `impute_median` uses the median of labelled rows after global drops. | Counts differ only for unlabelled rows |
+| M2-T08 | V7 needs a value on more than 5% of all rows at a column extreme, at least 3 distinct values, and a gap to its neighbour wider than the range of the other values (N20). It is a heuristic: a sentinel inside the data range is not flagged. | Missed sentinels need a manual choice |
+| M2-T09 | Share thresholds (V7 5%, V9 99%) compare in integer arithmetic; V12 "> 0.95" ignores 1e-12 rounding noise. V10 compares features as numbers, NaN positions equal. | None |
+| M2 review | Pairwise Pearson is exact on pairwise-complete rows via masked matrix products. Spearman ranks each column once and takes the masked Pearson of the ranks: exact without missing values, within 0.01 of exact pairwise at 5% missing in tests. Re-ranking per pair would take about an hour at 100k x 500. | A borderline V12 pair flips |
+| M2 review | Profile histograms, KDE and box statistics are computed on values scaled to [-1, 1]; a KDE that is singular or not representable is omitted. | None |
+| M3-T01 | Curves list points strictest-first for both directions; the lower form is the upper form of -x. | None |
+| M3-T05 | `pr_curve` returns every operating point after (recall 0, precision 1), as scikit-learn 1.9 does. | None |
+| M3-T06 | F1/Fβ use the count form; MCC is NaN when a confusion-matrix margin is zero (scikit-learn returns 0). | NaN vs 0 on degenerate points |
+| M3-T07 | The spec's "F1 / Fβ" and "Log loss, Brier score" rows are two catalog keys each, sharing the spec texts (19 keys for 17 rows). | None |
+| M3-T08 | A threshold prints as the shortest rounding within 5% of the gap between its neighbouring unique values; the operating-point sentence uses 1,000 false and 100 true events. | Display only |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
