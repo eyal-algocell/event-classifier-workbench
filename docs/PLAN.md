@@ -365,7 +365,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_correlation.py -q`
 - **Depends:** M2-T12
 
-### [ ] M2-T15 D13 exact warnings; extreme values
+### [x] M2-T15 D13 exact warnings; extreme values
 - **Spec:** E1, E8 (ingestion half), D13
 - **Files:** `tests/unit/validate/test_d13_exact.py`, `tests/unit/io/test_extremes.py`
 - **Tests first:** `test_d13_findings_equal_truth` — reading the shipped D13 CSV and XLSX gives exactly the findings in `D13.truth.json`: same rule set, severities, row counts, columns; `test_extreme_values_survive` — a CSV with `1e300`, `-1e300`, `-0.0`, `5e-324` reads back bit-identical and profile statistics are finite.

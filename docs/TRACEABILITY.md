@@ -266,7 +266,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | D10 | 12.2 | xor | v1 | M1-T07 | S12 | unit/synth/test_d09_d10.py::test_d10 | passing |
 | D11 | 12.2 | unequal_variance | v1 | M1-T04 | S13 | unit/synth/test_d04_d11.py::test_d11 | passing |
 | D12 | 12.2 | discrete_ties | v1 | M1-T08 | S14 | unit/synth/test_d12_d16.py::test_d12 | passing |
-| D13 | 12.2 | dirty_data | v1 | M1-T09, M2-T15 | E1 | unit/synth/test_d13.py::test_d13_truth_bookkeeping | in progress |
+| D13 | 12.2 | dirty_data | v1 | M1-T09, M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_counts | passing |
 | D14 | 12.2 | grouped_leakage | v2 | — | S15 | — | deferred |
 | D15 | 12.2 | day_night_shift | v2 | — | S16 | — | deferred |
 | D16 | 12.2 | small_sample | v1 | M1-T08 | S2 | unit/synth/test_d12_d16.py::test_d16 | passing |
@@ -338,14 +338,14 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | S15 | 14.4 | D14: grouped bootstrap CI ≥ 1.5× row bootstrap; leakage warning | v2 | — | S15 | — | deferred |
 | S16 | 14.4 | D15: night slice flagged in ≥ 95%; per-slice AUCs within 3 SE | v2 | — | S16 | — | deferred |
 | S17 | 14.4 | D05: PR promoted; accuracy-trap note; AP within 3 SE of truth | v1 | M4-T12, M11-T08 | S17 | statistical/test_s04_s17.py::test_s17_imbalance | planned |
-| E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | planned |
+| E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | passing |
 | E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
 | E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | in progress |
 | E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | planned |
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | planned |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
-| E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | planned |
+| E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | in progress |
 | E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | planned |
 | E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | passing |
 | E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | passing |

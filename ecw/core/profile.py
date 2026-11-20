@@ -46,12 +46,15 @@ def _stats(x: np.ndarray) -> dict[str, Any]:
     present = x[~np.isnan(x)]
     if present.size == 0:
         return {"min": None, "max": None, "mean": None, "median": None, "std": None, "unique": 0}
+    # Scale by the largest magnitude so sums and squares cannot overflow (E8: ±1e300).
+    scale = float(np.abs(present).max()) or 1.0
+    scaled = present / scale
     return {
         "min": float(present.min()),
         "max": float(present.max()),
-        "mean": float(present.mean()),
-        "median": float(np.median(present)),
-        "std": float(present.std(ddof=1)) if present.size > 1 else None,
+        "mean": float(scaled.mean() * scale),
+        "median": float(np.median(scaled) * scale),
+        "std": float(scaled.std(ddof=1) * scale) if present.size > 1 else None,
         "unique": int(np.unique(present).size),
     }
 
