@@ -171,7 +171,9 @@ def correlation(ds: Dataset) -> dict[str, Any]:
     frame = pd.DataFrame(ds.X, columns=list(ds.features))
     varying = [f for f in ds.features if frame[f].nunique(dropna=True) > 1]
     constant = [f for f in ds.features if f not in varying]
-    rho = frame[varying].corr(method="spearman", min_periods=3).to_numpy(dtype=np.float64)
+    from ecw.core.correlate import pairwise_spearman
+
+    rho = pairwise_spearman(frame[varying].to_numpy(dtype=np.float64))
     order = list(varying)
     if len(varying) > 2:
         dist = 1.0 - np.abs(np.nan_to_num(rho, nan=0.0))

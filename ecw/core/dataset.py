@@ -25,7 +25,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ecw.core.io import RawTable
-from ecw.core.mapping import ColumnMapping, parse_numeric
+from ecw.core.mapping import ColumnMapping, parsed
 from ecw.core.validate import label_cells
 
 
@@ -134,7 +134,8 @@ def feature_column(
     table: RawTable, column: str, choices: HandlingChoices, sentinel: float | None = None
 ) -> NDArray[np.float64]:
     """One feature column parsed and handled for V6–V8 (all rows of the table)."""
-    values, _missing, _bad = parse_numeric(table.frame[column])  # bad and missing -> NaN
+    values, _missing, _bad = parsed(table, column)  # bad and missing -> NaN
+    values = values.copy()
     inf = np.isinf(values)
     if inf.any():
         if choices.infinite_policy(column) == InfinitePolicy.CLIP:
@@ -200,7 +201,7 @@ def handling_summary(
 
     out: list[dict[str, Any]] = []
     for f in mapping.features:
-        values, missing, bad = parse_numeric(table.frame[f])
+        values, missing, bad = parsed(table, f)
         sentinel = sentinel_value(values, table.n_rows)
         out.append(
             {

@@ -86,6 +86,9 @@ class RawTable:
     encoding: str | None = None
     sheet: str | None = None
     notes: tuple[Note, ...] = field(default_factory=tuple)
+    # Per-column parse results, filled lazily by ecw.core.mapping.parsed(); not part of
+    # the table's identity.
+    cache: dict[str, object] = field(default_factory=dict, compare=False, repr=False)
 
     def rows(self) -> list[list[str]]:
         return [list(r) for r in self.frame.itertuples(index=False, name=None)]
