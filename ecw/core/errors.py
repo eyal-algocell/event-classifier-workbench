@@ -143,3 +143,62 @@ def error_table(
         "all": ordered,
     }
     return ErrorTable(columns, tabs, float(d), part)
+
+
+def contribution_baseline(
+    model: LinearModel, X_train: NDArray[np.float64], names: list[str]
+) -> dict[str, float]:
+    """Train mean of each feature after its transform and median imputation (N39)."""
+    X = np.asarray(X_train, dtype=np.float64)
+    out = {}
+    for f in model.features:
+        u = model.transforms[f].apply(X[:, names.index(f)])
+        out[f] = float(np.mean(np.where(np.isnan(u), model.medians[f], u)))
+    return out
+
+
+def _label(kind: str, feats: tuple[str, ...]) -> str:
+    if kind == "product":
+        return f"{feats[0]}*{feats[1]}"
+    if kind == "square":
+        return f"{feats[0]}^2"
+    if kind == "missing":
+        return f"{feats[0]}__missing"
+    return feats[0]
+
+
+def contributions(
+    model: Any, x: NDArray[np.float64], names: list[str], baseline: dict[str, float]
+) -> list[dict[str, Any]] | None:
+    """Per-term contributions w′·(term(u) − term(μ)) for one row of a linear model.
+
+    The reference point holds every present feature at its Train mean (``baseline``) and
+    every missing feature at its imputed value, so imputed values contribute 0 and are
+    marked ``imputed``; missing-indicator terms likewise contribute 0. The bars sum to
+    score(row) − score(reference). Non-linear models return None.
+    """
+    if not isinstance(model, LinearModel):
+        return None
+    x = np.asarray(x, dtype=np.float64)
+    u: dict[str, float] = {}
+    ref: dict[str, float] = {}
+    missing: dict[str, bool] = {}
+    for f in model.features:
+        raw = float(model.transforms[f].apply(np.array([x[names.index(f)]]))[0])
+        missing[f] = math.isnan(raw)
+        u[f] = model.medians[f] if missing[f] else raw
+        ref[f] = u[f] if missing[f] else baseline[f]
+    out = []
+    for t in model.terms:
+        fs = t.features
+        if t.kind == "linear":
+            v = t.coef * (u[fs[0]] - ref[fs[0]])
+        elif t.kind == "product":
+            v = t.coef * (u[fs[0]] * u[fs[1]] - ref[fs[0]] * ref[fs[1]])
+        elif t.kind == "square":
+            v = t.coef * (u[fs[0]] ** 2 - ref[fs[0]] ** 2)
+        else:  # missing indicator: the reference shares the row's own indicator
+            v = 0.0
+        imputed = all(missing[f] for f in fs)
+        out.append({"term": _label(t.kind, fs), "value": float(v), "imputed": imputed})
+    return out

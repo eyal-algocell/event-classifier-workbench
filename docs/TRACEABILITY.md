@@ -198,7 +198,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | in progress |
 | REQ-9.3-02 | 9.3 | Columns: row ID, label, prediction, score, margin (score and Train-std units), features, metadata | v1 | M7-T01 | — | unit/test_error_table.py::test_columns | passing |
 | REQ-9.3-03 | 9.3 | Sorted by absolute margin, largest first | v1 | M7-T01 | — | unit/test_error_table.py::test_sort | passing |
-| REQ-9.3-04 | 9.3 | Per-event contribution bar for linear models | v1 | M7-T02, M9-T18 | — | unit/test_contributions.py::test_sum_to_score | planned |
+| REQ-9.3-04 | 9.3 | Per-event contribution bar for linear models | v1 | M7-T02, M9-T18 | — | unit/test_contributions.py::test_sum_to_score | in progress |
 | REQ-9.3-05 | 9.3 | CSV export with original row IDs | v1 | M7-T03, M8-T11, M9-T18 | — | unit/test_error_csv.py::test_row_ids_match_source | planned |
 | REQ-9.4-01 | 9.4 | Slices by metadata column | v2 | — | S16 | — | deferred |
 | REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | planned |

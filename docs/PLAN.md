@@ -917,7 +917,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/test_error_table.py -q`
 - **Depends:** M5-T10, M6-T09
 
-### [ ] M7-T02 Per-event contributions
+### [x] M7-T02 Per-event contributions
 - **Spec:** REQ-9.3-04
 - **Files:** `ecw/core/errors.py`, `tests/unit/test_contributions.py`
 - **Tests first:** for a linear model, contributions `w′ᵢ·(xᵢ − μᵢ)` per term sum to `score − score(μ)` (1e-9); interaction terms appear as their own bars; imputed values contribute 0 and are marked `imputed`; non-linear models return `None`.

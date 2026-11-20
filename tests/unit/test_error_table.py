@@ -63,9 +63,7 @@ def test_sort() -> None:
 
 
 def test_lower_direction_margin_sign() -> None:
-    t = error_table(
-        ThresholdRule("lower", 5.0), X, Y, ROW_IDS, NAMES, train_std=2.0, feature="x"
-    )
+    t = error_table(ThresholdRule("lower", 5.0), X, Y, ROW_IDS, NAMES, train_std=2.0, feature="x")
     r = next(r for r in t.tabs["all"] if r["row_id"] == 2)  # x = 1: predicted, 4 inside
     assert r["prediction"] is True and r["margin"] == pytest.approx(4.0)
 
