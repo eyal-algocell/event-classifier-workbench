@@ -97,3 +97,14 @@ def accuracy_trap(prevalence: float) -> Warning | None:
         "accuracy",
         {"prevalence": prevalence},
     )
+
+
+REPEAT_WARNING = "Repeated test evaluations bias the result. Use validation to compare options."
+
+
+def test_reused(count: int) -> Warning:
+    """Spec §6.4/§7.4: shown once the test set has been evaluated more than once."""
+    return Warning("test_reused", "warning", REPEAT_WARNING, "test", {"evaluations": count})
+
+
+test_reused.__test__ = False  # type: ignore[attr-defined]  # not a pytest test

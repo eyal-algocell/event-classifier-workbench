@@ -15,6 +15,7 @@ Time-ordered and manual modes are planned for v2 (spec §16).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -58,6 +59,10 @@ class SplitConfig:
 
     def __post_init__(self) -> None:
         parts = (self.train, self.validation, self.test)
+        if not all(math.isfinite(p) for p in parts):
+            raise ValueError("shares must be finite numbers")
+        if self.k is not None and (not isinstance(self.k, int) or self.k < 2):
+            raise ValueError("k must be a whole number of folds, at least 2")
         if any(p <= 0 for p in parts):
             raise ValueError("every part needs a positive share")
         if abs(sum(parts) - 100) > 1e-9:
@@ -190,13 +195,33 @@ def kfold(
             fold[idx] = np.arange(len(idx)) % k
     else:
         g = np.asarray(groups)
-        gids = rng.permutation(np.unique(g[pool]))
+        gids_all = np.unique(g[pool])
+        if k > len(gids_all):
+            raise ValueError(f"k = {k} folds need at least {k} groups; there are {len(gids_all)}")
+        # Stratify groups by majority class, then deal each stratum's groups to the fold
+        # with the fewest rows so far (as the grouped split does).
         load = np.zeros(k)
-        for gid in gids:
-            rows = pool[g[pool] == gid]
-            f = int(np.argmin(load))
-            fold[rows] = f
-            load[f] += len(rows)
+        for stratum in (1, 0):
+            members = [
+                gid
+                for gid in gids_all
+                if (2 * (y[pool][g[pool] == gid] == 1).sum() > (g[pool] == gid).sum())
+                == (stratum == 1)
+            ]
+            fold_rows = np.zeros(k)
+            for gid in rng.permutation(np.array(members, dtype=gids_all.dtype)):
+                rows = pool[g[pool] == gid]
+                f = int(np.lexsort((load, fold_rows))[0])
+                fold[rows] = f
+                fold_rows[f] += len(rows)
+                load[f] += len(rows)
+        for f in range(k):
+            held = y[pool[fold[pool] == f]]
+            if not ((held == 1).any() and (held == 0).any()):
+                raise ValueError(
+                    f"grouped fold {f + 1} has events of only one class; "
+                    "use fewer folds or a non-grouped CV"
+                )
     return [(pool[fold[pool] != f], pool[fold[pool] == f]) for f in range(k)]
 
 
