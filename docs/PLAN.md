@@ -798,7 +798,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_model_threshold.py -q`
 - **Depends:** M6-T06, M6-T08, M3-T19
 
-### [ ] M6-T10 Decision tree to rules
+### [x] M6-T10 Decision tree to rules
 - **Spec:** REQ-8.1-04, S11 (tree, single-seed), S12 (tree, single-seed)
 - **Files:** `ecw/core/models/tree.py`, `ecw/core/tree_rules.py`, `tests/unit/models/test_tree.py`
 - **Tests first:** depth limited to 1–4 (0 or 5 raises); `min_leaf` and class weights passed through; the extracted DNF's float64 predictions equal `tree.predict` on Train for all rows not within float32 rounding of a split, and ECW's leaf statistics are recomputed from its own evaluator (N33); a rule list for depth 2 has at most 4 clauses, each an AND of ≤ 2 conditions; adjacent leaves with the same class are merged (`x<5 AND y<2 OR x<5 AND y≥2` → `x<5`); shipped D09 depth-2 tree → an AND clause with `distance_m` threshold within 3 of 20 and `angle_deg` within 1 of 2; shipped D10 depth-2 tree Validation AUC > 0.85; NaN → imputed with Train median before evaluation, stated in the definition.
@@ -891,7 +891,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/reference/test_proba_metrics.py -q`
 - **Depends:** M6-T04
 
-### [ ] M6-T23 Model statistical suite
+### [x] M6-T23 Model statistical suite
 - **Spec:** S8, S9, S10, S11, S12
 - **Files:** `tests/statistical/test_s08_s12.py`, `scripts/calibrate_tolerances.py`, `ecw/synth/data/*.truth.json`
 - **Tests first:** (`statistical`, 500 replications; tree/rule checks 200) S8 — D06: cosine(w, (1,1,1)) ≥ 0.99 and Validation AUC within tol of 0.890 (provisional 0.015) in ≥ 99%; S9 — D07: w₂/w₁ within tol of −0.8 (0.10) and AUC within tol of 0.881 (0.015); S10 — D08: paired DeLong p > 0.05 in ≥ 90% and the collinearity warning in 100%; S11 — D09: depth-2 tree and rule search both give an AND structure with distance threshold within ±1.5 of 20 and angle within ±0.5 of 2 (pass rate reported; required ≥ 95%); S12 — D10: linear AUC < 0.55, depth-2 tree AUC > 0.90 and x1·x2 model AUC > 0.90 in ≥ 99%.

@@ -155,7 +155,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.1-01 | 8.1 | Logistic regression: L2 / L1 / elastic net, C, class weights | v1 | M6-T04 | R7, S8 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | passing |
 | REQ-8.1-02 | 8.1 | LDA with shrinkage (auto or fixed) | v1 | M6-T05 | R7, S9 | reference/test_lda.py::test_r7_lda_vs_sklearn | passing |
 | REQ-8.1-03 | 8.1 | Two-feature rule search: (xᵢ op tᵢ) AND/OR (xⱼ op tⱼ) | v1 | M6-T11 | S11 | unit/models/test_rulesearch.py::test_counts_equal_bruteforce | passing |
-| REQ-8.1-04 | 8.1 | Decision tree depth 1–4, exported as an AND/OR rule list | v1 | M6-T10 | S11, S12 | unit/models/test_tree.py::test_dnf_matches_tree | planned |
+| REQ-8.1-04 | 8.1 | Decision tree depth 1–4, exported as an AND/OR rule list | v1 | M6-T10 | S11, S12 | unit/models/test_tree.py::test_dnf_matches_tree | passing |
 | REQ-8.1-05 | 8.1 | Logistic regression with interaction and square terms | v1 | M6-T03, M6-T04, M6-T06 | S12 | unit/models/test_interactions.py::test_terms_vs_polynomial_features | passing |
 | REQ-8.1-06 | 8.1 | Linear SVM | v2 | — | — | — | deferred |
 | REQ-8.1-07 | 8.1 | Direct operating-point optimizer | v2 | — | — | — | deferred |
@@ -328,11 +328,11 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | S5 | 14.4 | D17: realized FPR ≤ 1% + 3 SE in ≥ 95% of replications | v1 | M4-T12 | S5 | statistical/test_s04_s17.py::test_s5_target_fpr_generalizes | passing |
 | S6 | 14.4 | D03: "lower is positive" in 100% of replications | v1 | M4-T12 | S6 | statistical/test_s04_s17.py::test_s6_direction | passing |
 | S7 | 14.4 | D04: band edges within ±0.10* of ±0.860; J within 0.03* of 0.582 | v1 | M4-T12 | S7 | statistical/test_s04_s17.py::test_s7_band | passing |
-| S8 | 14.4 | D06: cosine ≥ 0.99 with (1,1,1); validation AUC within 0.015* of 0.890 | v1 | M6-T23 | S8 | statistical/test_s08_s12.py::test_s8_direction_and_auc | planned |
-| S9 | 14.4 | D07: w₂/w₁ within ±0.10* of −0.8; AUC within 0.015* of 0.881 | v1 | M6-T23 | S9 | statistical/test_s08_s12.py::test_s9_suppressor | planned |
-| S10 | 14.4 | D08: paired DeLong p > 0.05 in ≥ 90%; collinearity warning raised | v1 | M6-T23, M6-T07 | S10 | statistical/test_s08_s12.py::test_s10_no_gain | in progress |
-| S11 | 14.4 | D09: tree and rule search recover the rule (±1.5, ±0.5, AND) | v1 | M6-T23 | S11 | statistical/test_s08_s12.py::test_s11_rule_recovery | planned |
-| S12 | 14.4 | D10: linear AUC < 0.55; depth-2 tree and x1·x2 model AUC > 0.90 | v1 | M6-T23 | S12 | statistical/test_s08_s12.py::test_s12_xor | planned |
+| S8 | 14.4 | D06: cosine ≥ 0.99 with (1,1,1); validation AUC within 0.015* of 0.890 | v1 | M6-T23 | S8 | statistical/test_s08_s12.py::test_s8_direction_and_auc | passing |
+| S9 | 14.4 | D07: w₂/w₁ within ±0.10* of −0.8; AUC within 0.015* of 0.881 | v1 | M6-T23 | S9 | statistical/test_s08_s12.py::test_s9_suppressor | passing |
+| S10 | 14.4 | D08: paired DeLong p > 0.05 in ≥ 90%; collinearity warning raised | v1 | M6-T23, M6-T07 | S10 | statistical/test_s08_s12.py::test_s10_no_gain | passing |
+| S11 | 14.4 | D09: tree and rule search recover the rule (±1.5, ±0.5, AND) | v1 | M6-T23 | S11 | statistical/test_s08_s12.py::test_s11_rule_recovery | passing |
+| S12 | 14.4 | D10: linear AUC < 0.55; depth-2 tree and x1·x2 model AUC > 0.90 | v1 | M6-T23 | S12 | statistical/test_s08_s12.py::test_s12_depth2_tree | passing |
 | S13 | 14.4 | D11: empirical ROC within the 95% simultaneous band of the analytical curve | v1 | M4-T12 | S13 | statistical/test_s04_s17.py::test_s13_binormal_band | passing |
 | S14 | 14.4 | D12: AUC within 3 SE of the PMF value; diagonal segments present | v1 | M4-T12 | S14 | statistical/test_s04_s17.py::test_s14_ties | passing |
 | S15 | 14.4 | D14: grouped bootstrap CI ≥ 1.5× row bootstrap; leakage warning | v2 | — | S15 | — | deferred |

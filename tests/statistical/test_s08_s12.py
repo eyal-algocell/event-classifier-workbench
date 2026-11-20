@@ -136,7 +136,7 @@ def test_s12_linear_and_interaction() -> None:
 
 
 def test_s12_depth2_tree() -> None:
-    """Pending a decision: greedy CART depth 2 does not solve XOR (see PROGRESS, M6)."""
+    """Depth-2 tree (exhaustive search, DECISIONS M6-T10) on XOR: AUC > 0.90 in ≥ 99%."""
     ok = 0
     for r in range(200):
         ds = generate("D10", seed=SEED + r)

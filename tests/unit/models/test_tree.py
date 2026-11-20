@@ -83,3 +83,64 @@ def test_rule_model_basics() -> None:
     )
     X = np.array([[0.0, 3.0, 0.0], [5.0, 0.0, 9.0], [5.0, 0.0, 0.0], [np.nan, 3.0, 0.0]])
     assert r.predict(X).tolist() == [True, True, False, False]
+
+
+# --- Optimal depth-2 tree (user decision on S12) ---------------------------------------
+
+def _gini(p: float, q: float) -> float:
+    n = p + q
+    return 0.0 if n == 0 else n - (p * p + q * q) / n
+
+
+def _bruteforce_depth2(X: np.ndarray, y: np.ndarray) -> float:
+    """Lowest total Gini impurity over every depth-<=2 tree on the candidate thresholds."""
+    from ecw.core.models.tree import split_candidates
+
+    cands = [split_candidates(X[:, j]) for j in range(X.shape[1])]
+
+    def best_side(mask: np.ndarray) -> float:
+        p, q = float((y[mask] == 1).sum()), float((y[mask] == 0).sum())
+        best = _gini(p, q)  # no split
+        for g in range(X.shape[1]):
+            for s in cands[g]:
+                left = mask & (X[:, g] <= s)
+                right = mask & (X[:, g] > s)
+                if left.sum() == 0 or right.sum() == 0:
+                    continue
+                v = sum(_gini(float((y[m] == 1).sum()), float((y[m] == 0).sum()))
+                        for m in (left, right))
+                best = min(best, v)
+        return best
+
+    total = best_side(np.ones(len(y), dtype=bool))
+    for f in range(X.shape[1]):
+        for t in cands[f]:
+            left, right = X[:, f] <= t, X[:, f] > t
+            if left.any() and right.any():
+                total = min(total, best_side(left) + best_side(right))
+    return total
+
+
+@pytest.mark.parametrize("seed", range(15))
+def test_optimal_depth2_matches_bruteforce(seed: int) -> None:
+    from ecw.core.models.tree import tree_impurity
+
+    rng = np.random.default_rng(seed)
+    X = np.round(rng.normal(size=(60, 3)), 1)
+    y = ((X[:, 0] * X[:, 1] > 0) ^ (rng.random(60) < 0.1)).astype(np.int8)
+    fit = fit_tree_rules(X, y, ["a", "b", "c"], depth=2, seed=0)
+    assert abs(tree_impurity(fit, X, y) - _bruteforce_depth2(X, y)) < 1e-9
+
+
+def test_depth2_solves_xor_where_greedy_fails() -> None:
+    X, y, names = xy("D10")
+    greedy = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+    assert roc_auc_score(y, greedy.predict_proba(X)[:, 1]) < 0.7  # the S12 failure
+    fit = fit_tree_rules(X, y, names, depth=2, seed=0)
+    assert roc_auc_score(y, fit.score(X)) > 0.9
+    assert fit.method == "optimal"
+
+
+def test_depth3_stays_greedy() -> None:
+    X, y, names = xy("D09")
+    assert fit_tree_rules(X, y, names, depth=3, seed=0).method == "cart"

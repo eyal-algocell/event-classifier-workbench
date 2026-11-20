@@ -34,6 +34,8 @@ def fast(session: nox.Session) -> None:
         *paths,
         "-m",
         FAST_MARKERS,
+        "-n",
+        "auto",
         "--cov",
         "--cov-branch",
         "--cov-report=json:coverage.json",
