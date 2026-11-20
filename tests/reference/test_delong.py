@@ -10,8 +10,14 @@ from tests.helpers.datasets import random_binary
 from tests.reference.delong_reference import auc_and_variance
 
 
-@pytest.mark.parametrize("seed", range(200))
-def test_r5_variance_vs_reference(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_r5_variance_vs_reference(block: int) -> None:
+    """200 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 20, (block + 1) * 20):
+        _test_r5_variance_vs_reference_case(seed)
+
+
+def _test_r5_variance_vs_reference_case(seed: int) -> None:
     rng = np.random.default_rng(seed)
     n = int(rng.integers(4, 150))
     x, y = random_binary(n, ties=seed % 3 == 0, seed=seed)

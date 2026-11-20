@@ -103,6 +103,10 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M4 review | Grouped resamples that lose a class are skipped and counted (`n_failed`) in every bootstrap, never raised. Band-mode stability reuses one sorted index per feature (5.2 s → under 2 s at 10k rows, B = 200), and stability and the ROC band accept `cancel` and `progress`. Fixed-threshold CIs draw TP and FP from separate streams, so B = 200 is a prefix of B = 2,000. | None |
 | M4-T09 | The ROC band interpolates TPR linearly at each grid FPR (top of a vertical segment), is widened to include the empirical curve, and is made monotone. | Band shape only |
 | M4-T12 | An "accuracy trap" info note (spec §6.3 pitfall) appears when the minority class is below 10%, the PR-promotion threshold, for S17. | None |
+| M5-T03 | The grouped split stratifies groups by majority class and gives each next group (seeded order) to the part furthest below its row target. With one very large group, part shares can be several points off target. | Part shares off target |
+| M5-T08 | Test numbers exist only as `TestLock.evaluate`'s return value, logged with a name, time and split version. The log stores JSON-safe deep snapshots, so neither the caller nor later code can change what was logged. | None |
+| M5-T09 | `SplitHistory.evaluate` logs against the active version. Confirming a split with no test evaluation on the active, latest version replaces it; otherwise a new version is appended. An active-version pointer (`activate`) lets undo move back without deleting anything (N27). | None |
+| M5 review | Grouped k-fold needs at least k groups, stratifies groups by majority class, and refuses a fold with one class. Checks on an empty part report `error` / `not_applicable` rather than `pass`. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations

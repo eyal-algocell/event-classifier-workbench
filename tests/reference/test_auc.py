@@ -35,16 +35,28 @@ def test_auc_vs_sklearn_d18() -> None:
         assert abs(_auc(x[keep], y[keep]) - roc_auc_score(y[keep], x[keep])) <= 1e-12
 
 
-@pytest.mark.parametrize("seed", range(1000))
-def test_auc_random(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_auc_random(block: int) -> None:
+    """1000 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 100, (block + 1) * 100):
+        _test_auc_random_case(seed)
+
+
+def _test_auc_random_case(seed: int) -> None:
     x, y = random_binary(
         int(np.random.default_rng(seed).integers(2, 300)), ties=seed % 2 == 1, seed=seed
     )
     assert abs(_auc(x, y) - roc_auc_score(y, x)) <= 1e-12
 
 
-@pytest.mark.parametrize("seed", range(200))
-def test_auc_vs_mannwhitneyu(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_auc_vs_mannwhitneyu(block: int) -> None:
+    """200 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 20, (block + 1) * 20):
+        _test_auc_vs_mannwhitneyu_case(seed)
+
+
+def _test_auc_vs_mannwhitneyu_case(seed: int) -> None:
     x, y = random_binary(150, ties=seed % 2 == 0, seed=seed)
     pos, neg = x[y == 1], x[y == 0]
     u = mannwhitneyu(pos, neg, alternative="two-sided").statistic

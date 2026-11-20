@@ -17,8 +17,14 @@ def test_r6_vs_statsmodels_small() -> None:
             assert abs(float(lo) - ref[0]) <= 1e-10 and abs(float(hi) - ref[1]) <= 1e-10, (k, n)
 
 
-@pytest.mark.parametrize("seed", range(200))
-def test_r6_vs_statsmodels(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_r6_vs_statsmodels(block: int) -> None:
+    """200 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 20, (block + 1) * 20):
+        _test_r6_vs_statsmodels_case(seed)
+
+
+def _test_r6_vs_statsmodels_case(seed: int) -> None:
     rng = np.random.default_rng(seed)
     n = int(rng.integers(1, 1_000_000))
     k = int(rng.integers(0, n + 1))

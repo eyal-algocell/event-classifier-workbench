@@ -18,8 +18,14 @@ from ecw.core.roc import confusion_curve
 from tests.helpers.datasets import random_binary
 
 
-@pytest.mark.parametrize("seed", range(200))
-def test_vs_sklearn(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_vs_sklearn(block: int) -> None:
+    """200 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 20, (block + 1) * 20):
+        _test_vs_sklearn_case(seed)
+
+
+def _test_vs_sklearn_case(seed: int) -> None:
     rng = np.random.default_rng(seed)
     y = rng.integers(0, 2, 80)
     p = rng.integers(0, 2, 80)
@@ -37,8 +43,14 @@ def test_vs_sklearn(seed: int) -> None:
     assert abs(m["mcc"] - matthews_corrcoef(y, p)) <= 1e-12
 
 
-@pytest.mark.parametrize("seed", range(200))
-def test_ks_vs_scipy(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_ks_vs_scipy(block: int) -> None:
+    """200 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 20, (block + 1) * 20):
+        _test_ks_vs_scipy_case(seed)
+
+
+def _test_ks_vs_scipy_case(seed: int) -> None:
     x, y = random_binary(150, ties=seed % 2 == 0, seed=seed)
     expected = ks_2samp(x[y == 1], x[y == 0]).statistic
     assert abs(ks(confusion_curve(x, y, "upper")) - expected) <= 1e-12

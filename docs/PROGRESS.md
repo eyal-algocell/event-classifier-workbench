@@ -236,3 +236,40 @@ $ uv run pytest tests/unit/test_review_m4.py tests/perf/test_bootstrap_smoke.py 
 $ uv run pytest tests/statistical/test_stability_verdict.py tests/statistical/test_s04_s17.py -m statistical -k "stable or s4 or s7"
 4 passed
 ```
+
+## M5 — Splits, checks, test lock (2026-11-20)
+
+**Built.**
+- `ecw.core.split`: stratified, random and grouped splits; the visual-bar config with 5% snapping; k-fold over Train ∪ Validation; per-part summaries and histograms.
+- `ecw.core.split_checks`: minimum class counts, prevalence drift, KS feature drift with Holm correction, group leakage, cross-part duplicates.
+- `ecw.core.testlock`: the logged, append-only gate for every Test number.
+- `ecw.core.split_history`: split versions with an active pointer.
+- `ecw.core.parts`: which rows each screen uses.
+
+Time-ordered and manual modes raise "not available in this version" (v2).
+
+**Tests.** Fast suite: 936 passed. That covers M0–M5; the count fell because seeded reference cases now run in blocks. P11–P13 are covered by Hypothesis. Engine coverage: line 96.7%, branch 90.2%.
+
+**Independent review.** The reviewer probed 20,000 random typed-share splits and found no P12 violation. Holm, KS-vs-N28, P13, and the lock's behaviour when the evaluator fails were also confirmed. Fixed, each with a test seen failing first:
+- Grouped k-fold could make empty or one-class folds.
+- The test log's split version was a free integer not tied to the history, and there was no active pointer for undo.
+- Logged results could be changed after the fact, and the log was not JSON-safe.
+- Prevalence 0 crashed the checks, and empty parts were reported as "pass".
+- −0.0 was not matched as a duplicate of 0.0.
+- NaN shares and an unvalidated k were accepted.
+- `test_reused` was a bare string instead of a catalogued warning.
+
+**Open issues (deferred minors).**
+- Grouped split shares drift with one huge group.
+- `resolve(MODELS)` gains its CV option with M6.
+- P12's test uses 5%-step shares; the reviewer's probe covered typed shares.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types fast
+nox > * lint: success
+nox > * types: success
+936 passed, 4 skipped, 4 deselected in 228.41s (0:03:48)
+ecw.core coverage: line 96.7% (min 90%), branch 90.2% (min 80%)
+```

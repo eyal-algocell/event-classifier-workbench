@@ -28,8 +28,14 @@ def test_standardized_vs_sklearn(dataset_id: str, alpha: float) -> None:
         assert abs(p.raw - mcclish_raw(p.standardized, alpha)) <= 1e-12
 
 
-@pytest.mark.parametrize("seed", range(300))
-def test_standardized_random(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_standardized_random(block: int) -> None:
+    """300 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 30, (block + 1) * 30):
+        _test_standardized_random_case(seed)
+
+
+def _test_standardized_random_case(seed: int) -> None:
     x, y = random_binary(120, ties=seed % 2 == 0, seed=seed)
     p = partial_auc(confusion_curve(x, y, "upper"), 0.1)
     assert abs(p.standardized - roc_auc_score(y, x, max_fpr=0.1)) <= 1e-12

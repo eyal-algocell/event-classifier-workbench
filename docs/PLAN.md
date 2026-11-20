@@ -655,14 +655,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 
 ## M5 — Splits, checks, test lock (§7)
 
-### [ ] M5-T01 Split model and proportions
+### [x] M5-T01 Split model and proportions
 - **Spec:** REQ-7.2-01 (model half), REQ-7.1-07
 - **Files:** `ecw/core/split.py`, `tests/unit/split/test_model.py`
 - **Tests first:** `SplitConfig(mode, train, validation, test, seed, k=None)` defaults to stratified 60/20/20; `from_dividers(0.62, 0.81)` snaps to 60/20/20; typed exact percentages (61/19/20) are kept unsnapped; proportions not summing to 100 or any part ≤ 0 raise with a message; `mode="time_ordered"` and `"manual"` raise `NotInThisVersion` (N03); config round-trips through JSON; `SplitResult.assignment` is an int8 array (0 train, 1 validation, 2 test) over dataset rows.
 - **Done when:** `uv run pytest tests/unit/split/test_model.py -q`
 - **Depends:** M0-T06, M2-T07
 
-### [ ] M5-T02 Stratified and plain random splits
+### [x] M5-T02 Stratified and plain random splits
 - **Spec:** REQ-7.1-01, REQ-7.1-02, P11, P12
 - **Files:** `ecw/core/split.py`, `tests/property/test_split_random.py`
 - **Tests first:** P12 (Hypothesis over n, prevalence, proportions) — each part's count of each class is within ±1 of `proportion × class size`, and part sizes sum to n; P11 — same seed identical assignment; different seeds differ (n ≥ 50); random mode: part sizes within ±1 of exact, class counts not constrained; every row assigned exactly once.
@@ -670,14 +670,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/property/test_split_random.py -q`
 - **Depends:** M5-T01
 
-### [ ] M5-T03 Grouped split
+### [x] M5-T03 Grouped split
 - **Spec:** REQ-7.1-03, P13
 - **Files:** `ecw/core/split.py`, `tests/property/test_split_grouped.py`
 - **Tests first:** P13 (Hypothesis: 6–80 groups of unequal size) — no group ID appears in two parts; requires a mapped group column, else raises `GroupColumnRequired`; with 60 equal-size groups, part row shares within 5 points of 60/20/20; group-level stratification: groups sorted into majority-positive / majority-negative strata, each stratum split proportionally (part prevalences within 30% relative of overall on a balanced fixture).
 - **Done when:** `uv run pytest tests/property/test_split_grouped.py -q`
 - **Depends:** M5-T02
 
-### [ ] M5-T04 k-fold cross-validation
+### [x] M5-T04 k-fold cross-validation
 - **Spec:** REQ-7.1-06
 - **Files:** `ecw/core/split.py`, `tests/unit/split/test_kfold.py`
 - **Tests first:** folds partition Train ∪ Validation exactly; Test rows are in no fold; stratified: per-fold class counts within ±1 of `class size / k`; grouped: no group spans folds; `k < 2` or `k >` minority-class size raises; same seed same folds.
@@ -685,28 +685,28 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/split/test_kfold.py -q`
 - **Depends:** M5-T03
 
-### [ ] M5-T05 Per-part summaries and histograms
+### [x] M5-T05 Per-part summaries and histograms
 - **Spec:** REQ-7.2-02, REQ-7.2-03
 - **Files:** `ecw/core/split.py`, `tests/unit/split/test_summary.py`
 - **Tests first:** per part: rows, positives, negatives, prevalence equal a hand count on a 20-row fixture; `part_histograms(feature)` returns class-conditional histograms for the three parts on one shared set of bin edges, counts summing to the part's class counts.
 - **Done when:** `uv run pytest tests/unit/split/test_summary.py -q`
 - **Depends:** M5-T02, M2-T13
 
-### [ ] M5-T06 Checks: class counts, prevalence drift
+### [x] M5-T06 Checks: class counts, prevalence drift
 - **Spec:** REQ-7.3-01, REQ-7.3-02
 - **Files:** `ecw/core/split_checks.py`, `tests/unit/split/test_checks_counts.py`
 - **Tests first:** a part with 29 positives → warn, 30 → pass, 4 → error (`blocks_fit is True`), 5 → warn; prevalence drift: overall 0.20, part 0.27 (35% relative) → warn, part 0.26 (30%) → pass; each check returns `CheckResult(key, status ∈ {pass, warn, error}, message, details)`.
 - **Done when:** `uv run pytest tests/unit/split/test_checks_counts.py -q`
 - **Depends:** M5-T05
 
-### [ ] M5-T07 Checks: distribution drift, leakage, duplicates
+### [x] M5-T07 Checks: distribution drift, leakage, duplicates
 - **Spec:** REQ-7.3-03, REQ-7.3-04, REQ-7.3-05
 - **Files:** `ecw/core/split_checks.py`, `tests/unit/split/test_checks_drift.py`
 - **Tests first:** KS p-values equal `scipy.stats.ks_2samp(train, test)`; Holm adjustment equals `statsmodels.stats.multitest.multipletests(method="holm")`; a feature shifted by 1 σ in Test is flagged, 39 unshifted features are not (seeded); group leakage check is skipped (status `not_applicable`) with no group column, warns listing leaked group IDs when a row split is used with groups mapped, passes for a grouped split; duplicate check counts identical feature vectors present in both Train and Test (NaN-aware).
 - **Done when:** `uv run pytest tests/unit/split/test_checks_drift.py -q`
 - **Depends:** M5-T06
 
-### [ ] M5-T08 Test-set lock and evaluation log
+### [x] M5-T08 Test-set lock and evaluation log
 - **Spec:** REQ-7.4-01, REQ-7.4-02, REQ-7.4-03, REQ-6.4-04
 - **Files:** `ecw/core/testlock.py`, `ecw/core/warnings.py`, `tests/unit/test_testlock.py`
 - **Tests first:** `TestLock.evaluate(config_name, config, evaluator, clock)` requires a non-empty name, appends `TestEvaluation(n, timestamp, config_name, config, split_version, results)` and returns results; `entries` is a tuple (immutable); after the first evaluation `count == 1` and `warning == "Repeated test evaluations bias the result. Use validation to compare options."`; a second evaluation raises the `test_reused` contextual warning on its results; evaluating the same named config twice logs two entries; there is no method that returns Test-part results without logging (asserted by enumerating the public API); serialization round-trip preserves order and timestamps.
@@ -714,14 +714,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_testlock.py -q`
 - **Depends:** M5-T01, M3-T21
 
-### [ ] M5-T09 Split versions
+### [x] M5-T09 Split versions
 - **Spec:** REQ-7.4-04
 - **Files:** `ecw/core/split.py`, `ecw/core/testlock.py`, `tests/unit/split/test_versions.py`
 - **Tests first:** confirming a split creates version 1; changing it before any test evaluation replaces the active version's content and bumps the number; changing it after a test evaluation creates a new version and the earlier version, with its assignment and log entries, stays retrievable and unmodified; log entries carry their `split_version`; versions are append-only (no delete in the public API).
 - **Done when:** `uv run pytest tests/unit/split/test_versions.py -q`
 - **Depends:** M5-T08
 
-### [ ] M5-T10 Data-part resolution per screen
+### [x] M5-T10 Data-part resolution per screen
 - **Spec:** REQ-7-01, REQ-7.5-01..04, REQ-5.1-10 (validation half)
 - **Files:** `ecw/core/parts.py`, `tests/unit/test_parts.py`
 - **Tests first:** `resolve("profile")` → all rows, label `all data, descriptive only`; single feature without a split → all rows + `in_sample` warning; with a split → threshold chosen on Train, metrics returned for Train and Validation; band thresholds always carry Validation metrics when a split exists and an `unconfirmed_band` note when not; models → fit Train, tune Validation (or CV), Test only through `TestLock`; requesting `part="test"` through `resolve` for anything involving a threshold or model raises `TestLocked`.

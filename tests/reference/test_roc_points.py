@@ -32,8 +32,14 @@ def test_roc_points_vs_sklearn(dataset_id: str) -> None:
         _check(x, y)
 
 
-@pytest.mark.parametrize("seed", range(1000))
-def test_roc_points_random(seed: int) -> None:
+@pytest.mark.parametrize("block", range(10))
+def test_roc_points_random(block: int) -> None:
+    """1000 seeded cases in 10 blocks (one test per case is too slow)."""
+    for seed in range(block * 100, (block + 1) * 100):
+        _test_roc_points_random_case(seed)
+
+
+def _test_roc_points_random_case(seed: int) -> None:
     x, y = random_binary(
         int(np.random.default_rng(seed).integers(2, 300)), ties=seed % 2 == 0, seed=seed
     )
