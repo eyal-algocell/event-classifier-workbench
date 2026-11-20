@@ -805,7 +805,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_tree.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T11 Two-feature rule search
+### [x] M6-T11 Two-feature rule search
 - **Spec:** REQ-8.1-03, REQ-8.4-03, S11 (rule, single-seed)
 - **Files:** `ecw/core/rulesearch.py`, `tests/unit/models/test_rulesearch.py`
 - **Tests first:** brute force on a small case (2 features, 8-quantile grid, 200 rows): for every (direction pair, AND/OR, t_i, t_j) the counts from the search equal counts from evaluating the rule row by row in the test; the grid has 50 quantile thresholds per feature computed on Train; candidates are ranked by the active criterion via `ConfusionPoints` (target FPR 5% and Youden both tested against brute force); exactly the top 20 are re-scored on Validation and returned with Train and Validation metrics; `pairs="all"` over 6 features evaluates 15 pairs; progress callback and cancel work; shipped D09 top rule is `distance_m < t1 AND angle_deg > t2` with t1 within 3 of 20, t2 within 1 of 2.
@@ -813,7 +813,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_rulesearch.py -q`
 - **Depends:** M3-T12, M5-T10
 
-### [ ] M6-T12 Rule text
+### [x] M6-T12 Rule text
 - **Spec:** REQ-8.5-03
 - **Files:** `ecw/core/rules.py`, `tests/unit/models/test_rule_text.py`
 - **Tests first:** `RuleModel.text()` → `IF distance_m < 18.2 AND road_angle_deg > 2.1 THEN true` (exact string from §8.5 for those inputs); OR of two clauses uses parentheses: `IF (a < 1 AND b > 2) OR (c ≥ 3) THEN true`; thresholds use `format_threshold`; parsing the text back (`RuleModel.parse`) gives an equal model.
