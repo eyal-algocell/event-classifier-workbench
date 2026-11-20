@@ -71,9 +71,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.1-09 | 5.1 | Band ROC is the upper Pareto front of all (a, b) points | v1 | M3-T11 | S7 | unit/test_band.py::test_front_equals_bruteforce | planned |
 | REQ-5.1-10 | 5.1 | UI states that bands overfit more easily; bands are confirmed on validation | v1 | M5-T10, M9-T09 | — | e2e/test_distribution.py::test_band_note | planned |
 | REQ-5.2-01 | 5.2 | Thresholds at midpoints between unique values; rule reported exactly | v1 | M3-T01, M3-T10 | E9 | unit/roc/test_grid.py::test_midpoints | in progress |
-| REQ-5.2-02 | 5.2 | Ties across classes give a diagonal ROC segment | v1 | M3-T02 | R2, E6 | reference/test_roc_points.py::test_roc_points_vs_sklearn | planned |
-| REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | planned |
-| REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | planned |
+| REQ-5.2-02 | 5.2 | Ties across classes give a diagonal ROC segment | v1 | M3-T02 | R2, E6 | reference/test_roc_points.py::test_roc_points_vs_sklearn | passing |
+| REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | passing |
+| REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | passing |
 | REQ-5.2-05 | 5.2 | PR curve with step-wise AP; promoted when minority < 10% | v1 | M3-T05, M2-T10, M9-T10 | R3 | reference/test_pr.py::test_ap_vs_sklearn | in progress |
 | REQ-5.2-06 | 5.2 | Deployment prevalence: precision and NPV recomputed and shown beside in-data values | v1 | M3-T18, M9-T11 | — | unit/test_prevalence.py::test_adjust_formula | planned |
 | REQ-5.3-01 | 5.3 | Youden's J | v1 | M3-T13 | S4, P10 | unit/criteria/test_balanced.py::test_youden_bruteforce | planned |
@@ -115,9 +115,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-6.3-09 | 6.3 | F1 / Fβ | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | planned |
 | REQ-6.3-10 | 6.3 | MCC | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | planned |
 | REQ-6.3-11 | 6.3 | Youden's J | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | planned |
-| REQ-6.3-12 | 6.3 | ROC AUC | v1 | M3-T03, M3-T07 | R1 | reference/test_auc.py::test_auc_vs_sklearn | planned |
-| REQ-6.3-13 | 6.3 | Partial AUC | v1 | M3-T04, M3-T07 | — | reference/test_pauc.py::test_standardized_vs_sklearn | planned |
-| REQ-6.3-14 | 6.3 | Average precision | v1 | M3-T05, M3-T07 | R3 | reference/test_pr.py::test_ap_vs_sklearn | planned |
+| REQ-6.3-12 | 6.3 | ROC AUC | v1 | M3-T03, M3-T07 | R1 | reference/test_auc.py::test_auc_vs_sklearn | in progress |
+| REQ-6.3-13 | 6.3 | Partial AUC | v1 | M3-T04, M3-T07 | — | reference/test_pauc.py::test_standardized_vs_sklearn | in progress |
+| REQ-6.3-14 | 6.3 | Average precision | v1 | M3-T05, M3-T07 | R3 | reference/test_pr.py::test_ap_vs_sklearn | in progress |
 | REQ-6.3-15 | 6.3 | KS statistic | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_ks_vs_scipy | planned |
 | REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | planned |
 | REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | planned |
@@ -298,22 +298,22 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.1-08 | 14.1 | Performance level: pytest-benchmark and Playwright traces, nightly | v1 | M12-T01, M12-T02 | — | perf/test_budgets.py::test_engine_budgets | planned |
 | REQ-14.1-09 | 14.1 | Security level: network capture during E2E, zero outbound connections | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-14.1-10 | 14.1 | Usability level: moderated sessions before each release | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
-| R1 | 14.2 | AUC vs `roc_auc_score` on shipped datasets and 1,000 random, 1e-12 (v1: D01–D13, D16–D18) | v1 | M3-T03 | R1 | reference/test_auc.py::test_auc_vs_sklearn | planned |
-| R2 | 14.2 | ROC points vs `roc_curve(drop_intermediate=False)`, 1e-12 | v1 | M3-T02 | R2 | reference/test_roc_points.py::test_roc_points_vs_sklearn | planned |
-| R3 | 14.2 | Average precision vs `average_precision_score`, 1e-12 | v1 | M3-T05 | R3 | reference/test_pr.py::test_ap_vs_sklearn | planned |
-| R4 | 14.2 | AUC = Mann–Whitney U / (n₊·n₋) via SciPy, 1e-12 | v1 | M3-T03 | R4 | reference/test_auc.py::test_auc_vs_mannwhitneyu | planned |
+| R1 | 14.2 | AUC vs `roc_auc_score` on shipped datasets and 1,000 random, 1e-12 (v1: D01–D13, D16–D18) | v1 | M3-T03 | R1 | reference/test_auc.py::test_auc_vs_sklearn | passing |
+| R2 | 14.2 | ROC points vs `roc_curve(drop_intermediate=False)`, 1e-12 | v1 | M3-T02 | R2 | reference/test_roc_points.py::test_roc_points_vs_sklearn | passing |
+| R3 | 14.2 | Average precision vs `average_precision_score`, 1e-12 | v1 | M3-T05 | R3 | reference/test_pr.py::test_ap_vs_sklearn | passing |
+| R4 | 14.2 | AUC = Mann–Whitney U / (n₊·n₋) via SciPy, 1e-12 | v1 | M3-T03 | R4 | reference/test_auc.py::test_auc_vs_mannwhitneyu | passing |
 | R5 | 14.2 | DeLong variance and paired test vs a reference implementation and worked examples, 1e-6 | v1 | M4-T01, M4-T03 | R5 | reference/test_delong.py::test_r5_variance_vs_reference | planned |
 | R6 | 14.2 | Wilson vs statsmodels, 1e-10 | v1 | M4-T04 | R6 | reference/test_wilson.py::test_r6_vs_statsmodels | planned |
 | R7 | 14.2 | Logistic regression and LDA coefficients vs scikit-learn, 1e-6 relative | v1 | M6-T04, M6-T05 | R7 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | planned |
 | R8 | 14.2 | Original-unit formula vs standardized pipeline on 10,000 rows, 1e-9 | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | planned |
 | R9 | 14.2 | Generated Python snippet vs engine on 10,000 rows: identical labels, scores 1e-9 (C half is v2) | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | planned |
-| P1 | 14.3 | AUC invariant under strictly increasing transforms | v1 | M3-T03 | P1 | property/test_auc_invariants.py::test_p1_monotone_transform | planned |
-| P2 | 14.3 | Swapping labels or negating the feature gives 1 − AUC | v1 | M3-T03 | P2 | property/test_auc_invariants.py::test_p2_swap_negate | planned |
-| P3 | 14.3 | Row order does not change any result (deterministic analytics, N30) | v1 | M3-T03 | P3 | property/test_auc_invariants.py::test_p3_row_order | planned |
-| P4 | 14.3 | Duplicating every row keeps rates and AUC, doubles counts | v1 | M3-T03 | P4 | property/test_auc_invariants.py::test_p4_duplicate_rows | planned |
+| P1 | 14.3 | AUC invariant under strictly increasing transforms | v1 | M3-T03 | P1 | property/test_auc_invariants.py::test_p1_monotone_transform | passing |
+| P2 | 14.3 | Swapping labels or negating the feature gives 1 − AUC | v1 | M3-T03 | P2 | property/test_auc_invariants.py::test_p2_swap_negate | passing |
+| P3 | 14.3 | Row order does not change any result (deterministic analytics, N30) | v1 | M3-T03 | P3 | property/test_auc_invariants.py::test_p3_row_order | passing |
+| P4 | 14.3 | Duplicating every row keeps rates and AUC, doubles counts | v1 | M3-T03 | P4 | property/test_auc_invariants.py::test_p4_duplicate_rows | passing |
 | P5 | 14.3 | TP + FN = P and FP + TN = N at every threshold | v1 | M3-T01 | P5 | property/test_counts.py::test_p5_counts_sum | passing |
 | P6 | 14.3 | TPR and FPR non-increasing as the threshold rises | v1 | M3-T01 | P6 | property/test_counts.py::test_p6_monotone | passing |
-| P7 | 14.3 | ROC starts at (0, 0), ends at (1, 1); AUC ∈ [0, 1] | v1 | M3-T02, M3-T03 | P7 | property/test_roc_shape.py::test_p7_endpoints | planned |
+| P7 | 14.3 | ROC starts at (0, 0), ends at (1, 1); AUC ∈ [0, 1] | v1 | M3-T02, M3-T03 | P7 | property/test_auc_invariants.py::test_p7_endpoints | passing |
 | P8 | 14.3 | Under increasing g the chosen threshold maps to g(t) | v1 | M3-T19 | P8 | property/test_criteria_properties.py::test_p8_threshold_equivariance | planned |
 | P9 | 14.3 | Target FPR: in-sample FPR ≤ α; no better feasible threshold | v1 | M3-T14 | P9 | property/test_target_fpr.py::test_p9_target_fpr | planned |
 | P10 | 14.3 | Every criterion's point lies on the ROC or band front | v1 | M3-T19 | P10 | property/test_criteria_properties.py::test_p10_point_on_curve | planned |
@@ -343,7 +343,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
 | E4 | 14.5 | Constant feature → AUC 0.5, V9, excluded from ranking | v1 | M2-T09, M3-T22 | E4 | unit/test_degenerate_features.py::test_e4_constant_feature | in progress |
 | E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | planned |
-| E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | planned |
+| E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | passing |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
 | E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | in progress |
 | E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | passing |

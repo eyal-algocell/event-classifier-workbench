@@ -102,3 +102,61 @@ def confusion_curve(x: NDArray[np.float64], y: NDArray[np.int8], direction: Dire
         raise ValueError(f"unknown direction {direction!r}")
     P = int((y == 1).sum())
     return Curve(thresholds, tp, fp, P, len(y) - P, direction)
+
+
+def roc_points(curve: Curve) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """(FPR, TPR) from (0, 0) to (1, 1). Ties across classes give one diagonal step."""
+    return curve.fpr, curve.tpr
+
+
+def auc(curve: Curve) -> float:
+    """Trapezoidal area under the ROC = Mann–Whitney U / (n₊·n₋) (spec §5.2)."""
+    fpr, tpr = roc_points(curve)
+    return float(np.sum(np.diff(fpr) * (tpr[1:] + tpr[:-1]) / 2.0))
+
+
+@dataclass(frozen=True)
+class PartialAuc:
+    raw: float  # area under the ROC for FPR in [0, alpha]
+    standardized: float  # McClish: 0.5 = chance, 1 = perfect
+    alpha: float
+
+
+def partial_auc(curve: Curve, alpha: float = 0.1) -> PartialAuc:
+    """Partial AUC over FPR in [0, alpha], raw and McClish-standardized (spec §5.2)."""
+    if not 0.0 < alpha <= 1.0:
+        raise ValueError(f"alpha must be in (0, 1], got {alpha}")
+    fpr, tpr = roc_points(curve)
+    stop = int(np.searchsorted(fpr, alpha, side="right"))
+    x = np.concatenate([fpr[:stop], [alpha]])
+    # TPR at FPR = alpha by linear interpolation between the bracketing points.
+    y_end = float(np.interp(alpha, fpr, tpr)) if alpha < 1.0 else float(tpr[-1])
+    y = np.concatenate([tpr[:stop], [y_end]])
+    raw = float(np.sum(np.diff(x) * (y[1:] + y[:-1]) / 2.0))
+    lo, hi = alpha * alpha / 2.0, alpha
+    standardized = 0.5 * (1.0 + (raw - lo) / (hi - lo)) if alpha < 1.0 else raw
+    return PartialAuc(raw, standardized, alpha)
+
+
+@dataclass(frozen=True)
+class PRCurve:
+    recall: NDArray[np.float64]  # strictest first, starting at recall 0
+    precision: NDArray[np.float64]
+
+
+def pr_curve(curve: Curve) -> PRCurve:
+    """Precision–recall points, strictest first: (recall 0, precision 1), then every
+    operating point (the layout of scikit-learn's ``precision_recall_curve``)."""
+    called = curve.tp[1:] + curve.fp[1:]
+    precision = curve.tp[1:] / called
+    recall = curve.tp[1:] / curve.P
+    return PRCurve(np.concatenate([[0.0], recall]), np.concatenate([[1.0], precision]))
+
+
+def average_precision(curve: Curve) -> float:
+    """Step-wise AP = Σ (Rₙ − Rₙ₋₁)·Pₙ over operating points (spec §5.2; not interpolated)."""
+    called = curve.tp + curve.fp
+    with np.errstate(invalid="ignore", divide="ignore"):
+        precision = np.where(called > 0, curve.tp / np.maximum(called, 1), 0.0)
+    recall = curve.tp / curve.P
+    return float(np.sum(np.diff(recall) * precision[1:]))

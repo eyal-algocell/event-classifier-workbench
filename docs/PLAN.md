@@ -386,14 +386,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/roc/test_grid.py tests/property/test_counts.py -q`
 - **Depends:** M2-T07
 
-### [ ] M3-T02 ROC points
+### [x] M3-T02 ROC points
 - **Spec:** REQ-5.2-02, R2, P7, E6
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_roc_points.py`, `tests/property/test_roc_shape.py`
 - **Tests first:** R2 — `(fpr, tpr)` equal `sklearn.metrics.roc_curve(y, x, drop_intermediate=False)` arrays to 1e-12 on the 16 shipped datasets (every feature) and 1,000 `random_binary` cases; a value shared by both classes yields one diagonal segment (both coordinates change in one step); all values tied (E6) → points are exactly `[(0,0), (1,1)]`; P7 — first point (0,0), last (1,1).
 - **Done when:** `uv run pytest tests/reference/test_roc_points.py tests/property/test_roc_shape.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T03 AUC
+### [x] M3-T03 AUC
 - **Spec:** REQ-5.2-03, R1, R4, P1, P2, P3, P4, P7
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_auc.py`, `tests/property/test_auc_invariants.py`
 - **Tests first:** R1 — equals `roc_auc_score` to 1e-12 on shipped datasets and 1,000 random; R4 — equals `mannwhitneyu(pos, neg).statistic / (n₊·n₋)` to 1e-12; P1 — unchanged under `exp`, `x³`, `2x + 1` and a random strictly increasing piecewise-linear map; P2 — swapped labels or negated feature give `1 − AUC` (1e-12); P3 — a random permutation of rows leaves ROC points, AUC, pAUC and AP bit-identical; P4 — duplicating every row leaves AUC and all rates unchanged and doubles `tp, fp, P, N`; P7 — `0 ≤ AUC ≤ 1`; E6 all tied → exactly 0.5.
@@ -401,7 +401,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_auc.py tests/property/test_auc_invariants.py -q`
 - **Depends:** M3-T02
 
-### [ ] M3-T04 Partial AUC
+### [x] M3-T04 Partial AUC
 - **Spec:** REQ-5.2-04, REQ-6.3-13
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_pauc.py`
 - **Tests first:** standardized value equals `roc_auc_score(y, x, max_fpr=α)` to 1e-12 for α ∈ {0.01, 0.1, 0.5} on shipped and random data; raw equals `(2·std − 1)·(α − α²/2) + α²/2` (McClish inverted, by hand); α = 1 → raw = AUC; chance diagonal → raw = α²/2 and standardized 0.5; perfect ROC → raw = α, standardized 1; default α is 0.1; α ≤ 0 or > 1 raises `ValueError`.
@@ -409,7 +409,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_pauc.py -q`
 - **Depends:** M3-T03
 
-### [ ] M3-T05 PR curve and average precision
+### [x] M3-T05 PR curve and average precision
 - **Spec:** REQ-5.2-05, R3, REQ-6.3-14
 - **Files:** `ecw/core/roc.py`, `tests/reference/test_pr.py`
 - **Tests first:** R3 — AP equals `average_precision_score` to 1e-12 on shipped and random data, for both directions (lower direction compared with `−x`); precision/recall arrays equal `precision_recall_curve` after aligning its ordering; precision at the trivial point is reported as NaN in `metrics` but the curve's end point follows scikit-learn (recall 0, precision 1); AP of a constant feature equals prevalence.
