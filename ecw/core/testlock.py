@@ -13,7 +13,27 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-REPEAT_WARNING = "Repeated test evaluations bias the result. Use validation to compare options."
+from ecw.core.warnings import REPEAT_WARNING
+
+
+def _snapshot(value: Any) -> Any:
+    """A JSON-safe deep copy: plain dicts, lists, floats, ints, strings, bools and None."""
+    import json
+
+    import numpy as np
+
+    def default(o: Any) -> Any:
+        if isinstance(o, np.integer):
+            return int(o)
+        if isinstance(o, np.floating):
+            return float(o)
+        if isinstance(o, np.ndarray):
+            return o.tolist()
+        if isinstance(o, tuple):
+            return list(o)
+        raise TypeError(f"cannot log a value of type {type(o).__name__}")
+
+    return json.loads(json.dumps(value, default=default, allow_nan=True))
 
 
 @dataclass(frozen=True)
@@ -58,7 +78,7 @@ class TestLock:
         """Run ``evaluator`` on the Test part, log it, and return its results."""
         if not config_name.strip():
             raise ValueError("a test evaluation needs a configuration name")
-        results = dict(evaluator())
+        results = _snapshot(evaluator())
         if self._entries:
             results["warnings"] = [*results.get("warnings", []), "test_reused"]
         self._entries.append(
@@ -66,12 +86,13 @@ class TestLock:
                 len(self._entries) + 1,
                 self.clock(),
                 config_name.strip(),
-                dict(config),
+                _snapshot(config),
                 split_version,
-                dict(results),
+                results,
             )
         )
-        return results
+        copy: dict[str, Any] = _snapshot(results)  # the caller cannot change the log
+        return copy
 
     def for_version(self, version: int) -> tuple[TestEvaluation, ...]:
         return tuple(e for e in self._entries if e.split_version == version)

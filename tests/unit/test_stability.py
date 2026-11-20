@@ -30,7 +30,10 @@ def test_ranges() -> None:
     x, y = gaussian(400, 1.5)
     r = threshold_stability(x, y, "upper", CriterionSpec("youden"), B=200, seed=1)
     lo, hi = r.threshold_range
-    assert lo == np.percentile(r.thresholds, 2.5) and hi == np.percentile(r.thresholds, 97.5)
+    # The range ends are actual resample thresholds (grid values), not interpolations.
+    assert lo == np.percentile(r.thresholds, 2.5, method="nearest")
+    assert hi == np.percentile(r.thresholds, 97.5, method="nearest")
+    assert {lo, hi} <= set(r.thresholds.tolist())
     tprs = [(x[y == 1] >= t).mean() for t in r.thresholds]
     assert r.tpr_range[0] <= np.median(tprs) <= r.tpr_range[1]
     assert 0 <= r.fpr_range[0] <= r.fpr_range[1] <= 1
@@ -41,8 +44,11 @@ def test_verdict_text() -> None:
     stable = threshold_stability(x, y, "upper", CriterionSpec("youden"), B=200, seed=2)
     assert stable.verdict == "stable"
     lo, hi = stable.threshold_range
+    from ecw.core.format import format_threshold
+
     assert stable.text == (
-        f"Stable: 95% of resamples choose a threshold between {lo:.3g} and {hi:.3g}"
+        "Stable: 95% of resamples choose a threshold between "
+        f"{format_threshold(lo)} and {format_threshold(hi)}"
     )
     x, y = gaussian(30, 0.5)
     shaky = threshold_stability(x, y, "upper", CriterionSpec("youden"), B=200, seed=2)

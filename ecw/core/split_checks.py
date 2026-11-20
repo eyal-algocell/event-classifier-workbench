@@ -51,6 +51,20 @@ def min_class_counts(assignment: NDArray[np.int8], y: NDArray[np.int8]) -> Check
 
 def prevalence_drift(assignment: NDArray[np.int8], y: NDArray[np.int8]) -> CheckResult:
     overall = float((y == 1).mean())
+    empty = [name for part, name in enumerate(PART_NAMES) if not (assignment == part).any()]
+    if empty:
+        return CheckResult(
+            "prevalence_drift",
+            "error",
+            f"{', '.join(empty)} has no events; change the split.",
+            {"empty": empty},
+        )
+    if overall in (0.0, 1.0):
+        return CheckResult(
+            "prevalence_drift",
+            "not_applicable",
+            "The data has only one class, so prevalence cannot drift.",
+        )
     drift = {}
     for part, name in enumerate(PART_NAMES):
         m = assignment == part
@@ -91,6 +105,12 @@ def feature_drift(
 ) -> CheckResult:
     """Two-sample KS test, Train vs Test, per feature; flagged at p < 0.01 after Holm."""
     train, test = assignment == 0, assignment == 2
+    if not train.any() or not test.any():
+        return CheckResult(
+            "feature_drift",
+            "not_applicable",
+            "Train or Test has no events, so their distributions cannot be compared.",
+        )
     p_raw: dict[str, float] = {}
     for j, name in enumerate(names):
         a, b = X[train, j], X[test, j]
@@ -135,7 +155,7 @@ def duplicates_across_parts(assignment: NDArray[np.int8], X: NDArray[np.float64]
     """Identical feature vectors in Train and Test (missing values in the same place match)."""
 
     def keys(rows: NDArray[np.float64]) -> list[bytes]:
-        filled = np.where(np.isnan(rows), 0.0, rows)  # the mask below keeps NaN distinct
+        filled = np.where(np.isnan(rows), 0.0, rows) + 0.0  # + 0.0 turns -0.0 into 0.0
         mask = np.isnan(rows)
         return [r.tobytes() + m.tobytes() for r, m in zip(filled, mask, strict=True)]
 
