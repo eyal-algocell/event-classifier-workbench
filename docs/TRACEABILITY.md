@@ -100,27 +100,27 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | planned |
 | REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_row_opens_feature | planned |
 | REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | planned |
-| REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | planned |
-| REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | planned |
+| REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | in progress |
+| REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | in progress |
 | REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | planned |
 | REQ-6.2-01 | 6.2 | TP/FP/TN/FN vocabulary; P = TP + FN, N = FP + TN | v1 | M3-T06 | P5 | property/test_counts.py::test_p5_counts_sum | passing |
-| REQ-6.3-01 | 6.3 | TPR = TP / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-02 | 6.3 | FNR = FN / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-03 | 6.3 | TNR = TN / N | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-04 | 6.3 | FPR = FP / N | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-05 | 6.3 | Precision = TP / (TP + FP) | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-06 | 6.3 | NPV = TN / (TN + FN) | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-07 | 6.3 | Accuracy | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | in progress |
-| REQ-6.3-08 | 6.3 | Balanced accuracy | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | in progress |
-| REQ-6.3-09 | 6.3 | F1 / Fβ | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | in progress |
-| REQ-6.3-10 | 6.3 | MCC | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | in progress |
-| REQ-6.3-11 | 6.3 | Youden's J | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-12 | 6.3 | ROC AUC | v1 | M3-T03, M3-T07 | R1 | reference/test_auc.py::test_auc_vs_sklearn | in progress |
-| REQ-6.3-13 | 6.3 | Partial AUC | v1 | M3-T04, M3-T07 | — | reference/test_pauc.py::test_standardized_vs_sklearn | in progress |
-| REQ-6.3-14 | 6.3 | Average precision | v1 | M3-T05, M3-T07 | R3 | reference/test_pr.py::test_ap_vs_sklearn | in progress |
-| REQ-6.3-15 | 6.3 | KS statistic | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_ks_vs_scipy | in progress |
+| REQ-6.3-01 | 6.3 | TPR = TP / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-02 | 6.3 | FNR = FN / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-03 | 6.3 | TNR = TN / N | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-04 | 6.3 | FPR = FP / N | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-05 | 6.3 | Precision = TP / (TP + FP) | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-06 | 6.3 | NPV = TN / (TN + FN) | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-07 | 6.3 | Accuracy | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | passing |
+| REQ-6.3-08 | 6.3 | Balanced accuracy | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | passing |
+| REQ-6.3-09 | 6.3 | F1 / Fβ | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | passing |
+| REQ-6.3-10 | 6.3 | MCC | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_vs_sklearn | passing |
+| REQ-6.3-11 | 6.3 | Youden's J | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
+| REQ-6.3-12 | 6.3 | ROC AUC | v1 | M3-T03, M3-T07 | R1 | reference/test_auc.py::test_auc_vs_sklearn | passing |
+| REQ-6.3-13 | 6.3 | Partial AUC | v1 | M3-T04, M3-T07 | — | reference/test_pauc.py::test_standardized_vs_sklearn | passing |
+| REQ-6.3-14 | 6.3 | Average precision | v1 | M3-T05, M3-T07 | R3 | reference/test_pr.py::test_ap_vs_sklearn | passing |
+| REQ-6.3-15 | 6.3 | KS statistic | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_ks_vs_scipy | passing |
 | REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | in progress |
-| REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | planned |
+| REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | in progress |
 | REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | planned |
 | REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | planned |
 | REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | planned |

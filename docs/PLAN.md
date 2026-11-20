@@ -424,7 +424,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_metrics.py tests/reference/test_metrics_sklearn.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T07 Metric catalog `metrics.yaml`
+### [x] M3-T07 Metric catalog `metrics.yaml`
 - **Spec:** REQ-6-01, REQ-6.1-01, REQ-6.3-01..17
 - **Files:** `ecw/core/data/metrics.yaml`, `ecw/core/catalog.py`, `tests/unit/test_catalog.py`
 - **Tests first:** catalog has exactly the 17 rows of §6.3 (log loss and Brier as two entries → 18 keys); each entry has the six fields in order `name` (+ `aliases`), `meaning`, `formula`, `your_data`, `when_it_matters`, `pitfall` (pitfall may be empty only where §6.3 shows "—"); `meaning` contains no math symbols (`/ = ≥ ≤ Σ √`); `formula`, `meaning` and `pitfall` text equal the §6.3 table cells (table transcribed in the test); every key returned by `metrics.compute` has a catalog entry and vice versa for count-based metrics; each entry's machine-readable `expr` evaluated on 100 random confusion matrices equals `metrics.compute` (1e-12).

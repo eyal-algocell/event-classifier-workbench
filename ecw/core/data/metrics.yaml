@@ -1,0 +1,194 @@
+# ECW metric catalog (spec §6). The single source of truth for every metric shown in the
+# app: the UI explanation drawer, the report glossary and the tests all read this file.
+#
+# Each entry has the six explanation fields in display order (spec §6.1):
+#   name (+ aliases), meaning, formula, your_data, when_it_matters, pitfall
+# `formula`, `meaning` and `pitfall` are the spec §6.3 texts verbatim.
+# `your_data` is a template filled with live counts: {TP} {FP} {TN} {FN} {P} {N}
+#   and {value} (the formatted metric).
+# `expr` (count metrics only) is the arithmetic the engine computes, in TP, FP, TN, FN,
+#   P, N and beta; tests check it against ecw.core.metrics.compute.
+
+tpr:
+  name: TPR
+  aliases: [sensitivity, recall, hit rate]
+  meaning: Share of true events the rule catches
+  formula: TP / P
+  your_data: "{TP} of {P} true events are caught"
+  when_it_matters: Set it when missing a true event is costly, for example a miss-rate budget.
+  pitfall: High TPR alone says nothing about false alarms
+  expr: TP / P
+
+fnr:
+  name: FNR
+  aliases: [miss rate]
+  meaning: Share of true events missed
+  formula: FN / P = 1 − TPR
+  your_data: "{FN} of {P} true events are missed"
+  when_it_matters: Read it as the miss rate when the cost of a miss is stated per true event.
+  pitfall: ""
+  expr: FN / P
+
+tnr:
+  name: TNR
+  aliases: [specificity]
+  meaning: Share of false events correctly rejected
+  formula: TN / N
+  your_data: "{TN} of {N} false events are correctly rejected"
+  when_it_matters: Use it when the number of false events the rule lets through matters.
+  pitfall: 99% sounds good but means 10 false alarms per 1,000 false events
+  expr: TN / N
+
+fpr:
+  name: FPR
+  aliases: [false-alarm rate, fall-out]
+  meaning: Share of false events wrongly flagged
+  formula: FP / N = 1 − TNR
+  your_data: "{FP} of {N} false events are flagged as true"
+  when_it_matters: Set a false-alarm budget with it, the most common ADAS criterion.
+  pitfall: Not the same as "share of alarms that are wrong" (that is 1 − precision)
+  expr: FP / N
+
+precision:
+  name: Precision
+  aliases: [PPV, positive predictive value]
+  meaning: When the rule says true, how often it is right
+  formula: TP / (TP + FP)
+  your_data: "{TP} of the {TP_FP} events called true are true"
+  when_it_matters: Use it when every alert is acted on and alerts must be trustworthy.
+  pitfall: Depends on prevalence; changes if the true/false mix changes
+  expr: TP / (TP + FP)
+
+npv:
+  name: NPV
+  aliases: [negative predictive value]
+  meaning: When the rule says false, how often it is right
+  formula: TN / (TN + FN)
+  your_data: "{TN} of the {TN_FN} events called false are false"
+  when_it_matters: Use it when events the rule rejects are discarded without review.
+  pitfall: Depends on prevalence
+  expr: TN / (TN + FN)
+
+accuracy:
+  name: Accuracy
+  aliases: []
+  meaning: Share of all events classified correctly
+  formula: (TP + TN) / (P + N)
+  your_data: "{TP_TN} of {total} events are classified correctly"
+  when_it_matters: Only informative when true and false events are about equally common.
+  pitfall: 'Misleading with imbalance: 99% by always saying "false" when 1% are true'
+  expr: (TP + TN) / (P + N)
+
+balanced_accuracy:
+  name: Balanced accuracy
+  aliases: []
+  meaning: Accuracy with both classes weighted equally
+  formula: (TPR + TNR) / 2
+  your_data: "The average of {tpr_pct} of true events caught and {tnr_pct} of false events rejected"
+  when_it_matters: A familiar single number for imbalanced data; it ranks thresholds like Youden's J.
+  pitfall: ""
+  expr: (TP / P + TN / N) / 2
+
+f1:
+  name: F1
+  aliases: [F-score, F-measure]
+  meaning: One number combining precision and recall; β > 1 favors recall
+  formula: (1 + β²)·P·R / (β²·P + R)
+  your_data: "Combines precision {precision_pct} and recall {tpr_pct}"
+  when_it_matters: One score for imbalanced data when true negatives are not of interest.
+  pitfall: Ignores TN entirely
+  expr: 2 * TP / (2 * TP + FN + FP)
+
+fbeta:
+  name: Fβ
+  aliases: [F-beta]
+  meaning: One number combining precision and recall; β > 1 favors recall
+  formula: (1 + β²)·P·R / (β²·P + R)
+  your_data: "Combines precision {precision_pct} and recall {tpr_pct} with β = {beta}"
+  when_it_matters: Use it when misses and false alarms matter unequally but costs are not known.
+  pitfall: Ignores TN entirely
+  expr: (1 + beta ** 2) * TP / ((1 + beta ** 2) * TP + beta ** 2 * FN + FP)
+
+mcc:
+  name: MCC
+  aliases: [Matthews correlation coefficient, phi coefficient]
+  meaning: Correlation between rule and truth, −1 to 1
+  formula: (TP·TN − FP·FN) / √((TP+FP)(TP+FN)(TN+FP)(TN+FN))
+  your_data: "Computed from all four counts: {TP}, {FP}, {TN}, {FN}"
+  when_it_matters: A symmetric single score that stays honest under class imbalance.
+  pitfall: Hard to interpret in event counts
+  expr: (TP * TN - FP * FN) / sqrt((TP + FP) * (TP + FN) * (TN + FP) * (TN + FN))
+
+youden_j:
+  name: Youden's J
+  aliases: [informedness]
+  meaning: How far the point is above the chance line
+  formula: TPR − FPR
+  your_data: "{tpr_pct} of true events caught minus {fpr_pct} of false events flagged"
+  when_it_matters: The balanced default when both kinds of error cost about the same.
+  pitfall: Assumes both errors cost the same
+  expr: TP / P - FP / N
+
+auc:
+  name: ROC AUC
+  aliases: [AUC, c-statistic, area under the ROC curve]
+  meaning: Probability that a random true event scores higher than a random false event
+  formula: Area under TPR vs FPR
+  your_data: "{value}: a random true event scores higher than a random false event this often"
+  when_it_matters: Compare features or models over all thresholds, before choosing one.
+  pitfall: Includes FPR regions you would never operate in
+
+partial_auc:
+  name: Partial AUC
+  aliases: [pAUC]
+  meaning: Quality in the low-false-alarm region only
+  formula: Area under ROC for FPR ≤ α
+  your_data: "{value}, measured where at most {alpha_pct} of false events are flagged"
+  when_it_matters: Compare features where you will actually operate, under a false-alarm budget.
+  pitfall: Raw values are small; use the standardized form to compare
+
+average_precision:
+  name: Average precision
+  aliases: [AP, area under the PR curve]
+  meaning: Area under the PR curve
+  formula: Σ (Rₙ − Rₙ₋₁)·Pₙ
+  your_data: "{value}, against a baseline of {prevalence_pct} for a rule that guesses"
+  when_it_matters: Rank features when true events are rare and alerts must be trustworthy.
+  pitfall: Baseline equals prevalence, not 0.5
+
+ks:
+  name: KS statistic
+  aliases: [Kolmogorov–Smirnov]
+  meaning: Largest gap between the two classes' cumulative distributions
+  formula: max over t of |F₊(t) − F₋(t)|
+  your_data: "{value}: the largest share separating the classes at any one threshold"
+  when_it_matters: A quick check of separation at the single best cut.
+  pitfall: One point, ignores the rest of the curve
+
+prevalence:
+  name: Prevalence
+  aliases: [base rate]
+  meaning: Share of true events in the data
+  formula: P / (P + N)
+  your_data: "{P} of {total} events are true"
+  when_it_matters: Precision and NPV depend on it; compare it with the deployment prevalence.
+  pitfall: Data prevalence may differ from deployment
+  expr: P / (P + N)
+
+log_loss:
+  name: Log loss
+  aliases: [cross-entropy]
+  meaning: How good the model's probabilities are (models only)
+  formula: standard definitions
+  your_data: "{value} on these events; lower is better"
+  when_it_matters: Judge whether a model's scores can be read as probabilities.
+  pitfall: Only meaningful for probabilistic models
+
+brier:
+  name: Brier score
+  aliases: []
+  meaning: How good the model's probabilities are (models only)
+  formula: standard definitions
+  your_data: "{value} on these events; lower is better"
+  when_it_matters: Judge whether a model's scores can be read as probabilities.
+  pitfall: Only meaningful for probabilistic models

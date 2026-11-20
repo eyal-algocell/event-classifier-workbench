@@ -291,6 +291,7 @@ dependencies = [
     { name = "numpy" },
     { name = "openpyxl" },
     { name = "pandas" },
+    { name = "pyyaml" },
     { name = "scipy" },
     { name = "xlrd" },
 ]
@@ -305,7 +306,6 @@ dev = [
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pytest-cov" },
-    { name = "pyyaml" },
     { name = "ruff" },
     { name = "scikit-learn" },
     { name = "scipy-stubs" },
@@ -319,6 +319,7 @@ requires-dist = [
     { name = "numpy", specifier = "==2.4.6" },
     { name = "openpyxl", specifier = "==3.1.5" },
     { name = "pandas", specifier = "==3.1.1" },
+    { name = "pyyaml", specifier = "==6.0.3" },
     { name = "scipy", specifier = "==1.17.1" },
     { name = "xlrd", specifier = "==2.0.2" },
 ]
@@ -333,7 +334,6 @@ dev = [
     { name = "pre-commit", specifier = "==4.7.0" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pytest-cov", specifier = "==7.1.0" },
-    { name = "pyyaml", specifier = "==6.0.3" },
     { name = "ruff", specifier = "==0.17.6" },
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "scipy-stubs", specifier = "==1.17.1.5" },
