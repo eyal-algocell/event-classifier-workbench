@@ -1,0 +1,43 @@
+{
+  "id": "D06",
+  "name": "weak_features_combine",
+  "demonstrates": "Linear combination gains",
+  "seed": 20261120,
+  "n": 5000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "f1": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    },
+    "f2": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    },
+    "f3": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    }
+  },
+  "combined": {
+    "best_pair_auc": 0.8413447460685429,
+    "auc": 0.8896643190400766,
+    "direction": [
+      0.5773502691896258,
+      0.5773502691896258,
+      0.5773502691896258
+    ]
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

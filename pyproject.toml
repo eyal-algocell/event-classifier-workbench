@@ -38,8 +38,9 @@ dev = [
   "types-pyyaml==6.0.12.20261113",
   "scikit-learn==1.9.1",
   "jsonschema==4.26.0",
-  "pandas-stubs>=3.1.0.261029",
-  "scipy-stubs>=1.17.1.5",
+  "pandas-stubs==3.1.0.261029",
+  "scipy-stubs==1.17.1.5",
+  "types-openpyxl==3.1.5.20261017",
 ]
 
 [tool.uv]

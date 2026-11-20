@@ -240,7 +240,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/synth/test_truth_schema.py -q`
 - **Depends:** M1-T03..T10
 
-### [ ] M1-T12 CSV/XLSX export and shipped copies
+### [x] M1-T12 CSV/XLSX export and shipped copies
 - **Spec:** REQ-12.1-02
 - **Files:** `ecw/synth/export.py`, `scripts/build_synth.py`, `ecw/synth/data/*`, `ecw/cli.py` (`ecw synth <id> [--out]`), `tests/unit/synth/test_shipped.py`
 - **Tests first:** `test_shipped_csv_reproducible` — regenerating each shipped dataset with seed 20261120 gives byte-identical CSV; `test_xlsx_matches_csv` — values equal cell by cell; `test_shipped_set` — csv, xlsx and truth.json exist for D01–D13, D16, D17; only truth.json for D18 (N08); `test_cli_synth_d18` — writes 100,000 rows (marked `slow`).

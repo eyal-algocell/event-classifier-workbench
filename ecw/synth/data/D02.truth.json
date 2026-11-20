@@ -1,0 +1,52 @@
+{
+  "id": "D02",
+  "name": "gaussian_ladder",
+  "demonstrates": "Feature ranking, AUC accuracy",
+  "seed": 20261120,
+  "n": 5000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "f_d00": {
+      "d_prime": 0.0,
+      "direction": "upper",
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "f_d05": {
+      "d_prime": 0.5,
+      "direction": "upper",
+      "auc": 0.6381631950841185,
+      "threshold": 0.25
+    },
+    "f_d10": {
+      "d_prime": 1.0,
+      "direction": "upper",
+      "auc": 0.7602499389065233,
+      "threshold": 0.5
+    },
+    "f_d15": {
+      "d_prime": 1.5,
+      "direction": "upper",
+      "auc": 0.8555778168267576,
+      "threshold": 0.75
+    },
+    "f_d20": {
+      "d_prime": 2.0,
+      "direction": "upper",
+      "auc": 0.9213503964748574,
+      "threshold": 1.0
+    },
+    "f_d30": {
+      "d_prime": 3.0,
+      "direction": "upper",
+      "auc": 0.9830525732376554,
+      "threshold": 1.5
+    }
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

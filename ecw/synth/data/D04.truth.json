@@ -1,0 +1,28 @@
+{
+  "id": "D04",
+  "name": "band_feature",
+  "demonstrates": "Band thresholds",
+  "seed": 20261120,
+  "n": 4000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "road_angle_deg": {
+      "direction": "band_inside",
+      "band": [
+        -0.859858705019188,
+        0.859858705019188
+      ],
+      "tpr": 0.9145161784364713,
+      "fpr": 0.33275296712234637,
+      "j": 0.5817632113141249,
+      "single_threshold_auc": 0.5,
+      "auc": 0.5
+    }
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

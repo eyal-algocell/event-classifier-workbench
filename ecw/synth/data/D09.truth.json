@@ -1,0 +1,40 @@
+{
+  "id": "D09",
+  "name": "and_rule",
+  "demonstrates": "Rule search, depth-2 tree",
+  "seed": 20261120,
+  "n": 5000,
+  "prevalence": null,
+  "observed_prevalence": 0.2054,
+  "params": {},
+  "rule": {
+    "op": "AND",
+    "terms": [
+      [
+        "distance_m",
+        "<",
+        20
+      ],
+      [
+        "angle_deg",
+        ">",
+        2
+      ]
+    ]
+  },
+  "max_accuracy": 0.95,
+  "prevalence_model": 0.20999999999999996,
+  "flipped_rows": 250,
+  "features": {
+    "distance_m": {
+      "direction": "lower"
+    },
+    "angle_deg": {
+      "direction": "upper"
+    }
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}

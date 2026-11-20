@@ -1,0 +1,427 @@
+{
+  "id": "D18",
+  "name": "large_perf",
+  "demonstrates": "Performance tests (10x the expected size)",
+  "seed": 20261120,
+  "n": 100000,
+  "prevalence": 0.1,
+  "observed_prevalence": 0.1,
+  "params": {},
+  "features": {
+    "lead_decel_mps2": {
+      "kind": "informative",
+      "scale": 1.2,
+      "offset": 2.0,
+      "direction": "upper",
+      "d_prime": 2.5,
+      "auc": 0.9614500641282291,
+      "threshold": 3.5
+    },
+    "closing_speed_mps": {
+      "kind": "informative",
+      "scale": 3.0,
+      "offset": 8.0,
+      "direction": "upper",
+      "d_prime": 2.0,
+      "auc": 0.9213503964748574,
+      "threshold": 11.0
+    },
+    "brake_pressure_bar": {
+      "kind": "informative",
+      "scale": 10.0,
+      "offset": 40.0,
+      "direction": "upper",
+      "d_prime": 1.5,
+      "auc": 0.8555778168267576,
+      "threshold": 47.5
+    },
+    "lateral_offset_m": {
+      "kind": "informative",
+      "scale": 0.4,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 1.0,
+      "auc": 0.7602499389065233,
+      "threshold": 0.2
+    },
+    "yaw_rate_dps": {
+      "kind": "informative",
+      "scale": 2.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.5,
+      "auc": 0.6381631950841185,
+      "threshold": 0.5
+    },
+    "ttc_s": {
+      "kind": "inverted",
+      "scale": 1.0,
+      "offset": 4.0,
+      "direction": "lower",
+      "d_prime": -1.2,
+      "auc": 0.8019280454239629,
+      "threshold": 3.4
+    },
+    "road_angle_deg": {
+      "kind": "band",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "band_inside",
+      "auc": 0.5,
+      "band": [
+        -0.859858705019188,
+        0.859858705019188
+      ],
+      "tpr": 0.9145161784364713,
+      "fpr": 0.33275296712234637
+    },
+    "obj_height_m": {
+      "kind": "redundant",
+      "scale": 0.3,
+      "offset": 1.5,
+      "direction": "upper",
+      "d_prime": 1.0,
+      "auc": 0.7602499389065233,
+      "threshold": 1.65
+    },
+    "obj_height_radar_m": {
+      "kind": "redundant",
+      "scale": 0.3,
+      "offset": 1.5,
+      "direction": "upper",
+      "d_prime": 0.9805806756909201,
+      "auc": 0.7559629534173758
+    },
+    "lane_curv_cam_1pkm": {
+      "kind": "suppressor",
+      "scale": 0.5,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 1.0,
+      "auc": 0.7602499389065233,
+      "threshold": 0.25
+    },
+    "lane_curv_map_1pkm": {
+      "kind": "suppressor",
+      "scale": 0.5,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "ambient_temp_c": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "wiper_rate_hz": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "cabin_noise_db": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "sun_elev_deg": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "ego_speed_kph": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "steer_angle_deg": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "throttle_pct": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "lane_width_m": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "cam_exposure_ms": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "lidar_pts_idx": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "radar_rcs_db": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "gps_hdop_idx": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "road_grip_pct": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "illum_lux": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "tire_press_bar": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "fog_density_pct": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "obj_track_age_s": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "frame_jitter_ms": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "pitch_rate_dps": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "roll_rate_dps": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "hood_vib_hz": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "bbox_width_px": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "bbox_height_px": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "class_score_pct": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "map_age_s": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "headway_var_s": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "cpu_load_pct": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "can_latency_ms": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    },
+    "seat_load_n": {
+      "kind": "noise",
+      "scale": 1.0,
+      "offset": 0.0,
+      "direction": "upper",
+      "d_prime": 0.0,
+      "auc": 0.5,
+      "threshold": 0.0
+    }
+  },
+  "missing_share": 0.02,
+  "best_feature": "lead_decel_mps2",
+  "tpr_at_fpr_0.01": 0.5689305681423249,
+  "bayes_linear_direction": {
+    "lead_decel_mps2": 0.24171248686547603,
+    "closing_speed_mps": 0.07734799579695231,
+    "brake_pressure_bar": 0.017403299054314272,
+    "lateral_offset_m": 0.29005498423857123,
+    "yaw_rate_dps": 0.02900549842385712,
+    "ttc_s": -0.13922639243451418,
+    "obj_height_m": 0.38673997898476165,
+    "obj_height_radar_m": 0.0,
+    "lane_curv_cam_1pkm": 0.6445666316412695,
+    "lane_curv_map_1pkm": -0.5156533053130157,
+    "ambient_temp_c": 0.0,
+    "wiper_rate_hz": 0.0,
+    "cabin_noise_db": 0.0,
+    "sun_elev_deg": 0.0,
+    "ego_speed_kph": 0.0,
+    "steer_angle_deg": 0.0,
+    "throttle_pct": 0.0,
+    "lane_width_m": 0.0,
+    "cam_exposure_ms": 0.0,
+    "lidar_pts_idx": 0.0,
+    "radar_rcs_db": 0.0,
+    "gps_hdop_idx": 0.0,
+    "road_grip_pct": 0.0,
+    "illum_lux": 0.0,
+    "tire_press_bar": 0.0,
+    "fog_density_pct": 0.0,
+    "obj_track_age_s": 0.0,
+    "frame_jitter_ms": 0.0,
+    "pitch_rate_dps": 0.0,
+    "roll_rate_dps": 0.0,
+    "hood_vib_hz": 0.0,
+    "bbox_width_px": 0.0,
+    "bbox_height_px": 0.0,
+    "class_score_pct": 0.0,
+    "map_age_s": 0.0,
+    "headway_var_s": 0.0,
+    "cpu_load_pct": 0.0,
+    "can_latency_ms": 0.0,
+    "seat_load_n": 0.0
+  },
+  "bayes_linear_auc": 0.9989635794336506,
+  "expected": {
+    "warnings": [
+      "V5",
+      "V12"
+    ]
+  },
+  "tolerances": {}
+}

@@ -1,0 +1,22 @@
+{
+  "id": "D03",
+  "name": "inverted_direction",
+  "demonstrates": "Direction detection",
+  "seed": 20261120,
+  "n": 3000,
+  "prevalence": 0.5,
+  "observed_prevalence": 0.5,
+  "params": {},
+  "features": {
+    "f1": {
+      "d_prime": -1.5,
+      "direction": "lower",
+      "auc": 0.8555778168267576,
+      "threshold": -0.75
+    }
+  },
+  "expected": {
+    "warnings": []
+  },
+  "tolerances": {}
+}
