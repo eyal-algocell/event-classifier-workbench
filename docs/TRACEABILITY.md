@@ -127,16 +127,16 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-6.4-04 | 6.4 | Warning: test set evaluated more than once | v1 | M5-T08, M9-T19 | — | unit/test_testlock.py::test_second_evaluation_warns | planned |
 | REQ-6.4-05 | 6.4 | Warning: prevalence differs from deployment by > 2×; precision shown for both | v1 | M3-T18, M3-T21, M9-T19 | — | unit/test_prevalence.py::test_mismatch_factor | in progress |
 | REQ-7-01 | 7 | Fit on Train, tune on Validation, report once on Test | v1 | M5-T10 | — | unit/test_parts.py::test_models_parts | planned |
-| REQ-7.1-01 | 7.1 | Stratified random split (default) | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | planned |
-| REQ-7.1-02 | 7.1 | Random split (expert) | v1 | M5-T02 | — | property/test_split_random.py::test_random_sizes | planned |
-| REQ-7.1-03 | 7.1 | Grouped split; needs a group column; stratified at group level where possible | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | planned |
+| REQ-7.1-01 | 7.1 | Stratified random split (default) | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | passing |
+| REQ-7.1-02 | 7.1 | Random split (expert) | v1 | M5-T02 | — | property/test_split_random.py::test_random_sizes | passing |
+| REQ-7.1-03 | 7.1 | Grouped split; needs a group column; stratified at group level where possible | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | passing |
 | REQ-7.1-04 | 7.1 | Time-ordered split | v2 | — | — | — | deferred |
 | REQ-7.1-05 | 7.1 | Manual split (row ranges, brush) | v2 | — | — | — | deferred |
-| REQ-7.1-06 | 7.1 | k-fold CV on Train ∪ Validation, stratified or grouped; Test held out | v1 | M5-T04 | — | unit/split/test_kfold.py::test_folds_partition | planned |
+| REQ-7.1-06 | 7.1 | k-fold CV on Train ∪ Validation, stratified or grouped; Test held out | v1 | M5-T04 | — | unit/split/test_kfold.py::test_folds_partition | passing |
 | REQ-7.1-07 | 7.1 | Random modes use the session seed; seed shown and editable | v1 | M0-T06, M5-T01, M9-T14 | P11 | property/test_split_random.py::test_p11_seed | in progress |
-| REQ-7.2-01 | 7.2 | Split bar with two dividers, default 60/20/20, snapping to 5%; exact percentages typed | v1 | M5-T01, M8-T08, M9-T14 | — | unit/split/test_model.py::test_dividers_snap | planned |
-| REQ-7.2-02 | 7.2 | Each segment: row count, true/false mini bar, prevalence | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_summary | planned |
-| REQ-7.2-03 | 7.2 | Three overlaid class-conditional histograms (one per part) for the selected feature | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_histograms_shared_bins | planned |
+| REQ-7.2-01 | 7.2 | Split bar with two dividers, default 60/20/20, snapping to 5%; exact percentages typed | v1 | M5-T01, M8-T08, M9-T14 | — | unit/split/test_model.py::test_dividers_snap | in progress |
+| REQ-7.2-02 | 7.2 | Each segment: row count, true/false mini bar, prevalence | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_summary | in progress |
+| REQ-7.2-03 | 7.2 | Three overlaid class-conditional histograms (one per part) for the selected feature | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_histograms_shared_bins | in progress |
 | REQ-7.2-04 | 7.2 | Manual mode: row-index strip, drag ranges or brush to assign | v2 | — | — | — | deferred |
 | REQ-7.3-01 | 7.3 | Check: minimum class counts (< 30 warn, < 5 error) | v1 | M5-T06, M9-T14 | — | unit/split/test_checks_counts.py::test_min_class_counts | planned |
 | REQ-7.3-02 | 7.3 | Check: prevalence drift > 30% relative | v1 | M5-T06, M9-T14 | — | unit/split/test_checks_counts.py::test_prevalence_drift | planned |
@@ -318,8 +318,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | P9 | 14.3 | Target FPR: in-sample FPR ≤ α; no better feasible threshold | v1 | M3-T14 | P9 | property/test_target_fpr.py::test_p9_target_fpr | passing |
 | P10 | 14.3 | Every criterion's point lies on the ROC or band front | v1 | M3-T19 | P10 | property/test_criteria_properties.py::test_p10_point_on_curve | passing |
 | P11 | 14.3 | Same seed → identical splits, bootstraps, models; different seed → different splits | v1 | M5-T02, M4-T05, M8-T15 | P11 | property/test_split_random.py::test_p11_seed | in progress |
-| P12 | 14.3 | Stratified split: class counts within ±1 of exact proportion | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | planned |
-| P13 | 14.3 | Grouped split: no group in two parts | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | planned |
+| P12 | 14.3 | Stratified split: class counts within ±1 of exact proportion | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | passing |
+| P13 | 14.3 | Grouped split: no group in two parts | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | passing |
 | P14 | 14.3 | Bootstrap CI contains the point estimate (B ≥ 200) | v1 | M4-T05 | P14 | property/test_bootstrap.py::test_p14_ci_contains_estimate | passing |
 | S1 | 14.4 | D02: AUC within 3 × DeLong SE of Φ(d′/√2) in ≥ 99% of 500 | v1 | M4-T02 | S1 | statistical/test_s01_s02.py::test_s1_auc_accuracy | passing |
 | S2 | 14.4 | D02, D16: 95% AUC CI coverage ∈ [0.93, 0.97] | v1 | M4-T02 | S2 | statistical/test_s01_s02.py::test_s2_ci_coverage | passing |

@@ -655,14 +655,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 
 ## M5 — Splits, checks, test lock (§7)
 
-### [ ] M5-T01 Split model and proportions
+### [x] M5-T01 Split model and proportions
 - **Spec:** REQ-7.2-01 (model half), REQ-7.1-07
 - **Files:** `ecw/core/split.py`, `tests/unit/split/test_model.py`
 - **Tests first:** `SplitConfig(mode, train, validation, test, seed, k=None)` defaults to stratified 60/20/20; `from_dividers(0.62, 0.81)` snaps to 60/20/20; typed exact percentages (61/19/20) are kept unsnapped; proportions not summing to 100 or any part ≤ 0 raise with a message; `mode="time_ordered"` and `"manual"` raise `NotInThisVersion` (N03); config round-trips through JSON; `SplitResult.assignment` is an int8 array (0 train, 1 validation, 2 test) over dataset rows.
 - **Done when:** `uv run pytest tests/unit/split/test_model.py -q`
 - **Depends:** M0-T06, M2-T07
 
-### [ ] M5-T02 Stratified and plain random splits
+### [x] M5-T02 Stratified and plain random splits
 - **Spec:** REQ-7.1-01, REQ-7.1-02, P11, P12
 - **Files:** `ecw/core/split.py`, `tests/property/test_split_random.py`
 - **Tests first:** P12 (Hypothesis over n, prevalence, proportions) — each part's count of each class is within ±1 of `proportion × class size`, and part sizes sum to n; P11 — same seed identical assignment; different seeds differ (n ≥ 50); random mode: part sizes within ±1 of exact, class counts not constrained; every row assigned exactly once.
@@ -670,14 +670,14 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/property/test_split_random.py -q`
 - **Depends:** M5-T01
 
-### [ ] M5-T03 Grouped split
+### [x] M5-T03 Grouped split
 - **Spec:** REQ-7.1-03, P13
 - **Files:** `ecw/core/split.py`, `tests/property/test_split_grouped.py`
 - **Tests first:** P13 (Hypothesis: 6–80 groups of unequal size) — no group ID appears in two parts; requires a mapped group column, else raises `GroupColumnRequired`; with 60 equal-size groups, part row shares within 5 points of 60/20/20; group-level stratification: groups sorted into majority-positive / majority-negative strata, each stratum split proportionally (part prevalences within 30% relative of overall on a balanced fixture).
 - **Done when:** `uv run pytest tests/property/test_split_grouped.py -q`
 - **Depends:** M5-T02
 
-### [ ] M5-T04 k-fold cross-validation
+### [x] M5-T04 k-fold cross-validation
 - **Spec:** REQ-7.1-06
 - **Files:** `ecw/core/split.py`, `tests/unit/split/test_kfold.py`
 - **Tests first:** folds partition Train ∪ Validation exactly; Test rows are in no fold; stratified: per-fold class counts within ±1 of `class size / k`; grouped: no group spans folds; `k < 2` or `k >` minority-class size raises; same seed same folds.
@@ -685,7 +685,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/split/test_kfold.py -q`
 - **Depends:** M5-T03
 
-### [ ] M5-T05 Per-part summaries and histograms
+### [x] M5-T05 Per-part summaries and histograms
 - **Spec:** REQ-7.2-02, REQ-7.2-03
 - **Files:** `ecw/core/split.py`, `tests/unit/split/test_summary.py`
 - **Tests first:** per part: rows, positives, negatives, prevalence equal a hand count on a 20-row fixture; `part_histograms(feature)` returns class-conditional histograms for the three parts on one shared set of bin edges, counts summing to the part's class counts.
