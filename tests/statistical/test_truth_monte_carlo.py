@@ -54,6 +54,8 @@ def test_feature_aucs(dataset_id: str) -> None:
 def test_d17_feature_aucs() -> None:
     ds = generate("D17", n=500_000, seed=SEED)
     for col, info in ds.truth["features"].items():
+        if "auc" not in info:
+            continue
         est, se = empirical_auc(ds.frame, col, info["direction"])
         assert abs(est - info["auc"]) <= 4 * se, (col, est, info["auc"], se)
 
@@ -72,14 +74,37 @@ def test_d04_band_rates() -> None:
         assert abs(rate - p) <= 4 * math.sqrt(p * (1 - p) / mask.sum()), key
 
 
+@pytest.mark.parametrize(("dataset_id", "n"), [("D04", BIG), ("D17", 500_000)])
+def test_band_score_auc(dataset_id: str, n: int) -> None:
+    ds = generate(dataset_id, n=n, seed=SEED)
+    info = ds.truth["features"]["road_angle_deg"]
+    part = ds.frame[["road_angle_deg", "label"]].dropna()
+    centre = (info["band"][0] + info["band"][1]) / 2
+    y = part["label"].to_numpy()
+    est = float(roc_auc_score(y, -np.abs(part["road_angle_deg"].to_numpy() - centre)))
+    se = hanley_mcneil_se(est, int(y.sum()), int(len(y) - y.sum()))
+    assert abs(est - info["band_score_auc"]) <= 4 * se
+
+
 def test_d05_average_precision() -> None:
-    truth = generate("D05").truth["features"]["f1"]["average_precision"]
+    truth = generate("D05").truth["features"]["f1"]["average_precision_population"]
     draws = []
     for i in range(20):
-        ds = generate("D05", n=200_000, seed=SEED + i)
+        ds = generate("D05", n=200_000, seed=SEED + i)  # large n: population value
         draws.append(average_precision_score(ds.frame["label"], ds.frame["f1"]))
     se = float(np.std(draws, ddof=1) / math.sqrt(len(draws)))
     assert abs(float(np.mean(draws)) - truth) <= 4 * se
+
+
+def test_d05_average_precision_at_dataset_size() -> None:
+    """Fresh replications agree with the stored Monte Carlo expectation at n = 10,000."""
+    mc = generate("D05").truth["features"]["f1"]["average_precision_mc"]
+    draws = [
+        average_precision_score(ds.frame["label"], ds.frame["f1"])
+        for ds in (generate("D05", seed=SEED + 10_000 + i) for i in range(400))
+    ]
+    se = math.sqrt(float(np.var(draws, ddof=1)) / len(draws) + mc["se"] ** 2)
+    assert abs(float(np.mean(draws)) - mc["value"]) <= 4 * se
 
 
 @pytest.mark.parametrize("dataset_id", ["D06", "D07", "D08"])

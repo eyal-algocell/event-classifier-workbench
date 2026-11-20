@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -91,7 +92,24 @@ def test_duplicates(d13: tuple[pd.DataFrame, dict]) -> None:  # type: ignore[typ
     frame, truth = d13
     # Copies beyond the first occurrence, comparing every feature and the label as text.
     dup = frame.astype(str).duplicated(keep="first")
-    assert int(dup.sum()) == 15 == truth["expected"]["findings"]["V10"]["rows"]
+    v10 = truth["expected"]["findings"]["V10"]
+    assert int(dup.sum()) == 15 == v10["rows"]
+    assert v10["count_convention"] == "extra_copies"  # 30 rows involved, 15 beyond the first
+
+
+def test_non_firing_rules_hold_on_the_data(d13: tuple[pd.DataFrame, dict]) -> None:  # type: ignore[type-arg]
+    frame, _ = d13
+    labels = frame.label[frame.label != ""].str.strip().str.casefold()
+    assert set(labels) == {"yes", "no"}  # V2: two values after trim and case-fold
+    counts = labels.value_counts()
+    assert counts.min() >= 30  # V3: no class below 30
+    assert counts.min() / counts.sum() >= 0.05  # V11: minority not below 5%
+    numeric = frame[FEATURES].apply(pd.to_numeric, errors="coerce")
+    numeric = numeric.replace([float("inf"), float("-inf")], float("nan"))
+    for method in ("pearson", "spearman"):
+        corr = numeric.corr(method=method).abs().to_numpy()
+        off = corr[~np.eye(len(FEATURES), dtype=bool)]
+        assert float(np.nanmax(off)) < 0.95  # V12
 
 
 def test_errors_and_infos_do_not_fire(d13: tuple[pd.DataFrame, dict]) -> None:  # type: ignore[type-arg]

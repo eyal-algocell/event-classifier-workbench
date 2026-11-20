@@ -67,7 +67,9 @@
       "scale": 1.0,
       "offset": 0.0,
       "direction": "band_inside",
-      "auc": 0.5,
+      "single_threshold_auc": 0.5,
+      "band_score_auc": 0.8440417392452615,
+      "j": 0.5817632113141249,
       "band": [
         -0.859858705019188,
         0.859858705019188
@@ -90,7 +92,8 @@
       "offset": 1.5,
       "direction": "upper",
       "d_prime": 0.9805806756909201,
-      "auc": 0.7559629534173758
+      "auc": 0.7559629534173758,
+      "threshold": 1.65
     },
     "lane_curv_cam_1pkm": {
       "kind": "suppressor",
@@ -372,7 +375,8 @@
       "threshold": 0.0
     }
   },
-  "missing_share": 0.02,
+  "missing_row_share": 0.02,
+  "complete_row_share": 0.98,
   "best_feature": "lead_decel_mps2",
   "tpr_at_fpr_0.01": 0.5689305681423249,
   "bayes_linear_direction": {

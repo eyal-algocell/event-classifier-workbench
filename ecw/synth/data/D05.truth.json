@@ -13,7 +13,17 @@
       "direction": "upper",
       "auc": 0.9213503964748574,
       "threshold": 1.0,
-      "average_precision": 0.26902032036013074
+      "average_precision_population": 0.26902032036013074,
+      "average_precision_mc": {
+        "n": 10000,
+        "n_pos": 100,
+        "value": 0.276868,
+        "sd": 0.044544,
+        "se": 0.00063,
+        "replications": 5000,
+        "first_seed": 1000000,
+        "method": "sklearn.metrics.average_precision_score"
+      }
     },
     "f2": {
       "d_prime": 1.0,

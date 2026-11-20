@@ -14,6 +14,21 @@ from ecw.synth.registry import register, two_class_frame
 
 Result = tuple[pd.DataFrame, dict[str, Any]]
 
+# Expected value of sklearn's average precision for D05's f1 at the dataset's own size
+# (n = 10,000, 100 positives), from scripts/mc_d05_ap.py: 5,000 replications, seeds
+# 1,000,000 + i. At this size the estimator sits above the population AP, and S17
+# compares the engine with "Monte Carlo truth", so both values are recorded.
+D05_AP_MC: dict[str, Any] = {
+    "n": 10000,
+    "n_pos": 100,
+    "value": 0.276868,
+    "sd": 0.044544,
+    "se": 0.000630,
+    "replications": 5000,
+    "first_seed": 1_000_000,
+    "method": "sklearn.metrics.average_precision_score",
+}
+
 
 def _gaussian_columns(
     rng: np.random.Generator, n_pos: int, n_neg: int, shifts: dict[str, float]
@@ -31,7 +46,11 @@ def d05(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
     pos, neg = _gaussian_columns(rng, n_pos, n_neg, shifts)
     prevalence = n_pos / (n_pos + n_neg)
     feats = {k: gaussian_feature_truth(d) for k, d in shifts.items()}
-    feats["f1"]["average_precision"] = tm.average_precision_equal_variance(2.0, prevalence)
+    feats["f1"]["average_precision_population"] = tm.average_precision_equal_variance(
+        2.0, prevalence
+    )
+    if (n_pos, n_pos + n_neg) == (D05_AP_MC["n_pos"], D05_AP_MC["n"]):
+        feats["f1"]["average_precision_mc"] = dict(D05_AP_MC)
     extra = {
         "features": feats,
         "always_false_accuracy": n_neg / (n_pos + n_neg),

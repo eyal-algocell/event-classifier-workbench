@@ -92,7 +92,7 @@ def d13(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
         "V7": {"fires": True, "columns": {SENTINEL_COLUMN: n_sentinel}, "value": SENTINEL_VALUE},
         "V8": {"fires": True, "columns": {NA_COLUMN: NA_COUNT}},
         "V9": {"fires": True, "columns": [CONSTANT_COLUMN]},
-        "V10": {"fires": True, "rows": DUPLICATES},
+        "V10": {"fires": True, "rows": DUPLICATES, "count_convention": "extra_copies"},
         "V11": {"fires": False},
         "V12": {"fires": False},
     }

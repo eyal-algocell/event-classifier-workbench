@@ -24,9 +24,10 @@ def d04(rng: np.random.Generator, n_pos: int, n_neg: int, /) -> Result:
         "tpr": band.tpr,
         "fpr": band.fpr,
         "j": band.j,
-        # Same mean, symmetric densities: every single threshold has AUC exactly 1/2.
+        # Same mean, symmetric densities: a single threshold has AUC exactly 1/2.
         "single_threshold_auc": 0.5,
-        "auc": 0.5,
+        # AUC of the band score -|x| (what band ranking measures).
+        "band_score_auc": tm.band_score_auc(0.5, 2.0),
     }
     return two_class_frame(pos, neg), {"features": {"road_angle_deg": truth}}
 

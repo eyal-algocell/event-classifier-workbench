@@ -11,7 +11,8 @@ analytical AUCs are those of the latent (a positive affine map does not change A
 - 1 suppressor pair: mean shift (1, 0), within-class correlation 0.8 (as D07)
 - 29 noise:      z ~ N(0, 1) in both classes
 
-2% of feature cells are missing completely at random.
+2% of rows miss one feature value each (row and feature chosen at random), so 98% of
+rows stay complete for multi-feature models.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from ecw.synth import truth_math as tm
 from ecw.synth.registry import LABEL, register
 
 Result = tuple[pd.DataFrame, dict[str, Any]]
-MISSING_SHARE = 0.02
+MISSING_ROW_SHARE = 0.02
 
 
 @dataclass(frozen=True)
@@ -118,14 +119,21 @@ def _feature_truth() -> dict[str, dict[str, Any]]:
         if f.kind == "band":
             info |= {
                 "direction": "band_inside",
-                "auc": 0.5,
+                "single_threshold_auc": 0.5,
+                "band_score_auc": tm.band_score_auc(0.5, 2.0),
+                "j": band.j,
                 "band": [f.offset - f.scale * band.edge, f.offset + f.scale * band.edge],
                 "tpr": band.tpr,
                 "fpr": band.fpr,
             }
         elif f.name == REDUNDANT[1].name:
             d = f.d_prime / math.sqrt(1.0 + REDUNDANT_NOISE_SD**2)
-            info |= {"direction": "upper", "d_prime": d, "auc": tm.auc_equal_variance(d)}
+            info |= {
+                "direction": "upper",
+                "d_prime": d,
+                "auc": tm.auc_equal_variance(d),
+                "threshold": f.offset + f.scale * f.d_prime / 2.0,
+            }
         else:
             d = f.d_prime
             info |= {
@@ -163,16 +171,16 @@ def _build(rng: np.random.Generator, n_pos: int, n_neg: int) -> Result:
     y = np.concatenate([np.ones(n_pos, dtype=np.int64), np.zeros(n_neg, dtype=np.int64)])
     z = _latent(rng, y)
     x = np.column_stack([f.offset + f.scale * z[f.name] for f in FEATURES])
-    n_missing = round(MISSING_SHARE * x.size)
-    flat = rng.choice(x.size, size=n_missing, replace=False)
-    x.reshape(-1)[flat] = np.nan
+    rows = rng.choice(x.shape[0], size=round(MISSING_ROW_SHARE * x.shape[0]), replace=False)
+    x[rows, rng.integers(0, x.shape[1], size=len(rows))] = np.nan
     frame = pd.DataFrame(x, columns=[f.name for f in FEATURES])
     frame[LABEL] = y
     direction, linear_auc = _bayes_direction()
     best = max(INFORMATIVE, key=lambda f: f.d_prime)
     truth = {
         "features": _feature_truth(),
-        "missing_share": MISSING_SHARE,
+        "missing_row_share": MISSING_ROW_SHARE,
+        "complete_row_share": 1.0 - MISSING_ROW_SHARE,
         "best_feature": best.name,
         "tpr_at_fpr_0.01": tm.tpr_at_fpr_equal_variance(best.d_prime, 0.01),
         "bayes_linear_direction": direction,

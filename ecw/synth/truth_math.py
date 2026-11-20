@@ -84,6 +84,11 @@ def same_mean_band(sigma_pos: float, sigma_neg: float) -> SymmetricBand:
     return SymmetricBand(edge=c, tpr=tpr, fpr=fpr, j=tpr - fpr)
 
 
+def band_score_auc(sigma_pos: float, sigma_neg: float) -> float:
+    """AUC of the score -|x| for zero-mean Gaussians: P(|X₊| < |X₋|) = (2/π)·atan(σ₋/σ₊)."""
+    return float(2.0 / math.pi * math.atan(sigma_neg / sigma_pos))
+
+
 def binormal_auc(a: float, b: float) -> float:
     """AUC of the binormal ROC TPR = Φ(a + b·Φ⁻¹(FPR))."""
     return float(_norm.cdf(a / math.sqrt(1.0 + b * b)))

@@ -53,17 +53,20 @@ def test_names_have_unit_suffixes_and_are_unique(d17: tuple[pd.DataFrame, dict])
 
 
 def test_missing_share(d17: tuple[pd.DataFrame, dict]) -> None:  # type: ignore[type-arg]
+    # 2% of rows miss exactly one feature value, so 98% of rows stay complete for
+    # multi-feature models (a per-cell rate would leave only 0.98**40 = 44% complete).
     frame, truth = d17
-    x = frame.drop(columns="label")
-    share = float(x.isna().to_numpy().mean())
-    assert share == pytest.approx(0.02, abs=0.002)
-    assert truth["missing_share"] == 0.02
+    per_row = frame.drop(columns="label").isna().sum(axis=1)
+    assert int((per_row > 0).sum()) == 160 and int(per_row.max()) == 1
+    assert truth["missing_row_share"] == 0.02 and truth["complete_row_share"] == 0.98
+    hit = frame.drop(columns="label").isna().sum(axis=0)
+    assert int((hit > 0).sum()) >= 30  # spread across features, not one column
 
 
 def test_feature_aucs(d17: tuple[pd.DataFrame, dict]) -> None:  # type: ignore[type-arg]
     feats = d17[1]["features"]
     for f in feats.values():
-        if f["kind"] in ("informative", "inverted"):
+        if f["kind"] in ("informative", "inverted"):  # closed form for these kinds
             assert f["auc"] == pytest.approx(
                 stats.norm.cdf(abs(f["d_prime"]) / math.sqrt(2)), abs=1e-12
             )
@@ -110,3 +113,14 @@ def test_d18_same_model_larger() -> None:
     assert d18.truth["features"] == d17.truth["features"]
     assert d18.truth["bayes_linear_direction"] == d17.truth["bayes_linear_direction"]
     assert np.isclose(d18.truth["prevalence"], 0.10)
+
+
+def test_band_and_redundant_fields(d17: tuple[pd.DataFrame, dict]) -> None:  # type: ignore[type-arg]
+    feats = d17[1]["features"]
+    band = feats["road_angle_deg"]
+    assert "auc" not in band
+    assert band["single_threshold_auc"] == 0.5
+    assert band["band_score_auc"] == pytest.approx(2 / math.pi * math.atan(4.0), abs=1e-9)
+    assert band["j"] == pytest.approx(0.582, abs=TOL)
+    radar = feats["obj_height_radar_m"]
+    assert radar["threshold"] == pytest.approx(1.5 + 0.3 * 0.5, abs=1e-12)

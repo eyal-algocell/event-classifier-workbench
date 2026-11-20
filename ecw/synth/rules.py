@@ -50,6 +50,7 @@ def d10(rng: np.random.Generator, n: int, _unused: int, /) -> Result:
     labels, k = _flip(rng, (x1 * x2 > 0).astype(np.int64))
     truth = {
         "linear_auc": 0.5,
+        "prevalence_model": 0.5,
         "max_accuracy": 1.0 - FLIP_RATE,
         "recovering_term": "x1*x2",
         "flipped_rows": k,
