@@ -283,14 +283,14 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/io/test_limits.py -q`
 - **Depends:** M2-T01
 
-### [ ] M2-T04 Column typing
+### [x] M2-T04 Column typing
 - **Spec:** REQ-4-07, V8
 - **Files:** `ecw/core/mapping.py`, `tests/unit/test_typing.py`
 - **Tests first:** `test_numeric_at_95_percent` — 95 floats + 5 strings is numeric; 94 + 6 is not; missing cells (empty, `NaN`, `null`, case-insensitive) are excluded from the denominator; `test_non_numeric_examples` — returns the first 5 distinct offending strings and their row IDs; `test_inf_tokens_parse` — `inf`, `-inf`, `Infinity` parse to ±inf.
 - **Done when:** `uv run pytest tests/unit/test_typing.py -q`
 - **Depends:** M2-T01
 
-### [ ] M2-T05 Role inference and mapping model
+### [x] M2-T05 Role inference and mapping model
 - **Spec:** REQ-4-04..06, REQ-4-08..11
 - **Files:** `ecw/core/mapping.py`, `tests/unit/test_mapping.py`
 - **Tests first:** label picked by name among several two-valued columns (`label`, `class`, `gt`, `is_event`, case-insensitive); the only two-valued column is picked whatever its name; several unnamed two-valued columns → `label is None`; positive value for each of `true/1/yes/T/pos` in mixed case; `0.0/1.0` and Excel booleans map like `0/1` (review focus 3); unknown pair (`event`/`noise`) → last in sort order with `needs_confirmation`; `swap_positive()` flips it; group/time/metadata are never inferred; non-numeric, non-label columns default to `ignore`; assigning two labels raises.

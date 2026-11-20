@@ -33,14 +33,14 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
 | REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | passing |
 | REQ-4-03 | 4 | One header row, one event per row | v1 | M2-T01 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
-| REQ-4-04 | 4 | Mapping screen pre-filled by inference and confirmed by the user | v1 | M2-T05, M8-T04, M9-T06 | — | e2e/test_load_map.py::test_inferred_mapping_shown | planned |
-| REQ-4-05 | 4 | Label: column with exactly two distinct values, by name or the only one | v1 | M2-T05 | — | unit/test_mapping.py::test_label_inference | planned |
-| REQ-4-06 | 4 | Positive value from `true/1/yes/T/pos`; user can swap | v1 | M2-T05 | — | unit/test_mapping.py::test_positive_value_and_swap | planned |
-| REQ-4-07 | 4 | Feature: numeric column, ≥ 95% parseable as float | v1 | M2-T04 | — | unit/test_typing.py::test_numeric_at_95_percent | planned |
-| REQ-4-08 | 4 | Group ID role, optional, user-assigned | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | planned |
-| REQ-4-09 | 4 | Time/order role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | planned |
-| REQ-4-10 | 4 | Metadata role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | planned |
-| REQ-4-11 | 4 | Everything else is ignored | v1 | M2-T05 | — | unit/test_mapping.py::test_other_columns_ignored | planned |
+| REQ-4-04 | 4 | Mapping screen pre-filled by inference and confirmed by the user | v1 | M2-T05, M8-T04, M9-T06 | — | e2e/test_load_map.py::test_inferred_mapping_shown | in progress |
+| REQ-4-05 | 4 | Label: column with exactly two distinct values, by name or the only one | v1 | M2-T05 | — | unit/test_mapping.py::test_label_inference_by_name | passing |
+| REQ-4-06 | 4 | Positive value from `true/1/yes/T/pos`; user can swap | v1 | M2-T05 | — | unit/test_mapping.py::test_swap_positive | passing |
+| REQ-4-07 | 4 | Feature: numeric column, ≥ 95% parseable as float | v1 | M2-T04 | — | unit/test_typing.py::test_numeric_at_95_percent | passing |
+| REQ-4-08 | 4 | Group ID role, optional, user-assigned | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
+| REQ-4-09 | 4 | Time/order role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
+| REQ-4-10 | 4 | Metadata role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
+| REQ-4-11 | 4 | Everything else is ignored | v1 | M2-T05 | — | unit/test_mapping.py::test_other_columns_ignored | passing |
 | REQ-4-12 | 4 | Each rule yields an error (blocks analysis) or a warning (acknowledged once) | v1 | M2-T06, M8-T04, M9-T06 | — | unit/validate/test_errors.py::test_finding_model | planned |
 | V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | in progress |
 | V2 | 4 | Label has exactly 2 values after trim and case-fold (error; values and counts listed) | v1 | M2-T06 | V2, E2, E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | planned |
@@ -49,7 +49,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V5 | 4 | Missing feature value: per-feature policy (exclude / impute median / drop row) | v1 | M2-T07 | V5 | unit/validate/test_missing.py::test_v5_policies | planned |
 | V6 | 4 | Infinite values: missing unless clipped | v1 | M2-T08 | V6 | unit/validate/test_values.py::test_v6_inf | planned |
 | V7 | 4 | Sentinel values (> 5% at the extreme): user confirms | v1 | M2-T08 | V7 | unit/validate/test_values.py::test_v7_sentinel | planned |
-| V8 | 4 | Non-numeric strings in a numeric column: missing, first 5 shown | v1 | M2-T04, M2-T08 | V8 | unit/validate/test_values.py::test_v8_strings | planned |
+| V8 | 4 | Non-numeric strings in a numeric column: missing, first 5 shown | v1 | M2-T04, M2-T08 | V8 | unit/validate/test_values.py::test_v8_strings | in progress |
 | V9 | 4 | Constant / near-constant feature (> 99%): excluded from ranking, kept visible | v1 | M2-T09 | V9, E4 | unit/validate/test_constant_dup.py::test_v9_boundaries | planned |
 | V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | planned |
 | V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | planned |
