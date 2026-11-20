@@ -70,7 +70,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.1-08 | 5.1 | Band candidates: unique values, or 200 quantiles above 2,000 unique | v1 | M3-T11 | — | unit/test_band.py::test_candidate_edges | planned |
 | REQ-5.1-09 | 5.1 | Band ROC is the upper Pareto front of all (a, b) points | v1 | M3-T11 | S7 | unit/test_band.py::test_front_equals_bruteforce | planned |
 | REQ-5.1-10 | 5.1 | UI states that bands overfit more easily; bands are confirmed on validation | v1 | M5-T10, M9-T09 | — | e2e/test_distribution.py::test_band_note | planned |
-| REQ-5.2-01 | 5.2 | Thresholds at midpoints between unique values; rule reported exactly | v1 | M3-T01, M3-T10 | E9 | unit/roc/test_grid.py::test_midpoints | planned |
+| REQ-5.2-01 | 5.2 | Thresholds at midpoints between unique values; rule reported exactly | v1 | M3-T01, M3-T10 | E9 | unit/roc/test_grid.py::test_midpoints | in progress |
 | REQ-5.2-02 | 5.2 | Ties across classes give a diagonal ROC segment | v1 | M3-T02 | R2, E6 | reference/test_roc_points.py::test_roc_points_vs_sklearn | planned |
 | REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | planned |
 | REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | planned |
@@ -311,8 +311,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | P2 | 14.3 | Swapping labels or negating the feature gives 1 − AUC | v1 | M3-T03 | P2 | property/test_auc_invariants.py::test_p2_swap_negate | planned |
 | P3 | 14.3 | Row order does not change any result (deterministic analytics, N30) | v1 | M3-T03 | P3 | property/test_auc_invariants.py::test_p3_row_order | planned |
 | P4 | 14.3 | Duplicating every row keeps rates and AUC, doubles counts | v1 | M3-T03 | P4 | property/test_auc_invariants.py::test_p4_duplicate_rows | planned |
-| P5 | 14.3 | TP + FN = P and FP + TN = N at every threshold | v1 | M3-T01 | P5 | property/test_counts.py::test_p5_counts_sum | planned |
-| P6 | 14.3 | TPR and FPR non-increasing as the threshold rises | v1 | M3-T01 | P6 | property/test_counts.py::test_p6_monotone | planned |
+| P5 | 14.3 | TP + FN = P and FP + TN = N at every threshold | v1 | M3-T01 | P5 | property/test_counts.py::test_p5_counts_sum | passing |
+| P6 | 14.3 | TPR and FPR non-increasing as the threshold rises | v1 | M3-T01 | P6 | property/test_counts.py::test_p6_monotone | passing |
 | P7 | 14.3 | ROC starts at (0, 0), ends at (1, 1); AUC ∈ [0, 1] | v1 | M3-T02, M3-T03 | P7 | property/test_roc_shape.py::test_p7_endpoints | planned |
 | P8 | 14.3 | Under increasing g the chosen threshold maps to g(t) | v1 | M3-T19 | P8 | property/test_criteria_properties.py::test_p8_threshold_equivariance | planned |
 | P9 | 14.3 | Target FPR: in-sample FPR ≤ α; no better feasible threshold | v1 | M3-T14 | P9 | property/test_target_fpr.py::test_p9_target_fpr | planned |
@@ -346,7 +346,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | planned |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
 | E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | in progress |
-| E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | planned |
+| E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | passing |
 | E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | passing |
 | E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | passing |
 | E12 | 14.5 | 50 MB file accepted under the limit, or a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_50mb_accepted | passing |

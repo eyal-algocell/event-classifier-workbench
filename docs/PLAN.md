@@ -378,7 +378,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 
 Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped dataset and its truth; `random_binary(n, ties, seed)` builds random data for reference tests; Hypothesis strategy `labeled_feature()` yields (x, y) with 2–200 rows, both classes present, values from a mix of small integers (ties) and floats.
 
-### [ ] M3-T01 Threshold grid and confusion curve
+### [x] M3-T01 Threshold grid and confusion curve
 - **Spec:** REQ-5.2-01, P5, P6, E8, E9
 - **Files:** `ecw/core/roc.py`, `tests/unit/roc/test_grid.py`, `tests/property/test_counts.py`
 - **Tests first:** x = [1, 2, 2, 5] → grid `[-inf, 1.5, 3.5, +inf]`; two unique values → exactly one finite threshold (E9); x = [−1e300, 1e300] → midpoint 0.0, no overflow warning (E8); adjacent floats `a`, `nextafter(a)` → threshold is the upper value and separates them; `-0.0` and `0.0` are one unique value; subnormals 5e-324, 1e-323 get a threshold that separates them. Property P5: `tp + fn == P` and `fp + tn == N` at every threshold. Property P6: for direction `upper`, TPR and FPR are non-increasing along the increasing grid.
