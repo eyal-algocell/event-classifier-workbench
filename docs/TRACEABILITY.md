@@ -45,8 +45,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
 | V2 | 4 | Label has exactly 2 values after trim and case-fold (error; values and counts listed) | v1 | M2-T06 | V2, E2, E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
 | V3 | 4 | Each class ≥ 10 rows (error), warning below 30 | v1 | M2-T06 | V3, E7 | unit/validate/test_errors.py::test_v3_boundaries | passing |
-| V4 | 4 | Missing label: rows dropped, count reported | v1 | M2-T07 | V4 | unit/validate/test_missing.py::test_v4_rows_dropped | planned |
-| V5 | 4 | Missing feature value: per-feature policy (exclude / impute median / drop row) | v1 | M2-T07 | V5 | unit/validate/test_missing.py::test_v5_policies | planned |
+| V4 | 4 | Missing label: rows dropped, count reported | v1 | M2-T07 | V4 | unit/validate/test_missing.py::test_v4_rows_dropped | passing |
+| V5 | 4 | Missing feature value: per-feature policy (exclude / impute median / drop row) | v1 | M2-T07 | V5 | unit/validate/test_missing.py::test_v5_policies | passing |
 | V6 | 4 | Infinite values: missing unless clipped | v1 | M2-T08 | V6 | unit/validate/test_values.py::test_v6_inf | planned |
 | V7 | 4 | Sentinel values (> 5% at the extreme): user confirms | v1 | M2-T08 | V7 | unit/validate/test_values.py::test_v7_sentinel | planned |
 | V8 | 4 | Non-numeric strings in a numeric column: missing, first 5 shown | v1 | M2-T04, M2-T08 | V8 | unit/validate/test_values.py::test_v8_strings | in progress |

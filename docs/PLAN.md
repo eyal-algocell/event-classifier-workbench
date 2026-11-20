@@ -305,7 +305,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/validate/test_errors.py -q`
 - **Depends:** M2-T05
 
-### [ ] M2-T07 V4, V5 and missing-value policies
+### [x] M2-T07 V4, V5 and missing-value policies
 - **Spec:** V4, V5
 - **Files:** `ecw/core/validate.py`, `ecw/core/dataset.py`, `tests/unit/validate/test_missing.py`
 - **Tests first:** V4 — 2 empty labels → warning with `rows == 2`, those rows absent from the prepared dataset; V5 — per-feature missing counts; policy `exclude` (default) drops the row only for that feature (other features keep it); `impute_median` fills with the median of non-missing values; `drop_row` removes the row for all features; counts of affected rows reported per policy.

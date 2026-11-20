@@ -15,7 +15,7 @@ from typing import Any
 import pandas as pd
 
 from ecw.core.io import RawTable, TableReadError
-from ecw.core.mapping import MISSING_TOKENS, ColumnMapping
+from ecw.core.mapping import MISSING_TOKENS, ColumnMapping, parse_numeric
 
 MIN_CLASS_ERROR = 10  # V3: error below 10 rows in a class
 MIN_CLASS_WARNING = 30  # V3: warning below 30
@@ -132,8 +132,31 @@ def _check_labels(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
     return out
 
 
+def _check_missing_features(table: RawTable, mapping: ColumnMapping) -> list[Finding]:
+    counts: dict[str, int] = {}
+    for f in mapping.features:
+        _values, missing, _bad = parse_numeric(table.frame[f])
+        if int(missing.sum()):
+            counts[f] = int(missing.sum())
+    if not counts:
+        return []
+    total = sum(counts.values())
+    return [
+        Finding(
+            "V5",
+            Severity.WARNING,
+            f"{total:,} feature values are missing in {len(counts)} column(s). By default a row "
+            "is left out only of the analysis of the feature it is missing.",
+            rows=total,
+            columns=tuple(counts),
+            details={"counts": counts},
+        )
+    ]
+
+
 def validate(table: RawTable, mapping: ColumnMapping) -> ValidationReport:
     findings = _check_mapping(mapping)
     if mapping.label is not None:
         findings += _check_labels(table, mapping)
+    findings += _check_missing_features(table, mapping)
     return ValidationReport(tuple(findings))
