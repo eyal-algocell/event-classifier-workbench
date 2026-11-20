@@ -58,7 +58,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | planned |
 | REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | planned |
 | REQ-4-16 | 4 | Clustered Spearman correlation heatmap | v1 | M2-T14, M9-T07 | — | unit/test_correlation.py::test_matrix_vs_scipy | planned |
-| REQ-4-17 | 4 | Handling choices V5–V8 recorded in the session and printed in the report | v1 | M2-T11, M9-T06, M10-T06 | — | unit/test_handling_choices.py::test_summary_lists_choices | planned |
+| REQ-4-17 | 4 | Handling choices V5–V8 recorded in the session and printed in the report | v1 | M2-T11, M9-T06, M10-T06 | — | unit/test_handling_choices.py::test_summary_lists_choices | in progress |
 | REQ-5-01 | 5 | Moving the threshold updates every linked view in under 100 ms | v1 | M8-T07, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_all_views_update_within_100ms | planned |
 | REQ-5.1-01 | 5.1 | Upper threshold: positive if x ≥ t | v1 | M3-T10 | — | unit/test_rules.py::test_upper | planned |
 | REQ-5.1-02 | 5.1 | Lower threshold: positive if x ≤ t | v1 | M3-T10 | — | unit/test_rules.py::test_lower | planned |

@@ -334,7 +334,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/validate/test_info.py -q`
 - **Depends:** M2-T07
 
-### [ ] M2-T11 Handling choices record
+### [x] M2-T11 Handling choices record
 - **Spec:** REQ-4-17
 - **Files:** `ecw/core/dataset.py`, `tests/unit/test_handling_choices.py`
 - **Tests first:** `HandlingChoices` round-trips through JSON; `summary()` lists for V5–V8 the choice per feature and the affected row counts; changing a choice changes `Dataset.fingerprint`; default choices equal the spec defaults (V5 exclude, V6 missing, V7 unconfirmed = keep, V8 missing).

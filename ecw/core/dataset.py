@@ -186,3 +186,38 @@ def prepare(
     return Dataset(
         features, X, y, rows, choices, medians, counts, _fingerprint(table, mapping, choices)
     )
+
+
+def handling_summary(
+    table: RawTable, mapping: ColumnMapping, choices: HandlingChoices
+) -> list[dict[str, Any]]:
+    """Per feature: the V5–V8 choice in force and how many cells it applies to.
+
+    Printed in the report's data section (spec §4, §11.2). Cells are counted over all
+    rows of the file, as the validation findings are.
+    """
+    from ecw.core.validate import sentinel_value  # validate imports this module's peers
+
+    out: list[dict[str, Any]] = []
+    for f in mapping.features:
+        values, missing, bad = parse_numeric(table.frame[f])
+        sentinel = sentinel_value(values, table.n_rows)
+        out.append(
+            {
+                "feature": f,
+                "missing": {"policy": choices.missing_policy(f).value, "cells": int(missing.sum())},
+                "infinite": {
+                    "policy": choices.infinite_policy(f).value,
+                    "cells": int(np.isinf(values).sum()),
+                },
+                "sentinel": None
+                if sentinel is None
+                else {
+                    "value": sentinel,
+                    "treated_as_missing": bool(choices.sentinel_is_missing.get(f, False)),
+                    "cells": int((values == sentinel).sum()),
+                },
+                "non_numeric": {"policy": "missing", "cells": int(bad.sum())},
+            }
+        )
+    return out
