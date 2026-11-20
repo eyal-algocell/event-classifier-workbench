@@ -26,6 +26,9 @@ _COMMA_DECIMAL = re.compile(r"^\s*[-+]?\d+,\d+\s*$")
 _POINT_DECIMAL = re.compile(r"^\s*[-+]?\d*\.\d+\s*$")
 
 
+EXCEL_SUFFIXES = (".xlsx", ".xlsm", ".xls")
+
+
 class TableReadError(Exception):
     """The file cannot be read as a table. ``rule`` is the validation rule it violates."""
 
@@ -33,6 +36,18 @@ class TableReadError(Exception):
         super().__init__(message)
         self.rule = rule
         self.action = action or "Check that the file is a table with one header row and try again."
+
+
+class SheetChoiceRequired(TableReadError):
+    """The workbook has several sheets; the user must pick one (spec §4)."""
+
+    def __init__(self, sheets: list[str]) -> None:
+        super().__init__(
+            f"The workbook has {len(sheets)} sheets: {', '.join(sheets)}.",
+            rule="sheet",
+            action="Choose the sheet that holds the events.",
+        )
+        self.sheets = sheets
 
 
 @dataclass(frozen=True)
@@ -225,8 +240,149 @@ def _finish(
     return RawTable(columns, body, row_ids, source, delimiter, encoding, sheet, tuple(notes))
 
 
+def _excel_text(value: object) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float):
+        return repr(value)
+    if hasattr(value, "isoformat"):
+        return str(value.isoformat())
+    return str(value)
+
+
+def list_sheets(path: Path) -> list[str]:
+    path = Path(path)
+    if path.suffix.lower() == ".xls":
+        import xlrd
+
+        try:
+            return [str(n) for n in xlrd.open_workbook(str(path), on_demand=True).sheet_names()]
+        except xlrd.biffh.XLRDError as e:
+            raise TableReadError(f"The file is not a readable Excel workbook: {e}") from e
+    import openpyxl
+
+    try:
+        wb = openpyxl.load_workbook(path, read_only=True)
+    except Exception as e:  # openpyxl raises several unrelated types for bad files
+        raise TableReadError(
+            "The file is not a readable Excel workbook.",
+            action="Open it in Excel and save it as .xlsx, or export it as CSV.",
+        ) from e
+    try:
+        return list(wb.sheetnames)
+    finally:
+        wb.close()
+
+
+def _pick_sheet(sheets: list[str], sheet: str | None) -> str:
+    if sheet is None:
+        if len(sheets) > 1:
+            raise SheetChoiceRequired(sheets)
+        return sheets[0]
+    if sheet not in sheets:
+        raise TableReadError(
+            f"The workbook has no sheet named '{sheet}'.",
+            action=f"Choose one of: {', '.join(sheets)}.",
+        )
+    return sheet
+
+
+def _merged_ranges(path: Path, sheet: str) -> list[str]:
+    """Merged-cell ranges of one sheet, read from the sheet XML (read-only mode hides them)."""
+    import zipfile
+
+    import openpyxl
+
+    wb = openpyxl.load_workbook(path, read_only=True)
+    try:
+        ws = wb[sheet]
+        xml_path = getattr(ws, "_worksheet_path", None)
+    finally:
+        wb.close()
+    if not xml_path:
+        return []
+    with zipfile.ZipFile(path) as z:
+        body = z.read(str(xml_path).lstrip("/")).decode("utf-8", "replace")
+    return re.findall(r'<mergeCell ref="([A-Z]+[0-9]+:[A-Z]+[0-9]+)"', body)
+
+
+def _xlsx_rows(path: Path, sheet: str) -> tuple[list[list[object]], list[str]]:
+    """Cell values (cached results for formulas) and formula cells lacking a cached value."""
+    import openpyxl
+    from openpyxl.utils import get_column_letter
+
+    values_wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    formula_wb = openpyxl.load_workbook(path, read_only=True, data_only=False)
+    try:
+        rows: list[list[object]] = [list(r) for r in values_wb[sheet].iter_rows(values_only=True)]
+        uncached: list[str] = []
+        for r_idx, row in enumerate(formula_wb[sheet].iter_rows(values_only=True)):
+            for c_idx, v in enumerate(row):
+                if isinstance(v, str) and v.startswith("="):
+                    cached = rows[r_idx][c_idx] if c_idx < len(rows[r_idx]) else None
+                    if cached is None:
+                        uncached.append(f"{get_column_letter(c_idx + 1)}{r_idx + 1}")
+    finally:
+        values_wb.close()
+        formula_wb.close()
+    return rows, uncached
+
+
+def read_excel(path: Path, data: bytes, sheet: str | None) -> RawTable:
+    sheets = list_sheets(path)
+    if not sheets:
+        raise TableReadError("The workbook has no sheets.")
+    chosen = _pick_sheet(sheets, sheet)
+    notes: list[Note] = []
+    if path.suffix.lower() == ".xls":
+        import xlrd
+
+        book = xlrd.open_workbook(str(path))
+        ws = book.sheet_by_name(chosen)
+        rows: list[list[object]] = []
+        for r in range(ws.nrows):
+            row: list[object] = []
+            for cell in ws.row(r):
+                if cell.ctype == xlrd.XL_CELL_BOOLEAN:
+                    row.append(bool(cell.value))
+                elif cell.ctype == xlrd.XL_CELL_EMPTY:
+                    row.append(None)
+                else:
+                    row.append(cell.value)
+            rows.append(row)
+    else:
+        rows, uncached = _xlsx_rows(path, chosen)
+        if uncached:
+            shown = ", ".join(uncached[:5])
+            raise TableReadError(
+                f"{len(uncached)} formula cell(s) have no saved result (e.g. {shown}).",
+                action="Open the file in Excel, let it calculate, save it, and load it again.",
+            )
+        merged = [m for m in _merged_ranges(path, chosen) if re.fullmatch(r"[A-Z]+1:[A-Z]+1", m)]
+        if merged:
+            notes.append(
+                Note(
+                    "merged_header",
+                    "Merged header cells were split; the extra columns were given generated names.",
+                    ", ".join(merged),
+                )
+            )
+    rows = [r for r in rows if any(v is not None and v != "" for v in r)]
+    if not rows:
+        raise TableReadError("The sheet is empty.")
+    width = max(len(r) for r in rows)
+    text = [[_excel_text(v) for v in r] + [""] * (width - len(r)) for r in rows]
+    columns, renamed = _unique_headers(text[0])
+    body = pd.DataFrame(text[1:], columns=list(columns), dtype=str)
+    return _finish(body, columns, renamed, source_info(path, data), sheet=chosen, notes=notes)
+
+
 def read_table(path: Path, *, sheet: str | None = None) -> RawTable:
     """Read a CSV, TSV, XLSX or XLS file into a :class:`RawTable` of strings."""
     path = Path(path)
     data = path.read_bytes()
+    if path.suffix.lower() in EXCEL_SUFFIXES:
+        return read_excel(path, data, sheet)
     return read_csv_bytes(data, path)

@@ -31,7 +31,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | planned |
 | REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_processes_identical | planned |
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
-| REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | planned |
+| REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | passing |
 | REQ-4-03 | 4 | One header row, one event per row | v1 | M2-T01 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
 | REQ-4-04 | 4 | Mapping screen pre-filled by inference and confirmed by the user | v1 | M2-T05, M8-T04, M9-T06 | — | e2e/test_load_map.py::test_inferred_mapping_shown | planned |
 | REQ-4-05 | 4 | Label: column with exactly two distinct values, by name or the only one | v1 | M2-T05 | — | unit/test_mapping.py::test_label_inference | planned |
@@ -347,7 +347,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | planned |
 | E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | planned |
 | E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | planned |
-| E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | planned |
+| E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | passing |
 | E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | passing |
 | E12 | 14.5 | 50 MB file accepted under the limit, or a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_50mb_accepted | planned |
 | E13 | 14.5 | Target FPR unreachable → message plus nearest achievable point | v1 | M3-T14 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | planned |

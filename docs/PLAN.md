@@ -267,7 +267,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/io/test_csv.py -q`
 - **Depends:** M0-T01
 
-### [ ] M2-T02 Excel reader
+### [x] M2-T02 Excel reader
 - **Spec:** REQ-4-02, E10
 - **Files:** `ecw/core/io.py`, `tests/unit/io/test_excel.py`, `tests/fixtures/make_excel.py`
 - **Tests first:** `test_list_sheets` — a 3-sheet workbook returns 3 names and `read_table` without `sheet` raises `SheetChoiceRequired(names)`; `test_formula_cached_values_read` — a cell `=A2*2` saved with cached value 6 reads 6; `test_formula_without_cached_value_is_clear_error`; `test_merged_header_flagged` — merged header cells add a `merged_header` note naming the range; `test_xls_read` — a `.xls` fixture reads the same values.
