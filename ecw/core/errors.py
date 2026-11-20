@@ -16,13 +16,14 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+import pandas as pd
 from numpy.typing import NDArray
 
 from ecw.core.deploy import LinearModel
 from ecw.core.parts import TestLocked
 from ecw.core.rule_model import RuleModel
 from ecw.core.rules import BandRule, ThresholdRule
-from ecw.core.testlock import TestLock
+from ecw.core.testlock import TestLock, _snapshot
 
 COLUMNS = ["row_id", "label", "prediction", "score", "margin", "margin_train_std"]
 DEFAULT_DELTA = 0.25  # Train-std units (N39)
@@ -54,8 +55,10 @@ def score_margin(
             else:
                 inside = np.minimum(x - model.a, model.b - x)  # > 0 inside, < 0 outside
                 margin = inside if model.mode == "inside" else -inside
-        return x.copy(), pred, np.asarray(margin, dtype=np.float64)
+        return x.copy(), pred, np.asarray(margin, dtype=np.float64) + 0.0  # no -0.0
     if isinstance(model, LinearModel):
+        if not math.isfinite(model.threshold):
+            raise ValueError("the model's threshold must be frozen on Validation first")
         cols = [names.index(f) for f in model.features]
         s = model.score(X[:, cols])
         return s, np.asarray(s >= model.threshold), s - model.threshold
@@ -66,14 +69,34 @@ def score_margin(
     raise TypeError(f"unsupported model type {type(model).__name__}")
 
 
-def check_part(part: str, lock: TestLock | None, config_name: str | None) -> None:
-    """Test-part rows are shown only for a configuration already evaluated on Test."""
-    if part != "test":
-        return
-    if lock is None or config_name is None:
+PARTS = ("train", "validation", "test", "all")
+
+
+def check_part(
+    part: str,
+    lock: TestLock | None,
+    config_name: str | None,
+    *,
+    config: dict[str, Any] | None = None,
+    split_version: int | None = None,
+) -> str:
+    """Normalize ``part``. Test-part rows are shown only for the same configuration (name
+    and contents) already evaluated on Test with the same split version."""
+    key = part.strip().lower()
+    if key not in PARTS:
+        raise ValueError(f"unknown part {part!r}; choose one of {', '.join(PARTS)}")
+    if key != "test":
+        return key
+    if lock is None or config_name is None or split_version is None:
         raise TestLocked()
-    if not any(e.config_name == config_name.strip() for e in lock.entries):
+    want = _snapshot(config or {})
+    name = config_name.strip()
+    if not any(
+        e.config_name == name and e.config == want and e.split_version == split_version
+        for e in lock.entries
+    ):
         raise TestLocked()
+    return key
 
 
 def _py(v: Any) -> Any:
@@ -100,11 +123,19 @@ def error_table(
     part: str = "validation",
     lock: TestLock | None = None,
     config_name: str | None = None,
+    config: dict[str, Any] | None = None,
+    split_version: int | None = None,
 ) -> ErrorTable:
     """Rows of one part with their score and margin; ``delta`` is in Train-std units."""
-    check_part(part, lock, config_name)
+    part = check_part(part, lock, config_name, config=config, split_version=split_version)
     X = np.asarray(X, dtype=np.float64)
     y = np.asarray(y)
+    if not (len(X) == len(y) == len(row_ids)):
+        raise ValueError(
+            f"X, y and row_ids must have the same rows ({len(X)}, {len(y)}, {len(row_ids)})"
+        )
+    if not (math.isfinite(train_std) and train_std > 0):
+        raise ValueError("the Train standard deviation of the score must be positive")
     score, pred, margin = score_margin(model, X, names, feature)
     d = delta * train_std
     meta = metadata or {}
@@ -113,7 +144,7 @@ def error_table(
             raise ValueError(f"metadata column {k!r} has {len(v)} values for {len(y)} rows")
     columns = [*COLUMNS, *names, *meta]
     with np.errstate(invalid="ignore", divide="ignore"):
-        in_std = margin / train_std if train_std > 0 else np.full(len(y), np.nan)
+        in_std = margin / train_std
     rows = []
     for i in range(len(y)):
         r: dict[str, Any] = {
@@ -206,12 +237,17 @@ def contributions(
     return out
 
 
-_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r", "\n")
 BOM = "\ufeff"
 
 
+def _guard(text: str) -> str:
+    # spreadsheet formula-injection guard for text cells and header names
+    return "'" + text if text.startswith(_FORMULA_START) else text
+
+
 def _cell(v: Any) -> str:
-    if v is None:
+    if v is None or v is pd.NA or v is pd.NaT:
         return ""
     if isinstance(v, bool):
         return "true" if v else "false"
@@ -219,9 +255,7 @@ def _cell(v: Any) -> str:
         return str(v)
     if isinstance(v, float):
         return "" if math.isnan(v) else repr(v)
-    text = str(v)
-    # spreadsheet formula-injection guard for text cells
-    return "'" + text if text.startswith(_FORMULA_START) else text
+    return _guard(str(v))
 
 
 def error_csv(table: ErrorTable, tab: str) -> bytes:
@@ -231,7 +265,7 @@ def error_csv(table: ErrorTable, tab: str) -> bytes:
         raise ValueError(f"unknown tab {tab!r}; choose one of {', '.join(TABS)}")
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\r\n")
-    w.writerow(table.columns)
+    w.writerow([_guard(c) for c in table.columns])
     for r in table.tabs[tab]:
         w.writerow([_cell(r[c]) for c in table.columns])
     return (BOM + buf.getvalue()).encode("utf-8")

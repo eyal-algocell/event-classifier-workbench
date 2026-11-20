@@ -118,12 +118,15 @@ def test_missing_feature_value_row() -> None:
 def test_test_part_needs_logged_evaluation() -> None:
     lock = TestLock()
     with pytest.raises(TestLocked):
-        _table(part="test", lock=lock, config_name="rule x>=5")
+        _table(part="test", lock=lock, config_name="rule x>=5", split_version=1)
     lock.evaluate("other config", {}, lambda: {"auc": 0.8}, split_version=1)
     with pytest.raises(TestLocked):
-        _table(part="test", lock=lock, config_name="rule x>=5")
+        _table(part="test", lock=lock, config_name="rule x>=5", split_version=1)
     lock.evaluate("rule x>=5", {}, lambda: {"auc": 0.8}, split_version=1)
-    assert len(_table(part="test", lock=lock, config_name="rule x>=5").tabs["all"]) == 12
+    assert (
+        len(_table(part="test", lock=lock, config_name="rule x>=5", split_version=1).tabs["all"])
+        == 12
+    )
 
 
 def test_test_part_without_lock_is_refused() -> None:
