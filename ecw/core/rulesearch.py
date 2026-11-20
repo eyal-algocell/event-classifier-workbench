@@ -180,7 +180,7 @@ def search_pairs(
             progress((done + 1) / len(pair_list))
     pool.sort(key=lambda t: (t[0], t[1], t[2]), reverse=True)
     candidates = []
-    for score, _negfp, _tp, (fi, fj, ti, tj, (oi, oj, combo)) in pool[:top_k]:
+    for best_score, _negfp, _tp, (fi, fj, ti, tj, (oi, oj, combo)) in pool[:top_k]:
         c1, c2 = Condition(fi, oi, ti), Condition(fj, oj, tj)
         clauses = [[c1, c2]] if combo == "AND" else [[c1], [c2]]
         rule = RuleModel(clauses, tuple(names))
@@ -195,5 +195,6 @@ def search_pairs(
                 int((y_val == 1).sum()),
                 int((y_val != 1).sum()),
             )
-        candidates.append(Candidate(rule, score if crit.maximize else -score, train, val))
+        natural = best_score if crit.maximize else -best_score
+        candidates.append(Candidate(rule, float(natural), train, val))
     return SearchResult(candidates, spec.name, len(pair_list), all_counts)
