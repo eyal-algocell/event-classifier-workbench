@@ -910,7 +910,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 
 ## M7 — Error table and slices (§9.3–9.4)
 
-### [ ] M7-T01 Error table
+### [x] M7-T01 Error table
 - **Spec:** REQ-9.3-01, REQ-9.3-02, REQ-9.3-03
 - **Files:** `ecw/core/errors.py`, `tests/unit/test_error_table.py`
 - **Tests first:** on a 12-row hand fixture with a known threshold: tab `fp` and `fn` contain exactly the expected row IDs; `near` contains rows with `|score − t| ≤ δ` (δ default 0.25 Train-std, N39) whether right or wrong; `all` contains every row; columns: `row_id` (file row number), `label`, `prediction`, `score`, `margin`, `margin_train_std`, every feature, metadata columns when mapped; sorted by `|margin|` descending; band rules use distance to the nearest edge; requesting the Test part without a logged evaluation of that configuration raises `TestLocked`.
