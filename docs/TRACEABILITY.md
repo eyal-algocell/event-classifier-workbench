@@ -156,14 +156,14 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.1-02 | 8.1 | LDA with shrinkage (auto or fixed) | v1 | M6-T05 | R7, S9 | reference/test_lda.py::test_r7_lda_vs_sklearn | planned |
 | REQ-8.1-03 | 8.1 | Two-feature rule search: (xᵢ op tᵢ) AND/OR (xⱼ op tⱼ) | v1 | M6-T11 | S11 | unit/models/test_rulesearch.py::test_counts_equal_bruteforce | planned |
 | REQ-8.1-04 | 8.1 | Decision tree depth 1–4, exported as an AND/OR rule list | v1 | M6-T10 | S11, S12 | unit/models/test_tree.py::test_dnf_matches_tree | planned |
-| REQ-8.1-05 | 8.1 | Logistic regression with interaction and square terms | v1 | M6-T03, M6-T04, M6-T06 | S12 | unit/models/test_interactions.py::test_terms_vs_polynomial_features | planned |
+| REQ-8.1-05 | 8.1 | Logistic regression with interaction and square terms | v1 | M6-T03, M6-T04, M6-T06 | S12 | unit/models/test_interactions.py::test_terms_vs_polynomial_features | in progress |
 | REQ-8.1-06 | 8.1 | Linear SVM | v2 | — | — | — | deferred |
 | REQ-8.1-07 | 8.1 | Direct operating-point optimizer | v2 | — | — | — | deferred |
 | REQ-8.1-08 | 8.1 | Gradient-boosted trees as a reference ceiling | v2 | — | — | — | deferred |
-| REQ-8.2-01 | 8.2 | Standardization with Train-only mean and std | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_fit_uses_train_only | planned |
-| REQ-8.2-02 | 8.2 | Median imputation from Train; optional missing-indicator column | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_impute_and_indicator | planned |
-| REQ-8.2-03 | 8.2 | Optional transforms: log(x + c), signed square root, clipping at Train percentiles | v1 | M6-T02 | — | unit/models/test_transforms.py::test_transforms | planned |
-| REQ-8.2-04 | 8.2 | Interaction and square terms generated after standardization | v1 | M6-T03 | — | unit/models/test_interactions.py::test_generated_after_standardization | planned |
+| REQ-8.2-01 | 8.2 | Standardization with Train-only mean and std | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_fit_uses_train_only | passing |
+| REQ-8.2-02 | 8.2 | Median imputation from Train; optional missing-indicator column | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_impute_and_indicator | passing |
+| REQ-8.2-03 | 8.2 | Optional transforms: log(x + c), signed square root, clipping at Train percentiles | v1 | M6-T02 | — | unit/models/test_transforms.py::test_transforms | passing |
+| REQ-8.2-04 | 8.2 | Interaction and square terms generated after standardization | v1 | M6-T03 | — | unit/models/test_interactions.py::test_generated_after_standardization | passing |
 | REQ-8.3-01 | 8.3 | Manual selection from a list pre-sorted by single-feature AUC | v1 | M6-T13, M9-T15 | — | unit/models/test_selection_manual.py::test_sorted_candidates | planned |
 | REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_l1_path.py::test_path_vs_sklearn | planned |
 | REQ-8.3-03 | 8.3 | Forward stepwise: stop at gain < 0.005 or the maximum | v1 | M6-T15 | — | unit/models/test_stepwise.py::test_stop_rules | planned |

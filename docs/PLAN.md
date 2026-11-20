@@ -734,21 +734,21 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 
 Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, direction)` where a `Term` is a coefficient times a product of one or two raw features (after their `Transform`); `RuleModel(op, clauses)` in disjunctive normal form. `score(model, X_raw) -> ndarray` sums terms left to right in a fixed order (N32).
 
-### [ ] M6-T01 Standardization and imputation
+### [x] M6-T01 Standardization and imputation
 - **Spec:** REQ-8.2-01, REQ-8.2-02
 - **Files:** `ecw/core/preprocess.py`, `tests/unit/models/test_preprocess.py`
 - **Tests first:** `fit(X_train)` stores mean, std (ddof = 0, as `StandardScaler`) and median from Train rows only — changing Validation/Test rows leaves the fitted parameters bit-identical; transform equals `sklearn.preprocessing.StandardScaler` + `SimpleImputer(strategy="median")` fitted on Train (1e-12); zero-variance column → scale 1 and a `constant_in_train` note; `missing_indicator=True` appends one 0/1 column per feature that has any Train missing value, named `<feature>__missing`.
 - **Done when:** `uv run pytest tests/unit/models/test_preprocess.py -q`
 - **Depends:** M5-T01
 
-### [ ] M6-T02 Per-feature transforms
+### [x] M6-T02 Per-feature transforms
 - **Spec:** REQ-8.2-03
 - **Files:** `ecw/core/preprocess.py`, `tests/unit/models/test_transforms.py`
 - **Tests first:** `log(x + c)` with c fixed at fit time; raises a clear error if `min(Train) + c ≤ 0`; signed square root `sign(x)·√|x|`; clipping at Train percentiles (p_lo, p_hi) computed on Train only and applied to all parts; each transform serializes to `{"kind", "params"}` and its `apply` equals the Python snippet's implementation on 1,000 values (1e-15); transforms are applied before imputation and standardization.
 - **Done when:** `uv run pytest tests/unit/models/test_transforms.py -q`
 - **Depends:** M6-T01
 
-### [ ] M6-T03 Interaction and square terms
+### [x] M6-T03 Interaction and square terms
 - **Spec:** REQ-8.2-04, REQ-8.1-05 (terms)
 - **Files:** `ecw/core/preprocess.py`, `tests/unit/models/test_interactions.py`
 - **Tests first:** terms are products of standardized columns (`z_i·z_j`), generated after standardization; `pairs="all"` on 4 features gives 6 pair terms; `pairs=[("a","b")]` gives one; `squares=True` adds `z_i²`; values equal `PolynomialFeatures(degree=2, include_bias=False)` on standardized input after column alignment (1e-12); term names are `a*b`, `a^2`.
