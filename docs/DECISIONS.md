@@ -95,8 +95,30 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M3-T14 | Unmet constraint (N12): a false-alarm or precision target counts as met only by a point with TPR > 0; a catch-rate target only by a point with FPR < 1. When unmet, the trivial point is applied and the nearest achievable point is returned with a message, never applied. | None |
 | M3-T20 | A feature with no values, or none for one class, gets a ranking row with a message and sorts last as excluded. pAUC uses the target FPR when one is set, else 0.1 (N17). | None |
 | M3 review | A threshold equal to a data value (adjacent floats) prints its exact shortest repr; manual thresholds snap to the nearest grid threshold within the data range, and to "nothing / everything positive" beyond it. | None |
+| M4 | R5's "published worked examples" need a pROC fixture not available offline. The DeLong reference is an independent O(n₊n₋) implementation from the 1988 definitions, plus a hand-worked case (N54). | An error shared by both implementations |
+| M4-T05 | Bootstrap resamples are integer weight vectors over the once-sorted data; percentile CIs that miss the estimate are widened and flagged (N31). B = 200 is a prefix of B = 2,000 for the same seed. | None |
+| M4-T06 | Fixed-threshold CIs without groups draw TP ~ Bin(P, TP/P) and FP ~ Bin(N, FP/N), the same law as the stratified bootstrap. | None |
+| M4-T08 | Stability verdict "unstable" when the 95% threshold range exceeds 0.5 × the feature's standard deviation (N38). Independent check (`calibrate_tolerances --stability`, 200 replications): range/std for D02 has p95 = 0.286, for D16 p5 = 0.560, so 0.5 separates them. The range ends are actual resampled thresholds; infinite ones read as "never true" / "always true". | Verdict wording only |
+| M4-T12 | S5 runs 200 replications instead of the plan's default 500, because each draws 100,000 fresh D17 rows; the pass criterion (≥ 95%) is unchanged. | Wider Monte Carlo error on S5 |
+| M4 review | Grouped resamples that lose a class are skipped and counted (`n_failed`) in every bootstrap, never raised. Band-mode stability reuses one sorted index per feature (5.2 s → under 2 s at 10k rows, B = 200), and stability and the ROC band accept `cancel` and `progress`. Fixed-threshold CIs draw TP and FP from separate streams, so B = 200 is a prefix of B = 2,000. | None |
+| M4-T09 | The ROC band interpolates TPR linearly at each grid FPR (top of a vertical segment), is widened to include the empirical curve, and is made monotone. | Band shape only |
+| M4-T12 | An "accuracy trap" info note (spec §6.3 pitfall) appears when the minority class is below 10%, the PR-promotion threshold, for S17. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
 
-None yet (M4-T12, M6-T23).
+Calibrated by `scripts/calibrate_tolerances.py` (M4-T12, N55): 500 replications on seeds 900,000+r, estimated with independent NumPy code (not ECW), frozen as the 99th percentile of the absolute error in the dataset's truth.json.
+
+**Safety gate, stated plainly.** N55 asked for the frozen value to be at most 4× the *analytical* standard error. These estimators (a Youden threshold, band edges) have no closed-form SE, so that bound cannot be applied. The script's gate is a sanity check only: the 99th percentile must not exceed 4× the RMS error of the same sample, which catches heavy tails or a broken estimator. Measured against 4× the SD of |error| from the same sample (a stricter bound), all three frozen values would exceed it slightly: S4 0.185 vs 0.183, S7 edges 0.185 vs 0.165, S7 J 0.036 vs 0.031. The independent M4 review judged the freeze a faithful use of §14.4. In its words, tolerances "are derived from the estimator's standard error at the test's n". S4's estimator has a signed SD of about 0.080, so 0.185 is about 2.3 SE.
+
+**Pass share.** The statistical tests use other seeds (950,000+r) and require at least 97% of replications within the frozen value. PLAN M4-T12 said 99%, but a 99th-percentile tolerance with a 99% share fails about half the runs. 97% is 4.5 binomial SD below the expected 99%. Known limitation: these checks have low power; an ECW bias under about 0.1 would pass.
+
+| Test | Quantity | Spec provisional | Calibrated (frozen) | RMS error |
+| --- | --- | --- | --- | --- |
+| S4 | D02 Youden threshold vs d′/2 (f_d20, n = 5,000) | 0.15 | **0.185** | 0.079 |
+| S7 | D04 band edges vs ±0.860 | 0.10 | **0.185** | 0.088 |
+| S7 | D04 band J vs 0.582 | 0.03 | **0.036** | 0.013 |
+
+All three calibrated values are larger than the spec's provisional ones. The spec marks those as initial values to be confirmed by this Monte Carlo run. The Youden objective is flat near its optimum, so the chosen threshold varies more at n = 5,000 than the provisional numbers assumed.
+
+S8/S9 (models) are calibrated in M6-T23.

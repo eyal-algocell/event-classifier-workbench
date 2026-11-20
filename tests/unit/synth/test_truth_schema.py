@@ -52,7 +52,7 @@ def test_truth_validates(dataset_id: str) -> None:
         "tolerances",
     ):
         assert key in truth
-    assert truth["tolerances"] == {}  # filled by calibration in M4-T12 / M6-T23
+    assert truth["tolerances"] == {}  # generated truth has none; calibration adds them
 
 
 @pytest.mark.parametrize("dataset_id", V1_IDS)
@@ -80,3 +80,15 @@ def test_schema_rejects_missing_expected() -> None:
     del truth["expected"]
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(truth, TRUTH_SCHEMA)
+
+
+def test_shipped_calibrated_tolerances_validate() -> None:
+    from pathlib import Path
+
+    from ecw.synth.truth import read_truth
+
+    data = Path(__file__).resolve().parents[3] / "ecw" / "synth" / "data"
+    for name in ("D02", "D04"):
+        truth = read_truth(data / f"{name}.truth.json")
+        jsonschema.validate(truth, TRUTH_SCHEMA)
+        assert truth["tolerances"], name

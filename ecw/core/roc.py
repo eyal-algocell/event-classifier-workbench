@@ -73,17 +73,17 @@ def _check(x: NDArray[np.float64], y: NDArray[np.int8]) -> None:
         raise ValueError("x and y must be 1-D arrays of the same length")
     if np.isnan(x).any():
         raise ValueError("x contains missing values; drop them before computing a curve")
-    n_pos = int((y == 1).sum())
-    if n_pos == 0 or n_pos == len(y):
+    if not ((y == 1).any() and ((y != 1) & (y != -1)).any()):
         raise ValueError("a curve needs both classes")
 
 
 def _upper_counts(
-    x: NDArray[np.float64], y: NDArray[np.int8]
+    x: NDArray[np.float64], y: NDArray[np.int8], w: NDArray[np.int64] | None = None
 ) -> tuple[NDArray[np.float64], NDArray[np.int64], NDArray[np.int64]]:
     u, inverse = np.unique(x, return_inverse=True)
-    pos = np.bincount(inverse, weights=(y == 1), minlength=len(u)).astype(np.int64)
-    neg = np.bincount(inverse, weights=(y != 1), minlength=len(u)).astype(np.int64)
+    ones = np.ones(len(x), dtype=np.int64) if w is None else w
+    pos = np.bincount(inverse, weights=ones * (y == 1), minlength=len(u)).astype(np.int64)
+    neg = np.bincount(inverse, weights=ones * (y != 1), minlength=len(u)).astype(np.int64)
     # Strictest first: threshold +inf, then the midpoint below the largest value, ...
     tp = np.concatenate([[0], np.cumsum(pos[::-1])])
     fp = np.concatenate([[0], np.cumsum(neg[::-1])])
@@ -91,19 +91,31 @@ def _upper_counts(
     return thresholds, tp, fp
 
 
-def confusion_curve(x: NDArray[np.float64], y: NDArray[np.int8], direction: Direction) -> Curve:
+def confusion_curve(
+    x: NDArray[np.float64],
+    y: NDArray[np.int8],
+    direction: Direction,
+    weights: NDArray[np.int64] | None = None,
+) -> Curve:
+    """Confusion counts at every grid threshold.
+
+    ``weights`` (non-negative integers, one per row) count each row that many times: a
+    bootstrap resample without copying the data. The grid stays that of all of ``x``.
+    """
     x = np.asarray(x, dtype=np.float64)
     y = np.asarray(y)
-    _check(x, y)
+    w = None if weights is None else np.asarray(weights, dtype=np.int64)
+    _check(x, y if w is None else np.where(w > 0, y, -1))
     if direction == "upper":
-        thresholds, tp, fp = _upper_counts(x, y)
+        thresholds, tp, fp = _upper_counts(x, y, w)
     elif direction == "lower":
-        neg_thresholds, tp, fp = _upper_counts(-x, y)
+        neg_thresholds, tp, fp = _upper_counts(-x, y, w)
         thresholds = -neg_thresholds
     else:
         raise ValueError(f"unknown direction {direction!r}")
-    P = int((y == 1).sum())
-    return Curve(thresholds, tp, fp, P, len(y) - P, direction, float(x.min()), float(x.max()))
+    return Curve(
+        thresholds, tp, fp, int(tp[-1]), int(fp[-1]), direction, float(x.min()), float(x.max())
+    )
 
 
 def roc_points(curve: Curve) -> tuple[NDArray[np.float64], NDArray[np.float64]]:

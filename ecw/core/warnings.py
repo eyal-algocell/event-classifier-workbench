@@ -64,3 +64,36 @@ def prevalence_mismatch_warning(
             "prevalence_deployment": deployment,
         },
     )
+
+
+AUC_CI_WIDTH = 0.1  # spec §6.4: warn when the AUC interval is wider than this
+
+
+def auc_ci_wide(ci: tuple[float, float]) -> Warning | None:
+    lo, hi = ci
+    if not (hi - lo) > AUC_CI_WIDTH + 1e-12:
+        return None
+    return Warning(
+        "auc_ci_wide",
+        "warning",
+        f"The 95% range for AUC is wide ({lo:.2f}–{hi:.2f}); collect more data "
+        "before relying on small differences.",
+        "auc",
+        {"ci": [lo, hi]},
+    )
+
+
+def accuracy_trap(prevalence: float) -> Warning | None:
+    """Spec §6.3 pitfall, shown with imbalance (minority below 10%, where PR is promoted)."""
+    minority = min(prevalence, 1.0 - prevalence)
+    if not minority < 0.10:
+        return None
+    majority_label = "false" if prevalence < 0.5 else "true"
+    return Warning(
+        "accuracy_trap",
+        "info",
+        f'Accuracy is misleading here: always saying "{majority_label}" scores '
+        f"{1.0 - minority:.1%}.",
+        "accuracy",
+        {"prevalence": prevalence},
+    )

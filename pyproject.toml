@@ -43,6 +43,7 @@ dev = [
   "scipy-stubs==1.17.1.5",
   "types-openpyxl==3.1.5.20261017",
   "types-xlrd==2.0.0.20260518",
+  "statsmodels==0.15.0",
 ]
 
 [tool.uv]

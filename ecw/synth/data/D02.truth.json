@@ -48,5 +48,19 @@
   "expected": {
     "warnings": []
   },
-  "tolerances": {}
+  "tolerances": {
+    "S4": {
+      "value": 0.185,
+      "calibration": {
+        "replications": 500,
+        "first_seed": 900000,
+        "p99_abs_error": 0.18496302946566123,
+        "rms_error": 0.07874795826722236,
+        "sd_abs_error": 0.045757681357210964,
+        "provisional": 0.15,
+        "within_4_rms": true,
+        "method": "independent NumPy estimator in scripts/calibrate_tolerances.py"
+      }
+    }
+  }
 }

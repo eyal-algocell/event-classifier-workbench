@@ -30,3 +30,14 @@ def test_prevalence_mismatch() -> None:
         "prevalence_deployment": 0.05,
     }
     assert prevalence_mismatch_warning(0.15, 0.08, precision_data=0.8, precision_deploy=0.7) is None
+
+
+def test_accuracy_trap() -> None:
+    from ecw.core.warnings import accuracy_trap
+
+    w = accuracy_trap(0.01)
+    assert w is not None and w.key == "accuracy_trap" and w.attaches_to == "accuracy"
+    assert w.text == 'Accuracy is misleading here: always saying "false" scores 99.0%.'
+    assert accuracy_trap(0.5) is None
+    assert accuracy_trap(0.10) is None and accuracy_trap(0.099) is not None
+    assert accuracy_trap(0.95).text.endswith('always saying "true" scores 95.0%.')  # type: ignore[union-attr]
