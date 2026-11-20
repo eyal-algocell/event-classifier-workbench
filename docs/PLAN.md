@@ -553,7 +553,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 
 ## M4 — Uncertainty (§9.1–9.2)
 
-### [ ] M4-T01 DeLong variance
+### [x] M4-T01 DeLong variance
 - **Spec:** REQ-9.1-01, R5 (variance)
 - **Files:** `ecw/core/ci.py`, `tests/reference/delong_reference.py`, `tests/reference/test_delong.py`
 - **Tests first:** R5 — equals the reference to 1e-6 (actual agreement expected ~1e-12) on 200 random datasets incl. heavy ties and unbalanced classes; hand-worked case pos = [3, 4], neg = [1, 3.5]: AUC = 0.75, V10 = [0.5, 1.0], V01 = [1.0, 0.5], variance = var(V10)/2 + var(V01)/2 = 0.125 (computed in the test from the definitions); perfect separation → variance 0; a class with one member → NaN variance and a `small_counts` flag, no exception.
@@ -569,7 +569,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_auc_ci.py -q && uv run pytest tests/statistical/test_s01_s02.py -q -m statistical`
 - **Depends:** M4-T01, M1-T03, M1-T08
 
-### [ ] M4-T03 Paired DeLong test
+### [x] M4-T03 Paired DeLong test
 - **Spec:** REQ-9.1-02, R5 (paired)
 - **Files:** `ecw/core/ci.py`, `tests/reference/test_delong_paired.py`
 - **Tests first:** covariance, z and two-sided p equal the reference implementation (1e-6) on 200 random pairs with correlation ∈ {0, 0.5, 0.95}; identical scores → ΔAUC = 0, p = 1 (variance 0 handled without division warning); swapping the two scores negates Δ and z and keeps p; under the null (two independent equal-d′ features, 500 replications, `statistical`) the rejection rate at 0.05 is in [0.03, 0.07].
@@ -577,7 +577,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_delong_paired.py -q`
 - **Depends:** M4-T01
 
-### [ ] M4-T04 Wilson intervals
+### [x] M4-T04 Wilson intervals
 - **Spec:** REQ-9.1-03, R6
 - **Files:** `ecw/core/ci.py`, `tests/reference/test_wilson.py`
 - **Tests first:** R6 — equals `proportion_confint(k, n, method="wilson")` to 1e-10 for all 0 ≤ k ≤ n ≤ 60 and 200 random (k, n) up to 1e6; n = 0 → (NaN, NaN); vectorized over arrays; `metric_cis(tp, fp, fn, tn)` returns Wilson CIs for TPR, FNR, FPR, TNR, precision, NPV, accuracy with the right (k, n) pairs (checked on the 91/9/23/977 example).
