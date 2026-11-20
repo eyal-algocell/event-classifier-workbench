@@ -39,5 +39,19 @@
   "expected": {
     "warnings": []
   },
-  "tolerances": {}
+  "tolerances": {
+    "S8_auc": {
+      "value": 0.0182,
+      "calibration": {
+        "replications": 500,
+        "first_seed": 900000,
+        "p99_abs_error": 0.01818132412780579,
+        "rms_error": 0.007296200865756796,
+        "sd_abs_error": 0.004501821578099155,
+        "provisional": 0.015,
+        "within_4_rms": true,
+        "method": "independent NumPy estimator in scripts/calibrate_tolerances.py"
+      }
+    }
+  }
 }

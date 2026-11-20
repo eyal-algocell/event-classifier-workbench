@@ -88,7 +88,7 @@ def test_shipped_calibrated_tolerances_validate() -> None:
     from ecw.synth.truth import read_truth
 
     data = Path(__file__).resolve().parents[3] / "ecw" / "synth" / "data"
-    for name in ("D02", "D04"):
+    for name in ("D02", "D04", "D06", "D07"):
         truth = read_truth(data / f"{name}.truth.json")
         jsonschema.validate(truth, TRUTH_SCHEMA)
         assert truth["tolerances"], name

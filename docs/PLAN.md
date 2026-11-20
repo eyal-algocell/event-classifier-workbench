@@ -899,7 +899,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/statistical/test_s08_s12.py -q -m statistical`
 - **Depends:** M6-T05, M6-T10, M6-T11, M6-T19, M6-T07
 
-### [ ] M6-T24 Rule-search latency smoke
+### [x] M6-T24 Rule-search latency smoke
 - **Spec:** REQ-15-04 (early check)
 - **Files:** `tests/perf/test_models_smoke.py`
 - **Tests first:** (`perf`) rule search over all 780 pairs of 40 features at 10,000 rows ≤ 30 s, with progress events at least every second; depth-4 tree fit ≤ 1 s.

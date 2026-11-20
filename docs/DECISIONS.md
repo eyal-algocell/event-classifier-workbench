@@ -125,4 +125,12 @@ Calibrated by `scripts/calibrate_tolerances.py` (M4-T12, N55): 500 replications 
 
 All three calibrated values are larger than the spec's provisional ones. The spec marks those as initial values to be confirmed by this Monte Carlo run. The Youden objective is flat near its optimum, so the chosen threshold varies more at n = 5,000 than the provisional numbers assumed.
 
-S8/S9 (models) are calibrated in M6-T23.
+Models (M6-T23), estimated with scikit-learn logistic regression on a 60/40 split, frozen the same way:
+
+| Test | Quantity | Spec provisional | Calibrated (frozen) |
+| --- | --- | --- | --- |
+| S8 | D06 validation AUC vs 0.890 | 0.015 | **0.0182** |
+| S9 | D07 weight ratio w₂/w₁ vs −0.8 | 0.10 | **0.0475** |
+| S9 | D07 validation AUC vs 0.881 | 0.015 | **0.0184** |
+
+The AUC tolerances come out slightly larger than provisional, consistent with the standard error of a validation AUC on about 2,000 rows (≈ 0.007). The ratio tolerance comes out tighter than provisional.

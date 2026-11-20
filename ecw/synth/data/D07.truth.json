@@ -32,5 +32,32 @@
   "expected": {
     "warnings": []
   },
-  "tolerances": {}
+  "tolerances": {
+    "S9_ratio": {
+      "value": 0.0475,
+      "calibration": {
+        "replications": 500,
+        "first_seed": 900000,
+        "p99_abs_error": 0.047495808538251305,
+        "rms_error": 0.017483780774316292,
+        "sd_abs_error": 0.010504192399369568,
+        "provisional": 0.1,
+        "within_4_rms": true,
+        "method": "independent NumPy estimator in scripts/calibrate_tolerances.py"
+      }
+    },
+    "S9_auc": {
+      "value": 0.0184,
+      "calibration": {
+        "replications": 500,
+        "first_seed": 900000,
+        "p99_abs_error": 0.018360547707227132,
+        "rms_error": 0.007671319336122267,
+        "sd_abs_error": 0.004588814664162879,
+        "provisional": 0.015,
+        "within_4_rms": true,
+        "method": "independent NumPy estimator in scripts/calibrate_tolerances.py"
+      }
+    }
+  }
 }
