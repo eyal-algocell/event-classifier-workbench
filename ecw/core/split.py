@@ -107,7 +107,7 @@ def allocate(n: int, shares: tuple[float, ...]) -> NDArray[np.int64]:
     rest = n - int(base.sum())
     order = np.argsort(-(exact - base), kind="stable")
     base[order[:rest]] += 1
-    return base
+    return np.asarray(base, dtype=np.int64)
 
 
 def _assign(indices: NDArray[np.int64], counts: NDArray[np.int64], out: NDArray[np.int8]) -> None:
