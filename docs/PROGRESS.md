@@ -329,3 +329,55 @@ nox > Session slow was successful in 11 minutes.
 $ uv run python scripts/check_traceability.py
 traceability: 376 rows, 0 problems
 ```
+
+## M7 — Error table and slices (2026-11-20)
+
+**Built.**
+- `ecw.core.errors`:
+  - `score_margin`: signed margins for threshold rules, bands, linear models and rule lists.
+  - `error_table`: FP / FN / near-miss / all tabs, sorted by |margin|, with features and metadata, and gated by the Test lock.
+  - `contributions`: per-term bars, where imputed values contribute 0.
+  - `error_csv`: UTF-8 with BOM, repr precision, and a formula-injection guard on cells and header.
+- `ecw.core.slices`: decile slices behind a `SliceProvider` protocol, ready for v2 metadata slices. Each slice gets Wilson CIs and the N40 flags; slices with fewer than 20 events of either class are greyed.
+
+**Tests.** Fast suite: 1150 passed. Engine coverage: line 97.0%, branch 90.5%. Expected values are worked out by hand; the Wilson CIs are checked against statsmodels.
+
+**Independent review.** No critical findings. The reviewer confirmed:
+- margin signs and predictions for every model type, including infinite band edges;
+- sort order, δ, row-id mapping, BOM and precision;
+- the exact sum identity for contributions.
+
+Fixed, each with a test seen failing first:
+- **Test lock.** Test rows unlocked on a config-name match alone. The check now also requires the same configuration contents and the same split version.
+- **Part names.** `"Test"` or `" test "` bypassed the lock. Part names are now normalized, and unknown parts are refused.
+- **CSV header.** Header names skipped the formula guard.
+- **Minors.**
+  - Added LF to the guard characters.
+  - pd.NA and NaT now export as empty cells.
+  - Row counts and `train_std` are validated.
+  - An unfrozen linear model is refused.
+  - Margins no longer come out as −0.0.
+  - `format_sig3` handles ±∞.
+  - The contribution identity is now tested on a fitted model with a log transform, missing indicators and imputation.
+
+**Rulings.** DECISIONS M7-T01, M7-T02 and M7-T04. The plan says imputed values contribute 0 and that the bars sum to score − score(μ). Both cannot hold for a row with a missing value, so imputed-contributes-0 wins.
+
+**Open issues.**
+- `error_table` trusts the caller to pass the rows of the named part. The M8 API must derive the rows from the part.
+- Prefixing numeric-looking text such as `-5` changes how it reads in a spreadsheet; this follows the plan.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+nox > * lint: success
+nox > * types: success, took a second
+$ uv run nox -s fast
+1150 passed, 4 skipped in 129.32s (0:02:09)
+ecw.core coverage: line 97.0% (min 90%), branch 90.5% (min 80%)
+$ uv run nox -s slow
+46 passed, 1164 deselected in 732.50s (0:12:12)
+nox > Session slow was successful in 12 minutes.
+$ uv run python scripts/check_traceability.py
+traceability: 376 rows, 0 problems
+```

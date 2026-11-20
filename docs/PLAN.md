@@ -910,28 +910,28 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 
 ## M7 — Error table and slices (§9.3–9.4)
 
-### [ ] M7-T01 Error table
+### [x] M7-T01 Error table
 - **Spec:** REQ-9.3-01, REQ-9.3-02, REQ-9.3-03
 - **Files:** `ecw/core/errors.py`, `tests/unit/test_error_table.py`
 - **Tests first:** on a 12-row hand fixture with a known threshold: tab `fp` and `fn` contain exactly the expected row IDs; `near` contains rows with `|score − t| ≤ δ` (δ default 0.25 Train-std, N39) whether right or wrong; `all` contains every row; columns: `row_id` (file row number), `label`, `prediction`, `score`, `margin`, `margin_train_std`, every feature, metadata columns when mapped; sorted by `|margin|` descending; band rules use distance to the nearest edge; requesting the Test part without a logged evaluation of that configuration raises `TestLocked`.
 - **Done when:** `uv run pytest tests/unit/test_error_table.py -q`
 - **Depends:** M5-T10, M6-T09
 
-### [ ] M7-T02 Per-event contributions
+### [x] M7-T02 Per-event contributions
 - **Spec:** REQ-9.3-04
 - **Files:** `ecw/core/errors.py`, `tests/unit/test_contributions.py`
 - **Tests first:** for a linear model, contributions `w′ᵢ·(xᵢ − μᵢ)` per term sum to `score − score(μ)` (1e-9); interaction terms appear as their own bars; imputed values contribute 0 and are marked `imputed`; non-linear models return `None`.
 - **Done when:** `uv run pytest tests/unit/test_contributions.py -q`
 - **Depends:** M7-T01
 
-### [ ] M7-T03 Error table CSV export
+### [x] M7-T03 Error table CSV export
 - **Spec:** REQ-9.3-05
 - **Files:** `ecw/core/errors.py`, `tests/unit/test_error_csv.py`
 - **Tests first:** CSV has a header and one line per row of the chosen tab; `row_id` values match the source file's row numbers (looked up in the original CSV by line number in the test); floats written with `repr` precision; cells starting with `= + - @` in string columns are prefixed with `'` (formula-injection guard); UTF-8 with BOM so Excel opens it correctly.
 - **Done when:** `uv run pytest tests/unit/test_error_csv.py -q`
 - **Depends:** M7-T01
 
-### [ ] M7-T04 Feature-quantile slices
+### [x] M7-T04 Feature-quantile slices
 - **Spec:** REQ-9.4-02, REQ-9.4-03
 - **Files:** `ecw/core/slices.py`, `tests/unit/test_slices.py`
 - **Tests first:** ten slices at the deciles of the chosen feature (ties keep equal values in one slice; fewer slices reported if deciles coincide); per slice: range label (`distance_m 40.1–48.7`), n, prevalence, TPR and FPR with Wilson CIs equal to M4-T04; TPR flagged when the CI's upper bound is below the overall TPR, FPR flagged when the lower bound is above the overall FPR (N40); a slice with < 20 positives or < 20 negatives is `greyed: true` and never flagged; flagged slices sort first; a `SliceProvider` protocol is used so metadata slices (v2) can be added without changing callers; fixture where true events with `distance > 40` are mostly missed → that decile is flagged.

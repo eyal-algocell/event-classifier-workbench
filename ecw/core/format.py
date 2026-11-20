@@ -90,3 +90,11 @@ def operating_point_sentence(tpr: float, fpr: float) -> str:
         f"At this threshold, out of 1,000 false events, {alarms:,} {alarm_verb} flagged as "
         f"true; out of 100 true events, {caught} {caught_verb} caught."
     )
+
+
+def format_sig3(v: float) -> str:
+    """Three significant digits, fixed notation (``48.7``, ``0.0123``, ``1230``)."""
+    v = float(v) + 0.0
+    if math.isinf(v):
+        return "∞" if v > 0 else "−∞"
+    return _sig3(v)
