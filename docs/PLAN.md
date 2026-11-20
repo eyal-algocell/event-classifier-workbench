@@ -416,7 +416,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/reference/test_pr.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T06 Metric functions
+### [x] M3-T06 Metric functions
 - **Spec:** REQ-6.2-01, REQ-6.3-01..12, REQ-6.3-15, REQ-6.3-16
 - **Files:** `ecw/core/metrics.py`, `tests/unit/test_metrics.py`, `tests/reference/test_metrics_sklearn.py`
 - **Tests first:** for TP = 91, FN = 9, FP = 23, TN = 977 (the spec's example sentence): TPR 0.91, FNR 0.09, FPR 0.023, TNR 0.977, precision 91/114, NPV 977/986, accuracy 1068/1100, balanced accuracy 0.9435, F1 = 182/214, F2 by formula, MCC by formula, J 0.887, prevalence 100/1100 — each as an exact fraction compared at 1e-15; undefined cases return NaN, never raise: precision with TP + FP = 0, NPV with TN + FN = 0, MCC with any zero margin; reference: `f1_score`, `fbeta_score(β=2)`, `matthews_corrcoef`, `balanced_accuracy_score`, `accuracy_score` on 200 random confusion-compatible label vectors (1e-12); KS equals `scipy.stats.ks_2samp(pos, neg).statistic` (1e-12).
