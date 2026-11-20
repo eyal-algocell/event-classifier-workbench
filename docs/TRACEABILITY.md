@@ -162,7 +162,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.1-08 | 8.1 | Gradient-boosted trees as a reference ceiling | v2 | — | — | — | deferred |
 | REQ-8.2-01 | 8.2 | Standardization with Train-only mean and std | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_fit_uses_train_only | passing |
 | REQ-8.2-02 | 8.2 | Median imputation from Train; optional missing-indicator column | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_impute_and_indicator | passing |
-| REQ-8.2-03 | 8.2 | Optional transforms: log(x + c), signed square root, clipping at Train percentiles | v1 | M6-T02 | — | unit/models/test_transforms.py::test_transforms | passing |
+| REQ-8.2-03 | 8.2 | Optional transforms: log(x + c), signed square root, clipping at Train percentiles | v1 | M6-T02 | — | unit/models/test_transforms.py::test_transforms_apply_before_imputation_and_scaling | passing |
 | REQ-8.2-04 | 8.2 | Interaction and square terms generated after standardization | v1 | M6-T03 | — | unit/models/test_interactions.py::test_generated_after_standardization | passing |
 | REQ-8.3-01 | 8.3 | Manual selection from a list pre-sorted by single-feature AUC | v1 | M6-T13, M9-T15 | — | unit/models/test_selection_manual.py::test_sorted_candidates | planned |
 | REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_l1_path.py::test_path_vs_sklearn | planned |
