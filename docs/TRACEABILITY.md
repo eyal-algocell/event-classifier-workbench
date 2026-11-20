@@ -60,17 +60,17 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-16 | 4 | Clustered Spearman correlation heatmap | v1 | M2-T14, M9-T07 | — | unit/test_correlation.py::test_matrix_vs_scipy | in progress |
 | REQ-4-17 | 4 | Handling choices V5–V8 recorded in the session and printed in the report | v1 | M2-T11, M9-T06, M10-T06 | — | unit/test_handling_choices.py::test_summary_lists_choices | in progress |
 | REQ-5-01 | 5 | Moving the threshold updates every linked view in under 100 ms | v1 | M8-T07, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_all_views_update_within_100ms | planned |
-| REQ-5.1-01 | 5.1 | Upper threshold: positive if x ≥ t | v1 | M3-T10 | — | unit/test_rules.py::test_upper | planned |
-| REQ-5.1-02 | 5.1 | Lower threshold: positive if x ≤ t | v1 | M3-T10 | — | unit/test_rules.py::test_lower | planned |
-| REQ-5.1-03 | 5.1 | Band (inside): a ≤ x ≤ b | v1 | M3-T10 | — | unit/test_rules.py::test_band_inside | planned |
-| REQ-5.1-04 | 5.1 | Band (outside): x < a or x > b | v1 | M3-T10 | — | unit/test_rules.py::test_band_outside | planned |
-| REQ-5.1-05 | 5.1 | Direction auto-switches to x ≤ t when AUC < 0.5, with a badge | v1 | M3-T09 | S6 | unit/test_direction.py::test_d03_lower | planned |
-| REQ-5.1-06 | 5.1 | The user can lock a direction | v1 | M3-T09 | — | unit/test_direction.py::test_lock | planned |
-| REQ-5.1-07 | 5.1 | Ranking uses direction-corrected AUC and labels it | v1 | M3-T09, M3-T20 | — | unit/test_ranking.py::test_d02_order | planned |
+| REQ-5.1-01 | 5.1 | Upper threshold: positive if x ≥ t | v1 | M3-T10 | — | unit/test_rules.py::test_upper | passing |
+| REQ-5.1-02 | 5.1 | Lower threshold: positive if x ≤ t | v1 | M3-T10 | — | unit/test_rules.py::test_lower | passing |
+| REQ-5.1-03 | 5.1 | Band (inside): a ≤ x ≤ b | v1 | M3-T10 | — | unit/test_rules.py::test_band_inside | passing |
+| REQ-5.1-04 | 5.1 | Band (outside): x < a or x > b | v1 | M3-T10 | — | unit/test_rules.py::test_band_outside | passing |
+| REQ-5.1-05 | 5.1 | Direction auto-switches to x ≤ t when AUC < 0.5, with a badge | v1 | M3-T09 | S6 | unit/test_direction.py::test_d03_lower | passing |
+| REQ-5.1-06 | 5.1 | The user can lock a direction | v1 | M3-T09 | — | unit/test_direction.py::test_lock | passing |
+| REQ-5.1-07 | 5.1 | Ranking uses direction-corrected AUC and labels it | v1 | M3-T09, M3-T20 | — | unit/test_ranking.py::test_d02_order | in progress |
 | REQ-5.1-08 | 5.1 | Band candidates: unique values, or 200 quantiles above 2,000 unique | v1 | M3-T11 | — | unit/test_band.py::test_candidate_edges | planned |
 | REQ-5.1-09 | 5.1 | Band ROC is the upper Pareto front of all (a, b) points | v1 | M3-T11 | S7 | unit/test_band.py::test_front_equals_bruteforce | planned |
 | REQ-5.1-10 | 5.1 | UI states that bands overfit more easily; bands are confirmed on validation | v1 | M5-T10, M9-T09 | — | e2e/test_distribution.py::test_band_note | planned |
-| REQ-5.2-01 | 5.2 | Thresholds at midpoints between unique values; rule reported exactly | v1 | M3-T01, M3-T10 | E9 | unit/roc/test_grid.py::test_midpoints | in progress |
+| REQ-5.2-01 | 5.2 | Thresholds at midpoints between unique values; rule reported exactly | v1 | M3-T01, M3-T10 | E9 | unit/roc/test_grid.py::test_midpoints | passing |
 | REQ-5.2-02 | 5.2 | Ties across classes give a diagonal ROC segment | v1 | M3-T02 | R2, E6 | reference/test_roc_points.py::test_roc_points_vs_sklearn | passing |
 | REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | passing |
 | REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | passing |
@@ -345,7 +345,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E5 | 14.5 | Perfect separation → AUC 1; threshold between classes; LR converges with a warning | v1 | M3-T13, M3-T22, M6-T07 | E5 | unit/models/test_diagnostics.py::test_e5_perfect_separation | planned |
 | E6 | 14.5 | All values tied → single diagonal segment, AUC 0.5 | v1 | M3-T02, M3-T03 | E6 | reference/test_roc_points.py::test_e6_all_tied | passing |
 | E7 | 14.5 | n = 2 per class → V3 error; no crash at any n | v1 | M2-T06 | E7 | unit/validate/test_errors.py::test_e7_tiny_n_never_raises | passing |
-| E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | in progress |
+| E8 | 14.5 | ±1e300, −0.0, subnormals → no overflow; thresholds printed correctly | v1 | M3-T01, M3-T10, M2-T15 | E8 | unit/roc/test_grid.py::test_e8_extreme_values | passing |
 | E9 | 14.5 | Two unique values → exactly one non-trivial threshold | v1 | M3-T01 | E9 | unit/roc/test_grid.py::test_e9_two_unique | passing |
 | E10 | 14.5 | Excel with several sheets, merged headers, formulas | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_merged_header_flagged | passing |
 | E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | passing |

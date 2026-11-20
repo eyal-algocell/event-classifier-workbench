@@ -440,7 +440,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_explanations.py -q`
 - **Depends:** M3-T07
 
-### [ ] M3-T09 Direction detection and lock
+### [x] M3-T09 Direction detection and lock
 - **Spec:** REQ-5.1-05, REQ-5.1-06, REQ-5.1-07, S6 (single-seed)
 - **Files:** `ecw/core/direction.py`, `tests/unit/test_direction.py`
 - **Tests first:** shipped D03 → `direction == "lower"`, `badge == "direction: lower is positive"`, corrected AUC within 3 analytical SE of 0.856; shipped D02 d′ = 2 → `upper`; AUC exactly 0.5 → `upper`; `lock="upper"` on D03 keeps `upper` and reports raw AUC < 0.5; `corrected_auc == max(auc, 1 − auc)` and is labeled `direction-corrected`.
@@ -448,7 +448,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_direction.py -q`
 - **Depends:** M3-T03
 
-### [ ] M3-T10 Rule forms and exact rule text
+### [x] M3-T10 Rule forms and exact rule text
 - **Spec:** REQ-5.1-01..04, REQ-5.2-01 (text), REQ-10.3-03 (threshold digits), E8
 - **Files:** `ecw/core/rules.py`, `tests/unit/test_rules.py`
 - **Tests first:** `ThresholdRule("upper", 12.35).predict([12.35, 12.34]) == [True, False]`; lower `x ≤ t`; `BandRule("inside", a, b)` is `a ≤ x ≤ b`; `"outside"` is `x < a or x > b`; NaN input → False for every form (N35); `.text("distance_m")` → `distance_m ≥ 12.35`, `0.5 ≤ road_angle_deg ≤ 2.1`, `x < a or x > b`; threshold printed with the fewest digits that still fall strictly between the adjacent unique values (12.3 | 12.4 → `12.35`; 1e300 neighbours print in scientific notation and round-trip to a separating value); `t = +inf` prints `never true`, `−inf` `always true`; Hypothesis: the printed threshold parsed back gives identical predictions on the data.
