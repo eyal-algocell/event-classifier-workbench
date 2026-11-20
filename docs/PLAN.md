@@ -455,7 +455,7 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_rules.py -q`
 - **Depends:** M3-T01
 
-### [ ] M3-T11 Band search
+### [x] M3-T11 Band search
 - **Spec:** REQ-5.1-08, REQ-5.1-09, S7 (single-seed)
 - **Files:** `ecw/core/band.py`, `tests/unit/test_band.py`, `tests/property/test_band_front.py`
 - **Tests first:** brute force on 30 random small datasets (≤ 40 unique values): every (a, b) pair's (FPR, TPR) computed by a naive double loop in the test; the returned front equals the upper Pareto front of those points; ≤ 2,000 unique values → all midpoints are candidates; 2,001 unique → exactly 200 quantile-nearest midpoints plus ±inf; every front point's counts equal `BandRule.predict` counts; shipped D04 → Youden band edges within 0.25 of ±0.860 and J within 0.05 of 0.582 (loose single-seed sanity; calibrated tolerance in M4-T12); property: front FPR strictly increasing and TPR strictly increasing; contains (0,0) and (1,1).
