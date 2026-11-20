@@ -357,7 +357,7 @@ All truth values are produced by `ecw/synth/truth_math.py` (SciPy only) or recor
 - **Done when:** `uv run pytest tests/unit/test_distributions.py -q`
 - **Depends:** M2-T12
 
-### [ ] M2-T14 Clustered Spearman heatmap
+### [x] M2-T14 Clustered Spearman heatmap
 - **Spec:** REQ-4-16
 - **Files:** `ecw/core/profile.py`, `tests/unit/test_correlation.py`
 - **Tests first:** matrix equals `scipy.stats.spearmanr` (pairwise complete) to 1e-12; symmetric with unit diagonal; order is a permutation of the features; two blocks of mutually correlated features come out contiguous; constant features are placed last with NaN correlations.

@@ -153,3 +153,42 @@ def distribution(ds: Dataset, feature: str) -> dict[str, Any]:
         "neg_box": box_stats(neg),
         "data_part": DATA_PART_LABEL,
     }
+
+
+def correlation(ds: Dataset) -> dict[str, Any]:
+    """Spearman correlation (pairwise-complete rows), clustered by average linkage on 1 − |ρ|.
+
+    Constant features have no defined correlation: they are placed last with NaN
+    off-diagonal entries.
+    """
+    import pandas as pd
+    from scipy.cluster.hierarchy import leaves_list, linkage
+    from scipy.spatial.distance import squareform
+
+    frame = pd.DataFrame(ds.X, columns=list(ds.features))
+    varying = [f for f in ds.features if frame[f].nunique(dropna=True) > 1]
+    constant = [f for f in ds.features if f not in varying]
+    rho = frame[varying].corr(method="spearman", min_periods=3).to_numpy(dtype=np.float64)
+    order = list(varying)
+    if len(varying) > 2:
+        dist = 1.0 - np.abs(np.nan_to_num(rho, nan=0.0))
+        np.fill_diagonal(dist, 0.0)
+        dist = (dist + dist.T) / 2.0
+        tree = linkage(squareform(dist, checks=False), method="average")
+        order = [varying[i] for i in leaves_list(tree)]
+    full = order + constant
+    index = {f: i for i, f in enumerate(varying)}
+    k = len(full)
+    mat = np.full((k, k), np.nan)
+    for i, p in enumerate(full):
+        for j, q in enumerate(full):
+            if p == q:
+                mat[i, j] = 1.0
+            elif p in index and q in index:
+                mat[i, j] = rho[index[p], index[q]]
+    return {
+        "order": full,
+        "matrix": [[None if np.isnan(v) else float(v) for v in row] for row in mat],
+        "method": "spearman",
+        "data_part": DATA_PART_LABEL,
+    }
