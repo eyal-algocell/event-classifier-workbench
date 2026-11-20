@@ -91,7 +91,8 @@ class TestLock:
                 results,
             )
         )
-        return _snapshot(results)  # the caller's copy cannot change the log
+        copy: dict[str, Any] = _snapshot(results)  # the caller cannot change the log
+        return copy
 
     def for_version(self, version: int) -> tuple[TestEvaluation, ...]:
         return tuple(e for e in self._entries if e.split_version == version)
