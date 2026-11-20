@@ -11,6 +11,9 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | Package | Version | Added in | Why |
 | --- | --- | --- | --- |
 | numpy | 2.4.6 | M0-T06 | Arrays and the PCG64 generator behind every seeded operation |
+| scipy | 1.17.1 | M1-T02 | Closed-form ground truth (normal, Poisson); later DeLong/KS in the engine |
+| pandas | 3.1.1 | M1-T01 | Tabular data and the C CSV parser for 200 MB / 1M-row files (N26) |
+| openpyxl | 3.1.5 | M1-T12 | Write shipped XLSX copies; read .xlsx uploads (M2) |
 
 ### Development (Python)
 
@@ -25,6 +28,9 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pre-commit | 4.7.0 | M0-T02 | Run ruff, mypy and the traceability check before each commit |
 | hypothesis | 6.170.16 | M0-T03 | Property-based tests (spec §14.3) |
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
+| scikit-learn | 1.9.1 | M1-T13 | Independent reference for Monte Carlo truth checks; moves to runtime in M6 (models) |
+| jsonschema | 4.26.0 | M1-T11 | Validate truth.json files against their schema |
+| pandas-stubs, scipy-stubs, types-openpyxl | 3.1.0.261029, 1.17.1.5, 3.1.5.20261017 | M1 | Type information for mypy strict |
 
 ### Frontend (npm, exact versions, resolved with `--before=2026-11-06`)
 
@@ -55,6 +61,16 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M0-T09 | Static-asset checks skip when the frontend is not built and fail when `ECW_REQUIRE_STATIC=1`; the `frontend` nox session builds and then runs them with that flag. | None |
 | M0 review | `OutboundBlocked` stays a `ConnectionRefusedError` subclass; the autouse blocked-attempt check makes a swallowed attempt fail the test, which was the reviewer's condition for keeping it. | None |
 | M0 review | On Windows the guard wraps `asyncio.windows_events.IocpProactor.connect` and `.sendto`, a private asyncio API, because the Proactor raises no audit events. A Python upgrade that renames them is caught by `test_asyncio_tcp_to_ip_literal_is_blocked`. | Guard patch breaks on a CPython upgrade (test fails loudly) |
+| M1-T01 | Datasets whose class mix comes from the model (D09, D10) register no prevalence and reject a prevalence argument. | None |
+| M1-T01 | `ecw.synth` keys its own seed streams by (seed, dataset, purpose) instead of using `ecw.core.rng`, to keep the synth/core boundary. | None |
+| M1 review | Generators reject unknown keyword arguments. The spec's "separation" argument is implemented for the single-signal sets D01, D03, D16; the multi-feature sets take no parameters. | Add parameters per dataset later |
+| M1-T09 | D13 defect amounts the spec leaves open: 60 missing and 10 infinite cells per feature, 20 `N/A` in `f_d20`, constant column `calib_const`. Missing-label rows and duplicate sources carry no other defect, so every count is unambiguous. V10 counts copies beyond the first (`count_convention: extra_copies`). | Truth regenerates |
+| M1-T10 | D17 design the spec leaves open: informative d′ 0.5/1/1.5/2/2.5, inverted `ttc_s` d′ = −1.2, redundant pair with d′ = 1.0 and 0.2 noise, suppressor as D07. The Bayes linear direction excludes the band feature and is normalized in raw units. | Truth regenerates |
+| M1 review | D17/D18 missingness: 2% of rows miss one value each (98% of rows complete). A per-cell 2% rate would leave only 44% of rows complete for multi-feature models. | Regenerate D17/D18 |
+| M1 review | D05 records both the population AP (0.26902) and the Monte Carlo expectation at n = 10,000 (0.27687, SE 0.00063, 5,000 scikit-learn replications); S17 uses the latter. | None |
+| M1 review | Band features record `single_threshold_auc` (0.5) and `band_score_auc` (AUC of −\|x\|, 0.844) instead of an ambiguous `auc`. | None |
+| M1-T12 | XLSX files are written with fixed zip timestamps and a reset `dcterms:modified`; reproducibility tests compare unzipped content, because deflate bytes differ between zlib builds. Shipped data: 8.4 MB. | None |
+| M1-T13 | D17 Monte Carlo checks use n = 500,000 (40 columns at 2M rows is ~650 MB). | Weaker check on D17 only |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations
