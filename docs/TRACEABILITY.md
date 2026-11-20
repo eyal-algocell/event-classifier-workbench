@@ -172,10 +172,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.4-02 | 8.4 | Model threshold chosen on Validation scores by the active criterion, then frozen | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_frozen | passing |
 | REQ-8.4-03 | 8.4 | Rule search: every pair/direction/AND-OR on a 50-quantile Train grid; top 20 re-scored on Validation | v1 | M6-T11 | — | unit/models/test_rulesearch.py::test_grid_and_top20_rescored | passing |
 | REQ-8.5-01 | 8.5 | Coefficients converted to original units | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | passing |
-| REQ-8.5-02 | 8.5 | Coefficient rounding to k significant digits or a fixed-point grid, with the metric change shown | v1 | M6-T16, M9-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | planned |
+| REQ-8.5-02 | 8.5 | Coefficient rounding to k significant digits or a fixed-point grid, with the metric change shown | v1 | M6-T16, M9-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | in progress |
 | REQ-8.5-03 | 8.5 | Trees and rule searches shown as readable rules | v1 | M6-T12 | — | unit/models/test_rule_text.py::test_spec_example_text | passing |
-| REQ-8.5-04 | 8.5 | JSON export with names, transforms, coefficients or rules, threshold, criterion, split version, seed, data hash, validation metrics | v1 | M6-T17, M9-T16 | — | unit/export/test_json.py::test_schema_and_fields | planned |
-| REQ-8.5-05 | 8.5 | Python snippet generated from the same JSON | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | planned |
+| REQ-8.5-04 | 8.5 | JSON export with names, transforms, coefficients or rules, threshold, criterion, split version, seed, data hash, validation metrics | v1 | M6-T17, M9-T16 | — | unit/export/test_json.py::test_schema_and_fields | in progress |
+| REQ-8.5-05 | 8.5 | Python snippet generated from the same JSON | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | passing |
 | REQ-8.5-06 | 8.5 | C snippet generated from the same JSON | v2 | — | R9 (C) | — | deferred |
 | REQ-8.6-01 | 8.6 | Comparison panel on Validation (Test after explicit evaluation): baseline and each model | v1 | M6-T19, M9-T16 | — | unit/models/test_compare.py::test_rows_and_columns | planned |
 | REQ-8.6-02 | 8.6 | Paired p-values: DeLong for AUC, bootstrap for pAUC and TPR | v1 | M4-T03, M4-T10, M6-T19 | S10 | unit/models/test_compare.py::test_paired_tests | in progress |
@@ -231,7 +231,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11-01 | 11 | Page 1 answers: which rule, how well on held-out data with uncertainty, what caveats | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_page1_block | planned |
 | REQ-11.1-01 | 11.1 | HTML: one self-contained file, opens offline, charts with tooltips | v1 | M10-T06 | §14.7 | report/test_html.py::test_self_contained_and_offline | planned |
 | REQ-11.1-02 | 11.1 | PDF: A4, same HTML, vector charts, page numbers and section headers on every page | v1 | M10-T01, M10-T07 | §14.7 | report/test_pdf.py::test_page_numbers_and_headers | planned |
-| REQ-11.1-03 | 11.1 | JSON: deployable definition plus all reported numbers | v1 | M6-T17, M10-T08 | — | report/test_json_report.py::test_schema_and_numbers | planned |
+| REQ-11.1-03 | 11.1 | JSON: deployable definition plus all reported numbers | v1 | M6-T17, M10-T08 | — | report/test_json_report.py::test_schema_and_numbers | in progress |
 | REQ-11.2-01 | 11.2 | Section 1 Summary | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
 | REQ-11.2-02 | 11.2 | Section 2 Data | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
 | REQ-11.2-03 | 11.2 | Section 3 Split | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
@@ -306,7 +306,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | R6 | 14.2 | Wilson vs statsmodels, 1e-10 | v1 | M4-T04 | R6 | reference/test_wilson.py::test_r6_vs_statsmodels | passing |
 | R7 | 14.2 | Logistic regression and LDA coefficients vs scikit-learn, 1e-6 relative | v1 | M6-T04, M6-T05 | R7 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | passing |
 | R8 | 14.2 | Original-unit formula vs standardized pipeline on 10,000 rows, 1e-9 | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | passing |
-| R9 | 14.2 | Generated Python snippet vs engine on 10,000 rows: identical labels, scores 1e-9 (C half is v2) | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | planned |
+| R9 | 14.2 | Generated Python snippet vs engine on 10,000 rows: identical labels, scores 1e-9 (C half is v2) | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | passing |
 | P1 | 14.3 | AUC invariant under strictly increasing transforms | v1 | M3-T03 | P1 | property/test_auc_invariants.py::test_p1_monotone_transform | passing |
 | P2 | 14.3 | Swapping labels or negating the feature gives 1 − AUC | v1 | M3-T03 | P2 | property/test_auc_invariants.py::test_p2_swap_negate | passing |
 | P3 | 14.3 | Row order does not change any result (deterministic analytics, N30) | v1 | M3-T03 | P3 | property/test_auc_invariants.py::test_p3_row_order | passing |
@@ -351,7 +351,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E11 | 14.5 | CSV with BOM, semicolons, CRLF, decimal comma → parsed or a clear error | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_decimal_comma | passing |
 | E12 | 14.5 | 50 MB file accepted under the limit, or a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_50mb_accepted | passing |
 | E13 | 14.5 | Target FPR unreachable → message plus nearest achievable point | v1 | M3-T14 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | passing |
-| E14 | 14.5 | Rounding to 1 significant digit → metric change shown; export uses rounded values | v1 | M6-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | planned |
+| E14 | 14.5 | Rounding to 1 significant digit → metric change shown; export uses rounded values | v1 | M6-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | passing |
 | REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | planned |
 | REQ-14.6-02 | 14.6 | Full D17 path to HTML/PDF/JSON export; exported numbers match the API | v1 | M12-T05 | — | e2e/test_full_path.py::test_full_d17_path | planned |
 | REQ-14.6-03 | 14.6 | Linked-state: all views update within 100 ms of a slider move | v1 | M9-T25 | — | e2e/test_linked_state.py::test_all_views_update_within_100ms | planned |

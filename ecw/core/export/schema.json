@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ecw-classifier-v1",
+  "title": "ECW deployable classifier definition",
+  "type": "object",
+  "required": ["schema_version", "kind", "features", "model", "criterion", "split_version", "seed",
+               "data_sha256", "validation_metrics", "missing_policy", "ecw_version", "sha256"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"enum": ["threshold", "band", "linear", "rules"]},
+    "features": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "model": {"type": "object"},
+    "criterion": {"type": ["object", "null"]},
+    "split_version": {"type": ["integer", "null"]},
+    "seed": {"type": ["integer", "null"]},
+    "data_sha256": {"type": ["string", "null"]},
+    "validation_metrics": {"type": ["object", "null"]},
+    "missing_policy": {"type": "string"},
+    "ecw_version": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {"number": {"oneOf": [{"type": "number"}, {"enum": ["inf", "-inf"]}]}}
+}

@@ -106,3 +106,71 @@ def to_deployable(pre: Preprocessor, coef: NDArray[np.float64], intercept: float
         tuple(terms),
         const,
     )
+
+
+def round_sig(v: float, digits: int) -> float:
+    """Round to ``digits`` significant digits (half away from zero)."""
+    if v == 0 or not np.isfinite(v):
+        return float(v)
+    from decimal import ROUND_HALF_UP, Decimal
+
+    exp = int(np.floor(np.log10(abs(v))))
+    q = Decimal(1).scaleb(exp - digits + 1)
+    return float(Decimal(repr(float(v))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+@dataclass(frozen=True)
+class RoundResult:
+    model: LinearModel
+    changes: dict[str, dict[str, float]]  # metric -> before, after, delta (Validation)
+    threshold_crossed: bool  # some Validation event changes side
+
+
+def round_model(
+    model: LinearModel,
+    X_val: NDArray[np.float64],
+    y_val: NDArray[np.int8],
+    *,
+    digits: int = 3,
+    grid: float | None = None,
+) -> RoundResult:
+    """Round coefficients, intercept and threshold, then re-evaluate on Validation (§8.5)."""
+    from dataclasses import replace
+
+    from ecw.core.metrics import compute
+    from ecw.core.roc import auc, confusion_curve
+
+    def r(v: float) -> float:
+        return float(np.round(v / grid) * grid) if grid else round_sig(v, digits)
+
+    rounded = replace(
+        model,
+        terms=tuple(Term(t.kind, t.features, r(t.coef)) for t in model.terms),
+        intercept=r(model.intercept),
+        threshold=r(model.threshold) if np.isfinite(model.threshold) else model.threshold,
+        meta={**model.meta, "rounding": {"digits": None if grid else digits, "grid": grid}},
+    )
+
+    def metrics(m: LinearModel) -> dict[str, float]:
+        s = m.score(X_val)
+        p = s >= m.threshold
+        tp, fp = int((p & (y_val == 1)).sum()), int((p & (y_val == 0)).sum())
+        P, N = int((y_val == 1).sum()), int((y_val == 0).sum())
+        c = compute(tp, fp, P - tp, N - fp)
+        return {
+            "auc": auc(confusion_curve(s, y_val, "upper")),
+            "tpr": float(c["tpr"]),
+            "fpr": float(c["fpr"]),
+            "youden_j": float(c["youden_j"]),
+        }
+
+    before, after = metrics(model), metrics(rounded)
+    changes = {
+        k: {"before": before[k], "after": after[k], "delta": after[k] - before[k]} for k in before
+    }
+    crossed = bool(
+        (
+            (model.score(X_val) >= model.threshold) != (rounded.score(X_val) >= rounded.threshold)
+        ).any()
+    )
+    return RoundResult(rounded, changes, crossed)

@@ -841,14 +841,14 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/models/test_stepwise.py -q`
 - **Depends:** M6-T08, M6-T13
 
-### [ ] M6-T16 Coefficient rounding
+### [x] M6-T16 Coefficient rounding
 - **Spec:** REQ-8.5-02, E14
 - **Files:** `ecw/core/deploy.py`, `tests/unit/models/test_rounding.py`
 - **Tests first:** `round_sig(0.012345, 3) == 0.0123`, `round_sig(-98765, 1) == -100000`, `round_sig(0, 3) == 0`; default k = 3; fixed-point grid `2^-8` rounds each coefficient to the nearest multiple; `round_model` returns the rounded model plus a metric-change table (AUC, TPR, FPR, J at the frozen threshold: before, after, Δ) computed by re-evaluating on Validation; E14 — rounding to 1 significant digit shows non-zero Δ on D06 and the export of that model contains the rounded values, not the originals; the threshold is rounded with the same rule and never across an adjacent score value without reporting it.
 - **Done when:** `uv run pytest tests/unit/models/test_rounding.py -q`
 - **Depends:** M6-T09
 
-### [ ] M6-T17 JSON export
+### [x] M6-T17 JSON export
 - **Spec:** REQ-8.5-04, REQ-11.1-03 (definition half)
 - **Files:** `ecw/core/export/json_def.py`, `ecw/core/export/schema.json`, `ecw/core/export/__init__.py` (exporter registry), `tests/unit/export/test_json.py`
 - **Tests first:** output validates against `schema.json`; contains `schema_version`, `kind` (`threshold`, `band`, `linear`, `rules`), feature names, transforms, coefficients or rules, threshold, direction, criterion + parameters, split version, seed, data SHA-256, Validation metrics with CIs, missing-value policy, ECW version; a single-feature threshold and a band export in the same schema; `load(dump(model))` gives a model with identical scores on 1,000 rows (exact equality); floats are written with `repr` precision; exporters are discovered through the registry (a dummy exporter registered in the test appears in `available_formats()`).
@@ -856,7 +856,7 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 - **Done when:** `uv run pytest tests/unit/export/test_json.py -q`
 - **Depends:** M6-T16, M6-T12
 
-### [ ] M6-T18 Python snippet
+### [x] M6-T18 Python snippet
 - **Spec:** REQ-8.5-05, R9 (Python)
 - **Files:** `ecw/core/export/python_snippet.py`, `tests/reference/test_python_snippet.py`
 - **Tests first:** R9 — the generated source is written to a temp file inside the test's tmp dir, imported in a fresh subprocess with only the standard library available, and run on 10,000 rows: labels identical to engine predictions, scores within 1e-9, for a threshold, a band, LR, LR with interactions + log transform + imputation, a tree rule list and a two-feature rule; NaN inputs follow the documented policy; the snippet is generated from the JSON alone (`generate(json_def)`), contains the JSON's hash in a comment, and passes `ast.parse` and `ruff`.
