@@ -178,3 +178,61 @@ ecw.core coverage: line 97.1% (min 90%), branch 91.6% (min 80%)
 $ uv run pytest tests/perf/test_engine_smoke.py -m perf -q
 2 passed in 4.18s
 ```
+
+## M4 — Uncertainty (2026-11-20)
+
+**Built.**
+- `ecw.core.ci`:
+  - DeLong variance (midrank) and the AUC Wald CI;
+  - the paired DeLong test;
+  - Wilson intervals.
+- `ecw.core.bootstrap`:
+  - weight-vector resampling, stratified or grouped, seeded and cancellable;
+  - fixed-threshold CIs via the binomial shortcut;
+  - pAUC and TPR-at-FPR CIs;
+  - the ROC band (vertical averaging);
+  - the paired bootstrap.
+- `ecw.core.stability`: threshold stability with a verdict, for both threshold and band forms.
+- Ranking now carries AUC CIs and pairwise DeLong p-values, and a wide-AUC-CI warning.
+- `scripts/calibrate_tolerances.py`: independent Monte Carlo calibration of the spec's provisional tolerances, frozen in truth.json.
+
+**Tests.** Fast suite: 4,778 passed. Statistical suite (S1–S7, S13, S14, S17, paired null rate, stability verdict): all pass (the reviewer's full run: 37 passed in 598 s). Perf: B = 200 panel at 10k rows under 2 s, B = 2,000 under 20 s, band stability under 2 s, cancel under 200 ms. Engine coverage: line 96.6%, branch 90.6%.
+
+**Calibrated tolerances (provisional in the spec, frozen here).** S4 0.185 (spec 0.15); S7 edges 0.185 (spec 0.10); S7 J 0.036 (spec 0.03). All are larger than the spec's provisional values. The independent reviewer judged the freeze a faithful application of §14.4. Details and caveats are in DECISIONS.md.
+
+**Independent review.** The reviewer confirmed:
+- the DeLong midrank formulas;
+- the paired covariance;
+- Wilson against statsmodels;
+- the binomial shortcut's exact equivalence to the stratified bootstrap;
+- that TPR-at-FPR is consistent with N12;
+- the ROC band invariants;
+- that the D04 calibration grid adds negligible error.
+
+Fixed, each with a test seen failing first:
+- Grouped resamples that lose a class crashed three functions.
+- Band-mode stability ran at 5.2 s against a 2 s budget and could not be cancelled.
+- The calibration gate was described as N55's bound; it is now documented as a same-sample sanity check.
+- Two plan deviations had no ruling.
+- Verdict text could print "inf".
+- B = 200 was not a prefix of B = 2,000 for FPR.
+
+**Open issues (deferred minors).**
+- A small threshold bias from zero-weight rows.
+- S13 checks the KS distance only at midpoints.
+- The S4/S7 checks have low power.
+- R5's published-example fixture (pROC) is still to be added (N54).
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types fast
+nox > * lint: success
+nox > * types: success
+4778 passed, 4 skipped, 4 deselected in 217.48s (0:03:37)
+ecw.core coverage: line 96.6% (min 90%), branch 90.6% (min 80%)
+$ uv run pytest tests/unit/test_review_m4.py tests/perf/test_bootstrap_smoke.py -m perf -q
+3 passed, 7 deselected
+$ uv run pytest tests/statistical/test_stability_verdict.py tests/statistical/test_s04_s17.py -m statistical -k "stable or s4 or s7"
+4 passed
+```
