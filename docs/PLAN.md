@@ -463,42 +463,42 @@ Shared test helpers (`tests/helpers/datasets.py`): `shipped(id)` loads a shipped
 - **Done when:** `uv run pytest tests/unit/test_band.py tests/property/test_band_front.py -q`
 - **Depends:** M3-T10
 
-### [ ] M3-T12 Criterion framework
+### [x] M3-T12 Criterion framework
 - **Spec:** REQ-5.3-12 (engine half), N13, N14
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_framework.py`
 - **Tests first:** `ConfusionPoints` built from a `Curve`, a `BandFront` or raw arrays expose the same fields; `choose(points, spec)` returns `Choice(index, value, feasible, nearest_achievable, criterion, params)`; tie-break order (best value → lower FPR → higher TPR → more conservative threshold) verified on a hand-made 5-point set with exact ties; unknown criterion name raises with the list of valid names; registering a new criterion requires only one decorated function (used by the developer guide).
 - **Done when:** `uv run pytest tests/unit/criteria/test_framework.py -q`
 - **Depends:** M3-T06
 
-### [ ] M3-T13 Youden, closest-to-(0,1), balanced accuracy
+### [x] M3-T13 Youden, closest-to-(0,1), balanced accuracy
 - **Spec:** REQ-5.3-01, REQ-5.3-02, REQ-5.3-10, S4 (single-seed)
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_balanced.py`
 - **Tests first:** on a hand-made 6-point ROC the chosen indices equal brute-force argmax/argmin computed in the test; balanced accuracy picks the same index as Youden on 200 random datasets; shipped D01 Youden threshold within 0.3 of 2.0; perfect separation (E5) → threshold strictly between max(neg) and min(pos), J = 1.
 - **Done when:** `uv run pytest tests/unit/criteria/test_balanced.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T14 Target FPR, target TPR, unmet constraints
+### [x] M3-T14 Target FPR, target TPR, unmet constraints
 - **Spec:** REQ-5.3-03, REQ-5.3-04, REQ-5.3-13, P9, E13
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_targets.py`, `tests/property/test_target_fpr.py`
 - **Tests first:** P9 (Hypothesis, α ∈ (0, 1)): chosen FPR ≤ α; no other grid threshold has FPR ≤ α and higher TPR; target TPR β: chosen TPR ≥ β and no other threshold has TPR ≥ β and lower FPR; E13 — 50 negatives, α = 0.001, smallest non-zero FPR is 0.02: `feasible is False`, applied point is the trivial one (FPR = 0, TPR = 0), `nearest_achievable` is the FPR = 0.02 point, message `No threshold reaches FPR ≤ 0.1%. The nearest achievable is 2.0%.`; a feature whose top-scored rows are all positive is feasible at α = 0.001 with TPR > 0; α = 1 picks TPR = 1.
 - **Done when:** `uv run pytest tests/unit/criteria/test_targets.py tests/property/test_target_fpr.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T15 Target precision, max Fβ, max MCC
+### [x] M3-T15 Target precision, max Fβ, max MCC
 - **Spec:** REQ-5.3-05, REQ-5.3-06, REQ-5.3-09
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_scores.py`
 - **Tests first:** target precision p = 0.9 picks the max-TPR point among points with precision ≥ 0.9 (brute force in test); with `prevalence=0.01` precision is recomputed as `π·TPR / (π·TPR + (1−π)·FPR)` before the constraint; unreachable p → `feasible False` + nearest (highest-precision non-trivial point); Fβ for β ∈ {0.5, 1, 2} equals brute-force argmax and its value equals `fbeta_score` of the resulting predictions; MCC equals brute-force argmax and `matthews_corrcoef`; points with undefined score are never chosen.
 - **Done when:** `uv run pytest tests/unit/criteria/test_scores.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T16 Min expected cost, equal error rate
+### [x] M3-T16 Min expected cost, equal error rate
 - **Spec:** REQ-5.3-07, REQ-5.3-08
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_cost_eer.py`
 - **Tests first:** data prevalence: minimizes `c_FP·FP + c_FN·FN` (brute force); `c_FP = c_FN` gives the max-accuracy point; deployment prevalence π: minimizes `c_FP·(1−π)·FPR + c_FN·π·FNR`; with π equal to the data prevalence both forms choose the same point; negative or zero costs raise; EER picks the point minimizing `|FPR − FNR|`, and on analytic equal-variance data (n = 20,000, d′ = 2) FPR within 0.02 of 1 − Φ(1).
 - **Done when:** `uv run pytest tests/unit/criteria/test_cost_eer.py -q`
 - **Depends:** M3-T12
 
-### [ ] M3-T17 Manual threshold, snapping and stepping
+### [x] M3-T17 Manual threshold, snapping and stepping
 - **Spec:** REQ-5.3-11, REQ-5.4-06, REQ-5.4-07
 - **Files:** `ecw/core/criteria.py`, `tests/unit/criteria/test_manual.py`
 - **Tests first:** `snap(curve, 12.31)` returns the nearest grid threshold and its index; values beyond the data snap to ±inf endpoints; `step(curve, index, +1)` / `−1` / `±10` clamp at the ends; `reset_to_criterion` returns the stored computed choice; manual band snaps each edge independently and keeps `a ≤ b`.
