@@ -52,7 +52,7 @@ def part_rows(a: Active, ds: Dataset, part: str | None) -> tuple[NDArray[np.bool
     key = (part or "default").strip().lower()
     if key == "test":
         raise TestPartLocked()
-    split = a.split_result(ds) if hasattr(a, "split_result") else None
+    split = a.split_result(ds)
     if split is None:
         if key not in ("default", "all", "train"):
             raise ApiError(

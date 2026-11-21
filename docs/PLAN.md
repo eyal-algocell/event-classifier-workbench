@@ -986,7 +986,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_roc.py -q`
 - **Depends:** M8-T05, M4-T11
 
-### [ ] M8-T07 Threshold endpoint
+### [x] M8-T07 Threshold endpoint
 - **Spec:** REQ-3-13 (`POST /threshold`), REQ-5-01, REQ-15-01 (server half), REQ-9-01
 - **Files:** `ecw/api/routes/single.py`, `tests/api/test_threshold.py`, `tests/perf/test_threshold_latency.py`
 - **Tests first:** `POST /api/threshold {feature, criterion, params}` returns the chosen rule text, confusion matrix with row percentages, metric cards (each with CI and catalog key), the plain sentence, Train and Validation metrics side by side when a split exists, warnings, `feasible`/`nearest_achievable`; `criterion: "manual", index | value` snaps; `commit: false` (drag) does not create an undo entry, `commit: true` (release) does; (`perf`) server time for a manual move, curve cached, median ≤ 10 ms at 10,000 rows and ≤ 30 ms at 100,000 rows over 200 moves.

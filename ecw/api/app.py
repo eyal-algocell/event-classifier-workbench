@@ -9,7 +9,7 @@ from fastapi import FastAPI
 
 from ecw import __version__
 from ecw.api import errors
-from ecw.api.routes import dataset, profile, single
+from ecw.api.routes import dataset, profile, sessions, single
 from ecw.api.security import SecurityMiddleware
 from ecw.api.session import SessionStore
 from ecw.api.workspace import Workspace
@@ -36,6 +36,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(dataset.router)
     app.include_router(profile.router)
     app.include_router(single.router)
+    app.include_router(sessions.router)
     errors.install(app)
     app.add_middleware(SecurityMiddleware)
     return app

@@ -57,6 +57,10 @@ class Active:
         cfg = self.state.config
         return {"mapping": cfg["mapping"], "handling": cfg["handling"]}
 
+    def split_result(self, ds: Dataset) -> Any:
+        """The active confirmed split for the current dataset, or None (set up in M8-T08)."""
+        return None
+
     def dataset(self) -> Dataset:
         """The prepared dataset for the current mapping and handling choices."""
         m = self.mapping()

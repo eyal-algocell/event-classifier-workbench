@@ -10,13 +10,21 @@ from fastapi import APIRouter, Request
 from numpy.typing import NDArray
 from pydantic import BaseModel
 
-from ecw.api.deps import active, feature_index, part_rows
+from ecw.api.deps import active, feature_index, part_rows, workspace
+from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
-from ecw.core.ci import delong
+from ecw.api.workspace import Active
+from ecw.core.ci import delong, metric_cis
+from ecw.core.criteria import CRITERIA, ConfusionPoints, CriterionSpec, choose, snap
+from ecw.core.dataset import Dataset
 from ecw.core.direction import resolve_direction
+from ecw.core.format import operating_point_sentence
+from ecw.core.metrics import compute
 from ecw.core.ranking import pairwise_delong, rank_features
-from ecw.core.roc import auc, average_precision, confusion_curve, partial_auc, pr_curve
+from ecw.core.roc import Curve, auc, average_precision, confusion_curve, partial_auc, pr_curve
+from ecw.core.rules import ThresholdRule
 from ecw.core.validate import excluded_from_ranking
+from ecw.core.warnings import accuracy_trap, in_sample, small_counts
 
 router = APIRouter(prefix="/api")
 PACK_ABOVE = 5000
@@ -111,3 +119,220 @@ def ranking(request: Request, pairwise: int | None = None) -> dict[str, Any]:
             lambda: jsonable(pairwise_delong(ds, rows, k)),
         )
     return out
+
+
+# --- Threshold (spec §5.3–5.4, §9.1) -------------------------------------------------
+
+
+class ThresholdBody(BaseModel):
+    feature: str
+    criterion: str = "youden"
+    params: dict[str, Any] = {}
+    index: int | None = None
+    value: float | None = None
+    direction_mode: Literal["auto", "upper", "lower"] = "auto"
+    commit: bool = False
+    revision: int | None = None
+
+
+def _curve(
+    a: Active, ds: Dataset, j: int, rows: NDArray[np.bool_], label: str, feature: str, mode: str
+) -> tuple[Curve, NDArray[np.float64], NDArray[np.int8], str]:
+    key = {**a.data_key(), "feature": feature, "part": label, "direction": mode}
+
+    def build() -> tuple[Curve, NDArray[np.float64], NDArray[np.int8], str]:
+        x, y = ds.X[rows, j], ds.y[rows]
+        keep = ~np.isnan(x)
+        x, y = x[keep], y[keep]
+        d = resolve_direction(x, y, mode)  # type: ignore[arg-type]
+        return confusion_curve(x, y, d.direction), x, y, d.direction
+
+    out: tuple[Curve, NDArray[np.float64], NDArray[np.int8], str] = a.state.cached(
+        "curve", key, build
+    )
+    return out
+
+
+def _counts_payload(tp: int, fp: int, fn: int, tn: int) -> dict[str, Any]:
+    P, N = tp + fn, fp + tn
+    m = compute(tp, fp, fn, tn)
+    cis = metric_cis(tp, fp, fn, tn)
+    cards = [{"key": k, "value": jsonable(m[k]), "ci": jsonable(cis.get(k))} for k in CARD_KEYS]
+    return {
+        "confusion": {
+            "counts": {"tp": tp, "fp": fp, "fn": fn, "tn": tn},
+            "row_pct": jsonable(
+                {
+                    "tp": tp / P if P else float("nan"),
+                    "fn": fn / P if P else float("nan"),
+                    "fp": fp / N if N else float("nan"),
+                    "tn": tn / N if N else float("nan"),
+                }
+            ),
+        },
+        "metrics": cards,
+    }
+
+
+CARD_KEYS = (
+    "tpr",
+    "fpr",
+    "tnr",
+    "fnr",
+    "precision",
+    "npv",
+    "accuracy",
+    "balanced_accuracy",
+    "f1",
+    "mcc",
+    "youden_j",
+    "prevalence",
+)
+
+
+def threshold_result(a: Active, body: ThresholdBody) -> dict[str, Any]:
+    ds = a.dataset()
+    j = feature_index(ds, body.feature)
+    rows, label = part_rows(a, ds, None)
+    c, x, y, direction = _curve(a, ds, j, rows, label, body.feature, body.direction_mode)
+    pts = ConfusionPoints.from_curve(c)
+    nearest_idx: int | None = None
+    feasible, message = True, None
+    if body.criterion == "manual":
+        if body.index is not None:
+            i = int(np.clip(body.index, 0, len(c.thresholds) - 1))
+        elif body.value is not None:
+            i = snap(c, body.value)
+        else:
+            raise ApiError(
+                422,
+                "invalid_request",
+                "A manual threshold needs an index or value.",
+                "Send index (grid position) or value (threshold).",
+            )
+        value = float("nan")
+    else:
+        if body.criterion not in CRITERIA:
+            raise ApiError(
+                422,
+                "unknown_criterion",
+                f"Unknown criterion {body.criterion!r}.",
+                f"Choose one of: {', '.join(sorted(CRITERIA))}.",
+            )
+        try:
+            ch = choose(pts, CriterionSpec(body.criterion, dict(body.params)))
+        except (KeyError, TypeError, ValueError) as e:
+            raise ApiError(
+                422,
+                "invalid_params",
+                f"Invalid criterion parameters: {e}.",
+                "Check the criterion's parameters.",
+            ) from e
+        i, value, feasible, message, nearest_idx = (
+            ch.index,
+            ch.value,
+            ch.feasible,
+            ch.message,
+            ch.nearest_achievable,
+        )
+    t = float(c.thresholds[i])
+    tp, fp = int(c.tp[i]), int(c.fp[i])
+    fn, tn = c.P - tp, c.N - fp
+    rule = ThresholdRule.from_data(direction, t, x)  # type: ignore[arg-type]
+    out: dict[str, Any] = {
+        "feature": body.feature,
+        "part": label,
+        "direction": direction,
+        "criterion": body.criterion,
+        "params": jsonable(body.params),
+        "index": i,
+        "grid_size": len(c.thresholds),
+        "threshold": jsonable(t),
+        "value": jsonable(value),
+        "rule": rule.text(body.feature),
+        "feasible": feasible,
+        "message": message,
+        "nearest_achievable": None,
+        "sentence": operating_point_sentence(tp / c.P, fp / c.N),
+        **_counts_payload(tp, fp, fn, tn),
+        "revision": a.state.revision,
+    }
+    if nearest_idx is not None:
+        out["nearest_achievable"] = {
+            "index": nearest_idx,
+            "threshold": jsonable(float(c.thresholds[nearest_idx])),
+            "tpr": float(c.tp[nearest_idx] / c.P),
+            "fpr": float(c.fp[nearest_idx] / c.N),
+        }
+    parts = {label: out["metrics"]}
+    split = a.split_result(ds)
+    if split is not None:
+        vm = split.mask(1)
+        xv, yv = ds.X[vm, j], ds.y[vm]
+        pred = rule.predict(xv)
+        vtp = int((pred & (yv == 1)).sum())
+        vfp = int((pred & (yv != 1)).sum())
+        vP, vN = int((yv == 1).sum()), int((yv != 1).sum())
+        parts["Validation"] = _counts_payload(vtp, vfp, vP - vtp, vN - vfp)["metrics"]
+    out["parts"] = parts
+    warns = []
+    if split is None:
+        warns.append(in_sample())
+    tpr_ci = metric_cis(tp, fp, fn, tn)["tpr"]
+    sc = small_counts(n_pos=c.P, n_neg=c.N, tpr_ci=tpr_ci)
+    if sc is not None:
+        warns.append(sc)
+    trap = accuracy_trap(c.P / (c.P + c.N))
+    if trap is not None:
+        warns.append(trap)
+    out["warnings"] = jsonable(warns)
+    return out
+
+
+@router.post("/threshold")
+def threshold(body: ThresholdBody, request: Request) -> dict[str, Any]:
+    ws = workspace(request)
+    a = ws.require()
+    out = threshold_result(a, body)
+    if body.commit:
+        if body.revision is None:
+            raise ApiError(
+                422,
+                "invalid_request",
+                "Committing a threshold needs the revision.",
+                "Send the session revision you last saw.",
+            )
+        features = a.state.config["features"]
+        features[body.feature] = {
+            "criterion": body.criterion,
+            "params": jsonable(body.params),
+            "index": out["index"],
+            "direction_mode": body.direction_mode,
+        }
+        a.state.commit({"features": features}, revision=body.revision)
+        ws.persist(a)
+        out["revision"] = a.state.revision
+    return out
+
+
+@router.get("/threshold")
+def current_threshold(feature: str, request: Request) -> dict[str, Any]:
+    a = active(request)
+    saved = a.state.config["features"].get(feature)
+    if saved is None:
+        body = ThresholdBody(feature=feature)
+    elif saved["criterion"] == "manual":
+        body = ThresholdBody(
+            feature=feature,
+            criterion="manual",
+            index=saved["index"],
+            direction_mode=saved["direction_mode"],
+        )
+    else:
+        body = ThresholdBody(
+            feature=feature,
+            criterion=saved["criterion"],
+            params=saved["params"],
+            direction_mode=saved["direction_mode"],
+        )
+    return threshold_result(a, body)
