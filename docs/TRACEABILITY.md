@@ -208,7 +208,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |
 | REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | planned |
 | REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | planned |
-| REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_home_actions | planned |
+| REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_home_actions | in progress |
 | REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_preview_and_confirm | planned |
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_profile_contents | planned |
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | planned |
