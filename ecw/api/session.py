@@ -19,6 +19,8 @@ from ecw import __version__
 from ecw.api.migrations import CURRENT_SCHEMA, migrate
 
 MAX_NAME = 120
+MIN_NAME = 16
+MAX_PATH = 240
 _ID = re.compile(r"^[0-9a-f]{12}(-[0-9]{1,6})?$")
 _BAD_CHARS = re.compile(r'[<>:"|?*\x00-\x1f]')
 
@@ -32,16 +34,17 @@ def ecw_home() -> Path:
     return Path(env) if env else Path.home() / ".ecw"
 
 
-def safe_name(name: str) -> str:
-    """The last path component of an uploaded file name, without unsafe characters."""
+def safe_name(name: str, limit: int = MAX_NAME) -> str:
+    """The last path component of an uploaded file name, without unsafe characters, at
+    most ``limit`` characters (the extension is kept)."""
     base = name.replace("\\", "/").split("/")[-1]
     base = _BAD_CHARS.sub("_", base).strip().strip(".")
-    if len(base) > MAX_NAME:
+    if len(base) > limit:
         stem, dot, ext = base.rpartition(".")
-        if dot and 0 < len(ext) <= 10:
-            base = f"{stem[: MAX_NAME - len(ext) - 1]}.{ext}"
+        if dot and 0 < len(ext) <= 10 and limit > len(ext) + 1:
+            base = f"{stem[: limit - len(ext) - 1]}.{ext}"
         else:
-            base = base[:MAX_NAME]
+            base = base[:limit]
     return base or "upload"
 
 
@@ -112,7 +115,9 @@ class SessionStore:
             sid = f"{digest[:12]}-{n}"
         folder = self.root / sid
         (folder / "input").mkdir(parents=True)
-        name = safe_name(original_name)
+        # Windows paths are limited to 260 characters: keep the stored name short enough
+        room = MAX_PATH - len(str((folder / "input").resolve())) - 1
+        name = safe_name(original_name, max(MIN_NAME, min(MAX_NAME, room)))
         try:
             os.replace(path, folder / "input" / name)
         except OSError:
