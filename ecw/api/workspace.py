@@ -128,6 +128,8 @@ class Workspace:
         self.store = store
         self.limits = limits
         self.active: Active | None = None
+        self.dirty = False
+        self.save_error: dict[str, str] | None = None
 
     def require(self) -> Active:
         if self.active is None:
@@ -135,8 +137,30 @@ class Workspace:
         return self.active
 
     def persist(self, a: Active) -> None:
+        """Write the session; on failure keep the change in memory and report it."""
         a.doc = {**a.doc, **a.state.to_json()}
-        self.store.save(a.id, a.doc)
+        try:
+            self.store.save(a.id, a.doc)
+        except OSError as e:
+            self.dirty = True
+            self.save_error = {
+                "code": "save_failed",
+                "message": f"The change is kept but could not be saved: {e.strerror or e}.",
+                "action": (
+                    f"Check that {self.store.root} is writable and has free space; "
+                    "ECW retries every 30 seconds."
+                ),
+            }
+            return
+        self.dirty = False
+        self.save_error = None
+
+    def open_existing(self, sid: str) -> Active:
+        doc = self.store.load(sid)
+        a = Active(sid, doc, SessionState.from_json(doc))
+        self.read(a, sheet=doc["dataset"].get("sheet"), reset=False)
+        self.active = a
+        return a
 
     def open_new(self, sid: str) -> Active:
         doc = self.store.load(sid)
@@ -145,7 +169,7 @@ class Workspace:
         self.read(a, sheet=None)
         return a
 
-    def read(self, a: Active, sheet: str | None) -> None:
+    def read(self, a: Active, sheet: str | None, *, reset: bool = True) -> None:
         """Read the stored upload; on success infer the mapping as the initial config."""
         a.table, a.read_error, a.sheets = None, None, None
         try:
@@ -154,6 +178,8 @@ class Workspace:
             a.sheets = list(e.sheets)
         except TableReadError as e:
             a.read_error = e
+        if not reset:
+            return
         if a.table is not None:
             mapping = json.loads(infer_mapping(a.table).to_json())
             a.state = SessionState({**DEFAULT_CONFIG, "mapping": mapping})

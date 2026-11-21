@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from ecw import __version__
 from ecw.api import errors
+from ecw.api.autosave import Autosaver
 from ecw.api.routes import (
     analysis,
     catalog,
@@ -34,10 +37,14 @@ DEFAULT_PORT = 8765
 
 def create_app(*, limits: Limits | None = None) -> FastAPI:
     task_manager = TaskManager()
+    ws = Workspace(SessionStore(), limits or Limits())
+    saver = Autosaver(ws)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        saver.start()
         yield
+        saver.stop()
         task_manager.shutdown()
 
     app = FastAPI(
@@ -53,7 +60,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     def health() -> dict[str, Any]:
         return {"status": "ok", "version": __version__}
 
-    app.state.workspace = Workspace(SessionStore(), limits or Limits())
+    app.state.workspace = ws
     app.include_router(dataset.router)
     app.include_router(profile.router)
     app.include_router(single.router)
@@ -65,6 +72,20 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(catalog.router)
     app.state.tasks = task_manager
     errors.install(app)
+
+    @app.middleware("http")
+    async def report_save_failure(request: Request, call_next: Any) -> Any:
+        response = await call_next(request)
+        if request.method == "GET" or ws.save_error is None:
+            return response
+        if not response.headers.get("content-type", "").startswith("application/json"):
+            return response
+        body = b"".join([chunk async for chunk in response.body_iterator])
+        data = json.loads(body)
+        if isinstance(data, dict):
+            data["save_failed"] = ws.save_error
+        return JSONResponse(data, status_code=response.status_code)
+
     app.add_middleware(SecurityMiddleware)
     return app
 

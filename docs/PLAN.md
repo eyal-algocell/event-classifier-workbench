@@ -1029,7 +1029,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_catalog.py -q`
 - **Depends:** M8-T07
 
-### [ ] M8-T13 Autosave and reload
+### [x] M8-T13 Autosave and reload
 - **Spec:** REQ-15-13, REQ-14.6-06 (server half), review focus 4
 - **Files:** `ecw/api/session.py`, `tests/api/test_persistence.py`
 - **Tests first:** every committed change writes the session file (mtime changes, content has the new config); a timer saves dirty sessions every 30 s (clock injected; advancing 29 s → no write, 30 s → write); after building a D17 analysis (mapping, threshold, split, LR fit, test evaluation), creating a fresh app on the same `ECW_HOME` and reloading gives identical JSON from `/api/threshold`, `/api/ranking`, `/api/model/…`, `/api/test-log`; read-only session folder → the change is kept in memory and the response carries a `save_failed` warning with a suggested action; a truncated `session.json` → load falls back to `session.json.bak` (previous good save) and says so.
@@ -1057,7 +1057,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_cli_serve.py -q`
 - **Depends:** M8-T01, M0-T09
 
-### [ ] M8-T17 Sessions API
+### [x] M8-T17 Sessions API
 - **Spec:** REQ-10.2-01 (recent sessions), REQ-10.1-01 (save)
 - **Files:** `ecw/api/routes/sessions.py`, `tests/api/test_sessions_api.py`
 - **Tests first:** `GET /api/sessions` lists recent sessions (sandbox sessions excluded); `POST /api/sessions/{id}/open` loads it; `POST /api/session/save` forces a save and returns the path; `POST /api/session/undo` / `redo` return the new state and `can_undo`/`can_redo`; `GET /api/session` returns dataset name, row count, split version, seed, mode, revision.

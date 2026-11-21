@@ -138,12 +138,31 @@ class SessionStore:
             doc = {**doc, "updated": self.clock().isoformat()}
         doc = {**doc, "app_version": __version__, "schema_version": CURRENT_SCHEMA}
         path = folder / "session.json"
+        doc = {k: v for k, v in doc.items() if not k.startswith("_")}
+        if path.is_file():  # keep the previous good save as a backup
+            try:
+                previous = path.read_bytes()
+                json.loads(previous)
+                atomic_write(path.with_name("session.json.bak"), previous)
+            except ValueError:
+                pass
         atomic_write(path, json.dumps(doc, indent=1, sort_keys=True).encode("utf-8"))
         return path
 
     def load(self, sid: str) -> dict[str, Any]:
         folder = self._folder(sid)
-        d = json.loads((folder / "session.json").read_text(encoding="utf-8"))
+        notice = None
+        try:
+            d = json.loads((folder / "session.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            bak = folder / "session.json.bak"
+            if not bak.is_file():
+                raise
+            d = json.loads(bak.read_text(encoding="utf-8"))
+            notice = (
+                "The session file was damaged; ECW opened the backup from the previous save. "
+                "The most recent change may be missing."
+            )
         if int(d.get("schema_version", 0)) > CURRENT_SCHEMA:
             raise SessionTooNew(
                 f"This session was saved by a newer version of ECW ({d.get('app_version')}). "
@@ -152,6 +171,8 @@ class SessionStore:
         d, changed = migrate(d)
         if changed:
             self.save(sid, d, touch=False)
+        if notice:
+            d["_notice"] = notice
         return d
 
     def update(self, sid: str, **fields: Any) -> dict[str, Any]:
