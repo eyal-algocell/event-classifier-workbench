@@ -8,13 +8,18 @@ import uvicorn
 from fastapi import FastAPI
 
 from ecw import __version__
+from ecw.api import errors
+from ecw.api.routes import dataset
 from ecw.api.security import SecurityMiddleware
+from ecw.api.session import SessionStore
+from ecw.api.workspace import Workspace
+from ecw.core.io import Limits
 
 LOOPBACK = "127.0.0.1"
 DEFAULT_PORT = 8765
 
 
-def create_app() -> FastAPI:
+def create_app(*, limits: Limits | None = None) -> FastAPI:
     app = FastAPI(
         title="Event Classifier Workbench",
         version=__version__,
@@ -27,6 +32,9 @@ def create_app() -> FastAPI:
     def health() -> dict[str, Any]:
         return {"status": "ok", "version": __version__}
 
+    app.state.workspace = Workspace(SessionStore(), limits or Limits())
+    app.include_router(dataset.router)
+    errors.install(app)
     app.add_middleware(SecurityMiddleware)
     return app
 

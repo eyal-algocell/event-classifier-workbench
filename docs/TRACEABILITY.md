@@ -26,9 +26,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-08 | 3 | Server binds 127.0.0.1 only and refuses non-loopback connections | v1 | M8-T01 | — | api/test_security.py::test_non_loopback_client_is_rejected | passing |
 | REQ-3-09 | 3 | Content-Security-Policy forbids external origins | v1 | M8-T01 | — | api/test_security.py::test_csp_on_every_response | passing |
 | REQ-3-10 | 3 | A CI test asserts zero outbound requests during an end-to-end run | v1 | M0-T05, M12-T06 | §14.1 Security | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
-| REQ-3-11 | 3 | Uploads processed in memory or the session folder; no temp files elsewhere | v1 | M8-T04 | — | api/test_dataset.py::test_no_files_outside_home | planned |
+| REQ-3-11 | 3 | Uploads processed in memory or the session folder; no temp files elsewhere | v1 | M8-T04 | — | api/test_dataset.py::test_upload_creates_no_file_outside_home | passing |
 | REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | in progress |
-| REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | planned |
+| REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | in progress |
 | REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_processes_identical | planned |
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
 | REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | passing |

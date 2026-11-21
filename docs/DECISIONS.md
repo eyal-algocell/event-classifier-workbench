@@ -18,7 +18,6 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pyyaml | 6.0.3 | M3-T07 | Read `metrics.yaml` (moved from dev to runtime) |
 | fastapi | 0.124.4 | M8-T01 | HTTP API (spec tech stack); docs/OpenAPI UIs disabled since they load CDN assets |
 | uvicorn | 0.38.0 | M8-T01 | ASGI server bound to 127.0.0.1; proxy headers off |
-| python-multipart | 0.0.20 | M8-T04 | Multipart file upload parsing for `POST /api/dataset` |
 
 ### Development (Python)
 
@@ -118,6 +117,7 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M7-T01 | Error-table margin is signed so positive means the predicted-event side: score − t (upper threshold, linear model), t − score (lower threshold), distance to the nearest edge for bands (positive inside an inside-band). Rule lists have no score: margin NaN, empty near-miss tab. NaN margins sort last. Test-part rows require a Test-lock entry with the same configuration name, the same configuration contents and the same split version; part names are normalized (case, spaces) and unknown parts are refused. The CSV formula guard (leading = + - @ tab CR LF gets a ') covers header names as well as text cells. | Callers must pass the rows of the named part (enforced by the M8 API, which derives rows from the part) |
 | M7-T02 | Contributions are w′·(term(u) − term(ref)) per term, in transformed units. ref holds present features at their Train mean (after imputation) and missing features at their imputed value, so imputed values and missing-indicator terms contribute 0; bars sum to score − score(ref). For a complete row ref is the Train mean and this is the plan's score − score(μ); for a row with a missing value, the plan's two requirements (imputed values contribute 0, sum to score − score(μ)) cannot both hold, and the first wins. | Missing-indicator effect is not shown as a bar |
 | M7-T04 | Decile slices put x ≤ edge k in slice k, so equal values share a slice and coinciding deciles yield fewer slices. Rows with the feature missing are left out of the slices but count toward the overall TPR/FPR the flags compare against. Labels use three significant digits of the slice's actual min and max. | None |
+| M8-T04 | `POST /api/dataset?name=…` takes the file as the raw request body, streamed in 1 MB chunks into `ECW_HOME/incoming/` and then moved into the session folder; the size limit is enforced while streaming (and from Content-Length up front). Multipart upload was not used because Starlette spools uploads over 1 MB into the system temp folder, outside ECW_HOME. A mapping update sends the full mapping (every column's role, label, positive value); unknown or missing columns are refused. | No python-multipart dependency |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations

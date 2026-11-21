@@ -965,7 +965,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_state.py -q`
 - **Depends:** M8-T02, M5-T09
 
-### [ ] M8-T04 Dataset upload and mapping
+### [x] M8-T04 Dataset upload and mapping
 - **Spec:** REQ-3-11, REQ-3-13 (`POST /dataset`), REQ-4-04, REQ-4-12
 - **Files:** `ecw/api/routes/dataset.py`, `tests/api/test_dataset.py`
 - **Tests first:** `POST /api/dataset` with shipped D02 CSV → 200 with session id, preview of the first 50 rows, inferred mapping, findings; upload is streamed to the session folder and no file is created outside `ECW_HOME` (tmp dir and system temp snapshotted before/after); multi-sheet Excel → 200 with `needs_sheet` and the sheet names, then `POST` with `sheet`; `PUT /api/mapping` re-validates and returns findings; V1/V2/V3 errors → `analysis_allowed: false`; file over the limit → 413 with the limit message; `POST /api/dataset/synthetic {id}` loads a shipped dataset the same way.

@@ -81,7 +81,22 @@ class SessionStore:
     def create(
         self, original_name: str, data: bytes, *, dataset_name: str | None = None
     ) -> SessionRef:
-        digest = hashlib.sha256(data).hexdigest()
+        self.incoming.mkdir(parents=True, exist_ok=True)
+        tmp = self.incoming / f"{os.getpid()}-{hashlib.sha256(data).hexdigest()[:12]}.part"
+        atomic_write(tmp, data)
+        return self.create_from_file(
+            original_name, tmp, hashlib.sha256(data).hexdigest(), dataset_name=dataset_name
+        )
+
+    @property
+    def incoming(self) -> Path:
+        """Where uploads are streamed before they become a session (inside ECW_HOME)."""
+        return self.home / "incoming"
+
+    def create_from_file(
+        self, original_name: str, path: Path, digest: str, *, dataset_name: str | None = None
+    ) -> SessionRef:
+        """Make a session from a file already written inside ECW_HOME (moved, not copied)."""
         self.root.mkdir(parents=True, exist_ok=True)
         sid, n = digest[:12], 1
         while (self.root / sid).exists():
@@ -90,7 +105,7 @@ class SessionStore:
         folder = self.root / sid
         (folder / "input").mkdir(parents=True)
         name = safe_name(original_name)
-        atomic_write(folder / "input" / name, data)
+        os.replace(path, folder / "input" / name)
         now = self.clock().isoformat()
         doc = {
             "schema_version": CURRENT_SCHEMA,
