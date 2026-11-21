@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from ecw.core.exceptions import EcwError
 from ecw.core.models.logistic import fit_logistic
 from ecw.core.models.tuning import validation_score
 from ecw.core.preprocess import Preprocessor
@@ -18,7 +19,10 @@ MAX_FEATURES = 5
 STEPWISE_MIN_GAIN = 0.005
 
 
-class TooManyFeatures(ValueError):
+class TooManyFeatures(EcwError, ValueError):
+    code = "too_many_features"
+    action = "Lower the number of features or raise the maximum."
+
     def __init__(self, limit: int) -> None:
         super().__init__(f"A model may use at most {limit} features; raise the limit to add more.")
         self.limit = limit

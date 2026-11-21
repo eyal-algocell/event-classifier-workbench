@@ -71,7 +71,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(analysis.router)
     app.include_router(catalog.router)
     app.state.tasks = task_manager
-    errors.install(app)
+    errors.install(app, ws.store.home)
 
     @app.middleware("http")
     async def report_save_failure(request: Request, call_next: Any) -> Any:

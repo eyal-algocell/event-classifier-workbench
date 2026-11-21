@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
+from ecw.core.exceptions import EcwError
 from ecw.core.io import Note, RawTable
 
 MISSING_TOKENS = frozenset({"", "nan", "null"})
@@ -33,8 +34,11 @@ NEGATIVE_TOKENS = ("false", "0", "no", "f", "neg")
 LABEL_NAME = re.compile(r"^(label|class|gt|is_.+)$", re.IGNORECASE)
 
 
-class MappingError(ValueError):
+class MappingError(EcwError, ValueError):
     """An invalid mapping change."""
+
+    code = "invalid_mapping"
+    action = "Fix the column roles on the Load screen."
 
 
 class Role(StrEnum):

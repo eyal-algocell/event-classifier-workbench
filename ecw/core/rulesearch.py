@@ -19,6 +19,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ecw.core.criteria import CRITERIA, ConfusionPoints, CriterionSpec
+from ecw.core.exceptions import EcwError
 from ecw.core.metrics import compute
 from ecw.core.rule_model import Condition, RuleModel
 
@@ -27,8 +28,10 @@ TOP_K = 20
 OPS = (">=", "<")
 
 
-class Cancelled(Exception):
-    pass
+class Cancelled(EcwError):
+    code = "cancelled"
+    action = "Start the search again when needed."
+    status = 409
 
 
 def quantile_grid(x: NDArray[np.float64], size: int = GRID_SIZE) -> NDArray[np.float64]:

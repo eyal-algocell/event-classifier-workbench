@@ -1036,7 +1036,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_persistence.py -q`
 - **Depends:** M8-T09
 
-### [ ] M8-T14 Error envelope
+### [x] M8-T14 Error envelope
 - **Spec:** REQ-15-12, REQ-10.4-05 (errors)
 - **Files:** `ecw/api/errors.py`, `tests/api/test_error_envelope.py`
 - **Tests first:** every non-2xx body is `{error: {code, message, action}}` with non-empty `message` and `action`; an unexpected exception inside a route → 500 with code `internal`, a generic message, an action (`Save your session and report this with the log file at …`), the traceback written to `<ECW_HOME>/logs/` only, never in the response; every `EcwError` subclass in `ecw.core` declares `code` and `action` (enumerated in the test); Hypothesis fuzz of JSON bodies for `/api/threshold` and `/api/split` never yields a response without the envelope.

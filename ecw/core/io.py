@@ -21,6 +21,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
+from ecw.core.exceptions import EcwError
+
 DELIMITERS = ("\t", ";", "|", ",")  # preference order when several are consistent
 _COMMA_DECIMAL = re.compile(r"^\s*[-+]?\d+,\d+\s*$")
 _POINT_DECIMAL = re.compile(r"^\s*[-+]?\d*\.\d+\s*$")
@@ -41,8 +43,10 @@ class Limits:
     max_cols: int = MAX_COLS
 
 
-class TableReadError(Exception):
+class TableReadError(EcwError):
     """The file cannot be read as a table. ``rule`` is the validation rule it violates."""
+
+    code = "table_read"
 
     def __init__(self, message: str, *, rule: str = "V1", action: str = "") -> None:
         super().__init__(message)
@@ -52,6 +56,8 @@ class TableReadError(Exception):
 
 class SheetChoiceRequired(TableReadError):
     """The workbook has several sheets; the user must pick one (spec §4)."""
+
+    code = "sheet_required"
 
     def __init__(self, sheets: list[str]) -> None:
         super().__init__(
