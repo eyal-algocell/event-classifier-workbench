@@ -31,6 +31,7 @@ from ecw.core.roc import auc, confusion_curve
 from ecw.core.rule_model import RuleModel
 from ecw.core.rules import ThresholdRule
 from ecw.core.split import SplitResult
+from ecw.core.twofeature import manual_line, manual_rule
 from ecw.core.warnings import REPEAT_WARNING
 
 router = APIRouter(prefix="/api")
@@ -67,6 +68,26 @@ def _fit(a: Active, ds: Dataset, spec: dict[str, Any]) -> Fitted:
     def build() -> Fitted:
         Xtr, ytr = ds.X[tr][:, cols], ds.y[tr]
         settings = dict(spec.get("settings") or {})
+        if spec["family"] == "manual_line":
+            line = manual_line(
+                tuple(settings["p1"]),
+                tuple(settings["p2"]),
+                positive_side=tuple(settings["positive_side"]),
+                features=(spec["features"][0], spec["features"][1]),
+            )
+            return Fitted(line, line.score, [], settings)
+        if spec["family"] == "manual_rule":
+            f1, f2 = spec["features"]
+            rm = manual_rule(
+                f1,
+                settings["op1"],
+                float(settings["t1"]),
+                f2,
+                settings["op2"],
+                float(settings["t2"]),
+                combine=settings.get("combine", "AND"),
+            )
+            return Fitted(rm, lambda X: rm.predict(X).astype(np.float64), [], settings)
         if spec["family"] == "tree":
             fit = fit_tree_rules(
                 Xtr,
@@ -345,25 +366,9 @@ def _test_results(
     elif "feature" in target:
         f = target["feature"]
         j = feature_index(ds, f)
-        saved = a.state.config["features"].get(f)
-        tb = (
-            ThresholdBody(feature=f)
-            if saved is None
-            else ThresholdBody(
-                feature=f,
-                criterion=saved["criterion"],
-                params=saved["params"],
-                index=saved.get("index"),
-                direction_mode=saved["direction_mode"],
-            )
-        )
-        chosen = threshold_result(a, tb)
-        t = chosen["threshold"]
-        t = float(t)  # "inf" / "-inf" strings parse too
-        rule = ThresholdRule(chosen["direction"], t)
+        rule, config = feature_rule(a, f)
         pred = rule.predict(ds.X[te, j])
         extra = {}
-        config = {"feature": f, "rule": chosen["rule"], "threshold": chosen["threshold"]}
     else:
         raise ApiError(
             422,
@@ -443,3 +448,55 @@ def export(model_id: str, request: Request, format: str = "json") -> Any:
             422, "unknown_format", f"Unknown export format {format!r}.", "Use json or python."
         )
     return d
+
+
+def feature_rule(a: Active, f: str) -> tuple[ThresholdRule, dict[str, Any]]:
+    """The feature's current threshold rule and the configuration logged for it."""
+    saved = a.state.config["features"].get(f)
+    tb = (
+        ThresholdBody(feature=f)
+        if saved is None
+        else ThresholdBody(
+            feature=f,
+            criterion=saved["criterion"],
+            params=saved["params"],
+            index=saved.get("index"),
+            direction_mode=saved["direction_mode"],
+        )
+    )
+    chosen = threshold_result(a, tb)
+    rule = ThresholdRule(chosen["direction"], float(chosen["threshold"]))
+    return rule, {"feature": f, "rule": chosen["rule"], "threshold": chosen["threshold"]}
+
+
+@dataclass(frozen=True)
+class Target:
+    model: Any
+    feature: str | None
+    config: dict[str, Any]
+    train_std: float
+    name: str
+
+
+def resolve_target(a: Active, ds: Dataset, target: str) -> Target:
+    """``feature:<name>`` (its current threshold rule) or ``model:<id>``."""
+    kind, _, ref = target.partition(":")
+    res = a.split_result(ds)
+    tr = res.mask(0) if res is not None else np.ones(len(ds.y), dtype=bool)
+    if kind == "feature" and ref:
+        j = feature_index(ds, ref)
+        rule, config = feature_rule(a, ref)
+        std = float(np.nanstd(ds.X[tr, j]))
+        return Target(rule, ref, config, std, ref)
+    if kind == "model" and ref:
+        spec = _model_spec(a, ref)
+        fitted = _fit(a, ds, spec)
+        cols = [ds.features.index(f) for f in spec["features"]]
+        if isinstance(fitted.model, LinearModel):
+            std = float(np.std(fitted.scores_fn(ds.X[tr][:, cols])))
+        else:
+            std = 1.0  # rule lists have no score; margins are NaN
+        return Target(fitted.model, None, {"model": spec}, std, spec.get("name") or ref)
+    raise ApiError(
+        422, "invalid_target", f"Unknown target {target!r}.", "Use feature:<name> or model:<id>."
+    )

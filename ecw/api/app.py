@@ -11,7 +11,17 @@ from fastapi import FastAPI
 
 from ecw import __version__
 from ecw.api import errors
-from ecw.api.routes import dataset, models, profile, sessions, single, split, uncertainty
+from ecw.api.routes import (
+    analysis,
+    catalog,
+    dataset,
+    models,
+    profile,
+    sessions,
+    single,
+    split,
+    uncertainty,
+)
 from ecw.api.security import SecurityMiddleware
 from ecw.api.session import SessionStore
 from ecw.api.tasks import TaskManager
@@ -51,6 +61,8 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(split.router)
     app.include_router(models.router)
     app.include_router(uncertainty.router)
+    app.include_router(analysis.router)
+    app.include_router(catalog.router)
     app.state.tasks = task_manager
     errors.install(app)
     app.add_middleware(SecurityMiddleware)

@@ -1015,14 +1015,14 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_tasks.py -q`
 - **Depends:** M8-T07, M6-T11
 
-### [ ] M8-T11 Errors, slices, two-feature endpoints
+### [x] M8-T11 Errors, slices, two-feature endpoints
 - **Spec:** REQ-9.3-01, REQ-9.3-05, REQ-9.4-02, REQ-8.7-01
 - **Files:** `ecw/api/routes/analysis.py`, `tests/api/test_analysis.py`
 - **Tests first:** `GET /api/errors?target&part&tab&delta&offset&limit` pages the error table, equal to core; `GET /api/errors.csv` streams the CSV with `Content-Disposition`; `GET /api/slices?target&feature` equals core; `GET /api/two-feature?model&x&y` equals core; `POST /api/two-feature/manual` creates a manual model that then appears in the comparison; Test part → 423 unless that configuration has been evaluated.
 - **Done when:** `uv run pytest tests/api/test_analysis.py -q`
 - **Depends:** M8-T09, M7-T04, M6-T21
 
-### [ ] M8-T12 Catalog, explanations and synthetic-data endpoints
+### [x] M8-T12 Catalog, explanations and synthetic-data endpoints
 - **Spec:** REQ-6-01 (API), REQ-6.1-02, REQ-10.2-01 (data)
 - **Files:** `ecw/api/routes/catalog.py`, `tests/api/test_catalog.py`
 - **Tests first:** `GET /api/catalog` returns the parsed `metrics.yaml` unchanged; `GET /api/explain/{metric}?target` returns the six fields with live counts substituted (equal to M3-T08); `GET /api/synthetic` lists shipped datasets with name and "demonstrates" text from the truth files; unknown metric → 404 with the valid keys.

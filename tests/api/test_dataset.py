@@ -55,15 +55,19 @@ def _snapshot(*dirs: Path) -> set[str]:
 
 
 def test_upload_creates_no_file_outside_home(
-    client: TestClient, home: Path, tmp_path: Path
+    client: TestClient, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sys_tmp = Path(tempfile.gettempdir())
-    before_tmp = set(os.listdir(sys_tmp))
+    # A private "system temp" for this process: other programs on the machine also write
+    # to the real one, so it cannot be snapshotted reliably.
+    sys_tmp = tmp_path / "system_temp"
+    sys_tmp.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(sys_tmp))
+    for var in ("TMP", "TEMP", "TMPDIR"):
+        monkeypatch.setenv(var, str(sys_tmp))
     before_local = _snapshot(tmp_path)
     big = D02.read_bytes() * 30  # several MB: more than any in-memory spool
     assert upload(client, big, "big.csv").status_code == 200
-    new_tmp = set(os.listdir(sys_tmp)) - before_tmp
-    assert new_tmp == set()
+    assert list(sys_tmp.iterdir()) == []
     new_local = _snapshot(tmp_path) - before_local
     assert new_local and all(Path(p).is_relative_to(home) for p in new_local)
 
