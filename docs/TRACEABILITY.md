@@ -29,7 +29,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-11 | 3 | Uploads processed in memory or the session folder; no temp files elsewhere | v1 | M8-T04 | — | api/test_dataset.py::test_upload_creates_no_file_outside_home | passing |
 | REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | in progress |
 | REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | in progress |
-| REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_processes_identical | planned |
+| REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_fresh_processes_give_identical_bodies | passing |
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
 | REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | passing |
 | REQ-4-03 | 4 | One header row, one event per row | v1 | M2-T01 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
@@ -317,7 +317,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | P8 | 14.3 | Under increasing g the chosen threshold maps to g(t) | v1 | M3-T19 | P8 | property/test_criteria_properties.py::test_p8_threshold_equivariance | passing |
 | P9 | 14.3 | Target FPR: in-sample FPR ≤ α; no better feasible threshold | v1 | M3-T14 | P9 | property/test_target_fpr.py::test_p9_target_fpr | passing |
 | P10 | 14.3 | Every criterion's point lies on the ROC or band front | v1 | M3-T19 | P10 | property/test_criteria_properties.py::test_p10_point_on_curve | passing |
-| P11 | 14.3 | Same seed → identical splits, bootstraps, models; different seed → different splits | v1 | M5-T02, M4-T05, M8-T15 | P11 | property/test_split_random.py::test_p11_seed | in progress |
+| P11 | 14.3 | Same seed → identical splits, bootstraps, models; different seed → different splits | v1 | M5-T02, M4-T05, M8-T15 | P11 | property/test_split_random.py::test_p11_seed | passing |
 | P12 | 14.3 | Stratified split: class counts within ±1 of exact proportion | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | passing |
 | P13 | 14.3 | Grouped split: no group in two parts | v1 | M5-T03 | P13 | property/test_split_grouped.py::test_p13_no_group_in_two_parts | passing |
 | P14 | 14.3 | Bootstrap CI contains the point estimate (B ≥ 200) | v1 | M4-T05 | P14 | property/test_bootstrap.py::test_p14_ci_contains_estimate | passing |

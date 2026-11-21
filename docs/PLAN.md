@@ -1043,7 +1043,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_error_envelope.py -q`
 - **Depends:** M8-T09
 
-### [ ] M8-T15 Endpoint determinism
+### [x] M8-T15 Endpoint determinism
 - **Spec:** REQ-3-14, REQ-15-11 (same platform), P11 (models)
 - **Files:** `tests/api/test_determinism.py`
 - **Tests first:** the scripted D17 analysis run twice in two fresh processes produces byte-identical response bodies for every endpoint except fields named `timestamp`; changing the session seed changes split assignment and bootstrap CIs; `PUT /api/seed` is undoable and shown in `GET /api/session`.

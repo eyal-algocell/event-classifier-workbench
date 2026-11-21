@@ -97,3 +97,25 @@ def undo(body: RevisionBody, request: Request) -> dict[str, Any]:
 @router.post("/session/redo")
 def redo(body: RevisionBody, request: Request) -> dict[str, Any]:
     return _step(request, body, "redo")
+
+
+class SeedBody(BaseModel):
+    seed: int
+    revision: int
+
+
+@router.put("/seed")
+def put_seed(body: SeedBody, request: Request) -> dict[str, Any]:
+    """The session seed behind every split and resample (spec §3); undoable."""
+    ws = workspace(request)
+    a = ws.require()
+    if not 0 <= body.seed < 2**63:
+        raise ApiError(
+            422,
+            "invalid_seed",
+            "The seed must be a whole number from 0 up.",
+            "Enter a non-negative whole number.",
+        )
+    a.state.commit({"seed": body.seed}, revision=body.revision)
+    ws.persist(a)
+    return session_summary(a)
