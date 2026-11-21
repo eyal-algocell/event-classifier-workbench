@@ -23,18 +23,25 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from ecw.core.exceptions import EcwError
 from ecw.core.rng import rng_for
 
 PART_NAMES = ("Train", "Validation", "Test")
 SNAP = 5  # percent
 
 
-class NotInThisVersion(ValueError):
+class NotInThisVersion(EcwError, ValueError):
     """A split mode planned for a later release (spec §16)."""
 
+    code = "not_in_this_version"
+    action = "Use a stratified, random or grouped split."
 
-class GroupColumnRequired(ValueError):
+
+class GroupColumnRequired(EcwError, ValueError):
     """Grouped splits need a mapped group column."""
+
+    code = "group_column_required"
+    action = "Map a group column (e.g. clip or drive ID) on the Load screen."
 
 
 class SplitMode(StrEnum):

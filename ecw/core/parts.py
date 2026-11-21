@@ -13,11 +13,15 @@ from enum import StrEnum
 import numpy as np
 from numpy.typing import NDArray
 
+from ecw.core.exceptions import EcwError
 from ecw.core.profile import DATA_PART_LABEL
 from ecw.core.split import SplitResult
 
 
-class TestLocked(PermissionError):
+class TestLocked(EcwError, PermissionError):
+    code = "test_locked"
+    action = "Use 'Evaluate on test' on the Models screen when the configuration is final."
+    status = 423
     __test__ = False
 
     def __init__(self) -> None:

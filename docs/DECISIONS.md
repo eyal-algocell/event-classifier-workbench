@@ -16,6 +16,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | openpyxl | 3.1.5 | M1-T12 | Write shipped XLSX copies; read .xlsx uploads (M2) |
 | xlrd | 2.0.2 | M2-T02 | Read legacy .xls uploads (spec §4) |
 | pyyaml | 6.0.3 | M3-T07 | Read `metrics.yaml` (moved from dev to runtime) |
+| fastapi | 0.124.4 | M8-T01 | HTTP API (spec tech stack); docs/OpenAPI UIs disabled since they load CDN assets |
+| uvicorn | 0.38.0 | M8-T01 | ASGI server bound to 127.0.0.1; proxy headers off |
 
 ### Development (Python)
 
@@ -30,6 +32,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pre-commit | 4.7.0 | M0-T02 | Run ruff, mypy and the traceability check before each commit |
 | hypothesis | 6.170.16 | M0-T03 | Property-based tests (spec §14.3) |
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
+| httpx | 0.28.1 | M8-T01 | Transport for FastAPI's in-process TestClient (no sockets) |
+| psutil | 7.1.3 | M8-T16 | Check the server's listening socket is bound to 127.0.0.1 only; RSS in perf tests |
 | pytest-xdist (+ execnet 2.1.2) | 3.8.0 | M6 | Runs the fast suite in parallel (`-n auto`): with coverage on Python 3.11 it had grown to 5:13, over the 5-minute budget. Every test uses explicit seeds, so results do not depend on worker order |
 | scikit-learn | 1.9.1 | M1-T13 | Independent reference for Monte Carlo truth checks; moves to runtime in M6 (models) |
 | jsonschema | 4.26.0 | M1-T11 | Validate truth.json files against their schema |
@@ -113,6 +117,9 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M7-T01 | Error-table margin is signed so positive means the predicted-event side: score − t (upper threshold, linear model), t − score (lower threshold), distance to the nearest edge for bands (positive inside an inside-band). Rule lists have no score: margin NaN, empty near-miss tab. NaN margins sort last. Test-part rows require a Test-lock entry with the same configuration name, the same configuration contents and the same split version; part names are normalized (case, spaces) and unknown parts are refused. The CSV formula guard (leading = + - @ tab CR LF gets a ') covers header names as well as text cells. | Callers must pass the rows of the named part (enforced by the M8 API, which derives rows from the part) |
 | M7-T02 | Contributions are w′·(term(u) − term(ref)) per term, in transformed units. ref holds present features at their Train mean (after imputation) and missing features at their imputed value, so imputed values and missing-indicator terms contribute 0; bars sum to score − score(ref). For a complete row ref is the Train mean and this is the plan's score − score(μ); for a row with a missing value, the plan's two requirements (imputed values contribute 0, sum to score − score(μ)) cannot both hold, and the first wins. | Missing-indicator effect is not shown as a bar |
 | M7-T04 | Decile slices put x ≤ edge k in slice k, so equal values share a slice and coinciding deciles yield fewer slices. Rows with the feature missing are left out of the slices but count toward the overall TPR/FPR the flags compare against. Labels use three significant digits of the slice's actual min and max. | None |
+| M8-T04 | `POST /api/dataset?name=…` takes the file as the raw request body, streamed in 1 MB chunks into `ECW_HOME/incoming/` and then moved into the session folder; the size limit is enforced while streaming (and from Content-Length up front). Multipart upload was not used because Starlette spools uploads over 1 MB into the system temp folder, outside ECW_HOME. A mapping update sends the full mapping (every column's role, label, positive value); unknown or missing columns are refused. | No python-multipart dependency |
+| M8-T08 | A confirmed split is stored as its config (not its assignment): the log entry `{number, config, replaces}` is append-only, and the assignment is recomputed from config + dataset (deterministic seed) and cached. A confirm replaces the active version when nothing was evaluated on Test with it (`replaces` names it), as in `SplitHistory`; otherwise it adds a version. Undo moves `config.split.active_version` only. Without a confirmed split every screen uses all data and is marked in-sample. | None |
+| M8 review | Once a split is confirmed, part `all` is Test-locked (423) and the ranking uses Train rows (medians from Train); Profile alone stays on all data. Every part-derived cache key includes the active split config and the seed (`analysis_key`), so a re-split, undo or seed change never serves stale rows. A logged test configuration carries a context (dataset fingerprint, split config, seed); Test-part error rows need an entry with the same configuration and context. Replaced split versions stay resolvable, so undo after a replacing confirm works. State changes and the result cache are guarded by a lock (sync routes run in a thread pool). Origin must equal the request's own host:port (same origin), and uploads must be `application/octet-stream`, which a cross-site page cannot send without a preflight. The sheet route answers only while a workbook is waiting for a sheet choice. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations

@@ -944,70 +944,70 @@ Canonical objects: `LinearModel(terms: list[Term], intercept, threshold, directi
 
 All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` pointed at a tmp dir and the network guard active.
 
-### [ ] M8-T01 App factory and security middleware
+### [x] M8-T01 App factory and security middleware
 - **Spec:** REQ-3-08, REQ-3-09, REQ-3-03
 - **Files:** `ecw/api/app.py`, `ecw/api/security.py`, `tests/api/test_security.py`
 - **Tests first:** every response carries `Content-Security-Policy` with `default-src 'self'`, no external origin, `connect-src 'self'`, `frame-ancestors 'none'`; request with `Host: evil.example` → 400; state-changing request with a foreign `Origin` → 403; a request whose client address is not loopback → 403 (client address injected in the test); `serve(host="0.0.0.0")` raises `ValueError("ECW binds to 127.0.0.1 only")`; the uvicorn config built by `serve()` has `host == "127.0.0.1"`; no CORS headers are emitted.
 - **Done when:** `uv run pytest tests/api/test_security.py -q`
 - **Depends:** M0-T05
 
-### [ ] M8-T02 Session store
+### [x] M8-T02 Session store
 - **Spec:** REQ-3-07, REQ-15-16
 - **Files:** `ecw/api/session.py`, `ecw/api/migrations.py`, `tests/api/test_session_store.py`
 - **Tests first:** `create()` makes `<ECW_HOME>/sessions/<id>/session.json` and `input/<original name>`; default home is `~/.ecw`; session JSON has `app_version` and `schema_version`; the stored input's SHA-256 equals the upload's; `list()` returns recent sessions newest first with dataset name and row count; loading a session written with `schema_version` 0 (fixture) runs the migration chain and saves version current; a session from a newer app version is refused with a clear message; writes are atomic (temp file in the same folder + `os.replace`).
 - **Done when:** `uv run pytest tests/api/test_session_store.py -q`
 - **Depends:** M8-T01
 
-### [ ] M8-T03 Session state, undo/redo, revision guard
+### [x] M8-T03 Session state, undo/redo, revision guard
 - **Spec:** REQ-10.4-01 (server half), REQ-10.4-04, review focus 5
 - **Files:** `ecw/api/state.py`, `tests/api/test_state.py`
 - **Tests first:** state = `config` (mapping, handling choices, split config + active version, per-feature threshold/criterion state, target FPR, deployment prevalence, models list, UI mode) + `log` (test evaluations, split versions, acknowledged warnings; append-only); every committed change pushes the previous `config` on the undo stack; undo then redo restores a byte-identical `config` JSON; undo/redo cover mapping, handling choices, split changes and threshold changes; undo never removes a test-log entry or a split version (N27); a new change after undo clears redo; each write carries the client's `revision`, a stale one → 409 `Session changed elsewhere. Reload to continue.`; derived results are cached by a hash of the relevant config and are never stored in `config`.
 - **Done when:** `uv run pytest tests/api/test_state.py -q`
 - **Depends:** M8-T02, M5-T09
 
-### [ ] M8-T04 Dataset upload and mapping
+### [x] M8-T04 Dataset upload and mapping
 - **Spec:** REQ-3-11, REQ-3-13 (`POST /dataset`), REQ-4-04, REQ-4-12
 - **Files:** `ecw/api/routes/dataset.py`, `tests/api/test_dataset.py`
 - **Tests first:** `POST /api/dataset` with shipped D02 CSV → 200 with session id, preview of the first 50 rows, inferred mapping, findings; upload is streamed to the session folder and no file is created outside `ECW_HOME` (tmp dir and system temp snapshotted before/after); multi-sheet Excel → 200 with `needs_sheet` and the sheet names, then `POST` with `sheet`; `PUT /api/mapping` re-validates and returns findings; V1/V2/V3 errors → `analysis_allowed: false`; file over the limit → 413 with the limit message; `POST /api/dataset/synthetic {id}` loads a shipped dataset the same way.
 - **Done when:** `uv run pytest tests/api/test_dataset.py -q`
 - **Depends:** M8-T03, M2-T15
 
-### [ ] M8-T05 Profile endpoint
+### [x] M8-T05 Profile endpoint
 - **Spec:** REQ-3-13 (`GET /profile`)
 - **Files:** `ecw/api/routes/profile.py`, `tests/api/test_profile.py`
 - **Tests first:** `GET /api/profile` equals `ecw.core.profile` output for the session's dataset (deep equality after JSON round-trip); `GET /api/profile/feature/{name}` returns histograms, KDE, box stats; `GET /api/profile/correlation` returns the clustered matrix; responses carry `data_part: "all data, descriptive only"`.
 - **Done when:** `uv run pytest tests/api/test_profile.py -q`
 - **Depends:** M8-T04
 
-### [ ] M8-T06 ROC and ranking endpoints
+### [x] M8-T06 ROC and ranking endpoints
 - **Spec:** REQ-3-13 (`POST /roc`), REQ-5.5-01
 - **Files:** `ecw/api/routes/single.py`, `tests/api/test_roc.py`
 - **Tests first:** `POST /api/roc {feature, part, direction_mode, form}` returns ROC and PR points, AUC [CI], pAUC, AP, direction badge, the threshold grid with TP/FP per threshold (binary-packed base64 arrays above 5,000 points), all equal to core output; `part: "test"` → 423 `TestLocked`; `GET /api/ranking` equals `rank_features`; expert query `pairwise=5` adds the DeLong matrix; second identical call is served from cache (core function called once, asserted with a spy).
 - **Done when:** `uv run pytest tests/api/test_roc.py -q`
 - **Depends:** M8-T05, M4-T11
 
-### [ ] M8-T07 Threshold endpoint
+### [x] M8-T07 Threshold endpoint
 - **Spec:** REQ-3-13 (`POST /threshold`), REQ-5-01, REQ-15-01 (server half), REQ-9-01
 - **Files:** `ecw/api/routes/single.py`, `tests/api/test_threshold.py`, `tests/perf/test_threshold_latency.py`
 - **Tests first:** `POST /api/threshold {feature, criterion, params}` returns the chosen rule text, confusion matrix with row percentages, metric cards (each with CI and catalog key), the plain sentence, Train and Validation metrics side by side when a split exists, warnings, `feasible`/`nearest_achievable`; `criterion: "manual", index | value` snaps; `commit: false` (drag) does not create an undo entry, `commit: true` (release) does; (`perf`) server time for a manual move, curve cached, median ≤ 10 ms at 10,000 rows and ≤ 30 ms at 100,000 rows over 200 moves.
 - **Done when:** `uv run pytest tests/api/test_threshold.py -q && uv run pytest tests/perf/test_threshold_latency.py -q -m perf`
 - **Depends:** M8-T06
 
-### [ ] M8-T08 Split endpoint
+### [x] M8-T08 Split endpoint
 - **Spec:** REQ-3-13 (`POST /split`), REQ-7.2-01
 - **Files:** `ecw/api/routes/split.py`, `tests/api/test_split.py`
 - **Tests first:** `POST /api/split {mode, proportions | dividers, seed, k}` with `preview: true` returns per-part summaries, per-part histograms for the selected feature and the checklist without changing state; `confirm: true` commits and returns the split version; grouped mode without a group column → 422 with a suggested action; v2 modes → 422 `Time-ordered split is not available in this version.`; after a test evaluation a new confirm returns a higher version and the old log entries keep their version.
 - **Done when:** `uv run pytest tests/api/test_split.py -q`
 - **Depends:** M8-T03, M5-T10
 
-### [ ] M8-T09 Model fit and evaluate endpoints
+### [x] M8-T09 Model fit and evaluate endpoints
 - **Spec:** REQ-3-13 (`POST /model/fit`, `POST /model/evaluate`), REQ-7.4-01, REQ-10.2-08 (gate)
 - **Files:** `ecw/api/routes/models.py`, `tests/api/test_models.py`
 - **Tests first:** `POST /api/model/fit {family, features, settings}` returns the fitted model summary (formula in original units or rule text, coefficients, Validation metrics, warnings) and adds it to the comparison; no field of the response contains Test-part numbers (response walked recursively against the Test-row predictions); `POST /api/model/evaluate {config_name, target}` requires a name, logs, returns Test metrics and the updated evaluation count + warning; `GET /api/test-log` lists every evaluation; evaluating a single-feature threshold works through the same endpoint; `GET /api/model/{id}/export?format=json|python` returns the export.
 - **Done when:** `uv run pytest tests/api/test_models.py -q`
 - **Depends:** M8-T08, M6-T20, M6-T18
 
-### [ ] M8-T10 Background tasks: bootstrap, rule search
+### [x] M8-T10 Background tasks: bootstrap, rule search
 - **Spec:** REQ-15-05 (cancellable), REQ-15-04 (progress), REQ-9.1-04 (B switch), REQ-9.2-01
 - **Files:** `ecw/api/tasks.py`, `ecw/api/routes/uncertainty.py`, `tests/api/test_tasks.py`
 - **Tests first:** `POST /api/uncertainty {target, refine: false}` runs B = 200 and returns CIs, ROC band, stability panel data; `refine: true` starts a task with B = 2,000 and returns a task id; `GET /api/tasks/{id}` reports progress 0…1 then the result; `DELETE /api/tasks/{id}` cancels within 500 ms and the task ends `cancelled`; a second task of the same kind for the same target supersedes the first; results are identical to calling core with the session-derived seed; rule search over all pairs runs as a task with progress.
@@ -1015,49 +1015,49 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_tasks.py -q`
 - **Depends:** M8-T07, M6-T11
 
-### [ ] M8-T11 Errors, slices, two-feature endpoints
+### [x] M8-T11 Errors, slices, two-feature endpoints
 - **Spec:** REQ-9.3-01, REQ-9.3-05, REQ-9.4-02, REQ-8.7-01
 - **Files:** `ecw/api/routes/analysis.py`, `tests/api/test_analysis.py`
 - **Tests first:** `GET /api/errors?target&part&tab&delta&offset&limit` pages the error table, equal to core; `GET /api/errors.csv` streams the CSV with `Content-Disposition`; `GET /api/slices?target&feature` equals core; `GET /api/two-feature?model&x&y` equals core; `POST /api/two-feature/manual` creates a manual model that then appears in the comparison; Test part → 423 unless that configuration has been evaluated.
 - **Done when:** `uv run pytest tests/api/test_analysis.py -q`
 - **Depends:** M8-T09, M7-T04, M6-T21
 
-### [ ] M8-T12 Catalog, explanations and synthetic-data endpoints
+### [x] M8-T12 Catalog, explanations and synthetic-data endpoints
 - **Spec:** REQ-6-01 (API), REQ-6.1-02, REQ-10.2-01 (data)
 - **Files:** `ecw/api/routes/catalog.py`, `tests/api/test_catalog.py`
 - **Tests first:** `GET /api/catalog` returns the parsed `metrics.yaml` unchanged; `GET /api/explain/{metric}?target` returns the six fields with live counts substituted (equal to M3-T08); `GET /api/synthetic` lists shipped datasets with name and "demonstrates" text from the truth files; unknown metric → 404 with the valid keys.
 - **Done when:** `uv run pytest tests/api/test_catalog.py -q`
 - **Depends:** M8-T07
 
-### [ ] M8-T13 Autosave and reload
+### [x] M8-T13 Autosave and reload
 - **Spec:** REQ-15-13, REQ-14.6-06 (server half), review focus 4
 - **Files:** `ecw/api/session.py`, `tests/api/test_persistence.py`
 - **Tests first:** every committed change writes the session file (mtime changes, content has the new config); a timer saves dirty sessions every 30 s (clock injected; advancing 29 s → no write, 30 s → write); after building a D17 analysis (mapping, threshold, split, LR fit, test evaluation), creating a fresh app on the same `ECW_HOME` and reloading gives identical JSON from `/api/threshold`, `/api/ranking`, `/api/model/…`, `/api/test-log`; read-only session folder → the change is kept in memory and the response carries a `save_failed` warning with a suggested action; a truncated `session.json` → load falls back to `session.json.bak` (previous good save) and says so.
 - **Done when:** `uv run pytest tests/api/test_persistence.py -q`
 - **Depends:** M8-T09
 
-### [ ] M8-T14 Error envelope
+### [x] M8-T14 Error envelope
 - **Spec:** REQ-15-12, REQ-10.4-05 (errors)
 - **Files:** `ecw/api/errors.py`, `tests/api/test_error_envelope.py`
 - **Tests first:** every non-2xx body is `{error: {code, message, action}}` with non-empty `message` and `action`; an unexpected exception inside a route → 500 with code `internal`, a generic message, an action (`Save your session and report this with the log file at …`), the traceback written to `<ECW_HOME>/logs/` only, never in the response; every `EcwError` subclass in `ecw.core` declares `code` and `action` (enumerated in the test); Hypothesis fuzz of JSON bodies for `/api/threshold` and `/api/split` never yields a response without the envelope.
 - **Done when:** `uv run pytest tests/api/test_error_envelope.py -q`
 - **Depends:** M8-T09
 
-### [ ] M8-T15 Endpoint determinism
+### [x] M8-T15 Endpoint determinism
 - **Spec:** REQ-3-14, REQ-15-11 (same platform), P11 (models)
 - **Files:** `tests/api/test_determinism.py`
 - **Tests first:** the scripted D17 analysis run twice in two fresh processes produces byte-identical response bodies for every endpoint except fields named `timestamp`; changing the session seed changes split assignment and bootstrap CIs; `PUT /api/seed` is undoable and shown in `GET /api/session`.
 - **Done when:** `uv run pytest tests/api/test_determinism.py -q`
 - **Depends:** M8-T10
 
-### [ ] M8-T16 `ecw serve`
+### [x] M8-T16 `ecw serve`
 - **Spec:** REQ-3-01
 - **Files:** `ecw/cli.py`, `ecw/api/static/` (served), `tests/api/test_cli_serve.py`
 - **Tests first:** `ecw serve --no-browser --port 0` in a subprocess prints `http://127.0.0.1:<port>`, `GET /` returns the app HTML and `GET /api/health` returns the version; the listening socket is bound to 127.0.0.1 only (checked from the process's socket table via `psutil`, a dev dependency); without `--no-browser`, `webbrowser.open` is called once with that URL (patched); a busy default port falls through to the next free one; `--host` is not an accepted option.
 - **Done when:** `uv run pytest tests/api/test_cli_serve.py -q`
 - **Depends:** M8-T01, M0-T09
 
-### [ ] M8-T17 Sessions API
+### [x] M8-T17 Sessions API
 - **Spec:** REQ-10.2-01 (recent sessions), REQ-10.1-01 (save)
 - **Files:** `ecw/api/routes/sessions.py`, `tests/api/test_sessions_api.py`
 - **Tests first:** `GET /api/sessions` lists recent sessions (sandbox sessions excluded); `POST /api/sessions/{id}/open` loads it; `POST /api/session/save` forces a save and returns the path; `POST /api/session/undo` / `redo` return the new state and `can_undo`/`can_redo`; `GET /api/session` returns dataset name, row count, split version, seed, mode, revision.

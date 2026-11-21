@@ -381,3 +381,66 @@ nox > Session slow was successful in 12 minutes.
 $ uv run python scripts/check_traceability.py
 traceability: 376 rows, 0 problems
 ```
+
+## M8 — API, sessions, state (2026-11-21)
+
+**Built.** All routes are under `/api`; everything is served on 127.0.0.1 only.
+- `ecw.api.app` and `security`: the app factory, and security middleware with:
+  - loopback clients only;
+  - Host check against DNS rebinding;
+  - same-origin Origin check;
+  - strict CSP and security headers;
+  - no CORS.
+- `ecw.api.session` and `migrations`: one folder per session under `ECW_HOME`, with atomic writes, a `.bak` copy of the previous good save, schema migrations, and refusal of sessions from newer versions.
+- `ecw.api.state`: undoable config plus an append-only log, a revision guard (atomic under a lock), and a cache keyed by the config each result depends on.
+- `ecw.api.workspace`: the active session and its data, split and Train view.
+- Routes:
+  - dataset: raw-body streaming upload, sheet choice, synthetic datasets, mapping;
+  - profile, ROC, ranking, threshold, split;
+  - models: fit, comparison, logged test evaluation, JSON and Python export;
+  - uncertainty: B = 200 inline, B = 2,000 as a background task;
+  - rule search as a background task;
+  - errors with CSV export, slices, two-feature view, manual boundaries;
+  - catalog, explanations, synthetic list;
+  - sessions: list, open, save, undo, redo, seed.
+- `ecw.api.tasks`: one worker thread with progress, cancel and supersede.
+- `ecw.api.autosave`: retries failed saves every 30 s.
+- `ecw.api.server` and `ecw serve`: picks the port, binds the socket to 127.0.0.1 itself, opens the browser.
+- `ecw.core.exceptions.EcwError`: every user-facing core error declares a code, an action and a status. Unexpected errors answer 500 `internal`; the traceback goes only to `ECW_HOME/logs`.
+- Dependencies: fastapi and uvicorn; httpx and psutil for testing. python-multipart was dropped (DECISIONS M8-T04).
+
+**Tests.** Fast suite: 1347 passed. Engine coverage: line 97.1%, branch 90.9%. Slow and statistical: 47 passed, including the two-process determinism test (every endpoint byte-identical apart from timestamps). The threshold latency budget is met at 10k and 100k rows.
+
+**Independent review.** It found 4 critical, 3 important and several minor problems, all fixed with tests seen failing first (`tests/api/test_review_m8.py`):
+- **C1:** `part="all"` exposed Test rows after a split. It is now locked, and the ranking uses Train rows.
+- **C2:** the sheet route could reset the session (log, undo stack, split versions). It now answers only while a workbook waits for a sheet.
+- **C3:** part-derived caches ignored the split and seed, so thresholds were chosen on stale rows and results depended on cache history. Every such cache key now includes the active split and the seed.
+- **C4:** undo after a replacing split confirm broke the session with 500 errors. Replaced versions now stay resolvable.
+- **I1:** the revision guard was not atomic. It now runs under a lock.
+- **I2:** Origin accepted any loopback port. It must now be the same origin, and uploads must be octet-stream.
+- **I3:** Test error rows were checked on the model config alone. The check now also requires the data fingerprint, split and seed.
+- **Minors:** inputs that caused 500s now answer 422; long upload names are shortened (and kept within the Windows path limit); no orphan session folders; upload parsing runs off the event loop; the save-failure note keeps response headers; finished tasks are pruned.
+
+**Environment note.** McAfee (`mc-sec-plugin-x64.dll`) and Nahimic (`AudioDevProps2.dll`) are injected into every process on this machine. They cause occasional faulthandler "access violation" dumps at random Python frames, and rare whole-process freezes with no stack dump (two freezes and one terminated fast-suite run across about 60 runs). Each affected run was repeated and passed; no failure was ever tied to ECW code. CI runners do not have these DLLs.
+
+**Open issues.**
+- The UI for every endpoint is due in M9.
+- The out-of-domain log-value note (from M6) is due in M9.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+nox > * lint: success, took a second
+nox > * types: success, took 6 seconds
+$ uv run nox -s fast
+1347 passed, 4 skipped in 132.29s (0:02:12)
+ecw.core coverage: line 97.1% (min 90%), branch 90.9% (min 80%)
+$ uv run pytest tests/perf/test_threshold_latency.py -m perf -q
+2 passed in 5.37s
+$ uv run nox -s slow
+47 passed, 1363 deselected in 519.62s (0:08:39)
+nox > Session slow was successful in 9 minutes.
+$ uv run python scripts/check_traceability.py
+traceability: 376 rows, 0 problems
+```

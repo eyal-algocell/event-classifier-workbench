@@ -26,6 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from ecw.core.exceptions import EcwError
 from ecw.core.metrics import compute
 from ecw.core.rng import rng_for
 from ecw.core.roc import Curve, Direction, confusion_curve, partial_auc
@@ -34,8 +35,12 @@ B_INTERACTIVE = 200
 B_REFINED = 2000
 
 
-class Cancelled(Exception):
+class Cancelled(EcwError):
     """The user cancelled a long bootstrap."""
+
+    code = "cancelled"
+    action = "Start the computation again when needed."
+    status = 409
 
 
 @dataclass(frozen=True)
