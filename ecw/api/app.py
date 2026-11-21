@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from ecw import __version__
 from ecw.api import errors
@@ -32,6 +34,11 @@ from ecw.api.workspace import Workspace
 from ecw.core.io import Limits
 
 LOOPBACK = "127.0.0.1"
+PLACEHOLDER = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Event Classifier Workbench</title></head>
+<body><p>ECW is running, but the interface has not been built. Run
+<code>nox -s frontend</code>, then restart <code>ecw serve</code>.</p></body></html>
+"""
 DEFAULT_PORT = 8765
 
 
@@ -86,6 +93,15 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
             data["save_failed"] = ws.save_error
         return JSONResponse(data, status_code=response.status_code)
 
+    static = Path(__file__).parent / "static"
+    if (static / "index.html").is_file():  # after the API routes, so /api/* always wins
+        app.mount("/", StaticFiles(directory=static, html=True), name="static")
+    else:
+
+        @app.get("/", response_class=HTMLResponse)
+        def placeholder() -> str:
+            return PLACEHOLDER
+
     app.add_middleware(SecurityMiddleware)
     return app
 
@@ -105,4 +121,6 @@ def build_server_config(port: int = DEFAULT_PORT) -> uvicorn.Config:
 def serve(*, host: str = LOOPBACK, port: int = DEFAULT_PORT) -> None:
     if host != LOOPBACK:
         raise ValueError("ECW binds to 127.0.0.1 only")
-    uvicorn.Server(build_server_config(port)).run()
+    from ecw.api.server import serve_main
+
+    serve_main(port, open_browser=False)

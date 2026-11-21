@@ -16,7 +16,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | planned |
 | REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | planned |
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | planned |
-| REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_prints_loopback_url | planned |
+| REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | in progress |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
 | REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | passing |
 | REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |

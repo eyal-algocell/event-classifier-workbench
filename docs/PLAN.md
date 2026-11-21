@@ -1050,7 +1050,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_determinism.py -q`
 - **Depends:** M8-T10
 
-### [ ] M8-T16 `ecw serve`
+### [x] M8-T16 `ecw serve`
 - **Spec:** REQ-3-01
 - **Files:** `ecw/cli.py`, `ecw/api/static/` (served), `tests/api/test_cli_serve.py`
 - **Tests first:** `ecw serve --no-browser --port 0` in a subprocess prints `http://127.0.0.1:<port>`, `GET /` returns the app HTML and `GET /api/health` returns the version; the listening socket is bound to 127.0.0.1 only (checked from the process's socket table via `psutil`, a dev dependency); without `--no-browser`, `webbrowser.open` is called once with that URL (patched); a busy default port falls through to the next free one; `--host` is not an accepted option.

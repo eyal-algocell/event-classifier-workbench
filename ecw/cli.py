@@ -18,6 +18,9 @@ def build_parser() -> argparse.ArgumentParser:
     synth.add_argument("--out", type=Path, default=Path("."), help="output directory")
     synth.add_argument("--format", choices=["csv", "xlsx", "both"], default="csv")
     synth.add_argument("--seed", type=int, default=None)
+    serve = sub.add_parser("serve", help="start ECW on this computer (127.0.0.1 only)")
+    serve.add_argument("--port", type=int, default=8765, help="port; 0 picks a free one")
+    serve.add_argument("--no-browser", action="store_true", help="do not open a browser")
     return parser
 
 
@@ -38,5 +41,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "synth":
         return _synth(args)
+    if args.command == "serve":
+        from ecw.api.server import serve_main
+
+        return serve_main(args.port, open_browser=not args.no_browser)
     parser.print_help()
     return 0
