@@ -972,14 +972,14 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_dataset.py -q`
 - **Depends:** M8-T03, M2-T15
 
-### [ ] M8-T05 Profile endpoint
+### [x] M8-T05 Profile endpoint
 - **Spec:** REQ-3-13 (`GET /profile`)
 - **Files:** `ecw/api/routes/profile.py`, `tests/api/test_profile.py`
 - **Tests first:** `GET /api/profile` equals `ecw.core.profile` output for the session's dataset (deep equality after JSON round-trip); `GET /api/profile/feature/{name}` returns histograms, KDE, box stats; `GET /api/profile/correlation` returns the clustered matrix; responses carry `data_part: "all data, descriptive only"`.
 - **Done when:** `uv run pytest tests/api/test_profile.py -q`
 - **Depends:** M8-T04
 
-### [ ] M8-T06 ROC and ranking endpoints
+### [x] M8-T06 ROC and ranking endpoints
 - **Spec:** REQ-3-13 (`POST /roc`), REQ-5.5-01
 - **Files:** `ecw/api/routes/single.py`, `tests/api/test_roc.py`
 - **Tests first:** `POST /api/roc {feature, part, direction_mode, form}` returns ROC and PR points, AUC [CI], pAUC, AP, direction badge, the threshold grid with TP/FP per threshold (binary-packed base64 arrays above 5,000 points), all equal to core output; `part: "test"` → 423 `TestLocked`; `GET /api/ranking` equals `rank_features`; expert query `pairwise=5` adds the DeLong matrix; second identical call is served from cache (core function called once, asserted with a spy).

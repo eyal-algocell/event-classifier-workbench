@@ -52,6 +52,11 @@ class Active:
     def analysis_allowed(self) -> bool:
         return self.table is not None and self.report().analysis_allowed
 
+    def data_key(self) -> dict[str, Any]:
+        """The config a dataset-derived result depends on (its cache key)."""
+        cfg = self.state.config
+        return {"mapping": cfg["mapping"], "handling": cfg["handling"]}
+
     def dataset(self) -> Dataset:
         """The prepared dataset for the current mapping and handling choices."""
         m = self.mapping()
