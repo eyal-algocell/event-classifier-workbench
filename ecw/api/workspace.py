@@ -4,7 +4,7 @@ the uploaded file (read once, then cached by the config it depends on)."""
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -38,7 +38,14 @@ class Active:
 
     def mapping(self) -> ColumnMapping | None:
         m = self.state.config["mapping"]
-        return ColumnMapping.from_json(json.dumps(m)) if m else None
+        if not m:
+            return None
+        mapping = ColumnMapping.from_json(json.dumps(m))
+        if self.table is None:
+            return mapping
+        # stored JSON has sorted keys; features keep the file's column order
+        roles = {c: mapping.roles[c] for c in self.table.columns if c in mapping.roles}
+        return replace(mapping, roles=roles)
 
     def report(self) -> ValidationReport:
         if self.read_error is not None:

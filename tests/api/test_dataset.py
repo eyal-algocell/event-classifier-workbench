@@ -175,3 +175,14 @@ def test_upload_name_is_required(client: TestClient) -> None:
     r = client.post("/api/dataset", content=b"label,x\n1,2\n")
     assert r.status_code == 422
     assert json.loads(r.text)["error"]["code"]
+
+
+def test_feature_order_follows_the_file(client: TestClient) -> None:
+    data = b"label,zeta,alpha,mid\n" + b"".join(
+        f"{i % 2},{i},{i * 2},{i % 7}\n".encode() for i in range(60)
+    )
+    upload(client, data, "order.csv")
+    feats = [r["feature"] for r in client.get("/api/profile").json()["features"]]
+    assert set(feats) == {"zeta", "alpha", "mid"}
+    a = client.app.state.workspace.active  # type: ignore[attr-defined]
+    assert a.dataset().features == ("zeta", "alpha", "mid")

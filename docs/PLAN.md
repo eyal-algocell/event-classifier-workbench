@@ -1007,7 +1007,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_models.py -q`
 - **Depends:** M8-T08, M6-T20, M6-T18
 
-### [ ] M8-T10 Background tasks: bootstrap, rule search
+### [x] M8-T10 Background tasks: bootstrap, rule search
 - **Spec:** REQ-15-05 (cancellable), REQ-15-04 (progress), REQ-9.1-04 (B switch), REQ-9.2-01
 - **Files:** `ecw/api/tasks.py`, `ecw/api/routes/uncertainty.py`, `tests/api/test_tasks.py`
 - **Tests first:** `POST /api/uncertainty {target, refine: false}` runs B = 200 and returns CIs, ROC band, stability panel data; `refine: true` starts a task with B = 2,000 and returns a task id; `GET /api/tasks/{id}` reports progress 0…1 then the result; `DELETE /api/tasks/{id}` cancels within 500 ms and the task ends `cancelled`; a second task of the same kind for the same target supersedes the first; results are identical to calling core with the session-derived seed; rule search over all pairs runs as a task with progress.

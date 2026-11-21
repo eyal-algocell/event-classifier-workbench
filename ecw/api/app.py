@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 import uvicorn
@@ -9,9 +11,10 @@ from fastapi import FastAPI
 
 from ecw import __version__
 from ecw.api import errors
-from ecw.api.routes import dataset, models, profile, sessions, single, split
+from ecw.api.routes import dataset, models, profile, sessions, single, split, uncertainty
 from ecw.api.security import SecurityMiddleware
 from ecw.api.session import SessionStore
+from ecw.api.tasks import TaskManager
 from ecw.api.workspace import Workspace
 from ecw.core.io import Limits
 
@@ -20,7 +23,15 @@ DEFAULT_PORT = 8765
 
 
 def create_app(*, limits: Limits | None = None) -> FastAPI:
+    task_manager = TaskManager()
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        task_manager.shutdown()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Event Classifier Workbench",
         version=__version__,
         docs_url=None,  # no CDN-hosted Swagger UI (offline, no external assets)
@@ -39,6 +50,8 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(sessions.router)
     app.include_router(split.router)
     app.include_router(models.router)
+    app.include_router(uncertainty.router)
+    app.state.tasks = task_manager
     errors.install(app)
     app.add_middleware(SecurityMiddleware)
     return app
