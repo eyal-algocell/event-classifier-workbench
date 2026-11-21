@@ -7,12 +7,16 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+import numpy as np
+from numpy.typing import NDArray
+
 from ecw.api.errors import NoSession
 from ecw.api.session import SessionStore
 from ecw.api.state import DEFAULT_CONFIG, SessionState
 from ecw.core.dataset import Dataset, HandlingChoices, prepare
 from ecw.core.io import Limits, RawTable, SheetChoiceRequired, TableReadError, read_table
-from ecw.core.mapping import ColumnMapping, infer_mapping
+from ecw.core.mapping import ColumnMapping, Role, infer_mapping
+from ecw.core.split import SplitConfig, SplitResult, split
 from ecw.core.validate import (
     Finding,
     ValidationReport,
@@ -57,9 +61,43 @@ class Active:
         cfg = self.state.config
         return {"mapping": cfg["mapping"], "handling": cfg["handling"]}
 
-    def split_result(self, ds: Dataset) -> Any:
-        """The active confirmed split for the current dataset, or None (set up in M8-T08)."""
-        return None
+    def groups(self, ds: Dataset) -> NDArray[np.int64] | None:
+        """Group ids per dataset row from the mapped group column, or None."""
+        m = self.mapping()
+        if m is None or self.table is None:
+            return None
+        cols = m.columns_with(Role.GROUP)
+        if not cols:
+            return None
+        pos = {int(r): i for i, r in enumerate(self.table.row_ids)}
+        values = self.table.frame[cols[0]].to_numpy()[[pos[int(r)] for r in ds.row_ids]]
+        _, codes = np.unique(values.astype(str), return_inverse=True)
+        return np.asarray(codes, dtype=np.int64)
+
+    def run_split(self, ds: Dataset, config: SplitConfig) -> SplitResult:
+        key = {**self.data_key(), "split": config.to_json()}
+        out: SplitResult = self.state.cached(
+            "split", key, lambda: split(config, ds.y, groups=self.groups(ds))
+        )
+        return out
+
+    def split_versions(self) -> list[dict[str, Any]]:
+        """Versions as recorded in the append-only log: a confirm that replaced the
+        previous version (no test evaluation on it) supersedes that entry."""
+        versions: list[dict[str, Any]] = []
+        for e in self.state.log["split_versions"]:
+            if e.get("replaces") is not None:
+                versions = [v for v in versions if v["number"] != e["replaces"]]
+            versions.append({"number": e["number"], "config": e["config"]})
+        return versions
+
+    def split_result(self, ds: Dataset) -> SplitResult | None:
+        """The active confirmed split for the current dataset, or None."""
+        number = self.state.config["split"]["active_version"]
+        if number is None:
+            return None
+        cfg = next(v["config"] for v in self.split_versions() if v["number"] == number)
+        return self.run_split(ds, SplitConfig.from_json(cfg))
 
     def dataset(self) -> Dataset:
         """The prepared dataset for the current mapping and handling choices."""

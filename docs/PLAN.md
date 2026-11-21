@@ -993,7 +993,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_threshold.py -q && uv run pytest tests/perf/test_threshold_latency.py -q -m perf`
 - **Depends:** M8-T06
 
-### [ ] M8-T08 Split endpoint
+### [x] M8-T08 Split endpoint
 - **Spec:** REQ-3-13 (`POST /split`), REQ-7.2-01
 - **Files:** `ecw/api/routes/split.py`, `tests/api/test_split.py`
 - **Tests first:** `POST /api/split {mode, proportions | dividers, seed, k}` with `preview: true` returns per-part summaries, per-part histograms for the selected feature and the checklist without changing state; `confirm: true` commits and returns the split version; grouped mode without a group column → 422 with a suggested action; v2 modes → 422 `Time-ordered split is not available in this version.`; after a test evaluation a new confirm returns a higher version and the old log entries keep their version.
