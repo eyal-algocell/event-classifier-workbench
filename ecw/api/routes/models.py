@@ -240,6 +240,13 @@ def fit(body: FitBody, request: Request) -> dict[str, Any]:
         )
     for f in body.features:
         feature_index(ds, f)
+    if len(set(body.features)) != len(body.features):
+        raise ApiError(
+            422,
+            "duplicate_features",
+            "A feature is listed more than once.",
+            "List each feature once.",
+        )
     if body.criterion and body.criterion.get("name") not in CRITERIA:
         raise ApiError(
             422,
@@ -259,7 +266,7 @@ def fit(body: FitBody, request: Request) -> dict[str, Any]:
     }
     try:
         out = summary(a, ds, spec)
-    except ValueError as e:
+    except (ValueError, TypeError, KeyError) as e:
         raise ApiError(
             422,
             "fit_failed",
@@ -397,6 +404,7 @@ def evaluate(body: EvaluateBody, request: Request) -> dict[str, Any]:
             "Name this configuration so the test log can show what was evaluated.",
         )
     results, config = _test_results(a, ds, body.target)
+    config = with_context(a, ds, config)
     previous = a.state.log["test_evaluations"]
     if previous:
         results["warnings"] = [*results.get("warnings", []), "test_reused"]
@@ -487,7 +495,7 @@ def resolve_target(a: Active, ds: Dataset, target: str) -> Target:
         j = feature_index(ds, ref)
         rule, config = feature_rule(a, ref)
         std = float(np.nanstd(ds.X[tr, j]))
-        return Target(rule, ref, config, std, ref)
+        return Target(rule, ref, with_context(a, ds, config), std, ref)
     if kind == "model" and ref:
         spec = _model_spec(a, ref)
         fitted = _fit(a, ds, spec)
@@ -496,7 +504,26 @@ def resolve_target(a: Active, ds: Dataset, target: str) -> Target:
             std = float(np.std(fitted.scores_fn(ds.X[tr][:, cols])))
         else:
             std = 1.0  # rule lists have no score; margins are NaN
-        return Target(fitted.model, None, {"model": spec}, std, spec.get("name") or ref)
+        return Target(
+            fitted.model,
+            None,
+            with_context(a, ds, {"model": spec}),
+            std,
+            spec.get("name") or ref,
+        )
     raise ApiError(
         422, "invalid_target", f"Unknown target {target!r}.", "Use feature:<name> or model:<id>."
     )
+
+
+def with_context(a: Active, ds: Dataset, config: dict[str, Any]) -> dict[str, Any]:
+    """A logged configuration names what fixes the Test rows and the fit: the data
+    (fingerprint of the prepared dataset), the split and the seed."""
+    number = a.state.config["split"]["active_version"]
+    context = {
+        "data": ds.fingerprint,
+        "split": None if number is None else a.split_config(number),
+        "seed": a.state.config["seed"],
+    }
+    out: dict[str, Any] = jsonable({**config, "context": context})
+    return out

@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
@@ -77,6 +78,14 @@ def _too_big(limit: int, size: int | None) -> ApiError:
 @router.post("/dataset")
 async def upload(request: Request, name: str) -> dict[str, Any]:
     ws = _ws(request)
+    ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if ctype != "application/octet-stream":  # not CORS-safelisted: no cross-site simple POST
+        raise ApiError(
+            415,
+            "unsupported_media_type",
+            "Send the file as application/octet-stream.",
+            "Use the Load screen to upload the file.",
+        )
     limit = ws.limits.max_bytes
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
@@ -92,11 +101,13 @@ async def upload(request: Request, name: str) -> dict[str, Any]:
                     raise _too_big(limit, None)
                 digest.update(chunk)
                 f.write(chunk)
-        ref = ws.store.create_from_file(name, tmp, digest.hexdigest())
+        ref = await run_in_threadpool(ws.store.create_from_file, name, tmp, digest.hexdigest())
     finally:
         if tmp.exists():
             tmp.unlink()
-    return dataset_response(ws.open_new(ref.id))
+    # reading and validating a large table must not block other requests
+    a = await run_in_threadpool(ws.open_new, ref.id)
+    return await run_in_threadpool(dataset_response, a)
 
 
 class SheetBody(BaseModel):
@@ -107,6 +118,20 @@ class SheetBody(BaseModel):
 def choose_sheet(body: SheetBody, request: Request) -> dict[str, Any]:
     ws = _ws(request)
     a = ws.require()
+    if a.sheets is None:  # only right after an upload that asked for a sheet
+        raise ApiError(
+            409,
+            "no_sheet_choice",
+            "This dataset is not waiting for a sheet choice.",
+            "Load a workbook to choose one of its sheets.",
+        )
+    if body.sheet not in a.sheets:
+        raise ApiError(
+            422,
+            "unknown_sheet",
+            f"The workbook has no sheet {body.sheet!r}.",
+            f"Choose one of: {', '.join(a.sheets)}.",
+        )
     ws.read(a, sheet=body.sheet)
     return dataset_response(a)
 

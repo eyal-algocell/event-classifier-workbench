@@ -76,13 +76,17 @@ def host_allowed(host: str) -> bool:
     return name in LOOPBACK_NAMES
 
 
-def origin_allowed(origin: str) -> bool:
+def origin_allowed(origin: str, host: str) -> bool:
+    """Same origin only: scheme http and exactly the host:port this request was sent to,
+    so another local web app (a dev server on another port) cannot change state."""
     if origin == "null":
         return False
     parts = urlsplit(origin)
     if parts.scheme != "http" or parts.path not in ("", "/") or parts.query:
         return False
-    return (parts.hostname or "") in LOOPBACK_NAMES
+    if (parts.hostname or "") not in LOOPBACK_NAMES:
+        return False
+    return parts.netloc.lower() == host.strip().lower()
 
 
 class SecurityMiddleware:
@@ -113,7 +117,7 @@ class SecurityMiddleware:
         elif (
             scope.get("method", "GET") not in SAFE_METHODS
             and "origin" in headers
-            and not (origin_allowed(headers["origin"]))
+            and not (origin_allowed(headers["origin"], headers.get("host", "")))
         ):
             problem = (
                 403,

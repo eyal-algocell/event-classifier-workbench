@@ -16,6 +16,7 @@ from typing import Any
 
 from ecw.core.bootstrap import Cancelled
 
+MAX_FINISHED = 50
 TaskFn = Callable[[threading.Event, Callable[[float], None]], Any]
 
 
@@ -57,6 +58,7 @@ class TaskManager:
             for t in self._tasks.values():
                 if t.kind == kind and t.target == target and t.status in ("queued", "running"):
                     t.cancel.set()  # superseded
+            self._prune_locked()
             task = Task(f"t{next(self._ids)}", kind, target)
             self._tasks[task.id] = task
         self._pool.submit(self._run, task, fn)
@@ -84,6 +86,15 @@ class TaskManager:
             return
         task.result, task.progress, task.status = result, 1.0, "done"
 
+    def prune(self) -> None:
+        with self._lock:
+            self._prune_locked()
+
+    def _prune_locked(self) -> None:
+        done = [t for t in self._tasks.values() if t.status in ("done", "cancelled", "failed")]
+        for t in done[: max(0, len(done) - MAX_FINISHED)]:
+            del self._tasks[t.id]
+
     def get(self, task_id: str) -> Task:
         return self._tasks[task_id]
 
@@ -98,3 +109,6 @@ class TaskManager:
         for t in self._tasks.values():
             t.cancel.set()
         self._pool.shutdown(wait=True, cancel_futures=True)
+        for t in self._tasks.values():
+            if t.status == "queued":  # never started
+                t.status = "cancelled"

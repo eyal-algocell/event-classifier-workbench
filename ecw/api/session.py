@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +18,7 @@ from typing import Any
 from ecw import __version__
 from ecw.api.migrations import CURRENT_SCHEMA, migrate
 
+MAX_NAME = 120
 _ID = re.compile(r"^[0-9a-f]{12}(-[0-9]{1,6})?$")
 _BAD_CHARS = re.compile(r'[<>:"|?*\x00-\x1f]')
 
@@ -34,6 +36,12 @@ def safe_name(name: str) -> str:
     """The last path component of an uploaded file name, without unsafe characters."""
     base = name.replace("\\", "/").split("/")[-1]
     base = _BAD_CHARS.sub("_", base).strip().strip(".")
+    if len(base) > MAX_NAME:
+        stem, dot, ext = base.rpartition(".")
+        if dot and 0 < len(ext) <= 10:
+            base = f"{stem[: MAX_NAME - len(ext) - 1]}.{ext}"
+        else:
+            base = base[:MAX_NAME]
     return base or "upload"
 
 
@@ -105,7 +113,11 @@ class SessionStore:
         folder = self.root / sid
         (folder / "input").mkdir(parents=True)
         name = safe_name(original_name)
-        os.replace(path, folder / "input" / name)
+        try:
+            os.replace(path, folder / "input" / name)
+        except OSError:
+            shutil.rmtree(folder, ignore_errors=True)  # no orphan session folder
+            raise
         now = self.clock().isoformat()
         doc = {
             "schema_version": CURRENT_SCHEMA,

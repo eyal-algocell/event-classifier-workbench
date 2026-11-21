@@ -7,7 +7,7 @@ import datetime as dt
 from typing import Any
 
 import numpy as np
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import Response
 from numpy.typing import NDArray
 from pydantic import BaseModel
@@ -122,8 +122,8 @@ def errors(
     target: str,
     part: str = "validation",
     tab: str = "all",
-    delta: float = 0.25,
-    offset: int = 0,
+    delta: float = Query(0.25, ge=0.0, allow_inf_nan=False),
+    offset: int = Query(0, ge=0),
     limit: int = 100,
 ) -> dict[str, Any]:
     a = workspace(request).require()
@@ -186,6 +186,13 @@ def two_feature(request: Request, model: str, x: str, y: str) -> dict[str, Any]:
     ds = a.dataset()
     feature_index(ds, x)
     feature_index(ds, y)
+    if x == y:
+        raise ApiError(
+            422,
+            "invalid_request",
+            "Choose two different features.",
+            "Pick another feature for one of the axes.",
+        )
     t = resolve_target(a, ds, f"model:{model}")
     res = a.split_result(ds)
     tr = res.mask(0) if res is not None else np.ones(len(ds.y), dtype=bool)
@@ -225,6 +232,13 @@ def manual(body: ManualBody, request: Request) -> dict[str, Any]:
                 "invalid_request",
                 "A manual line needs p1, p2 and positive_side.",
                 "Drag both ends of the line and pick the event side.",
+            )
+        if body.p1 == body.p2:
+            raise ApiError(
+                422,
+                "invalid_request",
+                "The two points of a line must differ.",
+                "Drag the line's ends apart.",
             )
         family = "manual_line"
         settings: dict[str, Any] = {

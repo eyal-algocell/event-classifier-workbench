@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import threading
 from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any
@@ -52,15 +53,19 @@ class SessionState:
         self._redo: list[str] = []
         self.revision = 0
         self._cache: OrderedDict[str, Any] = OrderedDict()
+        # FastAPI runs sync routes in a thread pool: check-and-change must be atomic
+        self._lock = threading.RLock()
 
     # -- reading -------------------------------------------------------------------
     @property
     def config(self) -> dict[str, Any]:
-        return copy.deepcopy(self._config)
+        with self._lock:
+            return copy.deepcopy(self._config)
 
     @property
     def log(self) -> dict[str, list[Any]]:
-        return copy.deepcopy(self._log)
+        with self._lock:
+            return copy.deepcopy(self._log)
 
     @property
     def can_undo(self) -> bool:
@@ -77,6 +82,10 @@ class SessionState:
 
     def commit(self, changes: dict[str, Any], *, revision: int) -> int:
         """Apply top-level config ``changes`` as one undoable step."""
+        with self._lock:
+            return self._commit(changes, revision)
+
+    def _commit(self, changes: dict[str, Any], revision: int) -> int:
         self._check(revision)
         unknown = set(changes) - set(DEFAULT_CONFIG)
         if unknown:
@@ -90,6 +99,10 @@ class SessionState:
         return self.revision
 
     def undo(self, *, revision: int) -> int:
+        with self._lock:
+            return self._undo_step(revision)
+
+    def _undo_step(self, revision: int) -> int:
         self._check(revision)
         if not self._undo:
             raise LookupError("nothing to undo")
@@ -99,6 +112,10 @@ class SessionState:
         return self.revision
 
     def redo(self, *, revision: int) -> int:
+        with self._lock:
+            return self._redo_step(revision)
+
+    def _redo_step(self, revision: int) -> int:
         self._check(revision)
         if not self._redo:
             raise LookupError("nothing to redo")
@@ -108,6 +125,10 @@ class SessionState:
         return self.revision
 
     def append_log(self, kind: str, entry: Any, *, revision: int) -> int:
+        with self._lock:
+            return self._append(kind, entry, revision)
+
+    def _append(self, kind: str, entry: Any, revision: int) -> int:
         self._check(revision)
         if kind not in LOG_KINDS:
             raise KeyError(f"unknown log kind {kind!r}")
@@ -118,13 +139,15 @@ class SessionState:
     # -- derived results -----------------------------------------------------------
     def cached(self, name: str, key: dict[str, Any], compute: Callable[[], Any]) -> Any:
         h = hashlib.sha256(f"{name}\x00{canonical(key)}".encode()).hexdigest()
-        if h in self._cache:
-            self._cache.move_to_end(h)
-            return self._cache[h]
-        value = compute()
-        self._cache[h] = value
-        if len(self._cache) > CACHE_SIZE:
-            self._cache.popitem(last=False)
+        with self._lock:
+            if h in self._cache:
+                self._cache.move_to_end(h)
+                return self._cache[h]
+        value = compute()  # outside the lock: a duplicate computation is harmless
+        with self._lock:
+            self._cache[h] = value
+            if len(self._cache) > CACHE_SIZE:
+                self._cache.popitem(last=False)
         return value
 
     # -- persistence ---------------------------------------------------------------

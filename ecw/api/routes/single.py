@@ -8,7 +8,7 @@ from typing import Any, Literal
 import numpy as np
 from fastapi import APIRouter, Request
 from numpy.typing import NDArray
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ecw.api.deps import active, feature_index, part_rows, workspace
 from ecw.api.errors import ApiError
@@ -46,7 +46,7 @@ class RocBody(BaseModel):
     part: str | None = None
     direction_mode: Literal["auto", "upper", "lower"] = "auto"
     form: Literal["threshold"] = "threshold"
-    pauc_alpha: float | None = None
+    pauc_alpha: float | None = Field(default=None, gt=0.0, le=1.0)
 
 
 @router.post("/roc")
@@ -57,7 +57,7 @@ def roc(body: RocBody, request: Request) -> dict[str, Any]:
     rows, label = part_rows(a, ds, body.part)
     alpha = body.pauc_alpha or a.state.config["target_fpr"] or 0.1
     key = {
-        **a.data_key(),
+        **a.analysis_key(),
         "feature": body.feature,
         "part": label,
         "direction": body.direction_mode,
@@ -102,20 +102,20 @@ def roc(body: RocBody, request: Request) -> dict[str, Any]:
 @router.get("/ranking")
 def ranking(request: Request, pairwise: int | None = None) -> dict[str, Any]:
     a = active(request)
-    ds = a.dataset()
+    ds, label = a.train_dataset(a.dataset())  # Train only once a split exists
     excluded = excluded_from_ranking(a.report())
     target = a.state.config["target_fpr"]
     rows = a.state.cached(
         "ranking",
-        {**a.data_key(), "target_fpr": target},
+        {**a.analysis_key(), "target_fpr": target},
         lambda: rank_features(ds, excluded=excluded, target_fpr=target),
     )
-    out: dict[str, Any] = {"rows": jsonable(rows), "part": "all data"}
+    out: dict[str, Any] = {"rows": jsonable(rows), "part": label}
     if pairwise:
         k = max(2, min(int(pairwise), 10))
         out["pairwise"] = a.state.cached(
             "pairwise",
-            {**a.data_key(), "k": k},
+            {**a.analysis_key(), "k": k},
             lambda: jsonable(pairwise_delong(ds, rows, k)),
         )
     return out
@@ -138,7 +138,7 @@ class ThresholdBody(BaseModel):
 def _curve(
     a: Active, ds: Dataset, j: int, rows: NDArray[np.bool_], label: str, feature: str, mode: str
 ) -> tuple[Curve, NDArray[np.float64], NDArray[np.int8], str]:
-    key = {**a.data_key(), "feature": feature, "part": label, "direction": mode}
+    key = {**a.analysis_key(), "feature": feature, "part": label, "direction": mode}
 
     def build() -> tuple[Curve, NDArray[np.float64], NDArray[np.int8], str]:
         x, y = ds.X[rows, j], ds.y[rows]

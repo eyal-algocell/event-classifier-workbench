@@ -16,7 +16,12 @@ from ecw.synth.export import csv_bytes
 @pytest.mark.parametrize(("n", "budget_ms"), [(10_000, 10.0), (100_000, 30.0)])
 def test_manual_move_latency(client: TestClient, n: int, budget_ms: float) -> None:
     data = csv_bytes(generate("D02", n=n, seed=1))
-    r = client.post("/api/dataset", params={"name": "d.csv"}, content=data)
+    r = client.post(
+        "/api/dataset",
+        params={"name": "d.csv"},
+        content=data,
+        headers={"content-type": "application/octet-stream"},
+    )
     assert r.status_code == 200
     f = client.get("/api/ranking").json()["rows"][0]["feature"]
     client.post("/api/threshold", json={"feature": f, "criterion": "youden"})  # warm cache

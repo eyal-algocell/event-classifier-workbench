@@ -91,7 +91,8 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
         data = json.loads(body)
         if isinstance(data, dict):
             data["save_failed"] = ws.save_error
-        return JSONResponse(data, status_code=response.status_code)
+        headers = {k: v for k, v in response.headers.items() if k.lower() != "content-length"}
+        return JSONResponse(data, status_code=response.status_code, headers=headers)
 
     static = Path(__file__).parent / "static"
     if (static / "index.html").is_file():  # after the API routes, so /api/* always wins

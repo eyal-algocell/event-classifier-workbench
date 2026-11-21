@@ -125,7 +125,10 @@ def test_grouped_with_group_column(client: TestClient, home: Path) -> None:
         f"{int(rng.random() < 0.4)},{rng.normal():.4f},d{i // 10}" for i in range(400)
     ]
     up = client.post(
-        "/api/dataset", params={"name": "g.csv"}, content="\n".join(lines).encode()
+        "/api/dataset",
+        params={"name": "g.csv"},
+        content="\n".join(lines).encode(),
+        headers={"content-type": "application/octet-stream"},
     ).json()
     m = up["mapping"]
     m["roles"]["drive"] = "group"

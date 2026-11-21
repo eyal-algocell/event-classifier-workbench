@@ -19,7 +19,7 @@ from ecw.api.routes.single import ThresholdBody, threshold_result
 from ecw.api.tasks import TaskManager
 from ecw.api.workspace import Active
 from ecw.core.bootstrap import B_INTERACTIVE, BootResult, curve_cis, fixed_threshold_cis, roc_band
-from ecw.core.criteria import CriterionSpec
+from ecw.core.criteria import CRITERIA, CriterionSpec
 from ecw.core.rules import ThresholdRule
 from ecw.core.rulesearch import search_pairs
 from ecw.core.stability import threshold_stability
@@ -152,7 +152,7 @@ def uncertainty(body: UncertaintyBody, request: Request) -> Any:
     if not body.refine:
         job = _uncertainty_job(a, body, B_INTERACTIVE)
         key = {
-            **a.data_key(),
+            **a.analysis_key(),
             "target": body.target,
             "features": a.state.config["features"],
             "split": a.state.config["split"],
@@ -182,9 +182,15 @@ def rule_search(body: RuleSearchBody, request: Request) -> Any:
         tr, va = np.ones(len(ds.y), dtype=bool), None
     else:
         tr, va = res.mask(0), res.mask(1)
-    spec = CriterionSpec(
-        body.criterion.get("name", "youden"), dict(body.criterion.get("params", {}))
-    )
+    name = body.criterion.get("name", "youden")
+    if name not in CRITERIA:
+        raise ApiError(
+            422,
+            "unknown_criterion",
+            f"Unknown criterion {name!r}.",
+            f"Choose one of: {', '.join(sorted(CRITERIA))}.",
+        )
+    spec = CriterionSpec(name, dict(body.criterion.get("params", {})))
     X, y = ds.X[tr][:, cols], ds.y[tr]
     Xv = None if va is None else ds.X[va][:, cols]
     yv = None if va is None else ds.y[va]

@@ -66,8 +66,8 @@ def part_rows(a: Active, ds: Dataset, part: str | None) -> tuple[NDArray[np.bool
         return split.mask(0), "Train"
     if key == "validation":
         return split.mask(1), "Validation"
-    if key == "all":
-        return np.ones(len(ds.y), dtype=bool), "all data"
+    if key == "all":  # all rows would include Test once a split exists
+        raise TestPartLocked()
     raise ApiError(422, "unknown_part", f"Unknown part {part!r}.", "Use train, validation or all.")
 
 

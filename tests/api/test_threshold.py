@@ -65,7 +65,12 @@ def test_youden_threshold_equals_core(client: TestClient, home: Path) -> None:
 def test_unmet_constraint_reports_nearest(client: TestClient) -> None:
     # the highest value is a false event, so FPR = 0 is met only by calling nothing
     rows = ["label,x"] + [f"{i % 2},{i}" for i in range(80)] + ["0,1000"]
-    r = client.post("/api/dataset", params={"name": "u.csv"}, content="\n".join(rows).encode())
+    r = client.post(
+        "/api/dataset",
+        params={"name": "u.csv"},
+        content="\n".join(rows).encode(),
+        headers={"content-type": "application/octet-stream"},
+    )
     assert r.status_code == 200 and r.json()["analysis_allowed"], r.text
     b = client.post(
         "/api/threshold",

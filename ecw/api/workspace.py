@@ -98,13 +98,41 @@ class Active:
             versions.append({"number": e["number"], "config": e["config"]})
         return versions
 
+    def split_config(self, number: int) -> dict[str, Any]:
+        """Config of any version ever confirmed (replaced ones stay resolvable for undo)."""
+        for e in self.state.log["split_versions"]:
+            if e["number"] == number:
+                cfg: dict[str, Any] = e["config"]
+                return cfg
+        raise LookupError(f"there is no split version {number}")
+
     def split_result(self, ds: Dataset) -> SplitResult | None:
         """The active confirmed split for the current dataset, or None."""
         number = self.state.config["split"]["active_version"]
         if number is None:
             return None
-        cfg = next(v["config"] for v in self.split_versions() if v["number"] == number)
-        return self.run_split(ds, SplitConfig.from_json(cfg))
+        return self.run_split(ds, SplitConfig.from_json(self.split_config(number)))
+
+    def analysis_key(self) -> dict[str, Any]:
+        """Cache key for results computed on a part's rows: the data, the active split
+        and the seed (a re-split, undo or seed change must never serve stale rows)."""
+        cfg = self.state.config
+        number = cfg["split"]["active_version"]
+        split = None if number is None else self.split_config(number)
+        return {**self.data_key(), "split": split, "seed": cfg["seed"]}
+
+    def train_dataset(self, ds: Dataset) -> tuple[Dataset, str]:
+        """Train rows as a Dataset (medians from Train), or all rows without a split."""
+        res = self.split_result(ds)
+        if res is None:
+            return ds, "all data"
+        tr = res.mask(0)
+        X = ds.X[tr]
+        medians = {
+            f: float(np.nanmedian(X[:, j])) if (~np.isnan(X[:, j])).any() else float("nan")
+            for j, f in enumerate(ds.features)
+        }
+        return replace(ds, X=X, y=ds.y[tr], row_ids=ds.row_ids[tr], medians=medians), "Train"
 
     def dataset(self) -> Dataset:
         """The prepared dataset for the current mapping and handling choices."""
