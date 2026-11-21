@@ -1000,7 +1000,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 - **Done when:** `uv run pytest tests/api/test_split.py -q`
 - **Depends:** M8-T03, M5-T10
 
-### [ ] M8-T09 Model fit and evaluate endpoints
+### [x] M8-T09 Model fit and evaluate endpoints
 - **Spec:** REQ-3-13 (`POST /model/fit`, `POST /model/evaluate`), REQ-7.4-01, REQ-10.2-08 (gate)
 - **Files:** `ecw/api/routes/models.py`, `tests/api/test_models.py`
 - **Tests first:** `POST /api/model/fit {family, features, settings}` returns the fitted model summary (formula in original units or rule text, coefficients, Validation metrics, warnings) and adds it to the comparison; no field of the response contains Test-part numbers (response walked recursively against the Test-row predictions); `POST /api/model/evaluate {config_name, target}` requires a name, logs, returns Test metrics and the updated evaluation count + warning; `GET /api/test-log` lists every evaluation; evaluating a single-feature threshold works through the same endpoint; `GET /api/model/{id}/export?format=json|python` returns the export.

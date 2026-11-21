@@ -153,7 +153,7 @@ def _curve(
     return out
 
 
-def _counts_payload(tp: int, fp: int, fn: int, tn: int) -> dict[str, Any]:
+def counts_payload(tp: int, fp: int, fn: int, tn: int) -> dict[str, Any]:
     P, N = tp + fn, fp + tn
     m = compute(tp, fp, fn, tn)
     cis = metric_cis(tp, fp, fn, tn)
@@ -254,7 +254,7 @@ def threshold_result(a: Active, body: ThresholdBody) -> dict[str, Any]:
         "message": message,
         "nearest_achievable": None,
         "sentence": operating_point_sentence(tp / c.P, fp / c.N),
-        **_counts_payload(tp, fp, fn, tn),
+        **counts_payload(tp, fp, fn, tn),
         "revision": a.state.revision,
     }
     if nearest_idx is not None:
@@ -273,7 +273,7 @@ def threshold_result(a: Active, body: ThresholdBody) -> dict[str, Any]:
         vtp = int((pred & (yv == 1)).sum())
         vfp = int((pred & (yv != 1)).sum())
         vP, vN = int((yv == 1).sum()), int((yv != 1).sum())
-        parts["Validation"] = _counts_payload(vtp, vfp, vP - vtp, vN - vfp)["metrics"]
+        parts["Validation"] = counts_payload(vtp, vfp, vP - vtp, vN - vfp)["metrics"]
     out["parts"] = parts
     warns = []
     if split is None:

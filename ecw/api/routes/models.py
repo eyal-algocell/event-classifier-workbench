@@ -1,0 +1,445 @@
+"""Model endpoints (spec §7.4, §8): fit on Train, threshold frozen on Validation, the
+comparison table on Validation, export, and the logged Test evaluation."""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+from fastapi import APIRouter, Request
+from fastapi.responses import PlainTextResponse
+from numpy.typing import NDArray
+from pydantic import BaseModel
+
+from ecw.api.deps import feature_index, workspace
+from ecw.api.errors import ApiError
+from ecw.api.jsonable import jsonable
+from ecw.api.routes.single import ThresholdBody, counts_payload, threshold_result
+from ecw.api.workspace import Active
+from ecw.core.compare import Entry, compare
+from ecw.core.criteria import CRITERIA, CriterionSpec
+from ecw.core.dataset import Dataset
+from ecw.core.deploy import LinearModel, Term
+from ecw.core.direction import resolve_direction
+from ecw.core.export import export_definition
+from ecw.core.export.python_snippet import generate
+from ecw.core.models.fitted import fit_and_freeze
+from ecw.core.models.tree import fit_tree_rules
+from ecw.core.roc import auc, confusion_curve
+from ecw.core.rule_model import RuleModel
+from ecw.core.rules import ThresholdRule
+from ecw.core.split import SplitResult
+from ecw.core.warnings import REPEAT_WARNING
+
+router = APIRouter(prefix="/api")
+FAMILIES = ("logistic", "lda", "tree")
+
+
+@dataclass(frozen=True)
+class Fitted:
+    model: LinearModel | RuleModel
+    scores_fn: Any  # X -> scores (higher = more likely true)
+    warnings: list[Any]
+    settings: dict[str, Any]
+
+
+def _split(a: Active, ds: Dataset) -> SplitResult:
+    res = a.split_result(ds)
+    if res is None:
+        raise ApiError(
+            409,
+            "no_split",
+            "Models need a confirmed split.",
+            "Confirm a Train / Validation / Test split on the Split screen.",
+        )
+    return res
+
+
+def _fit(a: Active, ds: Dataset, spec: dict[str, Any]) -> Fitted:
+    res = _split(a, ds)
+    cols = [feature_index(ds, f) for f in spec["features"]]
+    tr, va = res.mask(0), res.mask(1)
+    seed = a.state.config["seed"]
+    key = {**a.data_key(), "split": res.config.to_json(), "model": spec, "seed": seed}
+
+    def build() -> Fitted:
+        Xtr, ytr = ds.X[tr][:, cols], ds.y[tr]
+        settings = dict(spec.get("settings") or {})
+        if spec["family"] == "tree":
+            fit = fit_tree_rules(
+                Xtr,
+                ytr,
+                list(spec["features"]),
+                depth=int(settings.get("depth", 2)),
+                min_leaf=settings.get("min_leaf", 1),
+                class_weight=settings.get("class_weight"),
+                seed=seed,
+            )
+            return Fitted(fit.rules, fit.score, [], settings)
+        pre_opts = settings.pop("preprocess", None)
+        crit = spec.get("criterion") or {"name": "youden", "params": {}}
+        fm = fit_and_freeze(
+            spec["family"],
+            Xtr,
+            ytr,
+            ds.X[va][:, cols],
+            ds.y[va],
+            list(spec["features"]),
+            CriterionSpec(crit["name"], dict(crit.get("params", {}))),
+            seed=seed,
+            settings=settings,
+            pre_opts=pre_opts,
+        )
+        return Fitted(fm.model, fm.model.score, list(fm.warnings), dict(fm.settings))
+
+    out: Fitted = a.state.cached("fit", key, build)
+    return out
+
+
+def _term_name(t: Term, model: LinearModel) -> str:
+    def u(f: str) -> str:
+        tf = model.transforms[f]
+        if tf.kind == "log":
+            c = tf.params.get("c", 0.0)
+            return f"log({f} + {c:g})" if c else f"log({f})"
+        if tf.kind == "signed_sqrt":
+            return f"ssqrt({f})"
+        if tf.kind == "clip":
+            return f"clip({f})"
+        return f
+
+    if t.kind == "product":
+        return f"{u(t.features[0])}·{u(t.features[1])}"
+    if t.kind == "square":
+        return f"{u(t.features[0])}²"
+    if t.kind == "missing":
+        return f"[{t.features[0]} missing]"
+    return u(t.features[0])
+
+
+def formula(model: LinearModel) -> str:
+    parts = [f"{model.intercept:.6g}"]
+    for t in model.terms:
+        sign = "−" if t.coef < 0 else "+"
+        parts.append(f"{sign} {abs(t.coef):.6g}·{_term_name(t, model)}")
+    return "score = " + " ".join(parts)
+
+
+def summary(a: Active, ds: Dataset, spec: dict[str, Any]) -> dict[str, Any]:
+    fitted = _fit(a, ds, spec)
+    res = _split(a, ds)
+    va = res.mask(1)
+    cols = [ds.features.index(f) for f in spec["features"]]
+    Xva, yva = ds.X[va][:, cols], ds.y[va]
+    pred = fitted.model.predict(Xva)
+    s = fitted.scores_fn(Xva)
+    tp = int((pred & (yva == 1)).sum())
+    fp = int((pred & (yva != 1)).sum())
+    P, N = int((yva == 1).sum()), int((yva != 1).sum())
+    validation = {
+        **counts_payload(tp, fp, P - tp, N - fp),
+        "auc": jsonable(auc(confusion_curve(s, yva, "upper"))),
+    }
+    out: dict[str, Any] = {
+        "id": spec["id"],
+        "name": spec.get("name") or spec["id"],
+        "family": spec["family"],
+        "features": list(spec["features"]),
+        "settings": jsonable(fitted.settings),
+        "warnings": jsonable(fitted.warnings),
+        "validation": validation,
+        "part": "fitted on Train, threshold chosen on Validation",
+    }
+    m = fitted.model
+    if isinstance(m, LinearModel):
+        out |= {
+            "formula": formula(m),
+            "intercept": m.intercept,
+            "threshold": jsonable(m.threshold),
+            "terms": [
+                {
+                    "kind": t.kind,
+                    "features": list(t.features),
+                    "coef": t.coef,
+                    "label": _term_name(t, m),
+                }
+                for t in m.terms
+            ],
+            "transforms": {f: t.to_json() for f, t in m.transforms.items()},
+            "medians": jsonable(m.medians),
+        }
+    else:
+        out |= {"rule": m.text(), "impute": jsonable(m.impute)}
+    return out
+
+
+def _model_spec(a: Active, model_id: str) -> dict[str, Any]:
+    for m in a.state.config["models"]:
+        if m["id"] == model_id:
+            spec: dict[str, Any] = m
+            return spec
+    raise ApiError(
+        404,
+        "unknown_model",
+        f"There is no model {model_id!r}.",
+        "Fit a model first, or pick one from the comparison table.",
+    )
+
+
+class FitBody(BaseModel):
+    family: str
+    features: list[str]
+    settings: dict[str, Any] = {}
+    criterion: dict[str, Any] | None = None
+    name: str | None = None
+    revision: int
+
+
+@router.post("/model/fit")
+def fit(body: FitBody, request: Request) -> dict[str, Any]:
+    ws = workspace(request)
+    a = ws.require()
+    ds = a.dataset()
+    _split(a, ds)
+    if body.family not in FAMILIES:
+        raise ApiError(
+            422,
+            "unknown_family",
+            f"Unknown model family {body.family!r}.",
+            f"Choose one of: {', '.join(FAMILIES)}.",
+        )
+    if not body.features:
+        raise ApiError(
+            422,
+            "no_features",
+            "Choose at least one feature.",
+            "Select the features the model may use.",
+        )
+    for f in body.features:
+        feature_index(ds, f)
+    if body.criterion and body.criterion.get("name") not in CRITERIA:
+        raise ApiError(
+            422,
+            "unknown_criterion",
+            "Unknown threshold criterion.",
+            f"Choose one of: {', '.join(sorted(CRITERIA))}.",
+        )
+    models = a.state.config["models"]
+    n = 1 + max((int(m["id"][1:]) for m in models), default=0)
+    spec = {
+        "id": f"m{n}",
+        "name": body.name,
+        "family": body.family,
+        "features": list(body.features),
+        "settings": jsonable(body.settings),
+        "criterion": jsonable(body.criterion),
+    }
+    try:
+        out = summary(a, ds, spec)
+    except ValueError as e:
+        raise ApiError(
+            422,
+            "fit_failed",
+            f"The model could not be fitted: {e}.",
+            "Change the settings or features and try again.",
+        ) from e
+    a.state.commit({"models": [*models, spec]}, revision=body.revision)
+    ws.persist(a)
+    out["revision"] = a.state.revision
+    return out
+
+
+def _baseline(a: Active, ds: Dataset, res: SplitResult) -> tuple[str, NDArray[np.float64]]:
+    """Best single feature by Train direction-corrected AUC (N36), oriented, on Validation."""
+    tr, va = res.mask(0), res.mask(1)
+    best: tuple[float, str, str] | None = None
+    for f in ds.features:
+        j = ds.features.index(f)
+        x, y = ds.X[tr, j], ds.y[tr]
+        keep = ~np.isnan(x)
+        if keep.sum() < 2 or len(np.unique(y[keep])) < 2 or len(np.unique(x[keep])) < 2:
+            continue
+        d = resolve_direction(x[keep], y[keep])
+        if best is None or d.corrected_auc > best[0]:
+            best = (d.corrected_auc, f, d.direction)
+    if best is None:
+        raise ApiError(
+            409, "no_baseline", "No usable feature for a baseline.", "Check the feature mapping."
+        )
+    _, f, direction = best
+    j = ds.features.index(f)
+    med = float(np.nanmedian(ds.X[tr, j]))
+    x = np.where(np.isnan(ds.X[va, j]), med, ds.X[va, j])
+    return f, x if direction == "upper" else -x
+
+
+@router.get("/models")
+def list_models(request: Request) -> dict[str, Any]:
+    a = workspace(request).require()
+    ds = a.dataset()
+    specs = a.state.config["models"]
+    out: dict[str, Any] = {"models": [summary(a, ds, s) for s in specs]}
+    res = a.split_result(ds)
+    if res is None:
+        out["comparison"] = None
+        return out
+    seed = a.state.config["seed"]
+    target = a.state.config["target_fpr"] or 0.1
+    key = {
+        **a.data_key(),
+        "split": res.config.to_json(),
+        "models": specs,
+        "seed": seed,
+        "target": target,
+    }
+
+    def build() -> dict[str, Any]:
+        name, base = _baseline(a, ds, res)
+        va = res.mask(1)
+        entries = [Entry(name, "baseline", scores=base)]
+        for s in specs:
+            fitted = _fit(a, ds, s)
+            cols = [ds.features.index(f) for f in s["features"]]
+            Xva = ds.X[va][:, cols]
+            label = f"{s['id']} {s.get('name') or s['family']}"
+            entries.append(
+                Entry(label, "model", scores=fitted.scores_fn(Xva), n_features=len(s["features"]))
+            )
+        table = compare(entries, ds.y[va], target_fpr=target, seed=seed)
+        return {
+            "baseline": name,
+            "rows": jsonable(table.rows),
+            "verdict": table.verdict,
+            "part": "Validation",
+            "target_fpr": target,
+        }
+
+    out["comparison"] = a.state.cached("comparison", key, build)
+    return out
+
+
+class EvaluateBody(BaseModel):
+    config_name: str
+    target: dict[str, str]
+    revision: int
+
+
+def _test_results(
+    a: Active, ds: Dataset, target: dict[str, str]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    res = _split(a, ds)
+    te = res.mask(2)
+    yt = ds.y[te]
+    if "model" in target:
+        spec = _model_spec(a, target["model"])
+        fitted = _fit(a, ds, spec)
+        cols = [ds.features.index(f) for f in spec["features"]]
+        Xt = ds.X[te][:, cols]
+        pred = fitted.model.predict(Xt)
+        extra: dict[str, Any] = {
+            "auc": jsonable(auc(confusion_curve(fitted.scores_fn(Xt), yt, "upper")))
+        }
+        config: dict[str, Any] = {"model": spec}
+    elif "feature" in target:
+        f = target["feature"]
+        j = feature_index(ds, f)
+        saved = a.state.config["features"].get(f)
+        tb = (
+            ThresholdBody(feature=f)
+            if saved is None
+            else ThresholdBody(
+                feature=f,
+                criterion=saved["criterion"],
+                params=saved["params"],
+                index=saved.get("index"),
+                direction_mode=saved["direction_mode"],
+            )
+        )
+        chosen = threshold_result(a, tb)
+        t = chosen["threshold"]
+        t = float(t)  # "inf" / "-inf" strings parse too
+        rule = ThresholdRule(chosen["direction"], t)
+        pred = rule.predict(ds.X[te, j])
+        extra = {}
+        config = {"feature": f, "rule": chosen["rule"], "threshold": chosen["threshold"]}
+    else:
+        raise ApiError(
+            422,
+            "invalid_target",
+            "Say what to evaluate.",
+            "Send target {model: id} or {feature: name}.",
+        )
+    tp = int((pred & (yt == 1)).sum())
+    fp = int((pred & (yt != 1)).sum())
+    P, N = int((yt == 1).sum()), int((yt != 1).sum())
+    results = {"target": dict(target), **counts_payload(tp, fp, P - tp, N - fp), **extra}
+    return results, config
+
+
+@router.post("/model/evaluate")
+def evaluate(body: EvaluateBody, request: Request) -> dict[str, Any]:
+    ws = workspace(request)
+    a = ws.require()
+    ds = a.dataset()
+    name = body.config_name.strip()
+    if not name:
+        raise ApiError(
+            422,
+            "name_required",
+            "A test evaluation needs a configuration name.",
+            "Name this configuration so the test log can show what was evaluated.",
+        )
+    results, config = _test_results(a, ds, body.target)
+    previous = a.state.log["test_evaluations"]
+    if previous:
+        results["warnings"] = [*results.get("warnings", []), "test_reused"]
+    entry = {
+        "n": len(previous) + 1,
+        "timestamp": dt.datetime.now(dt.UTC).isoformat(),
+        "config_name": name,
+        "config": config,
+        "split_version": a.state.config["split"]["active_version"],
+        "results": results,
+    }
+    a.state.append_log("test_evaluations", entry, revision=body.revision)
+    ws.persist(a)
+    count = len(previous) + 1
+    return {
+        "results": results,
+        "evaluation_count": count,
+        "warning": REPEAT_WARNING if count > 1 else None,
+        "revision": a.state.revision,
+    }
+
+
+@router.get("/test-log")
+def test_log(request: Request) -> dict[str, Any]:
+    a = workspace(request).require()
+    return {"entries": a.state.log["test_evaluations"]}
+
+
+@router.get("/model/{model_id}/export", response_model=None)
+def export(model_id: str, request: Request, format: str = "json") -> Any:
+    a = workspace(request).require()
+    ds = a.dataset()
+    spec = _model_spec(a, model_id)
+    fitted = _fit(a, ds, spec)
+    info = summary(a, ds, spec)
+    d = export_definition(
+        fitted.model,
+        features=list(spec["features"]),
+        criterion=spec.get("criterion") or {"name": "youden", "params": {}},
+        split_version=a.state.config["split"]["active_version"],
+        seed=a.state.config["seed"],
+        data_sha256=a.doc["dataset"]["sha256"],
+        validation_metrics={c["key"]: c["value"] for c in info["validation"]["metrics"]},
+    )
+    if format == "python":
+        return PlainTextResponse(generate(d))
+    if format != "json":
+        raise ApiError(
+            422, "unknown_format", f"Unknown export format {format!r}.", "Use json or python."
+        )
+    return d
