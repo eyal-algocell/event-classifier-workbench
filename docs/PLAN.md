@@ -1113,7 +1113,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_load_map.py -q`
 - **Depends:** M9-T05
 
-### [ ] M9-T07 Profile screen
+### [x] M9-T07 Profile screen
 - **Spec:** REQ-10.2-03, REQ-4-13..16 (UI)
 - **Files:** `frontend/src/screens/Profile.tsx`, `tests/e2e/test_profile_screen.py`
 - **Tests first:** summary bar numbers for D02 equal `/api/profile`; table sorts by AUC by default and re-sorts on header click and via keyboard; selecting a row shows overlaid class histograms with shared bins, a KDE toggle and per-class box plots; heatmap renders features in clustered order with a tooltip per cell; "all data, descriptive only" label is visible; "Pick a feature" opens Single feature for that feature.

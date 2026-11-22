@@ -54,10 +54,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | V10 | 4 | Duplicate rows: kept, count reported | v1 | M2-T09 | V10 | unit/validate/test_constant_dup.py::test_v10_count | passing |
 | V11 | 4 | Class imbalance (minority < 5%): info; PR curve promoted | v1 | M2-T10 | V11 | unit/validate/test_info.py::test_v11_boundary | passing |
 | V12 | 4 | Highly correlated features (> 0.95): pairs listed; collinearity warning in linear models | v1 | M2-T10, M6-T07 | V12 | unit/validate/test_info.py::test_v12_pairs | passing |
-| REQ-4-13 | 4 | Profile summary bar: rows, features, class counts and ratio, missing total | v1 | M2-T12, M9-T07 | — | unit/test_profile.py::test_summary | in progress |
-| REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | in progress |
-| REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | in progress |
-| REQ-4-16 | 4 | Clustered Spearman correlation heatmap | v1 | M2-T14, M9-T07 | — | unit/test_correlation.py::test_matrix_vs_scipy | in progress |
+| REQ-4-13 | 4 | Profile summary bar: rows, features, class counts and ratio, missing total | v1 | M2-T12, M9-T07 | — | unit/test_profile.py::test_summary | passing |
+| REQ-4-14 | 4 | Per-feature table: min, max, mean, median, std, missing %, unique, AUC, KS; default sort AUC | v1 | M2-T12, M3-T22, M9-T07 | — | unit/test_profile.py::test_feature_table_vs_numpy | passing |
+| REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | passing |
+| REQ-4-16 | 4 | Clustered Spearman correlation heatmap | v1 | M2-T14, M9-T07 | — | unit/test_correlation.py::test_matrix_vs_scipy_without_missing | passing |
 | REQ-4-17 | 4 | Handling choices V5–V8 recorded in the session and printed in the report | v1 | M2-T11, M9-T06, M10-T06 | — | unit/test_handling_choices.py::test_summary_lists_choices | in progress |
 | REQ-5-01 | 5 | Moving the threshold updates every linked view in under 100 ms | v1 | M8-T07, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_all_views_update_within_100ms | in progress |
 | REQ-5.1-01 | 5.1 | Upper threshold: positive if x ≥ t | v1 | M3-T10 | — | unit/test_rules.py::test_upper | passing |
@@ -210,7 +210,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | planned |
 | REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_empty_home_offers_three_starts | passing |
 | REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_confirm_goes_to_profile | passing |
-| REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_profile_contents | planned |
+| REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_summary_equals_api | passing |
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | planned |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | planned |
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | planned |

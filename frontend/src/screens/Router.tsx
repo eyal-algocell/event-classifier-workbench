@@ -2,6 +2,7 @@ import { ErrorBoundary } from "../app/states";
 import { useStore } from "../state/store";
 import { Home } from "./Home";
 import { LoadMap } from "./LoadMap";
+import { Profile } from "./Profile";
 
 function Placeholder({ name }: { name: string }) {
   return (
@@ -19,6 +20,8 @@ export function Router() {
         return <Home />;
       case "load":
         return <LoadMap />;
+      case "profile":
+        return <Profile />;
       default:
         return <Placeholder name={screen} />;
     }

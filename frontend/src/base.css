@@ -242,6 +242,7 @@ input[aria-invalid="true"] {
 }
 
 .canvas {
+  position: relative;
   grid-area: main;
   overflow: auto;
   padding: 1rem 1.25rem 2rem;
@@ -428,6 +429,12 @@ tbody tr.greyed {
 /* --- charts -------------------------------------------------------------------------- */
 .chart {
   width: 100%;
+  margin: 0;
+  position: relative;
+}
+
+.chart-title {
+  font-weight: 600;
 }
 
 .chart svg {
@@ -564,4 +571,20 @@ tbody tr.greyed {
 
 .empty-state {
   max-width: 560px;
+}
+
+th button.sort {
+  border: none;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  color: inherit;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:focus-visible {
+  outline-offset: -3px;
 }
