@@ -1085,7 +1085,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- store`
 - **Depends:** M8-T17
 
-### [ ] M9-T03 Number formatting
+### [x] M9-T03 Number formatting
 - **Spec:** REQ-10.3-03
 - **Files:** `frontend/src/format/format.ts`, `frontend/tests/format.test.ts`
 - **Tests first:** every case in `tests/fixtures/format_cases.json` (shared with M3-T08) passes: guided rates `91.3%`, expert `0.913`, CIs `[88.1, 94.0]`, counts `12,345`, thresholds with separating digits, NaN → `—`, tiny rates (`0.04%` not `0.0%` when non-zero: one significant digit below 0.1%).
