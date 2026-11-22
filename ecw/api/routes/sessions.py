@@ -119,3 +119,34 @@ def put_seed(body: SeedBody, request: Request) -> dict[str, Any]:
     a.state.commit({"seed": body.seed}, revision=body.revision)
     ws.persist(a)
     return session_summary(a)
+
+
+class SettingsBody(BaseModel):
+    revision: int
+    target_fpr: float | None = None
+    deployment_prevalence: float | None = None
+
+
+@router.put("/settings")
+def put_settings(body: SettingsBody, request: Request) -> dict[str, Any]:
+    """Target false-alarm rate and expected deployment prevalence (spec §5.2, §5.3)."""
+    ws = workspace(request)
+    a = ws.require()
+    changes: dict[str, Any] = {}
+    for name, v in (
+        ("target_fpr", body.target_fpr),
+        ("deployment_prevalence", body.deployment_prevalence),
+    ):
+        if name not in body.model_fields_set:
+            continue
+        if v is not None and not 0.0 < v < 1.0:
+            raise ApiError(
+                422,
+                "invalid_setting",
+                f"{name} must be between 0 and 1.",
+                "Enter a rate between 0% and 100%.",
+            )
+        changes[name] = v
+    a.state.commit(changes, revision=body.revision)
+    ws.persist(a)
+    return session_summary(a)

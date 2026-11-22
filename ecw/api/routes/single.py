@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from dataclasses import replace
 from typing import Any, Literal
 
 import numpy as np
@@ -15,15 +16,16 @@ from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
 from ecw.api.workspace import Active
 from ecw.core.ci import delong, metric_cis
-from ecw.core.criteria import CRITERIA, ConfusionPoints, CriterionSpec, choose, snap
+from ecw.core.criteria import CRITERIA, ConfusionPoints, CriterionSpec, choose, snap, snap_band
 from ecw.core.dataset import Dataset
 from ecw.core.direction import resolve_direction
 from ecw.core.format import operating_point_sentence
-from ecw.core.metrics import compute
+from ecw.core.metrics import adjust_for_prevalence, compute
+from ecw.core.profile import distribution
 from ecw.core.ranking import pairwise_delong, rank_features
 from ecw.core.roc import Curve, auc, average_precision, confusion_curve, partial_auc, pr_curve
-from ecw.core.rules import ThresholdRule
-from ecw.core.validate import excluded_from_ranking
+from ecw.core.rules import BandRule, ThresholdRule
+from ecw.core.validate import excluded_from_ranking, pr_promoted
 from ecw.core.warnings import accuracy_trap, in_sample, small_counts
 
 router = APIRouter(prefix="/api")
@@ -93,6 +95,7 @@ def roc(body: RocBody, request: Request) -> dict[str, Any]:
                 "P": c.P,
                 "N": c.N,
             },
+            "pr_promoted": pr_promoted(c.P / (c.P + c.N)),
         }
 
     out: dict[str, Any] = a.state.cached("roc", key, build)
@@ -286,6 +289,8 @@ def threshold_result(a: Active, body: ThresholdBody) -> dict[str, Any]:
     if trap is not None:
         warns.append(trap)
     out["warnings"] = jsonable(warns)
+    out["form"] = "threshold"
+    out["deployment"] = deployment(a, tp, fp, fn, tn)
     return out
 
 
@@ -336,3 +341,118 @@ def current_threshold(feature: str, request: Request) -> dict[str, Any]:
             direction_mode=saved["direction_mode"],
         )
     return threshold_result(a, body)
+
+
+def deployment(a: Active, tp: int, fp: int, fn: int, tn: int) -> dict[str, Any] | None:
+    """Precision and NPV at the expected deployment prevalence, when one is set."""
+    pi = a.state.config["deployment_prevalence"]
+    if pi is None:
+        return None
+    adj = adjust_for_prevalence(tp=tp, fp=fp, fn=fn, tn=tn, prevalence=float(pi))
+    out: dict[str, Any] = jsonable(
+        {
+            "prevalence": pi,
+            "precision": adj["deployment"]["precision"],
+            "npv": adj["deployment"]["npv"],
+            "precision_data": adj["in_data"]["precision"],
+            "npv_data": adj["in_data"]["npv"],
+        }
+    )
+    return out
+
+
+# --- Distribution on the part in use (spec §5.4) ---------------------------------------
+
+
+class DistributionBody(BaseModel):
+    feature: str
+    part: str | None = None
+
+
+@router.post("/distribution")
+def part_distribution(body: DistributionBody, request: Request) -> dict[str, Any]:
+    a = active(request)
+    ds = a.dataset()
+    feature_index(ds, body.feature)
+    rows, label = part_rows(a, ds, body.part)
+    key = {**a.analysis_key(), "feature": body.feature, "part": label}
+
+    def build() -> dict[str, Any]:
+        sub = replace(ds, X=ds.X[rows], y=ds.y[rows], row_ids=ds.row_ids[rows])
+        out: dict[str, Any] = jsonable(distribution(sub, body.feature))
+        out["part"] = label
+        return out
+
+    result: dict[str, Any] = a.state.cached("part_distribution", key, build)
+    return result
+
+
+# --- Band form (spec §5.3) --------------------------------------------------------------
+
+
+class BandBody(BaseModel):
+    feature: str
+    mode: Literal["inside", "outside"] = "inside"
+    a: float
+    b: float
+    commit: bool = False
+    revision: int | None = None
+
+
+@router.post("/band")
+def band(body: BandBody, request: Request) -> dict[str, Any]:
+    ws = workspace(request)
+    a = ws.require()
+    ds = a.dataset()
+    j = feature_index(ds, body.feature)
+    rows, label = part_rows(a, ds, None)
+    x, y = ds.X[rows, j], ds.y[rows]
+    keep = ~np.isnan(x)
+    x, y = x[keep], y[keep]
+    if not (np.isfinite(body.a) and np.isfinite(body.b)):
+        raise ApiError(422, "invalid_band", "Band edges must be numbers.", "Drag both edges.")
+    lo, hi = snap_band(x, body.a, body.b)
+    rule = BandRule.from_data(body.mode, lo, hi, x)
+    pred = rule.predict(x)
+    tp = int((pred & (y == 1)).sum())
+    fp = int((pred & (y != 1)).sum())
+    P, N = int((y == 1).sum()), int((y != 1).sum())
+    fn, tn = P - tp, N - fp
+    out: dict[str, Any] = {
+        "feature": body.feature,
+        "form": "band",
+        "mode": body.mode,
+        "part": label,
+        "a": lo,
+        "b": hi,
+        "rule": rule.text(body.feature),
+        "sentence": operating_point_sentence(
+            tp / P if P else float("nan"), fp / N if N else float("nan")
+        ),
+        **counts_payload(tp, fp, fn, tn),
+        "deployment": deployment(a, tp, fp, fn, tn),
+        "note": BAND_NOTE,
+        "revision": a.state.revision,
+    }
+    if body.commit:
+        if body.revision is None:
+            raise ApiError(
+                422,
+                "invalid_request",
+                "Committing a band needs the revision.",
+                "Send the session revision you last saw.",
+            )
+        features = a.state.config["features"]
+        entry = dict(features.get(body.feature) or {})
+        entry["band"] = {"mode": body.mode, "a": lo, "b": hi}
+        features[body.feature] = entry
+        a.state.commit({"features": features}, revision=body.revision)
+        ws.persist(a)
+        out["revision"] = a.state.revision
+    return out
+
+
+BAND_NOTE = (
+    "A band has two parameters and overfits more easily than a single threshold. "
+    "Confirm it on validation data."
+)
