@@ -1070,7 +1070,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 
 Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright against a real `ecw serve` (`tests/e2e`), engine never mocked. Every interactive element has a stable `data-testid` and, where the walkthrough targets it, a `data-tour-id`. A UI task is done only when its Playwright test passes and I have looked at its screenshots (light and dark; guided and expert; empty, loading, error) against §10.3: class colors, number formats, square ROC, focus rings. Screenshots are saved under `tests/e2e/screenshots/<task>/` and listed in PROGRESS.
 
-### [ ] M9-T01 Design tokens, themes, fonts, app shell
+### [x] M9-T01 Design tokens, themes, fonts, app shell
 - **Spec:** REQ-10.1-01..05 (structure), REQ-10.3-01, REQ-10.3-04, REQ-10.3-06, REQ-3-05
 - **Files:** `frontend/src/theme/{tokens.ts,tokens.css}`, `frontend/src/app/{Shell,TopBar,LeftRail,Drawer,StatusStrip}.tsx`, `frontend/tests/theme.test.ts`, `tests/e2e/test_shell.py`
 - **Tests first:** Vitest — every text/background token pair has WCAG contrast ≥ 4.5 (≥ 3 for large text and chart marks against the surface) in light and dark, computed in the test; `classTrue` and `classFalse` are the only class colors and are distinguishable under simulated deuteranopia and protanopia (ΔE ≥ 20, computed); one font family (`Inter Variable`) with `font-variant-numeric: tabular-nums` on tables. E2E — shell shows top bar (dataset name + row count, split version, seed, Expert toggle, Undo, Redo, Save, Generate report), left rail with six steps, main canvas, right drawer, bottom strip hidden until a threshold exists; theme toggle persists across reload; fonts load from `/assets/` (request log has no other origin).
@@ -1078,7 +1078,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- theme && uv run pytest tests/e2e/test_shell.py -q`
 - **Depends:** M8-T16
 
-### [ ] M9-T02 API client and shared session store
+### [x] M9-T02 API client and shared session store
 - **Spec:** REQ-10.4-01
 - **Files:** `frontend/src/api/{client.ts,types.gen.ts}`, `frontend/src/state/store.ts`, `frontend/tests/store.test.ts`, `scripts/gen_api_types.py`
 - **Tests first:** `types.gen.ts` is generated from the FastAPI OpenAPI schema and a test fails if it is stale; the store holds one `session` object (revision, active feature, form, threshold state, part, model) and every view reads from it — a store action that changes the threshold triggers exactly one request and all subscribed selectors see the same response object; out-of-order responses are dropped by request sequence number (test resolves two requests in reverse order: the older one is ignored); a 409 shows the "changed elsewhere" banner.

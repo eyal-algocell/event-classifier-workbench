@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ecw import __version__
-from ecw.api import errors
+from ecw.api import errors, testing
 from ecw.api.autosave import Autosaver
 from ecw.api.routes import (
     analysis,
@@ -79,6 +79,8 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(catalog.router)
     app.state.tasks = task_manager
     errors.install(app, ws.store.home)
+    if testing.enabled():
+        testing.install(app)
 
     @app.middleware("http")
     async def report_save_failure(request: Request, call_next: Any) -> Any:

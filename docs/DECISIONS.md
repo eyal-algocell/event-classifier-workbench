@@ -34,6 +34,7 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | pytest-cov | 7.1.0 | M0-T03 | Coverage data for the engine gate |
 | httpx | 0.28.1 | M8-T01 | Transport for FastAPI's in-process TestClient (no sockets) |
 | psutil | 7.1.3 | M8-T16 | Check the server's listening socket is bound to 127.0.0.1 only; RSS in perf tests |
+| playwright | 1.63.0 | M9-T01 | E2E tests drive Chromium against a real `ecw serve`. Pinned to the release whose Chromium build (1243) is already installed on this machine. pytest-playwright was not used: its fixtures trip pytest 9 deprecations (warnings are errors); `tests/e2e/conftest.py` defines browser/page fixtures directly |
 | pytest-xdist (+ execnet 2.1.2) | 3.8.0 | M6 | Runs the fast suite in parallel (`-n auto`): with coverage on Python 3.11 it had grown to 5:13, over the 5-minute budget. Every test uses explicit seeds, so results do not depend on worker order |
 | scikit-learn | 1.9.1 | M1-T13 | Independent reference for Monte Carlo truth checks; moves to runtime in M6 (models) |
 | jsonschema | 4.26.0 | M1-T11 | Validate truth.json files against their schema |
@@ -52,6 +53,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | jsdom | 25.x | Test DOM. 27.x needs Node ≥ 20.19 (`require(esm)`); the machine has Node 20.11 |
 | eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, globals | 10.14.0, 10.0.1, 8.72.1, 7.1.1, 17.14.0 | Lint |
 | @types/react, @types/react-dom, @types/node | 18.x, 18.x, 20.x | Type declarations |
+| d3-scale, d3-shape, d3-contour (+ @types) | 4.0.2, 3.2.0, 4.0.2 | Chart scales, line/area paths, density contours (spec tech stack); rendering is our own SVG |
+| axe-core | 4.10.3 | Accessibility audit in E2E tests, injected from node_modules (no CDN) |
 
 ## Implementation rulings
 
@@ -120,6 +123,8 @@ Each dependency is pinned exactly in `pyproject.toml` / `frontend/package.json` 
 | M8-T04 | `POST /api/dataset?name=…` takes the file as the raw request body, streamed in 1 MB chunks into `ECW_HOME/incoming/` and then moved into the session folder; the size limit is enforced while streaming (and from Content-Length up front). Multipart upload was not used because Starlette spools uploads over 1 MB into the system temp folder, outside ECW_HOME. A mapping update sends the full mapping (every column's role, label, positive value); unknown or missing columns are refused. | No python-multipart dependency |
 | M8-T08 | A confirmed split is stored as its config (not its assignment): the log entry `{number, config, replaces}` is append-only, and the assignment is recomputed from config + dataset (deterministic seed) and cached. A confirm replaces the active version when nothing was evaluated on Test with it (`replaces` names it), as in `SplitHistory`; otherwise it adds a version. Undo moves `config.split.active_version` only. Without a confirmed split every screen uses all data and is marked in-sample. | None |
 | M8 review | Once a split is confirmed, part `all` is Test-locked (423) and the ranking uses Train rows (medians from Train); Profile alone stays on all data. Every part-derived cache key includes the active split config and the seed (`analysis_key`), so a re-split, undo or seed change never serves stale rows. A logged test configuration carries a context (dataset fingerprint, split config, seed); Test-part error rows need an entry with the same configuration and context. Replaced split versions stay resolvable, so undo after a replacing confirm works. State changes and the result cache are guarded by a lock (sync routes run in a thread pool). Origin must equal the request's own host:port (same origin), and uploads must be `application/octet-stream`, which a cross-site page cannot send without a preflight. The sheet route answers only while a workbook is waiting for a sheet choice. | None |
+| M9-T01 | Theme colours live in `tokens.json`; `scripts/export-tokens.mjs` writes `tokens.css` for the app and the report before each build (a Vitest test checks it is current). Inline `<style>` is not used because the CSP has `style-src 'self'`. `GET /api/dataset` was added so the page can restore the active dataset after a reload. | None |
+| M9-T22 | Loading and error states are exercised with test-only server flags (`POST /api/_test/flags`: delay, fail by path prefix), which exist only when the server starts with `ECW_TEST_MODE=1`; responses are never mocked. | None |
 | M0 | `[tool.uv] link-mode = "copy"`: on this machine hardlinks between the uv cache and the repo fail and leave half-installed packages. | Slower installs |
 
 ## Tolerance calibrations

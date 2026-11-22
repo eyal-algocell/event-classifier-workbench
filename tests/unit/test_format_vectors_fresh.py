@@ -13,8 +13,12 @@ VECTORS = ROOT / "tests" / "fixtures" / "format_vectors_generated.json"
 def test_generated_vectors_are_fresh(tmp_path: Path) -> None:
     before = VECTORS.read_bytes()
     try:
-        subprocess.run([sys.executable, "scripts/gen_format_vectors.py"], cwd=ROOT, check=True,
-                       capture_output=True)
+        subprocess.run(
+            [sys.executable, "scripts/gen_format_vectors.py"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
         assert VECTORS.read_bytes() == before, "run scripts/gen_format_vectors.py and commit"
     finally:
         VECTORS.write_bytes(before)

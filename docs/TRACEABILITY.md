@@ -20,7 +20,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
 | REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | passing |
 | REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
-| REQ-3-05 | 3 | React + TypeScript; all JS, CSS and fonts shipped in the package, no CDN | v1 | M0-T09, M9-T01 | — | security/test_static_assets.py::test_built_assets_have_no_external_urls | in progress |
+| REQ-3-05 | 3 | React + TypeScript; all JS, CSS and fonts shipped in the package, no CDN | v1 | M0-T09, M9-T01 | — | security/test_static_assets.py::test_built_assets_have_no_external_urls | passing |
 | REQ-3-06 | 3 | Report: Jinja2 HTML → PDF via a bundled headless renderer, offline | v1 | M10-T01, M10-T06 | — | report/test_pdf_renderer.py::test_renderer_makes_no_outbound_connection | planned |
 | REQ-3-07 | 3 | Sessions in `~/.ecw/sessions/<id>/` with session JSON and input copy or hash | v1 | M8-T02 | — | api/test_session_store.py::test_create_layout | passing |
 | REQ-3-08 | 3 | Server binds 127.0.0.1 only and refuses non-loopback connections | v1 | M8-T01 | — | api/test_security.py::test_non_loopback_client_is_rejected | passing |
@@ -203,8 +203,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.4-01 | 9.4 | Slices by metadata column | v2 | — | S16 | — | deferred |
 | REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | in progress |
 | REQ-9.4-03 | 9.4 | Slices with < 20 events in either class greyed out and not flagged | v1 | M7-T04 | — | unit/test_slices.py::test_small_slices_greyed | passing |
-| REQ-10.1-01 | 10.1 | Top bar: dataset name and row count, split version and seed, Expert toggle, Undo/Redo, Save, Generate report | v1 | M9-T01, M9-T21, M8-T17 | — | e2e/test_shell.py::test_top_bar_contents | in progress |
-| REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | planned |
+| REQ-10.1-01 | 10.1 | Top bar: dataset name and row count, split version and seed, Expert toggle, Undo/Redo, Save, Generate report | v1 | M9-T01, M9-T21, M8-T17 | — | e2e/test_shell.py::test_shell_regions_and_top_bar | in progress |
+| REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | in progress |
 | REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |
 | REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | planned |
 | REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | planned |
@@ -216,12 +216,12 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | planned |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | in progress |
-| REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::class colors are colorblind safe | planned |
+| REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | in progress |
 | REQ-10.3-02 | 10.3 | ROC/PR: square plot, axes 0–1, dashed grey chance line, large marker with crosshair | v1 | M9-T04, M9-T10, M10-T05 | — | e2e/test_roc_pr_panels.py::test_roc_is_square | planned |
 | REQ-10.3-03 | 10.3 | Number formats: guided %, expert 3 significant digits, bracketed CIs, thousands separators, separating threshold digits | v1 | M3-T08, M3-T10, M9-T03 | — | unit/test_explanations.py::test_format_cases | passing |
-| REQ-10.3-04 | 10.3 | One bundled sans-serif family; tabular figures in tables | v1 | M9-T01 | — | frontend/tests/theme.test.ts::single font family with tabular numerals | planned |
+| REQ-10.3-04 | 10.3 | One bundled sans-serif family; tabular figures in tables | v1 | M9-T01 | — | frontend/tests/theme.test.ts::uses one font family and tabular figures for tables | passing |
 | REQ-10.3-05 | 10.3 | Guided: larger charts, fewer columns; expert: compact tables | v1 | M9-T20 | — | e2e/test_modes.py::test_density_by_mode | planned |
-| REQ-10.3-06 | 10.3 | Light (default) and dark themes, both WCAG 2.1 AA | v1 | M9-T01, M9-T23 | — | frontend/tests/theme.test.ts::token pairs meet AA contrast | planned |
+| REQ-10.3-06 | 10.3 | Light (default) and dark themes, both WCAG 2.1 AA | v1 | M9-T01, M9-T23 | — | frontend/tests/theme.test.ts::body text pairs reach WCAG AA 4.5:1 | in progress |
 | REQ-10.4-01 | 10.4 | One shared state per session; no view keeps a stale value | v1 | M8-T03, M9-T02, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | in progress |
 | REQ-10.4-02 | 10.4 | Slider updates < 100 ms at 10,000 rows; slower work shows inline progress, never a modal | v1 | M9-T22, M9-T25 | — | e2e/test_states.py::test_loading_is_inline | planned |
 | REQ-10.4-03 | 10.4 | Every chart: hover tooltip, PNG/SVG export, copy data as CSV | v1 | M9-T04 | — | e2e/test_chart_tools.py::test_tooltip_export_copy | planned |

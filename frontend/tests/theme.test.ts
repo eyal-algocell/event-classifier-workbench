@@ -81,3 +81,12 @@ describe("design tokens", () => {
     expect(tokens.font.tableNumeric).toBe("tabular-nums");
   });
 });
+
+describe("generated tokens.css", () => {
+  it("matches tokens.json", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { themeCss } = await import("../src/theme/tokens");
+    const file = readFileSync("src/theme/tokens.css", "utf8");
+    expect(file).toBe(`/* Generated from tokens.json by scripts/export-tokens.mjs. Do not edit. */\n${themeCss()}\n`);
+  });
+});

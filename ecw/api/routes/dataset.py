@@ -202,3 +202,9 @@ def put_mapping(body: MappingBody, request: Request) -> dict[str, Any]:
     a.state.commit({"mapping": json.loads(m.to_json())}, revision=body.revision)
     ws.persist(a)
     return dataset_response(a)
+
+
+@router.get("/dataset")
+def get_dataset(request: Request) -> dict[str, Any]:
+    """The active dataset: preview, mapping and findings (used after a page reload)."""
+    return dataset_response(_ws(request).require())

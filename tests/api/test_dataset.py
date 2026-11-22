@@ -190,3 +190,10 @@ def test_feature_order_follows_the_file(client: TestClient) -> None:
     assert set(feats) == {"zeta", "alpha", "mid"}
     a = client.app.state.workspace.active  # type: ignore[attr-defined]
     assert a.dataset().features == ("zeta", "alpha", "mid")
+
+
+def test_get_dataset_returns_active(client: TestClient) -> None:
+    assert client.get("/api/dataset").status_code == 409
+    up = upload(client, D02.read_bytes(), "D02.csv").json()
+    got = client.get("/api/dataset").json()
+    assert got["session_id"] == up["session_id"] and got["mapping"] == up["mapping"]
