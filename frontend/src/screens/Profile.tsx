@@ -162,14 +162,19 @@ function FeatureDistribution({ feature }: { feature: string }) {
   );
 }
 
-export function Histogram({ dist, kde, title, children }: {
-  dist: Distribution; kde: boolean; title: string;
+export function Histogram({ dist, kde, title, children, share = false }: {
+  dist: Distribution; kde: boolean; title: string; share?: boolean;
   children?: (s: { x: ReturnType<typeof scaleLinear<number, number>>; y: ReturnType<typeof scaleLinear<number, number>>; height: number }) => React.ReactNode;
 }) {
   const edges = dist.edges;
   const lo = edges[0] ?? 0;
   const hi = edges[edges.length - 1] ?? 1;
-  const ymax = Math.max(1, ...dist.pos_counts, ...dist.neg_counts);
+  // "share of each class": each class's bins sum to 1, so a rare class stays visible
+  const totalPos = dist.pos_counts.reduce((a, b) => a + b, 0) || 1;
+  const totalNeg = dist.neg_counts.reduce((a, b) => a + b, 0) || 1;
+  const pos = share ? dist.pos_counts.map((c) => c / totalPos) : dist.pos_counts;
+  const neg = share ? dist.neg_counts.map((c) => c / totalNeg) : dist.neg_counts;
+  const ymax = Math.max(share ? 1e-9 : 1, ...pos, ...neg);
   const rows = dist.pos_counts.map((c, i) => [formatSig3(edges[i] ?? 0), formatSig3(edges[i + 1] ?? 0), c, dist.neg_counts[i] ?? 0]);
   return (
     <Frame title={title} testId="histogram" margins={{ top: 40, bottom: 70 }}
@@ -182,10 +187,11 @@ export function Histogram({ dist, kde, title, children }: {
         const ky = scaleLinear().domain([0, kmax]).range([height, 0]);
         return (
           <>
-            <AxisLeft scale={y} label="Events" />
+            <AxisLeft scale={y} label={share ? "Share of class" : "Events"}
+              {...(share ? { format: (v: number) => `${Math.round(v * 100)}%` } : {})} />
             <AxisBottom scale={x} height={height} />
-            {!kde && <Bars edges={edges} counts={dist.neg_counts} x={x} y={y} cls="false" />}
-            {!kde && <Bars edges={edges} counts={dist.pos_counts} x={x} y={y} cls="true" />}
+            {!kde && <Bars edges={edges} counts={neg} x={x} y={y} cls="false" />}
+            {!kde && <Bars edges={edges} counts={pos} x={x} y={y} cls="true" />}
             {kde && dist.neg_kde && <Line xs={dist.kde_grid} ys={dist.neg_kde} x={x} y={ky} className="line-false" testId="kde-false" />}
             {kde && dist.pos_kde && <Line xs={dist.kde_grid} ys={dist.pos_kde} x={x} y={ky} className="line-true" testId="kde-true" />}
             <g transform={`translate(0,${height + 40})`}>

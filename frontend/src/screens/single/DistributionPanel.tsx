@@ -39,6 +39,8 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
   const dist = useDistribution(feature);
   const [band, setBand] = useState<BandResult | null>(null);
   const [bandMode, setBandMode] = useState<"inside" | "outside">("inside");
+  const rare = Math.min(roc.grid.P, roc.grid.N) / Math.max(1, roc.grid.P + roc.grid.N) < 0.1;
+  const [share, setShare] = useState<boolean | null>(null);
   const thresholds = unpack(roc.grid.thresholds);
   const lastSent = useRef<number | null>(null);
   const keyDown = useRef(false);
@@ -126,7 +128,11 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
         </div>
       </div>
       {form === "band" && <p className="note warn" data-testid="band-note">{BAND_NOTE}</p>}
-      <Histogram dist={d} kde={false} title={`Distribution of ${feature} by class, with the rule`}>
+      <label className="switch">
+        <input type="checkbox" data-testid="toggle-share" checked={share ?? rare} onChange={(e) => setShare(e.target.checked)} />
+        Show each class as a share of its own events{rare ? " (true events are rare)" : ""}
+      </label>
+      <Histogram dist={d} kde={false} share={share ?? rare} title={`Distribution of ${feature} by class, with the rule`}>
         {({ x, height }) => {
           const width = (x.range()[1] ?? 0) - (x.range()[0] ?? 0);
           const clampX = (v: number) => (Number.isFinite(v) ? Math.min(width, Math.max(0, x(v))) : v > 0 ? width : 0);

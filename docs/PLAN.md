@@ -1134,7 +1134,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- distribution && uv run pytest tests/e2e/test_distribution.py -q`
 - **Depends:** M9-T08
 
-### [ ] M9-T10 ROC and PR panels
+### [x] M9-T10 ROC and PR panels
 - **Spec:** REQ-5.4-02, REQ-5.4-03, REQ-10.3-02, REQ-5.2-05 (promotion)
 - **Files:** `frontend/src/screens/single/{RocPanel,PrPanel}.tsx`, `tests/e2e/test_roc_pr_panels.py`
 - **Tests first:** ROC plot area is square (bounding box width = height ± 1 px) with both axes 0–1, dashed grey chance line, large operating-point marker with crosshair lines to both axes, bootstrap band shaded, and the criterion-optimal point drawn with a different marker from the manual point; the PR panel shows the same operating point; on D05 (1% positives) PR is in the main position and ROC secondary, on D02 the reverse; an imbalance note explains the promotion.
