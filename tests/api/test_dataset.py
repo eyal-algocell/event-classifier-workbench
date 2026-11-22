@@ -197,3 +197,47 @@ def test_get_dataset_returns_active(client: TestClient) -> None:
     up = upload(client, D02.read_bytes(), "D02.csv").json()
     got = client.get("/api/dataset").json()
     assert got["session_id"] == up["session_id"] and got["mapping"] == up["mapping"]
+
+
+def test_label_counts_and_handling_in_response(client: TestClient) -> None:
+    data = b"label,x\n" + b"".join(
+        f"{'yes' if i % 3 == 0 else 'no'},{i if i % 7 else ''}\n".encode() for i in range(60)
+    )
+    body = upload(client, data, "h.csv").json()
+    assert body["label_counts"] == {"yes": 20, "no": 40}
+    h = {r["feature"]: r for r in body["handling_summary"]}
+    assert h["x"]["missing"]["policy"] == "exclude" and h["x"]["missing"]["cells"] == 9
+
+
+def test_put_handling_is_undoable_and_revalidates(client: TestClient) -> None:
+    data = b"label,x\n" + b"".join(f"{i % 2},{i if i % 7 else ''}\n".encode() for i in range(60))
+    upload(client, data, "h.csv")
+    r = client.put(
+        "/api/handling", json={"revision": 0, "handling": {"missing": {"x": "impute_median"}}}
+    )
+    assert r.status_code == 200, r.text
+    h = {row["feature"]: row for row in r.json()["handling_summary"]}
+    assert h["x"]["missing"]["policy"] == "impute_median" and r.json()["revision"] == 1
+    assert client.post("/api/session/undo", json={"revision": 1}).status_code == 200
+    h2 = {row["feature"]: row for row in client.get("/api/dataset").json()["handling_summary"]}
+    assert h2["x"]["missing"]["policy"] == "exclude"
+
+
+def test_put_handling_rejects_bad_policy(client: TestClient) -> None:
+    upload(client, D02.read_bytes(), "D02.csv")
+    r = client.put("/api/handling", json={"revision": 0, "handling": {"missing": {"x": "zap"}}})
+    assert r.status_code == 422
+
+
+def test_changing_label_column_infers_positive(client: TestClient) -> None:
+    data = b"label,other,x\n" + b"".join(
+        f"{i % 2},{'a' if i % 3 else 'b'},{i}\n".encode() for i in range(60)
+    )
+    body = upload(client, data, "l.csv").json()
+    m = body["mapping"]
+    m["roles"]["label"], m["roles"]["other"] = "ignore", "label"
+    m["label"] = "other"
+    out = client.put("/api/mapping", json={"revision": 0, "mapping": m}).json()
+    assert out["mapping"]["label"] == "other"
+    assert {out["mapping"]["positive"], out["mapping"]["negative"]} == {"a", "b"}
+    assert out["label_counts"] == {"a": 40, "b": 20}

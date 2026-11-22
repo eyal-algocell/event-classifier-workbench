@@ -16,6 +16,11 @@ export interface FitBody {
   revision: number;
 }
 
+export interface HandlingBody {
+  revision: number;
+  handling: Record<string, unknown>;
+}
+
 export interface ManualBody {
   kind: string;
   x: string;
@@ -97,7 +102,6 @@ export interface UncertaintyBody {
 
 export const ROUTES = [
   "DELETE /api/tasks/{task_id}",
-  "GET /",
   "GET /api/catalog",
   "GET /api/dataset",
   "GET /api/errors",
@@ -133,6 +137,7 @@ export const ROUTES = [
   "POST /api/threshold",
   "POST /api/two-feature/manual",
   "POST /api/uncertainty",
+  "PUT /api/handling",
   "PUT /api/mapping",
   "PUT /api/seed",
 ] as const;

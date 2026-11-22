@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from dataclasses import replace
 from typing import Any
 
 from fastapi import APIRouter, Request
@@ -14,7 +15,8 @@ from starlette.concurrency import run_in_threadpool
 from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
 from ecw.api.workspace import Active, Workspace
-from ecw.core.mapping import ColumnMapping
+from ecw.core.dataset import HandlingChoices, handling_summary
+from ecw.core.mapping import ColumnMapping, Role
 
 router = APIRouter(prefix="/api")
 PREVIEW_ROWS = 50
@@ -62,6 +64,19 @@ def dataset_response(a: Active) -> dict[str, Any]:
         out["mapping"] = None
     out["findings"] = jsonable(a.findings())
     out["analysis_allowed"] = a.analysis_allowed()
+    out["label_counts"] = {}
+    out["handling"] = a.state.config["handling"]
+    out["handling_summary"] = []
+    m = a.mapping()
+    if a.table is not None and m is not None and m.label is not None:
+        cells = a.table.frame[m.label].astype(str).str.strip().str.casefold()
+        counts = cells[cells != ""].value_counts()
+        out["label_counts"] = {str(k): int(v) for k, v in counts.items()}
+        try:
+            choices = HandlingChoices.from_dict(a.state.config["handling"])
+            out["handling_summary"] = jsonable(handling_summary(a.table, m, choices))
+        except (KeyError, ValueError):
+            out["handling_summary"] = []
     return out
 
 
@@ -199,6 +214,14 @@ def put_mapping(body: MappingBody, request: Request) -> dict[str, Any]:
             f"'{m.label}' is the label but its role is {m.roles.get(m.label)}.",
             "Set the label column's role to label.",
         )
+    current = a.mapping()
+    if m.label is not None and (current is None or m.label != current.label):
+        # a new label column: infer its two values and the positive one, as on load
+        values = set(a.table.frame[m.label].astype(str).str.strip())
+        values.discard("")
+        roles, label = dict(m.roles), m.label
+        m = m.with_label(label, values if len(values) <= 50 else None)
+        m = replace(m, roles={**roles, label: Role.LABEL})
     a.state.commit({"mapping": json.loads(m.to_json())}, revision=body.revision)
     ws.persist(a)
     return dataset_response(a)
@@ -208,3 +231,28 @@ def put_mapping(body: MappingBody, request: Request) -> dict[str, Any]:
 def get_dataset(request: Request) -> dict[str, Any]:
     """The active dataset: preview, mapping and findings (used after a page reload)."""
     return dataset_response(_ws(request).require())
+
+
+class HandlingBody(BaseModel):
+    revision: int
+    handling: dict[str, Any]
+
+
+@router.put("/handling")
+def put_handling(body: HandlingBody, request: Request) -> dict[str, Any]:
+    """V5–V8 handling choices (spec §4); undoable like a mapping change."""
+    ws = _ws(request)
+    a = ws.require()
+    try:
+        choices = HandlingChoices.from_dict(body.handling)
+    except (ValueError, TypeError, AttributeError) as e:
+        raise ApiError(
+            422,
+            "invalid_handling",
+            f"Invalid handling choice: {e}.",
+            "Use exclude, impute_median or drop_row for missing values and "
+            "missing or clip for infinite values.",
+        ) from e
+    a.state.commit({"handling": choices.to_dict()}, revision=body.revision)
+    ws.persist(a)
+    return dataset_response(a)

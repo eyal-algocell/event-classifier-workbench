@@ -544,3 +544,24 @@ tbody tr.greyed {
 .progress progress {
   width: 120px;
 }
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dropzone {
+  border-style: dashed;
+  text-align: center;
+  padding: 2rem;
+}
+
+.dropzone.over {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+}
+
+.empty-state {
+  max-width: 560px;
+}

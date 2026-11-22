@@ -15,7 +15,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-05 | 2 | Guided: visual bar, stratified random; expert adds grouped and k-fold | v1 | M9-T14 | — | e2e/test_split_screen.py::test_modes_offered | planned |
 | REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | planned |
 | REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | planned |
-| REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | planned |
+| REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | in progress |
 | REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | in progress |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
 | REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | passing |
@@ -33,7 +33,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
 | REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | passing |
 | REQ-4-03 | 4 | One header row, one event per row | v1 | M2-T01 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
-| REQ-4-04 | 4 | Mapping screen pre-filled by inference and confirmed by the user | v1 | M2-T05, M8-T04, M9-T06 | — | e2e/test_load_map.py::test_inferred_mapping_shown | in progress |
+| REQ-4-04 | 4 | Mapping screen pre-filled by inference and confirmed by the user | v1 | M2-T05, M8-T04, M9-T06 | — | e2e/test_load_map.py::test_upload_csv_shows_preview_and_mapping | passing |
 | REQ-4-05 | 4 | Label: column with exactly two distinct values, by name or the only one | v1 | M2-T05 | — | unit/test_mapping.py::test_label_inference_by_name | passing |
 | REQ-4-06 | 4 | Positive value from `true/1/yes/T/pos`; user can swap | v1 | M2-T05 | — | unit/test_mapping.py::test_swap_positive | passing |
 | REQ-4-07 | 4 | Feature: numeric column, ≥ 95% parseable as float | v1 | M2-T04 | — | unit/test_typing.py::test_numeric_at_95_percent | passing |
@@ -41,7 +41,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-09 | 4 | Time/order role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
 | REQ-4-10 | 4 | Metadata role, optional | v1 | M2-T05 | — | unit/test_mapping.py::test_optional_roles_not_inferred | passing |
 | REQ-4-11 | 4 | Everything else is ignored | v1 | M2-T05 | — | unit/test_mapping.py::test_other_columns_ignored | passing |
-| REQ-4-12 | 4 | Each rule yields an error (blocks analysis) or a warning (acknowledged once) | v1 | M2-T06, M8-T04, M9-T06 | — | unit/validate/test_errors.py::test_finding_model | in progress |
+| REQ-4-12 | 4 | Each rule yields an error (blocks analysis) or a warning (acknowledged once) | v1 | M2-T06, M8-T04, M9-T06 | — | unit/validate/test_errors.py::test_finding_model | passing |
 | V1 | 4 | File parses; header present; ≥ 2 columns (error) | v1 | M2-T01, M2-T06 | V1 | unit/io/test_csv.py::test_header_only_or_one_column_is_V1_error | passing |
 | V2 | 4 | Label has exactly 2 values after trim and case-fold (error; values and counts listed) | v1 | M2-T06 | V2, E2, E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
 | V3 | 4 | Each class ≥ 10 rows (error), warning below 30 | v1 | M2-T06 | V3, E7 | unit/validate/test_errors.py::test_v3_boundaries | passing |
@@ -208,8 +208,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |
 | REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | planned |
 | REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | planned |
-| REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_home_actions | in progress |
-| REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_preview_and_confirm | planned |
+| REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_empty_home_offers_three_starts | passing |
+| REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_confirm_goes_to_profile | passing |
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_profile_contents | planned |
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | planned |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | planned |
@@ -287,7 +287,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | T7 | 13.2 | Rules and nonlinear models (D09, D10) | v2 | — | — | — | deferred |
 | T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | planned |
 | T9 | 13.2 | Leakage and slices (D14, D15) | v2 | — | — | — | deferred |
-| REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | planned |
+| REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | in progress |
 | REQ-14.1-01 | 14.1 | Unit level: every commit; 100% pass; engine line ≥ 90%, branch ≥ 80% | v1 | M0-T03, M0-T07 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | in progress |
 | REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |

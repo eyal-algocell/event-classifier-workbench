@@ -1099,14 +1099,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- charts && uv run pytest tests/e2e/test_chart_tools.py -q`
 - **Depends:** M9-T01
 
-### [ ] M9-T05 Home screen
+### [x] M9-T05 Home screen
 - **Spec:** REQ-10.2-01
 - **Files:** `frontend/src/screens/Home.tsx`, `tests/e2e/test_home.py`
 - **Tests first:** empty state (no sessions) shows "Load file" as the primary action, "Try a synthetic dataset" and "Start walkthrough"; with sessions, the recent list shows name, rows, date and opens one on click; choosing a synthetic dataset lands on Load and map with the mapping pre-filled; tutorial completion marks render (data from M11-T03; hidden until then).
 - **Done when:** `uv run pytest tests/e2e/test_home.py -q`
 - **Depends:** M9-T02
 
-### [ ] M9-T06 Load and map screen
+### [x] M9-T06 Load and map screen
 - **Spec:** REQ-10.2-02, REQ-4-04, REQ-4-12, REQ-4-17 (UI)
 - **Files:** `frontend/src/screens/LoadMap.tsx`, `frontend/src/screens/load/{DropZone,Preview,MappingTable,Findings,HandlingChoices}.tsx`, `tests/e2e/test_load_map.py`
 - **Tests first:** dropping D02 CSV shows the first 50 rows, the inferred mapping and "Confirm mapping"; multi-sheet Excel shows a sheet picker first; swapping the positive value updates class counts; errors (three-valued label fixture) disable "Confirm mapping" and list values and counts; D13 shows each warning with its row count and the V5–V8 handling controls, and changing a V5 policy updates the counts; in guided mode each warning needs "I understand" before Confirm is enabled, in expert mode warnings are badges and Confirm is enabled; an unreadable file shows the error message and its suggested action; loading state shows inline progress.

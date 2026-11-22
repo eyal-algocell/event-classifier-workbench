@@ -40,6 +40,14 @@ export interface DatasetResponse {
   findings?: Finding[];
   analysis_allowed?: boolean;
   notice?: string | null;
+  label_counts?: Record<string, number>;
+  handling?: Record<string, unknown>;
+  handling_summary?: {
+    feature: string;
+    missing: { policy: string; cells: number };
+    infinite: { policy: string; cells: number };
+    sentinel: { value: number; cells: number; treated_as_missing: boolean } | null;
+  }[];
 }
 
 export interface SessionSummary {
