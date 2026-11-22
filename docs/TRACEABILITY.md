@@ -11,10 +11,10 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-01 | 2 | Persistent Expert-mode toggle in the top bar; switching never discards state | v1 | M9-T20 | §14.6 expert toggle | e2e/test_modes.py::test_expert_toggle_preserves_state | planned |
 | REQ-2-02 | 2 | Guided: linear stepper Load → … → Report; expert: free navigation | v1 | M9-T20 | — | e2e/test_modes.py::test_guided_stepper_is_linear | planned |
 | REQ-2-03 | 2 | Guided: explanation panels expanded; expert: ⓘ icons with one-line hover | v1 | M9-T19 | — | e2e/test_drawer.py::test_explanations_by_mode | planned |
-| REQ-2-04 | 2 | Guided: three criterion presets; expert: all criteria + cost matrix | v1 | M9-T12 | — | e2e/test_criterion_picker.py::test_presets_by_mode | planned |
+| REQ-2-04 | 2 | Guided: three criterion presets; expert: all criteria + cost matrix | v1 | M9-T12 | — | e2e/test_criterion_picker.py::test_presets_by_mode | passing |
 | REQ-2-05 | 2 | Guided: visual bar, stratified random; expert adds grouped and k-fold | v1 | M9-T14 | — | e2e/test_split_screen.py::test_modes_offered | planned |
 | REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | planned |
-| REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | planned |
+| REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | in progress |
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | in progress |
 | REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | in progress |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
@@ -75,7 +75,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | passing |
 | REQ-5.2-04 | 5.2 | Partial AUC over [0, α], default 0.1, raw and McClish-standardized | v1 | M3-T04 | — | reference/test_pauc.py::test_standardized_vs_sklearn | passing |
 | REQ-5.2-05 | 5.2 | PR curve with step-wise AP; promoted when minority < 10% | v1 | M3-T05, M2-T10, M9-T10 | R3 | reference/test_pr.py::test_ap_vs_sklearn | passing |
-| REQ-5.2-06 | 5.2 | Deployment prevalence: precision and NPV recomputed and shown beside in-data values | v1 | M3-T18, M9-T11 | — | unit/test_prevalence.py::test_adjust_formula | in progress |
+| REQ-5.2-06 | 5.2 | Deployment prevalence: precision and NPV recomputed and shown beside in-data values | v1 | M3-T18, M9-T11 | — | unit/test_prevalence.py::test_adjust_formula | passing |
 | REQ-5.3-01 | 5.3 | Youden's J | v1 | M3-T13 | S4, P10 | unit/criteria/test_balanced.py::test_youden_bruteforce | passing |
 | REQ-5.3-02 | 5.3 | Closest to (0, 1) | v1 | M3-T13 | P10 | unit/criteria/test_balanced.py::test_closest_bruteforce | passing |
 | REQ-5.3-03 | 5.3 | Target FPR: max TPR subject to FPR ≤ α | v1 | M3-T14 | P9, S5 | property/test_target_fpr.py::test_p9_target_fpr | passing |
@@ -87,15 +87,15 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.3-09 | 5.3 | Max MCC | v1 | M3-T15 | P10 | unit/criteria/test_scores.py::test_mcc | passing |
 | REQ-5.3-10 | 5.3 | Max balanced accuracy (equivalent to Youden) | v1 | M3-T13 | P10 | unit/criteria/test_balanced.py::test_balanced_equals_youden | passing |
 | REQ-5.3-11 | 5.3 | Manual: the slider position | v1 | M3-T17 | — | unit/criteria/test_manual.py::test_snap | passing |
-| REQ-5.3-12 | 5.3 | Active criterion picked per analysis from a dropdown with its parameters beside it | v1 | M3-T12, M9-T12 | — | e2e/test_criterion_picker.py::test_parameters_follow_criterion | in progress |
-| REQ-5.3-13 | 5.3 | Unmet constraint: say so and show the nearest achievable point | v1 | M3-T14, M9-T12 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | in progress |
+| REQ-5.3-12 | 5.3 | Active criterion picked per analysis from a dropdown with its parameters beside it | v1 | M3-T12, M9-T12 | — | e2e/test_criterion_picker.py::test_parameters_follow_criterion | passing |
+| REQ-5.3-13 | 5.3 | Unmet constraint: say so and show the nearest achievable point | v1 | M3-T14, M9-T12 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | passing |
 | REQ-5.4-01 | 5.4 | Distribution panel: class histograms, draggable threshold line(s), shaded TP/FP/FN/TN | v1 | M9-T09 | — | e2e/test_distribution.py::test_drag_changes_status_strip | passing |
 | REQ-5.4-02 | 5.4 | ROC panel: curve, chance line, operating point, CI band, criterion point distinct from manual | v1 | M9-T10 | — | e2e/test_roc_pr_panels.py::test_roc_panel_contents | passing |
 | REQ-5.4-03 | 5.4 | PR panel with the same operating point | v1 | M9-T10 | — | e2e/test_roc_pr_panels.py::test_pr_point | passing |
-| REQ-5.4-04 | 5.4 | Confusion matrix: counts and row percentages, correct/incorrect coloring | v1 | M9-T11 | — | e2e/test_cards.py::test_confusion_matrix | planned |
-| REQ-5.4-05 | 5.4 | Metric cards with CI and ⓘ, plus the plain sentence | v1 | M3-T08, M9-T11 | — | unit/test_explanations.py::test_operating_point_sentence | in progress |
+| REQ-5.4-04 | 5.4 | Confusion matrix: counts and row percentages, correct/incorrect coloring | v1 | M9-T11 | — | e2e/test_cards.py::test_confusion_matrix | passing |
+| REQ-5.4-05 | 5.4 | Metric cards with CI and ⓘ, plus the plain sentence | v1 | M3-T08, M9-T11 | — | unit/test_explanations.py::test_operating_point_sentence | passing |
 | REQ-5.4-06 | 5.4 | Slider snaps to midpoints; arrows one step, Shift+arrow ten | v1 | M3-T17, M9-T09 | — | e2e/test_distribution.py::test_arrow_keys_move_one_and_ten_grid_steps | passing |
-| REQ-5.4-07 | 5.4 | "Reset to criterion" returns to the computed optimum | v1 | M3-T17, M9-T12 | — | e2e/test_criterion_picker.py::test_reset_to_criterion | in progress |
+| REQ-5.4-07 | 5.4 | "Reset to criterion" returns to the computed optimum | v1 | M3-T17, M9-T12 | — | e2e/test_criterion_picker.py::test_reset_to_criterion | passing |
 | REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | planned |
 | REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | passing |
 | REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_click_or_enter_opens_threshold_view | passing |
@@ -149,7 +149,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.4-04 | 7.4 | Changing the split after a test evaluation starts a new split version; old results stay attached | v1 | M5-T09, M8-T08 | — | unit/split/test_versions.py::test_new_version_after_evaluation | passing |
 | REQ-7.5-01 | 7.5 | Profile uses all rows, labeled "all data, descriptive only" | v1 | M5-T10, M2-T12 | — | unit/test_parts.py::test_profile_all_rows | passing |
 | REQ-7.5-02 | 7.5 | Single feature before a split: all rows with an in-sample warning | v1 | M5-T10 | — | unit/test_parts.py::test_single_feature_no_split | passing |
-| REQ-7.5-03 | 7.5 | Single feature after a split: threshold on Train; Train and Validation metrics side by side | v1 | M5-T10, M9-T11 | — | unit/test_parts.py::test_single_feature_with_split | in progress |
+| REQ-7.5-03 | 7.5 | Single feature after a split: threshold on Train; Train and Validation metrics side by side | v1 | M5-T10, M9-T11 | — | unit/test_parts.py::test_single_feature_with_split | passing |
 | REQ-7.5-04 | 7.5 | Models: fit on Train, tune on Validation or CV, Test on request | v1 | M5-T10, M6-T08 | — | unit/models/test_tuning.py::test_test_rows_never_used | passing |
 | REQ-8-01 | 8 | Model score thresholded with the same criteria as §5 | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_threshold_equals_criteria_choose | passing |
 | REQ-8.1-01 | 8.1 | Logistic regression: L2 / L1 / elastic net, C, class weights | v1 | M6-T04 | R7, S8 | reference/test_logistic.py::test_r7_coefficients_vs_sklearn | passing |
@@ -184,17 +184,17 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | in progress |
 | REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | in progress |
 | REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | in progress |
-| REQ-9-01 | 9 | Every reported metric carries a 95% confidence interval | v1 | M4-T02, M4-T06, M8-T07, M9-T11 | — | api/test_threshold.py::test_youden_threshold_equals_core | in progress |
+| REQ-9-01 | 9 | Every reported metric carries a 95% confidence interval | v1 | M4-T02, M4-T06, M8-T07, M9-T11 | — | api/test_threshold.py::test_youden_threshold_equals_core | passing |
 | REQ-9.1-01 | 9.1 | AUC CI by DeLong variance | v1 | M4-T01, M4-T02 | R5, S1, S2 | reference/test_delong.py::test_r5_variance_vs_reference | passing |
 | REQ-9.1-02 | 9.1 | ΔAUC by paired DeLong test | v1 | M4-T03 | R5 | reference/test_delong_paired.py::test_r5_paired_vs_reference | passing |
 | REQ-9.1-03 | 9.1 | Wilson intervals for TPR, FPR, precision at a fixed threshold | v1 | M4-T04 | R6, S3 | reference/test_wilson.py::test_r6_vs_statsmodels | passing |
-| REQ-9.1-04 | 9.1 | Stratified percentile bootstrap for pAUC, TPR at target FPR, F1, MCC; B = 200 live, 2,000 on Refine and in the report | v1 | M4-T05, M4-T06, M4-T07, M8-T10, M9-T13 | P14, S3 | unit/test_bootstrap_curve_stats.py::test_ci_contains_analytical | in progress |
+| REQ-9.1-04 | 9.1 | Stratified percentile bootstrap for pAUC, TPR at target FPR, F1, MCC; B = 200 live, 2,000 on Refine and in the report | v1 | M4-T05, M4-T06, M4-T07, M8-T10, M9-T13 | P14, S3 | unit/test_bootstrap_curve_stats.py::test_ci_contains_analytical | passing |
 | REQ-9.1-05 | 9.1 | Threshold bootstrap: criterion re-run per resample, shown as a histogram | v1 | M4-T08 | — | unit/test_stability.py::test_threshold_distribution | passing |
 | REQ-9.1-06 | 9.1 | ROC band by vertical averaging on a 101-point FPR grid | v1 | M4-T09 | — | unit/test_roc_band.py::test_grid_and_band | passing |
 | REQ-9.1-07 | 9.1 | With a group column, bootstraps resample groups | v1 | M4-T05 | — | unit/test_bootstrap_engine.py::test_grouped_resampling | passing |
 | REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | passing |
-| REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | in progress |
-| REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | in progress |
+| REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | passing |
+| REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | passing |
 | REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | in progress |
 | REQ-9.3-02 | 9.3 | Columns: row ID, label, prediction, score, margin (score and Train-std units), features, metadata | v1 | M7-T01 | — | unit/test_error_table.py::test_columns | passing |
 | REQ-9.3-03 | 9.3 | Sorted by absolute margin, largest first | v1 | M7-T01 | — | unit/test_error_table.py::test_sort | passing |
@@ -207,11 +207,11 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | in progress |
 | REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |
 | REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | planned |
-| REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | planned |
+| REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | passing |
 | REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_empty_home_offers_three_starts | passing |
 | REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_confirm_goes_to_profile | passing |
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_summary_equals_api | passing |
-| REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | in progress |
+| REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | passing |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | planned |
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | planned |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
@@ -224,7 +224,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.3-06 | 10.3 | Light (default) and dark themes, both WCAG 2.1 AA | v1 | M9-T01, M9-T23 | — | frontend/tests/theme.test.ts::body text pairs reach WCAG AA 4.5:1 | in progress |
 | REQ-10.4-01 | 10.4 | One shared state per session; no view keeps a stale value | v1 | M8-T03, M9-T02, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | in progress |
 | REQ-10.4-02 | 10.4 | Slider updates < 100 ms at 10,000 rows; slower work shows inline progress, never a modal | v1 | M9-T22, M9-T25 | — | e2e/test_states.py::test_loading_is_inline | planned |
-| REQ-10.4-03 | 10.4 | Every chart: hover tooltip, PNG/SVG export, copy data as CSV | v1 | M9-T04 | — | e2e/test_chart_tools.py::test_tooltip_export_copy | planned |
+| REQ-10.4-03 | 10.4 | Every chart: hover tooltip, PNG/SVG export, copy data as CSV | v1 | M9-T04 | — | e2e/test_chart_tools.py::test_tooltip_export_copy | passing |
 | REQ-10.4-04 | 10.4 | Undo/redo covers mapping, handling choices, split and threshold changes | v1 | M8-T03, M9-T21 | §14.6 undo | e2e/test_undo_save.py::test_undo_redo_20_random_actions | in progress |
 | REQ-10.4-05 | 10.4 | Empty, loading and error states for every screen; errors say what happened and what to do | v1 | M8-T14, M9-T22 | — | e2e/test_states.py::test_every_screen_state | in progress |
 | REQ-10.4-06 | 10.4 | Full keyboard operation for sliders, tables and navigation; visible focus | v1 | M9-T23 | §14.6 keyboard | e2e/test_a11y.py::test_keyboard_reachability_and_focus | planned |

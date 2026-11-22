@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { ThresholdResult } from "../../api/types";
 import { formatRate } from "../../format/format";
-import { setThreshold, useStore } from "../../state/store";
+import type { SessionSummary } from "../../api/types";
+import { bump } from "../../app/actions";
+import { serialCommit, setThreshold, store, useStore } from "../../state/store";
 
 interface ParamSpec {
   key: string;
@@ -105,6 +107,7 @@ export function CriterionPicker({ feature, current, onApplied }: {
           <button type="button" data-testid="reset-criterion" onClick={apply}>Reset to criterion</button>
         )}
       </div>
+      <DeploymentPrevalence />
       {current && !current.feasible && current.message && (
         <div className="note warn" role="status" data-testid="unmet-message">
           <span>{current.message}</span>{" "}
@@ -116,6 +119,35 @@ export function CriterionPicker({ feature, current, onApplied }: {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+
+/** Expected share of true events in deployment (spec §5.2): precision and NPV are then
+ * shown both in the data and at that prevalence. */
+function DeploymentPrevalence() {
+  const [raw, setRaw] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const save = async () => {
+    const v = raw.trim() === "" ? null : Number(raw) / 100;
+    if (v !== null && !(v > 0 && v < 1)) {
+      setErr("Enter a percentage between 0 and 100.");
+      return;
+    }
+    setErr(null);
+    const session = await serialCommit((revision) =>
+      store.api.put<SessionSummary>("/api/settings", { revision, deployment_prevalence: v }));
+    store.set({ session });
+    bump();
+  };
+  return (
+    <div className="row">
+      <label htmlFor="deploy-prev">True events in deployment (%, optional)</label>
+      <input id="deploy-prev" type="text" inputMode="decimal" size={6} data-testid="deployment-prevalence"
+        value={raw} aria-invalid={err ? "true" : "false"} onChange={(e) => setRaw(e.target.value)} />
+      <button type="button" data-testid="deployment-apply" onClick={() => void save()}>Set</button>
+      {err && <span className="field-error" role="alert">{err}</span>}
     </div>
   );
 }

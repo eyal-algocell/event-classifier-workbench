@@ -1092,7 +1092,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- format`
 - **Depends:** M3-T08
 
-### [ ] M9-T04 Chart primitives
+### [x] M9-T04 Chart primitives
 - **Spec:** REQ-10.4-03, REQ-10.3-02 (frame), REQ-10.3-01 (markers)
 - **Files:** `frontend/src/charts/{Frame,Axis,Tooltip,ExportMenu,Line,Bars,Scatter,Heatmap,BoxPlot,Contours}.tsx`, `frontend/tests/charts.test.tsx`, `tests/e2e/test_chart_tools.py`
 - **Tests first:** Vitest — `Frame square` renders a plot area with equal width and height at three container sizes; markers for incorrect predictions are hollow and correct ones filled (shape, not color alone); every chart exposes a table alternative (`aria-describedby`) and a title. E2E — hovering a ROC point shows a tooltip with exact FPR, TPR, threshold; "Export SVG" downloads a file that parses as SVG with no external references; "Export PNG" downloads a PNG whose dimensions match; "Copy data as CSV" puts CSV with a header on the clipboard, values equal to the API response.
@@ -1141,21 +1141,21 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_roc_pr_panels.py -q`
 - **Depends:** M9-T09
 
-### [ ] M9-T11 Confusion matrix, metric cards, status strip
+### [x] M9-T11 Confusion matrix, metric cards, status strip
 - **Spec:** REQ-5.4-04, REQ-5.4-05, REQ-10.1-05, REQ-9-01 (UI)
 - **Files:** `frontend/src/screens/single/{ConfusionMatrix,MetricCards}.tsx`, `frontend/src/app/StatusStrip.tsx`, `tests/e2e/test_cards.py`
 - **Tests first:** matrix shows counts with thousands separators and row percentages; correct cells and error cells differ by color and by a text/pattern cue; cards for TPR, FPR, TNR, precision, NPV, F1, MCC, accuracy each show value, CI in brackets and an ⓘ; values equal `/api/threshold`; the plain sentence matches the API string; when a deployment prevalence is set, precision and NPV show both in-data and deployment values; status strip shows feature/model, rule text, TPR, FPR, data part and appears once a threshold exists; Train and Validation columns appear side by side after a split.
 - **Done when:** `uv run pytest tests/e2e/test_cards.py -q`
 - **Depends:** M9-T10
 
-### [ ] M9-T12 Criterion picker
+### [x] M9-T12 Criterion picker
 - **Spec:** REQ-5.3-12, REQ-5.3-13 (UI), REQ-5.4-07, REQ-2-04
 - **Files:** `frontend/src/screens/single/CriterionPicker.tsx`, `tests/e2e/test_criterion_picker.py`
 - **Tests first:** guided mode lists exactly three presets: Balanced (Youden), Target false-alarm rate, Target catch rate; expert lists all eleven criteria of §5.3 and a cost-matrix editor; parameter fields appear beside the dropdown for the chosen criterion (α, β, p + prevalence, Fβ's β, costs + prevalence); an unreachable target FPR shows the engine's message and an "Use nearest achievable (2.0%)" button that sets the manual point; "Reset to criterion" returns the slider to the computed optimum; invalid parameter values show inline validation, no request sent.
 - **Done when:** `uv run pytest tests/e2e/test_criterion_picker.py -q`
 - **Depends:** M9-T11
 
-### [ ] M9-T13 Stability panel and Refine
+### [x] M9-T13 Stability panel and Refine
 - **Spec:** REQ-9.2-01, REQ-9.2-02 (UI), REQ-9.1-04 (Refine), REQ-2-07
 - **Files:** `frontend/src/screens/single/StabilityPanel.tsx`, `tests/e2e/test_stability_panel.py`
 - **Tests first:** panel shows the histogram of bootstrap thresholds, the 95% range, the resulting TPR/FPR ranges and the verdict line from the API; D16 reads "Unstable…", D02 d′ = 2 "Stable…"; "Refine" starts the B = 2,000 task, shows inline progress (not a modal) and a Cancel button, and updates the CIs on completion; expert mode exposes B and the pAUC range; a `widened` interval shows a footnote.
