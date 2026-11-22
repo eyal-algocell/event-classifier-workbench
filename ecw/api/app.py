@@ -10,7 +10,7 @@ from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ecw import __version__
@@ -97,8 +97,14 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
         return JSONResponse(data, status_code=response.status_code, headers=headers)
 
     static = Path(__file__).parent / "static"
-    if (static / "index.html").is_file():  # after the API routes, so /api/* always wins
-        app.mount("/", StaticFiles(directory=static, html=True), name="static")
+    if (static / "index.html").is_file():
+        # only /assets/* and / are static, so /api/* can never be shadowed
+        if (static / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=static / "assets"), name="assets")
+
+        @app.get("/", response_class=FileResponse)
+        def index() -> FileResponse:
+            return FileResponse(static / "index.html", media_type="text/html")
     else:
 
         @app.get("/", response_class=HTMLResponse)
