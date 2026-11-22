@@ -69,7 +69,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.1-07 | 5.1 | Ranking uses direction-corrected AUC and labels it | v1 | M3-T09, M3-T20 | — | unit/test_ranking.py::test_d02_order | passing |
 | REQ-5.1-08 | 5.1 | Band candidates: unique values, or 200 quantiles above 2,000 unique | v1 | M3-T11 | — | unit/test_band.py::test_candidate_edges | passing |
 | REQ-5.1-09 | 5.1 | Band ROC is the upper Pareto front of all (a, b) points | v1 | M3-T11 | S7 | unit/test_band.py::test_front_equals_bruteforce | passing |
-| REQ-5.1-10 | 5.1 | UI states that bands overfit more easily; bands are confirmed on validation | v1 | M5-T10, M9-T09 | — | e2e/test_distribution.py::test_band_note | in progress |
+| REQ-5.1-10 | 5.1 | UI states that bands overfit more easily; bands are confirmed on validation | v1 | M5-T10, M9-T09 | — | e2e/test_distribution.py::test_band_form_two_lines_and_note | passing |
 | REQ-5.2-01 | 5.2 | Thresholds at midpoints between unique values; rule reported exactly | v1 | M3-T01, M3-T10 | E9 | unit/roc/test_grid.py::test_midpoints | passing |
 | REQ-5.2-02 | 5.2 | Ties across classes give a diagonal ROC segment | v1 | M3-T02 | R2, E6 | reference/test_roc_points.py::test_roc_points_vs_sklearn | passing |
 | REQ-5.2-03 | 5.2 | AUC = trapezoid = Mann–Whitney U / (n₊·n₋) | v1 | M3-T03 | R1, R4 | reference/test_auc.py::test_auc_vs_sklearn | passing |
@@ -89,17 +89,17 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.3-11 | 5.3 | Manual: the slider position | v1 | M3-T17 | — | unit/criteria/test_manual.py::test_snap | passing |
 | REQ-5.3-12 | 5.3 | Active criterion picked per analysis from a dropdown with its parameters beside it | v1 | M3-T12, M9-T12 | — | e2e/test_criterion_picker.py::test_parameters_follow_criterion | in progress |
 | REQ-5.3-13 | 5.3 | Unmet constraint: say so and show the nearest achievable point | v1 | M3-T14, M9-T12 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | in progress |
-| REQ-5.4-01 | 5.4 | Distribution panel: class histograms, draggable threshold line(s), shaded TP/FP/FN/TN | v1 | M9-T09 | — | e2e/test_distribution.py::test_drag_updates_threshold | planned |
+| REQ-5.4-01 | 5.4 | Distribution panel: class histograms, draggable threshold line(s), shaded TP/FP/FN/TN | v1 | M9-T09 | — | e2e/test_distribution.py::test_drag_changes_status_strip | passing |
 | REQ-5.4-02 | 5.4 | ROC panel: curve, chance line, operating point, CI band, criterion point distinct from manual | v1 | M9-T10 | — | e2e/test_roc_pr_panels.py::test_roc_panel_contents | planned |
 | REQ-5.4-03 | 5.4 | PR panel with the same operating point | v1 | M9-T10 | — | e2e/test_roc_pr_panels.py::test_pr_point | planned |
 | REQ-5.4-04 | 5.4 | Confusion matrix: counts and row percentages, correct/incorrect coloring | v1 | M9-T11 | — | e2e/test_cards.py::test_confusion_matrix | planned |
 | REQ-5.4-05 | 5.4 | Metric cards with CI and ⓘ, plus the plain sentence | v1 | M3-T08, M9-T11 | — | unit/test_explanations.py::test_operating_point_sentence | in progress |
-| REQ-5.4-06 | 5.4 | Slider snaps to midpoints; arrows one step, Shift+arrow ten | v1 | M3-T17, M9-T09 | — | e2e/test_distribution.py::test_keyboard_steps | in progress |
+| REQ-5.4-06 | 5.4 | Slider snaps to midpoints; arrows one step, Shift+arrow ten | v1 | M3-T17, M9-T09 | — | e2e/test_distribution.py::test_arrow_keys_move_one_and_ten_grid_steps | passing |
 | REQ-5.4-07 | 5.4 | "Reset to criterion" returns to the computed optimum | v1 | M3-T17, M9-T12 | — | e2e/test_criterion_picker.py::test_reset_to_criterion | in progress |
 | REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | planned |
-| REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | in progress |
-| REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_row_opens_feature | planned |
-| REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | in progress |
+| REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | passing |
+| REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_click_or_enter_opens_threshold_view | passing |
+| REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | passing |
 | REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | in progress |
 | REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | in progress |
 | REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | in progress |
@@ -211,7 +211,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_empty_home_offers_three_starts | passing |
 | REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_confirm_goes_to_profile | passing |
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_summary_equals_api | passing |
-| REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | planned |
+| REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | in progress |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | planned |
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | planned |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |

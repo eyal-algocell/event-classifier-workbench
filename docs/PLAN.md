@@ -1120,14 +1120,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_profile_screen.py -q`
 - **Depends:** M9-T06, M9-T04
 
-### [ ] M9-T08 Ranking table
+### [x] M9-T08 Ranking table
 - **Spec:** REQ-5.5-01, REQ-5.5-02, REQ-5.5-03 (UI)
 - **Files:** `frontend/src/screens/single/RankingTable.tsx`, `tests/e2e/test_ranking.py`
 - **Tests first:** columns: direction, AUC [95% CI], pAUC, KS, TPR at target FPR (header states the FPR used), Youden J and threshold, missing %, class sparkline; rows for D17 equal `/api/ranking`; sortable by each column; clicking a row (or Enter) opens the threshold view for it; expert mode shows the pairwise DeLong matrix for the top 5; excluded (V9) features are greyed with the reason.
 - **Done when:** `uv run pytest tests/e2e/test_ranking.py -q`
 - **Depends:** M9-T07
 
-### [ ] M9-T09 Distribution panel with draggable threshold
+### [x] M9-T09 Distribution panel with draggable threshold
 - **Spec:** REQ-5.4-01, REQ-5.4-06, REQ-5.1-10 (UI statement)
 - **Files:** `frontend/src/screens/single/DistributionPanel.tsx`, `frontend/tests/distribution.test.tsx`, `tests/e2e/test_distribution.py`
 - **Tests first:** Vitest — dragging maps pixel → value → nearest grid index (snap) using the threshold grid from `/api/roc`; band form renders two lines and keeps `a ≤ b`. E2E — histograms for both classes share bins; TP/FP/FN/TN regions are shaded and labeled in the legend; dragging the line changes the threshold shown in the status strip; with focus on the line, ArrowRight moves one grid step and Shift+ArrowRight ten; the line has `role="slider"` with `aria-valuetext` = the rule text; band form shows the note `A band has two parameters and overfits more easily than a single threshold. Confirm it on validation data.`

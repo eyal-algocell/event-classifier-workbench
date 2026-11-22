@@ -61,15 +61,17 @@ def test_band_result_equals_core(client: TestClient, home: Path) -> None:
 def test_band_swapped_edges_are_ordered(client: TestClient) -> None:
     load_synthetic(client)
     f = client.get("/api/ranking").json()["rows"][0]["feature"]
-    out = client.post("/api/band", json={"feature": f, "mode": "outside", "a": 2.0, "b": -1.0}).json()
+    body = {"feature": f, "mode": "outside", "a": 2.0, "b": -1.0}
+    out = client.post("/api/band", json=body).json()
     assert out["a"] <= out["b"]
 
 
 def test_settings_target_fpr_and_deployment_precision(client: TestClient) -> None:
     load_synthetic(client)
     f = client.get("/api/ranking").json()["rows"][0]["feature"]
-    r = client.put("/api/settings", json={"revision": 0, "target_fpr": 0.05,
-                                          "deployment_prevalence": 0.01})
+    r = client.put(
+        "/api/settings", json={"revision": 0, "target_fpr": 0.05, "deployment_prevalence": 0.01}
+    )
     assert r.status_code == 200, r.text
     t = client.post("/api/threshold", json={"feature": f}).json()
     c = t["confusion"]["counts"]

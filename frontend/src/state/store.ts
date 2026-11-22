@@ -50,6 +50,9 @@ export interface Store {
   subscribe(l: Listener): () => void;
   /** Run a request; resolves with its result only if no newer request of `kind` started. */
   latest<T>(kind: string, run: () => Promise<T>): Promise<T | undefined>;
+  /** Claim the newest position for `kind` without a tracked request (commits). */
+  ticket(kind: string): number;
+  isLatest(kind: string, ticket: number): boolean;
   api: Client;
 }
 
@@ -100,6 +103,14 @@ export function createStore(client: Client = defaultApi, init: AppState = initia
       listeners.add(l);
       return () => listeners.delete(l);
     },
+    ticket(kind) {
+      const n = (seq.get(kind) ?? 0) + 1;
+      seq.set(kind, n);
+      return n;
+    },
+    isLatest(kind, ticket) {
+      return seq.get(kind) === ticket;
+    },
     async latest<T>(kind: string, run: () => Promise<T>) {
       const n = (seq.get(kind) ?? 0) + 1;
       seq.set(kind, n);
@@ -146,6 +157,21 @@ export async function refreshSession(s: Store = store): Promise<SessionSummary |
   }
 }
 
+let commitChain: Promise<unknown> = Promise.resolve();
+
+/** Run commits one after another, each with the revision current when it is sent, so a
+ * burst of commits (key repeat, quick clicks) never trips the stale-revision guard. */
+export function serialCommit<T>(run: (revision: number) => Promise<T>, s: Store = store): Promise<T> {
+  const next = commitChain.then(() => run(s.get().session?.revision ?? 0)).catch((e: unknown) => {
+    if (e instanceof ApiError && e.status === 409 && e.code === "stale_revision") {
+      s.set({ banner: { kind: "stale", code: e.code, message: "Session changed elsewhere. Reload to continue.", action: e.action } });
+    }
+    throw e;
+  });
+  commitChain = next.catch(() => undefined);
+  return next;
+}
+
 /** Ask the server for a threshold result; every view reads `state.threshold`. */
 export async function setThreshold(
   req: ThresholdRequest,
@@ -153,15 +179,20 @@ export async function setThreshold(
   s: Store = store,
 ): Promise<ThresholdResult | undefined> {
   s.set({ thresholdRequest: req });
-  const commit = opts.commit ?? false;
-  const body = commit ? { ...req, commit: true, revision: s.get().session?.revision ?? 0 } : req;
-  const result = await s.latest("threshold", () => s.api.post<ThresholdResult>("/api/threshold", body));
-  if (result) {
-    s.set((st) => ({
-      threshold: result,
-      session: st.session ? { ...st.session, revision: result.revision, can_undo: commit ? true : st.session.can_undo } : st.session,
-    }));
+  if (!(opts.commit ?? false)) {
+    const moved = await s.latest("threshold", () => s.api.post<ThresholdResult>("/api/threshold", req));
+    if (moved) s.set({ threshold: moved });
+    return moved;
   }
+  // A commit always records the new revision, even if newer moves have started since;
+  // its result is shown only if nothing newer was asked for in the meantime.
+  const ticket = s.ticket("threshold");
+  const result = await serialCommit((revision) =>
+    s.api.post<ThresholdResult>("/api/threshold", { ...req, commit: true, revision }), s);
+  s.set((st) => ({
+    session: st.session ? { ...st.session, revision: result.revision, can_undo: true } : st.session,
+    ...(s.isLatest("threshold", ticket) ? { threshold: result } : {}),
+  }));
   return result;
 }
 

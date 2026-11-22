@@ -20,7 +20,8 @@ def test_summary_equals_api(app: Page, server: Server) -> None:
     expect(app.get_by_test_id("sum-rows")).to_have_text(format_count(s["rows"]))
     expect(app.get_by_test_id("sum-features")).to_have_text(format_count(s["features"]))
     expect(app.get_by_test_id("sum-ratio")).to_have_text(s["ratio"])
-    expect(app.get_by_test_id("sum-prevalence")).to_have_text(format_rate(s["prevalence"], "guided"))
+    prevalence = format_rate(s["prevalence"], "guided")
+    expect(app.get_by_test_id("sum-prevalence")).to_have_text(prevalence)
     expect(app.get_by_test_id("data-part")).to_have_text("all data, descriptive only")
     shot(app, "M9-T07", "profile-d02-light")
 

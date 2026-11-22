@@ -172,7 +172,7 @@ export function Histogram({ dist, kde, title, children }: {
   const ymax = Math.max(1, ...dist.pos_counts, ...dist.neg_counts);
   const rows = dist.pos_counts.map((c, i) => [formatSig3(edges[i] ?? 0), formatSig3(edges[i + 1] ?? 0), c, dist.neg_counts[i] ?? 0]);
   return (
-    <Frame title={title} testId="histogram" margins={{ top: 26, bottom: 70 }}
+    <Frame title={title} testId="histogram" margins={{ top: 40, bottom: 70 }}
       table={{ columns: ["from", "to", "true events", "false events"], rows }}>
       {({ width, height }) => {
         const x = scaleLinear().domain([lo, hi]).range([0, width]);
@@ -192,7 +192,7 @@ export function Histogram({ dist, kde, title, children }: {
               <BoxPlot stats={dist.pos_box} x={x} y0={0} h={boxH} cls="true" />
               <BoxPlot stats={dist.neg_box} x={x} y0={boxH + 4} h={boxH} cls="false" />
             </g>
-            <g className="legend" transform={`translate(${Math.max(0, width - 190)},-22)`}>
+            <g className="legend" transform={`translate(${Math.max(0, width - 190)},-36)`}>
               <rect width={10} height={10} className="series-true" />
               <text x={14} y={9}>true events</text>
               <rect x={95} width={10} height={10} className="series-false" />

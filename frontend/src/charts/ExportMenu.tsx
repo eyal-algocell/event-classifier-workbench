@@ -67,11 +67,10 @@ export function ExportMenu({ svgRef, title, table }: { svgRef: RefObject<SVGSVGE
     const url = URL.createObjectURL(new Blob([serializeSvg(el)], { type: "image/svg+xml" }));
     img.onload = () => {
       const c = document.createElement("canvas");
-      c.width = w * 2;
-      c.height = h * 2;
+      c.width = w;
+      c.height = h;
       const ctx = c.getContext("2d");
       if (!ctx) return;
-      ctx.scale(2, 2);
       ctx.drawImage(img, 0, 0, w, h);
       URL.revokeObjectURL(url);
       c.toBlob((b) => b && download(`${slug(title)}.png`, b), "image/png");

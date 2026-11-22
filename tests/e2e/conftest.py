@@ -154,9 +154,19 @@ def app(page: Page, server: Server, origins: list[str]) -> Page:
 
 
 def shot(page: Page, task: str, name: str) -> Path:
+    """Full-content screenshot: the canvas normally scrolls inside a fixed-height shell, so
+    unclip it for the capture (via the CSSOM: the CSP forbids injected style tags)."""
     out = SCREENSHOTS / task / f"{name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
+    page.evaluate("""() => {
+        const sh = document.querySelector('.shell'); const cv = document.querySelector('.canvas');
+        if (sh) sh.style.height = 'auto'; if (cv) cv.style.overflow = 'visible';
+    }""")
     page.screenshot(path=str(out), full_page=True)
+    page.evaluate("""() => {
+        const sh = document.querySelector('.shell'); const cv = document.querySelector('.canvas');
+        if (sh) sh.style.height = ''; if (cv) cv.style.overflow = '';
+    }""")
     return out
 
 
@@ -171,3 +181,17 @@ def load_synthetic(page: Page, server: Server, dataset_id: str = "D02") -> None:
     server.api.post("/api/dataset/synthetic", json={"id": dataset_id}).raise_for_status()
     page.reload()
     page.wait_for_selector("[data-testid=shell]")
+
+
+def open_single(page: Page, server: Server, dataset_id: str = "D02") -> str:
+    """Load a dataset and open Single feature; returns the selected (best) feature."""
+    load_synthetic(page, server, dataset_id)
+    page.get_by_test_id("step-single").click()
+    page.get_by_test_id("threshold-line").wait_for(timeout=60_000)
+    title = page.locator("#single-title").inner_text()
+    return title.split(": ", 1)[1]
+
+
+def api_threshold(server: Server, feature: str) -> dict[str, Any]:
+    out: dict[str, Any] = server.api.get("/api/threshold", params={"feature": feature}).json()
+    return out

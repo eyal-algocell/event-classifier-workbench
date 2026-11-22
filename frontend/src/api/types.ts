@@ -95,6 +95,8 @@ export interface ThresholdResult {
   parts: Record<string, MetricCard[]>;
   warnings: Warning[];
   revision: number;
+  form?: "threshold" | "band";
+  deployment?: { prevalence: number; precision: number | null; npv: number | null } | null;
 }
 
 export interface RocResult {
@@ -112,6 +114,7 @@ export interface RocResult {
   roc: { fpr: Packed; tpr: Packed };
   pr: { recall: Packed; precision: Packed };
   grid: { thresholds: Packed; tp: Packed; fp: Packed; P: number; N: number };
+  pr_promoted: boolean;
 }
 
 export interface RankingRow {

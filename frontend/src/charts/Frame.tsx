@@ -75,7 +75,8 @@ export function Frame(props: FrameProps) {
         </g>
       </svg>
       {props.overlay}
-      <table id={`${id}-table`} className="visually-hidden">
+      <div className="visually-hidden">
+      <table id={`${id}-table`}>
         <caption>{title} (data)</caption>
         <thead>
           <tr>{table.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr>
@@ -86,6 +87,7 @@ export function Frame(props: FrameProps) {
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

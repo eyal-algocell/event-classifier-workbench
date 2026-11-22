@@ -536,6 +536,7 @@ tbody tr.greyed {
   position: absolute;
   width: 1px;
   height: 1px;
+  max-height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
@@ -587,4 +588,106 @@ tbody tr {
 
 tbody tr:focus-visible {
   outline-offset: -3px;
+}
+
+/* --- single feature ----------------------------------------------------------------- */
+.chart .called-true {
+  fill: var(--accent);
+  opacity: 0.08;
+}
+
+.chart .threshold-line {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.chart .threshold-handle {
+  fill: var(--text);
+  cursor: ew-resize;
+}
+
+.chart .stability-bar {
+  fill: var(--accent);
+  opacity: 0.6;
+}
+
+.chart-legend,
+.legend-regions {
+  margin: 0.25rem 0 0;
+  font-variant-numeric: var(--table-numeric);
+}
+
+.swatch.called {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--accent);
+  opacity: 0.25;
+  vertical-align: middle;
+}
+
+.legend-op {
+  color: var(--accent);
+}
+
+.legend-opt {
+  color: var(--accent);
+}
+
+button.info {
+  border: none;
+  background: none;
+  padding: 0 0.15rem;
+  color: var(--accent-text);
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.cm td,
+.cm th {
+  text-align: center;
+  white-space: normal;
+}
+
+.cm-cell {
+  min-width: 120px;
+}
+
+.cm-count {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.cm-correct {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.cm-error {
+  background: var(--error-bg);
+  color: var(--error-text);
+  background-image: repeating-linear-gradient(45deg, transparent 0 8px, rgba(127, 127, 127, 0.12) 8px 10px);
+}
+
+.cm-cue {
+  font-size: 0.8rem;
+}
+
+.card-second {
+  font-size: 0.85rem;
+}
+
+.field-error {
+  color: var(--error-text);
+  margin-left: 0.4rem;
+}
+
+.criterion .param {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.footnote {
+  font-size: 0.8rem;
 }
