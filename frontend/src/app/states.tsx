@@ -28,7 +28,7 @@ export function InlineProgress({ label, value, onCancel }: { label: string; valu
   );
 }
 
-export function ErrorState({ error, onRetry }: { error: Envelope; onRetry?: () => void }) {
+export function ErrorState({ error, onRetry }: { error: Envelope; onRetry?: (() => void) | undefined }) {
   return (
     <div className="note error" role="alert" data-testid="error-state">
       <strong>{error.message}</strong>
@@ -48,11 +48,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
   }
   override render() {
     if (this.state.error) {
+      // inside the canvas, so the top bar, steps, drawer and status strip stay usable
       return (
-        <ErrorState
-          error={{ code: "render", message: "This view could not be shown.", action: "Retry; if it keeps failing, save your session and reload the page." }}
-          onRetry={() => this.setState({ error: null })}
-        />
+        <section className="stack" data-testid="error-boundary">
+          <ErrorState
+            error={{ code: "render", message: "This view could not be shown.", action: "Retry; if it keeps failing, save your session and reload the page." }}
+            onRetry={() => this.setState({ error: null })}
+          />
+        </section>
       );
     }
     return this.props.children;

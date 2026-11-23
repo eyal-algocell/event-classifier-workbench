@@ -1,5 +1,5 @@
 """Test-only server flags (M9-T22): delay or fail API responses so the UI's loading and
-error states can be exercised against the real server. Installed only when the server
+error states (and the error boundary) can be exercised against the real server. Installed only when the server
 starts with ``ECW_TEST_MODE=1``; a normal ``ecw serve`` has neither the route nor the
 middleware.
 """
@@ -24,6 +24,7 @@ def enabled() -> bool:
 class Flags(BaseModel):
     delay_ms: int = 0
     fail: list[str] = []  # path prefixes that answer with an error envelope
+    corrupt: list[str] = []  # path prefixes that answer 200 with an unexpected body
 
 
 def install(app: FastAPI) -> None:
@@ -50,4 +51,6 @@ def install(app: FastAPI) -> None:
                     ),
                     status_code=503,
                 )
+            if any(path.startswith(p) for p in flags.corrupt):
+                return JSONResponse({"unexpected": True})
         return await call_next(request)

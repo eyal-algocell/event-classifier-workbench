@@ -1218,7 +1218,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_undo_save.py -q`
 - **Depends:** M9-T20
 
-### [ ] M9-T22 Empty, loading and error states
+### [x] M9-T22 Empty, loading and error states
 - **Spec:** REQ-10.4-05, REQ-10.4-02 (progress indicator), REQ-15-12 (UI)
 - **Files:** `frontend/src/app/{EmptyState,InlineProgress,ErrorState,ErrorBoundary}.tsx`, `tests/e2e/test_states.py`
 - **Tests first:** parametrized over the seven screens × {empty, loading, error}: empty shows what to do next with a primary button; loading (API delayed by a test-only server flag) shows an inline progress indicator within 150 ms and no modal (`[role=dialog]` absent); error (API forced to fail by the flag) shows the envelope's message and action and a Retry; a thrown render error is caught by the boundary with the same layout; screenshots of all 21 states are saved for review.

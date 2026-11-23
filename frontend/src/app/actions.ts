@@ -22,21 +22,34 @@ export async function loadCatalog(s: Store = store): Promise<void> {
   s.set({ catalog });
 }
 
-export async function loadActive(s: Store = store): Promise<void> {
-  const session = await refreshSession(s);
-  if (!session) {
-    s.set({ dataset: null, screen: "home" });
-    return;
-  }
-  const dataset = await s.api.get<DatasetResponse>("/api/dataset");
-  let screen: Screen = "load";
+function savedScreen(): Screen | null {
   try {
-    const saved = globalThis.sessionStorage?.getItem("ecw.screen") as Screen | null;
-    if (saved) screen = saved;
+    return globalThis.sessionStorage?.getItem("ecw.screen") as Screen | null;
   } catch {
-    /* storage may be unavailable */
+    return null; // storage may be unavailable
   }
-  s.set({ dataset, screen: screen === "home" ? "load" : screen });
+}
+
+/** Open the active session on page load. A failure is shown with its action and a Retry,
+ * never swallowed; with no session, a tab keeps its screen and shows that screen's empty
+ * state (what to load first). */
+export async function loadActive(s: Store = store): Promise<void> {
+  s.set({ startup: { status: "loading" } });
+  try {
+    const session = await refreshSession(s);
+    const saved = savedScreen();
+    if (!session) {
+      s.set({ dataset: null, screen: saved ?? "home", startup: { status: "ready" } });
+      return;
+    }
+    const dataset = await s.api.get<DatasetResponse>("/api/dataset");
+    const screen = saved && saved !== "home" ? saved : "load";
+    s.set({ dataset, screen, startup: { status: "ready" } });
+  } catch (e) {
+    const error = e instanceof ApiError ? { code: e.code, message: e.message, action: e.action }
+      : { code: "network", message: "The workbench server did not answer.", action: "Check that ecw serve is still running, then retry." };
+    s.set({ startup: { status: "failed", error } });
+  }
 }
 
 /** Undo/redo queue behind other commits; each records its revision before the next is

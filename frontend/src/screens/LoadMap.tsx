@@ -19,6 +19,7 @@ export function LoadMap() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [acked, setAcked] = useState<Set<string>>(new Set());
+  const [retry, setRetry] = useState<(() => void) | null>(null);
 
   if (!dataset) {
     return (
@@ -39,7 +40,10 @@ export function LoadMap() {
       bump();
       store.set({ dataset: d });
     } catch (e) {
-      if (e instanceof ApiError) setError(e);
+      if (e instanceof ApiError) {
+        setError(e);
+        setRetry(() => () => void apply(fn, label)); // the same change, with a fresh revision
+      }
     } finally {
       setBusy(null);
     }
@@ -95,7 +99,7 @@ export function LoadMap() {
         </button>
       </div>
       {busy && <InlineProgress label={busy} />}
-      {error && <ErrorState error={{ code: error.code, message: error.message, action: error.action }} />}
+      {error && <ErrorState error={{ code: error.code, message: error.message, action: error.action }} onRetry={retry ?? undefined} />}
       {unreadable && errors.map((f) => (
         <ErrorState key={findingKey(f)} error={{ code: f.rule, message: f.message, action: String(f.details["action"] ?? "Check the file and load it again.") }} />
       ))}

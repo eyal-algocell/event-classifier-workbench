@@ -170,12 +170,12 @@ def shot(page: Page, task: str, name: str) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     page.evaluate("""() => {
         const sh = document.querySelector('.shell'); const cv = document.querySelector('.canvas');
-        if (sh) sh.style.height = 'auto'; if (cv) cv.style.overflow = 'visible';
+        if (sh) { sh.style.height = 'auto'; sh.style.minHeight = '100vh'; } if (cv) cv.style.overflow = 'visible';
     }""")
     page.screenshot(path=str(out), full_page=True)
     page.evaluate("""() => {
         const sh = document.querySelector('.shell'); const cv = document.querySelector('.canvas');
-        if (sh) sh.style.height = ''; if (cv) cv.style.overflow = '';
+        if (sh) { sh.style.height = ''; sh.style.minHeight = ''; } if (cv) cv.style.overflow = '';
     }""")
     return out
 

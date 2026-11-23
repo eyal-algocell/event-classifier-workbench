@@ -46,6 +46,8 @@ export interface AppState {
   catalog: Record<string, { name: string; meaning: string; aliases?: string[] }>;
   /** Contextual warnings registered by the visible views, by source. */
   warnings: Record<string, UiWarning[]>;
+  /** Opening the active session when the page loads (spec §10.4 loading and error states). */
+  startup: { status: "loading" | "ready" | "failed"; error?: Envelope };
   /** Steps finished with "Next", per session id (spec §10.1 step states). */
   completed: Record<string, Screen[]>;
   save: { status: SaveStatus; action?: string };
@@ -96,6 +98,7 @@ export function initialState(): AppState {
     catalog: {},
     warnings: {},
     completed: readCompleted(),
+    startup: { status: "loading" },
     save: { status: "saved" },
     loading: {},
     errors: {},

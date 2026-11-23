@@ -9,7 +9,7 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
   useEffect(() => {
-    void loadActive().catch(() => undefined);
+    void loadActive();
     void loadCatalog().catch(() => undefined);
   }, []);
   return <Shell />;

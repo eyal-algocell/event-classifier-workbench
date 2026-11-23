@@ -73,6 +73,7 @@ export function Split() {
     ...(shownFeature ? { feature: shownFeature } : {}),
   });
   const epoch = useStore((s) => s.epoch);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!session) return;
     let live = true;
@@ -88,7 +89,7 @@ export function Split() {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- body() reads these
-  }, [shares, splitMode, k, shownFeature, session?.seed, epoch]);
+  }, [shares, splitMode, k, shownFeature, session?.seed, epoch, attempt]);
 
   if (!session) {
     return <EmptyState title="No dataset yet" text="Load a dataset before splitting it into Train, Validation and Test."
@@ -175,7 +176,8 @@ export function Split() {
           {typeof typedError === "string" && <span className="field-error" role="alert">{typedError}</span>}
         </div>
       </div>
-      {error && <ErrorState error={{ code: error.code, message: error.message, action: error.action }} />}
+      {error && <ErrorState error={{ code: error.code, message: error.message, action: error.action }}
+        onRetry={() => { setError(null); setAttempt((n) => n + 1); }} />}
       {!preview && !error && <InlineProgress label="Previewing the split" />}
       {preview && (
         <div className="chart-grid">

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { DatasetResponse, SessionSummary } from "../api/types";
 import { go, loadActive } from "../app/actions";
-import { InlineProgress } from "../app/states";
+import { ErrorState, InlineProgress } from "../app/states";
 import { formatCount } from "../format/format";
 import { setMode, store } from "../state/store";
 import { useApi } from "../state/useApi";
@@ -95,6 +95,8 @@ export function Home() {
           </ul>
         </div>
       )}
+      {recent.loading && <InlineProgress label="Looking for recent sessions" />}
+      {recent.error && <ErrorState error={recent.error} onRetry={recent.reload} />}
       {sessions.length > 0 && (
         <div className="panel" data-testid="home-recent">
           <h2>Recent sessions</h2>
