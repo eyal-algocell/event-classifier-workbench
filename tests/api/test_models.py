@@ -102,8 +102,14 @@ def test_fit_response_has_no_test_numbers(client: TestClient, home: Path) -> Non
         float(p[yt == 1].mean()),
         float(p[yt == 0].mean()),
     }
-    found = set(_numbers(m)) | set(_numbers(client.get("/api/models").json()))
+    models = client.get("/api/models").json()
+    curves = models["comparison"].pop("roc")
+    found = set(_numbers(m)) | set(_numbers(models))
     assert not (secret & found)
+    # the overlaid ROC curves are Validation curves: every FPR is a count over Validation
+    n_neg_val = int((ds.y[res.mask(1)] == 0).sum())
+    for c in curves.values():
+        assert all(abs(v * n_neg_val - round(v * n_neg_val)) < 1e-9 for v in c["fpr"])
 
 
 def test_tree_family(client: TestClient) -> None:
