@@ -4,7 +4,7 @@ import type { DatasetResponse, Finding, Mapping } from "../api/types";
 import { bump, go } from "../app/actions";
 import { ErrorState, InlineProgress } from "../app/states";
 import { formatCount } from "../format/format";
-import { refreshSession, store, useStore } from "../state/store";
+import { refreshSession, serialCommit, store, useStore } from "../state/store";
 import { DropZone } from "./load/DropZone";
 
 const ROLES = ["label", "feature", "group", "time", "metadata", "ignore"] as const;
@@ -48,11 +48,11 @@ export function LoadMap() {
       setBusy(null);
     }
   };
-  const revision = () => store.get().session?.revision ?? 0;
+  // Queued behind any other session write, each with the revision current when it is sent.
   const putMapping = (m: Mapping) =>
-    apply(() => store.api.put<DatasetResponse>("/api/mapping", { revision: revision(), mapping: m }), "Checking the mapping");
+    apply(() => serialCommit((revision) => store.api.put<DatasetResponse>("/api/mapping", { revision, mapping: m })), "Checking the mapping");
   const putHandling = (h: Record<string, unknown>) =>
-    apply(() => store.api.put<DatasetResponse>("/api/handling", { revision: revision(), handling: h }), "Applying the choice");
+    apply(() => serialCommit((revision) => store.api.put<DatasetResponse>("/api/handling", { revision, handling: h })), "Applying the choice");
 
   if (dataset.needs_sheet) {
     return (
@@ -108,11 +108,14 @@ export function LoadMap() {
         <>
           <Findings findings={findings} mode={mode} acked={acked}
             onAck={(k) => setAcked(new Set([...acked, k]))} counts={counts} label={m?.label ?? null} />
-          {m && <MappingTable mapping={m} counts={counts} onChange={(x) => void putMapping(x)} />}
-          {m && dataset.handling_summary && dataset.handling_summary.length > 0 && (
-            <HandlingChoices summary={dataset.handling_summary} handling={dataset.handling ?? {}}
-              onChange={(h) => void putHandling(h)} />
-          )}
+          {/* a change is built from the mapping on screen: no second edit until the first is in */}
+          <fieldset className="plain-fieldset" disabled={Boolean(busy)} aria-busy={Boolean(busy)}>
+            {m && <MappingTable mapping={m} counts={counts} onChange={(x) => void putMapping(x)} />}
+            {m && dataset.handling_summary && dataset.handling_summary.length > 0 && (
+              <HandlingChoices summary={dataset.handling_summary} handling={dataset.handling ?? {}}
+                onChange={(h) => void putHandling(h)} />
+            )}
+          </fieldset>
           <div className="row">
             <button type="button" className="primary" data-testid="confirm-mapping" disabled={!canConfirm} onClick={confirm}>
               Confirm mapping

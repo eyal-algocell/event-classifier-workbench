@@ -948,3 +948,10 @@ button.info {
 .density-comfortable .chart svg {
   max-width: 100%;
 }
+
+.plain-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
