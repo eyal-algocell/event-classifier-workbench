@@ -134,6 +134,7 @@ export const ROUTES = [
   "GET /api/explain/{metric}",
   "GET /api/health",
   "GET /api/model/{model_id}/export",
+  "GET /api/model/{model_id}/rounding",
   "GET /api/models",
   "GET /api/profile",
   "GET /api/profile/correlation",

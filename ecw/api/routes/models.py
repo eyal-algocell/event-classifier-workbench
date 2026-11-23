@@ -16,12 +16,12 @@ from pydantic import BaseModel
 from ecw.api.deps import feature_index, workspace
 from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
-from ecw.api.routes.single import ThresholdBody, counts_payload, threshold_result
+from ecw.api.routes.single import ThresholdBody, counts_payload, pack, threshold_result
 from ecw.api.workspace import Active
 from ecw.core.compare import Entry, compare
 from ecw.core.criteria import CRITERIA, CriterionSpec
 from ecw.core.dataset import Dataset
-from ecw.core.deploy import LinearModel, Term
+from ecw.core.deploy import LinearModel, Term, round_model
 from ecw.core.direction import resolve_direction
 from ecw.core.export import export_definition
 from ecw.core.export.python_snippet import generate
@@ -345,6 +345,10 @@ def list_models(request: Request) -> dict[str, Any]:
         return {
             "baseline": name,
             "rows": jsonable(table.rows),
+            "roc": {
+                name: {"fpr": pack(np.asarray(fpr)), "tpr": pack(np.asarray(tpr))}
+                for name, (fpr, tpr) in table.roc.items()
+            },
             "verdict": table.verdict,
             "part": "Validation",
             "target_fpr": target,
@@ -615,3 +619,36 @@ def selection_stepwise(body: SelectionBody, request: Request) -> dict[str, Any]:
 
     out: dict[str, Any] = a.state.cached("stepwise", key, build)
     return out
+
+
+@router.get("/model/{model_id}/rounding")
+def rounding(model_id: str, request: Request, digits: int = 3) -> dict[str, Any]:
+    """Coefficients rounded to k significant digits and what that does on Validation."""
+    a = workspace(request).require()
+    ds = a.dataset()
+    spec = _model_spec(a, model_id)
+    fitted = _fit(a, ds, spec)
+    if not isinstance(fitted.model, LinearModel):
+        raise ApiError(
+            422,
+            "not_linear",
+            "Only linear models have coefficients to round.",
+            "Pick a logistic regression or LDA model.",
+        )
+    if not 1 <= digits <= 6:
+        raise ApiError(
+            422,
+            "invalid_digits",
+            "Round to 1–6 significant digits.",
+            "Choose a number of digits from 1 to 6.",
+        )
+    va = _split(a, ds).mask(1)
+    cols = [ds.features.index(f) for f in spec["features"]]
+    r = round_model(fitted.model, ds.X[va][:, cols], ds.y[va], digits=digits)
+    return {
+        "digits": digits,
+        "formula": formula(r.model),
+        "threshold": jsonable(r.model.threshold),
+        "changes": jsonable(r.changes),
+        "threshold_crossed": r.threshold_crossed,
+    }

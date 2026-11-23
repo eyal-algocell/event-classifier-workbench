@@ -18,7 +18,8 @@ from ecw.api.jsonable import jsonable
 from ecw.api.routes.models import Target, resolve_target, summary
 from ecw.api.workspace import Active
 from ecw.core.dataset import Dataset
-from ecw.core.errors import ErrorTable, error_csv, error_table
+from ecw.core.deploy import LinearModel
+from ecw.core.errors import ErrorTable, contribution_baseline, contributions, error_csv, error_table
 from ecw.core.mapping import Role
 from ecw.core.parts import TestLocked
 from ecw.core.slices import FeatureQuantiles, slice_table
@@ -127,14 +128,16 @@ def errors(
     limit: int = 100,
 ) -> dict[str, Any]:
     a = workspace(request).require()
-    table, _ = _table(a, target, part, delta)
+    table, t = _table(a, target, part, delta)
     if tab not in table.tabs:
         raise ApiError(422, "unknown_tab", f"Unknown tab {tab!r}.", "Use fp, fn, near or all.")
     rows = table.tabs[tab]
     limit = max(1, min(limit, 1000))
+    page = [dict(r) for r in rows[offset : offset + limit]]
+    _add_contributions(a, t, page)
     return {
         "columns": table.columns,
-        "rows": jsonable(rows[offset : offset + limit]),
+        "rows": jsonable(page),
         "total": len(rows),
         "offset": offset,
         "tab": tab,
@@ -286,3 +289,36 @@ def manual(body: ManualBody, request: Request) -> dict[str, Any]:
     ws.persist(a)
     out["revision"] = a.state.revision
     return out
+
+
+def _add_contributions(a: Active, t: Target, page: list[dict[str, Any]]) -> None:
+    """Per-term contribution bars for linear models (spec §9.3); None otherwise."""
+    model = t.model
+    if not isinstance(model, LinearModel):
+        for r in page:
+            r["contributions"] = None
+            r["contributions_baseline"] = None
+        return
+    ds = a.dataset()
+    res = a.split_result(ds)
+    tr = res.mask(0) if res is not None else np.ones(len(ds.y), dtype=bool)
+    names = list(ds.features)
+    base = contribution_baseline(model, ds.X[tr], names)
+    identity = all(model.transforms[f].kind == "identity" for f in model.features)
+    for r in page:
+        x = np.array([float("nan") if r.get(f) is None else float(r[f]) for f in names])
+        bars = contributions(model, x, names, base)
+        r["contributions"] = bars
+        if identity:
+            # the reference point in original units: present features at their Train mean
+            ref = np.array(
+                [
+                    [
+                        x[names.index(f)] if np.isnan(x[names.index(f)]) else base[f]
+                        for f in model.features
+                    ]
+                ]
+            )
+            r["contributions_baseline"] = float(model.score(ref)[0])
+        else:
+            r["contributions_baseline"] = float(r["score"]) - sum(b["value"] for b in bars or [])
