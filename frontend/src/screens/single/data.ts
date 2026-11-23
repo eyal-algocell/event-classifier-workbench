@@ -14,6 +14,8 @@ export interface Uncertainty {
   feature: string;
   part: string;
   B: number;
+  /** The threshold the "fixed" intervals were computed at. */
+  threshold: number | string | null;
   fixed: Record<string, Boot>;
   curve: Record<string, Boot>;
   roc_band: { grid: number[]; lower: number[]; upper: number[]; empirical: number[]; n_failed: number };

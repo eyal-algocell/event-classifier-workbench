@@ -59,7 +59,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-4-15 | 4 | Class-conditional histograms (shared bins), optional KDE, box plot per class | v1 | M2-T13, M9-T07 | — | unit/test_distributions.py::test_shared_bins | passing |
 | REQ-4-16 | 4 | Clustered Spearman correlation heatmap | v1 | M2-T14, M9-T07 | — | unit/test_correlation.py::test_matrix_vs_scipy_without_missing | passing |
 | REQ-4-17 | 4 | Handling choices V5–V8 recorded in the session and printed in the report | v1 | M2-T11, M9-T06, M10-T06 | — | unit/test_handling_choices.py::test_summary_lists_choices | in progress |
-| REQ-5-01 | 5 | Moving the threshold updates every linked view in under 100 ms | v1 | M8-T07, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_all_views_update_within_100ms | in progress |
+| REQ-5-01 | 5 | Moving the threshold updates every linked view in under 100 ms | v1 | M8-T07, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_all_views_update_within_100ms | passing |
 | REQ-5.1-01 | 5.1 | Upper threshold: positive if x ≥ t | v1 | M3-T10 | — | unit/test_rules.py::test_upper | passing |
 | REQ-5.1-02 | 5.1 | Lower threshold: positive if x ≤ t | v1 | M3-T10 | — | unit/test_rules.py::test_lower | passing |
 | REQ-5.1-03 | 5.1 | Band (inside): a ≤ x ≤ b | v1 | M3-T10 | — | unit/test_rules.py::test_band_inside | passing |
@@ -96,7 +96,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.4-05 | 5.4 | Metric cards with CI and ⓘ, plus the plain sentence | v1 | M3-T08, M9-T11 | — | unit/test_explanations.py::test_operating_point_sentence | passing |
 | REQ-5.4-06 | 5.4 | Slider snaps to midpoints; arrows one step, Shift+arrow ten | v1 | M3-T17, M9-T09 | — | e2e/test_distribution.py::test_arrow_keys_move_one_and_ten_grid_steps | passing |
 | REQ-5.4-07 | 5.4 | "Reset to criterion" returns to the computed optimum | v1 | M3-T17, M9-T12 | — | e2e/test_criterion_picker.py::test_reset_to_criterion | passing |
-| REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | planned |
+| REQ-5.4-08 | 5.4 | Five linked views driven by one threshold state | v1 | M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | passing |
 | REQ-5.5-01 | 5.5 | Ranking table: direction, AUC [CI], pAUC, KS, TPR at target FPR, J and threshold, missing %, sparkline | v1 | M3-T20, M4-T11, M8-T06, M9-T08 | — | unit/test_ranking.py::test_row_fields | passing |
 | REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_click_or_enter_opens_threshold_view | passing |
 | REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | passing |
@@ -222,8 +222,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.3-04 | 10.3 | One bundled sans-serif family; tabular figures in tables | v1 | M9-T01 | — | frontend/tests/theme.test.ts::uses one font family and tabular figures for tables | passing |
 | REQ-10.3-05 | 10.3 | Guided: larger charts, fewer columns; expert: compact tables | v1 | M9-T20 | — | e2e/test_modes.py::test_density_by_mode | passing |
 | REQ-10.3-06 | 10.3 | Light (default) and dark themes, both WCAG 2.1 AA | v1 | M9-T01, M9-T23 | — | frontend/tests/theme.test.ts::body text pairs reach WCAG AA 4.5:1 | passing |
-| REQ-10.4-01 | 10.4 | One shared state per session; no view keeps a stale value | v1 | M8-T03, M9-T02, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | in progress |
-| REQ-10.4-02 | 10.4 | Slider updates < 100 ms at 10,000 rows; slower work shows inline progress, never a modal | v1 | M9-T22, M9-T25 | — | e2e/test_states.py::test_loading_is_inline | in progress |
+| REQ-10.4-01 | 10.4 | One shared state per session; no view keeps a stale value | v1 | M8-T03, M9-T02, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | passing |
+| REQ-10.4-02 | 10.4 | Slider updates < 100 ms at 10,000 rows; slower work shows inline progress, never a modal | v1 | M9-T22, M9-T25 | — | e2e/test_states.py::test_loading_is_inline | passing |
 | REQ-10.4-03 | 10.4 | Every chart: hover tooltip, PNG/SVG export, copy data as CSV | v1 | M9-T04 | — | e2e/test_chart_tools.py::test_tooltip_export_copy | passing |
 | REQ-10.4-04 | 10.4 | Undo/redo covers mapping, handling choices, split and threshold changes | v1 | M8-T03, M9-T21 | §14.6 undo | e2e/test_undo_save.py::test_undo_redo_20_random_actions | passing |
 | REQ-10.4-05 | 10.4 | Empty, loading and error states for every screen; errors say what happened and what to do | v1 | M8-T14, M9-T22 | — | e2e/test_states.py::test_every_screen_state | passing |
@@ -354,7 +354,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E14 | 14.5 | Rounding to 1 significant digit → metric change shown; export uses rounded values | v1 | M6-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | passing |
 | REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | planned |
 | REQ-14.6-02 | 14.6 | Full D17 path to HTML/PDF/JSON export; exported numbers match the API | v1 | M12-T05 | — | e2e/test_full_path.py::test_full_d17_path | planned |
-| REQ-14.6-03 | 14.6 | Linked-state: all views update within 100 ms of a slider move | v1 | M9-T25 | — | e2e/test_linked_state.py::test_all_views_update_within_100ms | planned |
+| REQ-14.6-03 | 14.6 | Linked-state: all views update within 100 ms of a slider move | v1 | M9-T25 | — | e2e/test_linked_state.py::test_all_views_update_within_100ms | passing |
 | REQ-14.6-04 | 14.6 | Expert toggle: state preserved across ten random toggles | v1 | M9-T20 | — | e2e/test_modes.py::test_expert_toggle_preserves_state | passing |
 | REQ-14.6-05 | 14.6 | Undo/redo of 20 random actions returns to the identical state | v1 | M9-T21 | — | e2e/test_undo_save.py::test_undo_redo_20_random_actions | passing |
 | REQ-14.6-06 | 14.6 | Save, restart, reload: identical results | v1 | M8-T13, M9-T21 | — | e2e/test_undo_save.py::test_save_restart_reload | passing |

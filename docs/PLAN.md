@@ -1239,7 +1239,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_layout.py -q`
 - **Depends:** M9-T11
 
-### [ ] M9-T25 Linked-state latency
+### [x] M9-T25 Linked-state latency
 - **Spec:** REQ-5.4-08, REQ-10.4-01, REQ-10.4-02, REQ-14.6-03, REQ-15-01 (10,000 rows)
 - **Files:** `tests/e2e/test_linked_state.py`
 - **Tests first:** on D17 padded to 10,000 rows: after a programmatic slider move, a `MutationObserver` records when the histogram line, ROC point, PR point, confusion matrix, each metric card and the status strip last changed; all show the new threshold's values (compared with the API response for that index) and the last change is ≤ 100 ms after the input event (median of 30 moves; 95th percentile reported); no view shows a value from a different threshold at the end of a 50-move burst; changing feature, split part or model also updates all six views.

@@ -81,7 +81,10 @@ export function MetricCards({ t, boot }: { t: ThresholdResult; boot?: Record<str
                 <InfoIcon metric={k} label={label} />
               </div>
               <div className="value" data-testid={`card-${k}-value`}>{value(main.get(k), mode, k)}</div>
-              <div className="muted" data-testid={`card-${k}-ci`}>{ci(main.get(k), mode, k, boot?.[k]?.ci)}</div>
+              {/* Wilson intervals come with the threshold; bootstrap ones (F1, MCC) arrive later */}
+              <div className="muted" data-testid={`card-${k}-ci`} data-source={main.get(k)?.ci ? "wilson" : "bootstrap"}>
+                {ci(main.get(k), mode, k, boot?.[k]?.ci)}
+              </div>
               {second && (
                 <div className="card-second" data-testid={`card-${k}-validation`}>
                   <span className="muted">{parts[1]}: </span>{value(second.get(k), mode, k)}

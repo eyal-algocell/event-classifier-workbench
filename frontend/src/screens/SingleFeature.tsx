@@ -105,7 +105,8 @@ export function SingleFeature() {
           {t && (
             <div className="chart-grid">
               <ConfusionMatrix t={t} />
-              <MetricCards t={t} boot={form === "threshold" ? uncertainty?.fixed ?? null : null} />
+              <MetricCards t={t} boot={form === "threshold" && uncertainty && String(uncertainty.threshold) === String(t.threshold)
+                ? uncertainty.fixed : null} />
               {form === "threshold" && (
                 <StabilityPanel feature={feature} base={uncertainty ?? null} onRefined={setRefined} paucAlpha={roc.data.pauc.alpha} />
               )}

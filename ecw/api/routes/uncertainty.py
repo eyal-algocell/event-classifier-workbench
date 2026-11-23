@@ -119,6 +119,8 @@ def _uncertainty_job(
             "feature": f,
             "part": label,
             "B": B,
+            # the intervals in "fixed" hold at this threshold only (spec §10.4: no stale view)
+            "threshold": jsonable(chosen["threshold"]),
             "fixed": {k: _boot(v) for k, v in fixed.items()},
             "curve": {k: _boot(v) for k, v in cc.items()},
             "roc_band": jsonable(
