@@ -205,7 +205,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.4-03 | 9.4 | Slices with < 20 events in either class greyed out and not flagged | v1 | M7-T04 | — | unit/test_slices.py::test_small_slices_greyed | passing |
 | REQ-10.1-01 | 10.1 | Top bar: dataset name and row count, split version and seed, Expert toggle, Undo/Redo, Save, Generate report | v1 | M9-T01, M9-T21, M8-T17 | — | e2e/test_shell.py::test_shell_regions_and_top_bar | passing |
 | REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | passing |
-| REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |
+| REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | passing |
 | REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | passing |
 | REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | passing |
 | REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_empty_home_offers_three_starts | passing |

@@ -1232,7 +1232,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_a11y.py -q`
 - **Depends:** M9-T22
 
-### [ ] M9-T24 Responsive grid
+### [x] M9-T24 Responsive grid
 - **Spec:** REQ-10.1-03
 - **Files:** `frontend/src/app/Grid.tsx`, `tests/e2e/test_layout.py`
 - **Tests first:** at 1,600 px viewport the Single feature canvas has 3 chart columns; at 1,280 px 2 columns; at 1,599 px 2; at 1,279 px 1 column with no horizontal scrollbar on the page; the ROC plot stays square at each width.
