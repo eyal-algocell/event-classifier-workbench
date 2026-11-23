@@ -209,3 +209,49 @@ def test_export_json_and_python(client: TestClient, home: Path) -> None:
 def test_export_unknown_model(client: TestClient) -> None:
     _setup(client)
     assert client.get("/api/model/m9/export").status_code == 404
+
+
+def test_log_out_of_domain_on_validation_is_noted(client: TestClient, home: Path) -> None:
+    """M9 (open from M6): Validation values outside a log transform are read as missing;
+    the model summary says how many, counted here from the stored data directly."""
+    import numpy as np
+
+    sid, feats = _setup(client, "D17")  # many features: one has its minimum outside Train
+    ds, _ = core_dataset(home, sid)
+    res = split(SplitConfig(SplitMode.STRATIFIED, 60, 20, 20, 20261120), ds.y)
+    tr, va = res.mask(0), res.mask(1)
+    # a feature whose Validation minimum lies below its Train minimum
+    pick = None
+    for f in feats:
+        x = ds.X[:, ds.features.index(f)]
+        if np.nanmin(x[va]) < np.nanmin(x[tr]):
+            pick = f
+            break
+    assert pick is not None
+    x = ds.X[:, ds.features.index(pick)]
+    c = float(-np.nanmin(x[tr]) + 1e-6)  # just valid on Train
+    xv = x[va]
+    want = int(((~np.isnan(xv)) & (xv + c <= 0)).sum())
+    assert want > 0
+    other = next(f for f in feats if f != pick)
+    r = _fit(
+        client,
+        family="logistic",
+        features=[pick, other],
+        settings={"C": 1.0, "preprocess": {"transforms": {pick: ["log", {"c": c}]}}},
+    )
+    assert r.status_code == 200, r.text
+    m = client.get("/api/models").json()["models"][0]
+    w = next(w for w in m["warnings"] if w["key"] == "log_out_of_domain")
+    assert w["details"] == {"part": "Validation", "counts": {pick: want}}
+    assert pick in w["text"] and "treated as missing" in w["text"]
+    # the logged Test evaluation carries the Test count (absent when there is none)
+    xt = x[res.mask(2)]
+    want_test = int(((~np.isnan(xt)) & (xt + c <= 0)).sum())
+    ev = client.post(
+        "/api/model/evaluate",
+        json={"config_name": "log model", "target": {"model": m["id"]}, "revision": _rev(client)},
+    ).json()
+    got = ev["results"].get("out_of_domain", {})
+    assert got == ({pick: want_test} if want_test else {})
+    assert ("log_out_of_domain" in ev["results"].get("warnings", [])) == bool(want_test)

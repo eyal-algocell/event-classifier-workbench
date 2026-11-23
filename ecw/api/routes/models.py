@@ -27,14 +27,14 @@ from ecw.core.export import export_definition
 from ecw.core.export.python_snippet import generate
 from ecw.core.models.fitted import fit_and_freeze
 from ecw.core.models.tree import fit_tree_rules
-from ecw.core.preprocess import Preprocessor
+from ecw.core.preprocess import Preprocessor, out_of_domain
 from ecw.core.roc import auc, confusion_curve
 from ecw.core.rule_model import RuleModel
 from ecw.core.rules import ThresholdRule
 from ecw.core.selection import check_limit, forward_stepwise, l1_path
 from ecw.core.split import SplitResult
 from ecw.core.twofeature import manual_line, manual_rule
-from ecw.core.warnings import REPEAT_WARNING
+from ecw.core.warnings import REPEAT_WARNING, log_out_of_domain
 
 router = APIRouter(prefix="/api")
 FAMILIES = ("logistic", "lda", "tree", "rules")
@@ -180,6 +180,12 @@ def summary(a: Active, ds: Dataset, spec: dict[str, Any]) -> dict[str, Any]:
     }
     m = fitted.model
     if isinstance(m, LinearModel):
+        # Validation values outside a log transform are read as missing: say how many
+        ood = log_out_of_domain(
+            out_of_domain(m.transforms, Xva, spec["features"]), part="Validation"
+        )
+        if ood is not None:
+            out["warnings"] = [*out["warnings"], jsonable(ood)]
         out |= {
             "formula": formula(m),
             "intercept": m.intercept,
@@ -379,6 +385,11 @@ def _test_results(
         extra: dict[str, Any] = {
             "auc": jsonable(auc(confusion_curve(fitted.scores_fn(Xt), yt, "upper")))
         }
+        if isinstance(fitted.model, LinearModel):
+            ood = out_of_domain(fitted.model.transforms, Xt, spec["features"])
+            if ood:  # Test values outside a log transform are read as missing
+                extra["out_of_domain"] = ood
+                extra["warnings"] = ["log_out_of_domain"]
         config: dict[str, Any] = {"model": spec}
     elif "feature" in target:
         f = target["feature"]
