@@ -8,14 +8,14 @@ from pathlib import Path
 from playwright.sync_api import Page, expect
 
 from ecw.core.format import format_count
-from tests.e2e.conftest import Server, load_synthetic, shot
+from tests.e2e.conftest import Server, load_synthetic, shot, walk_to
 
 LABELS = {"pass": "Pass", "warn": "Warning", "error": "Error", "not_applicable": "Not applicable"}
 
 
 def _open(app: Page, server: Server, ds: str = "D02") -> None:
     load_synthetic(app, server, ds)
-    app.get_by_test_id("step-split").click()
+    walk_to(app, "split")
     expect(app.get_by_test_id("split-checklist")).to_be_visible(timeout=30_000)
 
 
@@ -133,7 +133,7 @@ def test_error_check_disables_confirm(app: Page, tmp_path: Path) -> None:
     path.write_text("\n".join(rows) + "\n", encoding="utf-8")
     app.get_by_test_id("home-file").set_input_files(str(path))
     expect(app.get_by_test_id("mapping-table")).to_be_visible()
-    app.get_by_test_id("step-split").click()
+    walk_to(app, "split")
     expect(app.get_by_test_id("split-checklist")).to_be_visible(timeout=30_000)
     app.get_by_test_id("typed-train").fill("90")
     app.get_by_test_id("typed-validation").fill("5")

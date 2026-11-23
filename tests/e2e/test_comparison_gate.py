@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import Page, expect
 
 from ecw.core.format import format_rate, format_sig3
-from tests.e2e.conftest import Server, load_synthetic, shot, start_server, stop_server
+from tests.e2e.conftest import Server, load_synthetic, shot, start_server, stop_server, walk_to
 
 
 def _analysis(server: Server) -> None:
@@ -43,7 +43,7 @@ def _open(app: Page, server: Server) -> None:
         },
     ).raise_for_status()
     app.reload()
-    app.get_by_test_id("step-combine").click()
+    walk_to(app, "combine")
     expect(app.get_by_test_id("comparison")).to_be_visible(timeout=60_000)
 
 

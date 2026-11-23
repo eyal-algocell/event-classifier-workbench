@@ -1197,14 +1197,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_errors_slices.py -q`
 - **Depends:** M9-T16
 
-### [ ] M9-T19 Explanation drawer and warnings
+### [x] M9-T19 Explanation drawer and warnings
 - **Spec:** REQ-6-01 (UI), REQ-6.1-01, REQ-6.1-02 (UI), REQ-6.4-01..05 (UI), REQ-10.1-04, REQ-2-03
 - **Files:** `frontend/src/drawer/{ExplanationPanel,WarningsList,InfoIcon}.tsx`, `tests/e2e/test_drawer.py`
 - **Tests first:** clicking any ⓘ opens the drawer on that metric with the six fields in order (name + aliases, meaning, formula, your data now, when it matters, pitfall), texts equal `/api/catalog`, live counts equal the current confusion matrix and update when the threshold moves; every metric label on every screen has an ⓘ bound to a catalog key (DOM scan: no element with `data-metric` lacks a catalog entry); guided mode: drawer pinned open and "What does this mean?" panels expanded; expert: collapsed, hovering ⓘ shows the one-line meaning; each contextual warning appears next to the affected number and in the drawer's warnings list; clicking a warning badge opens the drawer.
 - **Done when:** `uv run pytest tests/e2e/test_drawer.py -q`
 - **Depends:** M9-T11, M8-T12
 
-### [ ] M9-T20 Guided and expert modes
+### [x] M9-T20 Guided and expert modes
 - **Spec:** REQ-2-01, REQ-2-02, REQ-2-07, REQ-2-08, REQ-10.1-02, REQ-10.2-08, REQ-10.3-05, REQ-14.6-04
 - **Files:** `frontend/src/app/{ModeToggle,Stepper}.tsx`, `frontend/src/state/mode.ts`, `tests/e2e/test_modes.py`
 - **Tests first:** default mode is guided; the left rail is a linear stepper (Load → Profile → Single feature → Split → Combine → Report) where later steps are disabled until the previous is complete, each with state empty/done/warning; expert allows any step; unacknowledged warnings block "next" in guided and show as non-blocking badges in expert; expert shows compact tables/smaller charts (density class asserted) and guided larger charts with fewer columns; the toggle persists across reload; `test_expert_toggle_preserves_state` — mid-analysis on D17, ten toggles at random points (seeded) leave `GET /api/session` config byte-identical except `ui_mode`, and the threshold, feature and scroll target unchanged.

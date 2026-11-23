@@ -8,14 +8,14 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 
 | REQ ID | § | Requirement | Rel | Task(s) | Test ID(s) | Test file::function | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| REQ-2-01 | 2 | Persistent Expert-mode toggle in the top bar; switching never discards state | v1 | M9-T20 | §14.6 expert toggle | e2e/test_modes.py::test_expert_toggle_preserves_state | planned |
-| REQ-2-02 | 2 | Guided: linear stepper Load → … → Report; expert: free navigation | v1 | M9-T20 | — | e2e/test_modes.py::test_guided_stepper_is_linear | planned |
-| REQ-2-03 | 2 | Guided: explanation panels expanded; expert: ⓘ icons with one-line hover | v1 | M9-T19 | — | e2e/test_drawer.py::test_explanations_by_mode | planned |
+| REQ-2-01 | 2 | Persistent Expert-mode toggle in the top bar; switching never discards state | v1 | M9-T20 | §14.6 expert toggle | e2e/test_modes.py::test_expert_toggle_preserves_state | passing |
+| REQ-2-02 | 2 | Guided: linear stepper Load → … → Report; expert: free navigation | v1 | M9-T20 | — | e2e/test_modes.py::test_guided_stepper_is_linear | passing |
+| REQ-2-03 | 2 | Guided: explanation panels expanded; expert: ⓘ icons with one-line hover | v1 | M9-T19 | — | e2e/test_drawer.py::test_explanations_by_mode | passing |
 | REQ-2-04 | 2 | Guided: three criterion presets; expert: all criteria + cost matrix | v1 | M9-T12 | — | e2e/test_criterion_picker.py::test_presets_by_mode | passing |
 | REQ-2-05 | 2 | Guided: visual bar, stratified random; expert adds grouped and k-fold | v1 | M9-T14 | — | e2e/test_split_screen.py::test_modes_offered | passing |
 | REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | passing |
-| REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | in progress |
-| REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | in progress |
+| REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | passing |
+| REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | passing |
 | REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | in progress |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
 | REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | passing |
@@ -101,8 +101,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-5.5-02 | 5.5 | Clicking a row opens the threshold view for that feature | v1 | M9-T08 | — | e2e/test_ranking.py::test_click_or_enter_opens_threshold_view | passing |
 | REQ-5.5-03 | 5.5 | Expert: pairwise DeLong p-values between the top-k features | v1 | M4-T11, M9-T08 | — | unit/test_ranking_ci.py::test_pairwise_delong_matrix | passing |
 | REQ-6-01 | 6 | Every metric shown links to one catalog entry in `metrics.yaml`, read by UI, report and tests | v1 | M3-T07, M8-T12, M9-T19, M10-T06 | — | unit/test_catalog.py::test_catalog_matches_compute | in progress |
-| REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | in progress |
-| REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | in progress |
+| REQ-6.1-01 | 6.1 | Six explanation fields in the stated order | v1 | M3-T07, M9-T19 | — | unit/test_catalog.py::test_six_fields_in_order | passing |
+| REQ-6.1-02 | 6.1 | "Your data now": formula with live counts and a sentence in event terms | v1 | M3-T08, M8-T12, M9-T19 | — | unit/test_explanations.py::test_your_data_tpr | passing |
 | REQ-6.2-01 | 6.2 | TP/FP/TN/FN vocabulary; P = TP + FN, N = FP + TN | v1 | M3-T06 | P5 | property/test_counts.py::test_p5_counts_sum | passing |
 | REQ-6.3-01 | 6.3 | TPR = TP / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
 | REQ-6.3-02 | 6.3 | FNR = FN / P | v1 | M3-T06, M3-T07 | — | unit/test_metrics.py::test_spec_example | passing |
@@ -121,11 +121,11 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-6.3-15 | 6.3 | KS statistic | v1 | M3-T06, M3-T07 | — | reference/test_metrics_sklearn.py::test_ks_vs_scipy | passing |
 | REQ-6.3-16 | 6.3 | Prevalence | v1 | M3-T06, M3-T18 | — | unit/test_metrics.py::test_spec_example | passing |
 | REQ-6.3-17 | 6.3 | Log loss and Brier score (models only) | v1 | M6-T22, M3-T07 | — | reference/test_proba_metrics.py::test_vs_sklearn | passing |
-| REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | in progress |
-| REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | in progress |
-| REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | in progress |
-| REQ-6.4-04 | 6.4 | Warning: test set evaluated more than once | v1 | M5-T08, M9-T19 | — | unit/test_testlock.py::test_second_evaluation_warns | in progress |
-| REQ-6.4-05 | 6.4 | Warning: prevalence differs from deployment by > 2×; precision shown for both | v1 | M3-T18, M3-T21, M9-T19 | — | unit/test_prevalence.py::test_mismatch_factor | in progress |
+| REQ-6.4-01 | 6.4 | Warning: fewer than 30 positives or negatives in the evaluated set | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_small_counts | passing |
+| REQ-6.4-02 | 6.4 | Warning: AUC CI width > 0.1 | v1 | M4-T11, M9-T19 | — | unit/test_ranking_ci.py::test_auc_ci_wide_warning | passing |
+| REQ-6.4-03 | 6.4 | Warning: threshold chosen and evaluated on the same data | v1 | M3-T21, M9-T19 | — | unit/test_warnings.py::test_in_sample | passing |
+| REQ-6.4-04 | 6.4 | Warning: test set evaluated more than once | v1 | M5-T08, M9-T19 | — | unit/test_testlock.py::test_second_evaluation_warns | passing |
+| REQ-6.4-05 | 6.4 | Warning: prevalence differs from deployment by > 2×; precision shown for both | v1 | M3-T18, M3-T21, M9-T19 | — | unit/test_prevalence.py::test_mismatch_factor | passing |
 | REQ-7-01 | 7 | Fit on Train, tune on Validation, report once on Test | v1 | M5-T10 | — | unit/test_parts.py::test_models_parts | passing |
 | REQ-7.1-01 | 7.1 | Stratified random split (default) | v1 | M5-T02 | P12 | property/test_split_random.py::test_p12_stratified_counts | passing |
 | REQ-7.1-02 | 7.1 | Random split (expert) | v1 | M5-T02 | — | property/test_split_random.py::test_random_sizes | passing |
@@ -204,9 +204,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | passing |
 | REQ-9.4-03 | 9.4 | Slices with < 20 events in either class greyed out and not flagged | v1 | M7-T04 | — | unit/test_slices.py::test_small_slices_greyed | passing |
 | REQ-10.1-01 | 10.1 | Top bar: dataset name and row count, split version and seed, Expert toggle, Undo/Redo, Save, Generate report | v1 | M9-T01, M9-T21, M8-T17 | — | e2e/test_shell.py::test_shell_regions_and_top_bar | in progress |
-| REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | in progress |
+| REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | passing |
 | REQ-10.1-03 | 10.1 | Chart grid reflows from 3 columns (≥ 1,600 px) to 2 (≥ 1,280 px) | v1 | M9-T24 | — | e2e/test_layout.py::test_columns_by_width | planned |
-| REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | planned |
+| REQ-10.1-04 | 10.1 | Right drawer: explanations and warnings; opens on ⓘ or badge; pinned open in guided | v1 | M9-T19 | — | e2e/test_drawer.py::test_drawer_opens_and_pins | passing |
 | REQ-10.1-05 | 10.1 | Bottom status strip with the current operating point, visible once a threshold exists | v1 | M9-T11 | — | e2e/test_cards.py::test_status_strip | passing |
 | REQ-10.2-01 | 10.2 | Home: recent sessions, Load file, Try a synthetic dataset, Start walkthrough | v1 | M9-T05, M8-T17, M8-T12 | — | e2e/test_home.py::test_empty_home_offers_three_starts | passing |
 | REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_confirm_goes_to_profile | passing |
@@ -215,12 +215,12 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | passing |
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | passing |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
-| REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | in progress |
+| REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | passing |
 | REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | in progress |
 | REQ-10.3-02 | 10.3 | ROC/PR: square plot, axes 0–1, dashed grey chance line, large marker with crosshair | v1 | M9-T04, M9-T10, M10-T05 | — | e2e/test_roc_pr_panels.py::test_roc_is_square | in progress |
 | REQ-10.3-03 | 10.3 | Number formats: guided %, expert 3 significant digits, bracketed CIs, thousands separators, separating threshold digits | v1 | M3-T08, M3-T10, M9-T03 | — | unit/test_explanations.py::test_format_cases | passing |
 | REQ-10.3-04 | 10.3 | One bundled sans-serif family; tabular figures in tables | v1 | M9-T01 | — | frontend/tests/theme.test.ts::uses one font family and tabular figures for tables | passing |
-| REQ-10.3-05 | 10.3 | Guided: larger charts, fewer columns; expert: compact tables | v1 | M9-T20 | — | e2e/test_modes.py::test_density_by_mode | planned |
+| REQ-10.3-05 | 10.3 | Guided: larger charts, fewer columns; expert: compact tables | v1 | M9-T20 | — | e2e/test_modes.py::test_density_by_mode | passing |
 | REQ-10.3-06 | 10.3 | Light (default) and dark themes, both WCAG 2.1 AA | v1 | M9-T01, M9-T23 | — | frontend/tests/theme.test.ts::body text pairs reach WCAG AA 4.5:1 | in progress |
 | REQ-10.4-01 | 10.4 | One shared state per session; no view keeps a stale value | v1 | M8-T03, M9-T02, M9-T25 | §14.6 linked state | e2e/test_linked_state.py::test_no_stale_view | in progress |
 | REQ-10.4-02 | 10.4 | Slider updates < 100 ms at 10,000 rows; slower work shows inline progress, never a modal | v1 | M9-T22, M9-T25 | — | e2e/test_states.py::test_loading_is_inline | planned |
@@ -355,7 +355,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | planned |
 | REQ-14.6-02 | 14.6 | Full D17 path to HTML/PDF/JSON export; exported numbers match the API | v1 | M12-T05 | — | e2e/test_full_path.py::test_full_d17_path | planned |
 | REQ-14.6-03 | 14.6 | Linked-state: all views update within 100 ms of a slider move | v1 | M9-T25 | — | e2e/test_linked_state.py::test_all_views_update_within_100ms | planned |
-| REQ-14.6-04 | 14.6 | Expert toggle: state preserved across ten random toggles | v1 | M9-T20 | — | e2e/test_modes.py::test_expert_toggle_preserves_state | planned |
+| REQ-14.6-04 | 14.6 | Expert toggle: state preserved across ten random toggles | v1 | M9-T20 | — | e2e/test_modes.py::test_expert_toggle_preserves_state | passing |
 | REQ-14.6-05 | 14.6 | Undo/redo of 20 random actions returns to the identical state | v1 | M9-T21 | — | e2e/test_undo_save.py::test_undo_redo_20_random_actions | planned |
 | REQ-14.6-06 | 14.6 | Save, restart, reload: identical results | v1 | M8-T13, M9-T21 | — | e2e/test_undo_save.py::test_save_restart_reload | in progress |
 | REQ-14.6-07 | 14.6 | Keyboard-only run of the T2 flow | v1 | M11-T07 | — | e2e/test_t2_keyboard.py::test_t2_keyboard_only | planned |

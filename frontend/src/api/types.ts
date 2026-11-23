@@ -60,6 +60,17 @@ export interface SessionSummary {
   revision: number;
   can_undo: boolean;
   can_redo: boolean;
+  has_mapping: boolean;
+  n_models: number;
+  acknowledged: AcknowledgedWarning[];
+  /** Present on GET /api/session only. */
+  config?: Record<string, unknown>;
+}
+
+export interface AcknowledgedWarning {
+  key: string;
+  about: string;
+  step: "load" | "profile" | "single" | "split" | "combine" | "report";
 }
 
 export interface MetricCard {

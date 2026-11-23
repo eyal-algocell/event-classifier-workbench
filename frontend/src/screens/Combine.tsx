@@ -7,6 +7,7 @@ import { ErrorTable, Slices, TwoFeatureView } from "./combine/analysis";
 import { ComparisonPanel, ModelExport, RoundingPanel, TestGate, type Comparison } from "./combine/evaluate";
 import { FeatureSelector, L1Path, MAX_FEATURES, ModelForm, ModelList, type ModelSummary } from "./combine/setup";
 import { useRanking } from "./single/data";
+import { WhatItMeans } from "../drawer/warnings";
 
 export function Combine() {
   const session = useStore((s) => s.session);
@@ -39,6 +40,12 @@ export function Combine() {
   return (
     <section className="stack" data-testid="screen-combine" aria-labelledby="combine-title">
       <h1 id="combine-title">Combine features</h1>
+      <WhatItMeans id="combine">
+        <p>
+          A model combines a few features into one score. It is worth it only if it catches clearly more true events
+          than the best single feature at the same false-alarm rate: the verdict line says whether it does.
+        </p>
+      </WhatItMeans>
       <div className="chart-grid">
         <FeatureSelector ranking={ranking.data.rows} selected={selected} onChange={setSelected} />
         <ModelForm features={selected} />

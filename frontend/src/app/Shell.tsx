@@ -3,13 +3,14 @@ import { useStore } from "../state/store";
 import { Drawer } from "./Drawer";
 import { LeftRail } from "./LeftRail";
 import { StatusStrip } from "./StatusStrip";
+import { StepFooter } from "./Stepper";
 import { TopBar } from "./TopBar";
 
 export function Shell() {
   const banner = useStore((s) => s.banner);
   const mode = useStore((s) => s.mode);
   return (
-    <div className={`shell mode-${mode}`} data-testid="shell">
+    <div className={`shell mode-${mode} density-${mode === "expert" ? "compact" : "comfortable"}`} data-testid="shell">
       <TopBar />
       {banner && (
         <div className={`banner banner-${banner.kind}`} role="alert" data-testid="banner">
@@ -20,6 +21,7 @@ export function Shell() {
       <LeftRail />
       <main className="canvas" data-testid="canvas" tabIndex={-1}>
         <Router />
+        <StepFooter />
       </main>
       <Drawer />
       <StatusStrip />

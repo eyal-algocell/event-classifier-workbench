@@ -1,5 +1,6 @@
 import type { Ranking, RankingRow } from "../../api/types";
 import { InfoIcon } from "../../drawer/InfoIcon";
+import { useWarnings, WarningBadge } from "../../drawer/warnings";
 import { formatCi, formatRate, formatSig3 } from "../../format/format";
 import { useStore } from "../../state/store";
 import { DataTable } from "../../ui/DataTable";
@@ -24,6 +25,12 @@ export function RankingTable({ ranking, onOpen }: { ranking: Ranking; onOpen: (f
   const mode = useStore((s) => s.mode);
   const feature = useStore((s) => s.feature);
   const fpr = ranking.rows[0]?.target_fpr_used ?? 0.1;
+  const wide = ranking.rows.filter((r) => r.warnings?.includes("auc_ci_wide")).map((r) => ({
+    key: `auc_ci_wide-${r.feature}`,
+    text: "The 95% interval for this AUC is wider than 0.1: the ranking is uncertain.",
+    about: `AUC of ${r.feature}`,
+  }));
+  useWarnings("ranking", wide);
   return (
     <div className="panel" data-testid="ranking" data-tour-id="ranking">
       <div className="row">
@@ -51,15 +58,22 @@ export function RankingTable({ ranking, onOpen }: { ranking: Ranking; onOpen: (f
             ) },
           { key: "direction", label: "Direction", sort: (r) => r.direction ?? "",
             render: (r) => (r.direction === "lower" ? "lower is true" : r.direction === "upper" ? "higher is true" : "—") },
-          { key: "auc", label: <>AUC [95% CI] <InfoIcon metric="auc" label="AUC" /></>, numeric: true, sort: (r) => r.auc_corrected,
+          { key: "auc", label: <>AUC [95% CI]</>, info: <InfoIcon metric="auc" label="AUC" />, numeric: true, sort: (r) => r.auc_corrected,
             title: "direction-corrected",
-            render: (r) => (r.auc_corrected === null ? "—" : `${formatSig3(r.auc_corrected)} ${r.auc_ci ? formatCi(r.auc_ci[0], r.auc_ci[1], "expert") : ""}`) },
-          { key: "pauc", label: <>pAUC <InfoIcon metric="partial_auc" label="pAUC" /></>, numeric: true, sort: (r) => r.pauc?.standardized ?? null,
+            render: (r) => (r.auc_corrected === null ? "—" : (
+              <>
+                {`${formatSig3(r.auc_corrected)} ${r.auc_ci ? formatCi(r.auc_ci[0], r.auc_ci[1], "expert") : ""}`}
+                {r.warnings?.includes("auc_ci_wide") && (
+                  <WarningBadge w={{ key: `auc_ci_wide-${r.feature}`, text: "wide interval", about: `AUC of ${r.feature}` }} />
+                )}
+              </>
+            )) },
+          { key: "pauc", label: <>pAUC</>, info: <InfoIcon metric="partial_auc" label="pAUC" />, numeric: true, sort: (r) => r.pauc?.standardized ?? null,
             render: (r) => num(r.pauc?.standardized) },
-          { key: "ks", label: <>KS <InfoIcon metric="ks" label="KS" /></>, numeric: true, sort: (r) => r.ks, render: (r) => num(r.ks) },
-          { key: "tpr", label: <>TPR at FPR {formatRate(fpr, "guided")} <InfoIcon metric="tpr" label="TPR" /></>, numeric: true,
+          { key: "ks", label: <>KS</>, info: <InfoIcon metric="ks" label="KS" />, numeric: true, sort: (r) => r.ks, render: (r) => num(r.ks) },
+          { key: "tpr", label: <>TPR at FPR {formatRate(fpr, "guided")}</>, info: <InfoIcon metric="tpr" label="TPR" />, numeric: true,
             sort: (r) => r.tpr_at_target_fpr, render: (r) => formatRate(r.tpr_at_target_fpr, mode) },
-          { key: "youden", label: <>Youden J (threshold) <InfoIcon metric="youden_j" label="Youden J" /></>, numeric: true,
+          { key: "youden", label: <>Youden J (threshold)</>, info: <InfoIcon metric="youden_j" label="Youden J" />, numeric: true,
             sort: (r) => r.youden_j,
             render: (r) => (r.youden_j === null ? "—" : `${formatSig3(r.youden_j)} (${typeof r.youden_threshold === "number" ? formatSig3(r.youden_threshold) : "—"})`) },
           { key: "missing", label: "Missing %", numeric: true, sort: (r) => r.missing_pct, render: (r) => `${r.missing_pct.toFixed(1)}%` },

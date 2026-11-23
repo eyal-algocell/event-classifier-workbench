@@ -66,7 +66,7 @@ describe("session store", () => {
 
   it("a commit records the new revision even when a newer move superseded it", async () => {
     const { pending, client } = controlledFetch();
-    const s = createStore(client, { ...initialState(), session: { session_id: "s", dataset_name: "d", rows: 1, split_version: null, seed: 1, mode: "guided", revision: 4, can_undo: false, can_redo: false } });
+    const s = createStore(client, { ...initialState(), session: { session_id: "s", dataset_name: "d", rows: 1, split_version: null, seed: 1, mode: "guided", revision: 4, can_undo: false, can_redo: false, has_mapping: true, n_models: 0, acknowledged: [] } });
     const commit = setThreshold({ feature: "f", criterion: "manual", index: 2 }, { commit: true }, s);
     await new Promise((r) => setTimeout(r, 0));
     const move = setThreshold({ feature: "f", criterion: "manual", index: 3 }, {}, s);
@@ -82,7 +82,7 @@ describe("session store", () => {
 
   it("queued commits each send the revision current when they go out", async () => {
     const { pending, client } = controlledFetch();
-    const s = createStore(client, { ...initialState(), session: { session_id: "s", dataset_name: "d", rows: 1, split_version: null, seed: 1, mode: "guided", revision: 0, can_undo: false, can_redo: false } });
+    const s = createStore(client, { ...initialState(), session: { session_id: "s", dataset_name: "d", rows: 1, split_version: null, seed: 1, mode: "guided", revision: 0, can_undo: false, can_redo: false, has_mapping: true, n_models: 0, acknowledged: [] } });
     const a = setThreshold({ feature: "f", criterion: "manual", index: 1 }, { commit: true }, s);
     const b = setThreshold({ feature: "f", criterion: "manual", index: 2 }, { commit: true }, s);
     await new Promise((r) => setTimeout(r, 0));

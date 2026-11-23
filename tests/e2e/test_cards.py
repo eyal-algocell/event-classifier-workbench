@@ -6,7 +6,7 @@ from __future__ import annotations
 from playwright.sync_api import Page, expect
 
 from ecw.core.format import format_ci, format_count, format_rate
-from tests.e2e.conftest import Server, api_threshold, load_synthetic, open_single, shot
+from tests.e2e.conftest import Server, api_threshold, load_synthetic, open_single, shot, walk_to
 
 SHOWN = ["tpr", "fpr", "tnr", "precision", "npv", "f1", "mcc", "accuracy"]
 
@@ -65,7 +65,7 @@ def test_status_strip(app: Page, server: Server) -> None:
     load_synthetic(app, server, "D02")
     app.get_by_test_id("step-profile").click()
     expect(app.get_by_test_id("status-strip")).to_have_count(0)
-    app.get_by_test_id("step-single").click()
+    walk_to(app, "single")
     strip = app.get_by_test_id("status-strip")
     expect(strip).to_be_visible(timeout=30_000)
     f = app.locator("#single-title").inner_text().split(": ", 1)[1]
@@ -83,7 +83,7 @@ def test_train_and_validation_side_by_side(app: Page, server: Server) -> None:
         "/api/split", json={"mode": "stratified", "confirm": True, "revision": server.rev()}
     ).raise_for_status()
     app.reload()
-    app.get_by_test_id("step-single").click()
+    walk_to(app, "single")
     expect(app.get_by_test_id("card-tpr-validation")).to_be_visible(timeout=60_000)
     expect(app.get_by_test_id("metric-cards")).to_contain_text("Train and Validation")
     expect(app.get_by_test_id("status-part")).to_have_text("Train")

@@ -7,6 +7,8 @@ export interface Column<R> {
   sort?: (r: R) => number | string | null;
   numeric?: boolean;
   title?: string;
+  /** Rendered after the sort button, never inside it (no nested buttons). */
+  info?: ReactNode;
 }
 
 export interface DataTableProps<R> {
@@ -92,6 +94,7 @@ export function DataTable<R>(p: DataTableProps<R>) {
                       <span aria-hidden="true">{active ? (sort.desc ? " ▼" : " ▲") : ""}</span>
                     </button>
                   ) : c.label}
+                  {c.info && <> {c.info}</>}
                 </th>
               );
             })}

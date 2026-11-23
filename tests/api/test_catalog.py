@@ -51,3 +51,15 @@ def test_synthetic_list(client: TestClient) -> None:
     d02 = next(d for d in body if d["id"] == "D02")
     truth = json.loads((DATA / "D02.truth.json").read_text(encoding="utf-8"))
     assert d02["name"] == truth["name"] and d02["demonstrates"] == truth["demonstrates"]
+
+
+def test_explain_with_explicit_counts(client: TestClient) -> None:
+    r = client.get("/api/explain/tpr", params={"tp": 91, "fp": 23, "fn": 9, "tn": 977})
+    assert r.status_code == 200
+    line, sentence = your_data("tpr", tp=91, fp=23, fn=9, tn=977, mode="guided")
+    assert r.json()["your_data"] == {"formula": line, "sentence": sentence}
+
+
+def test_explain_counts_must_be_complete(client: TestClient) -> None:
+    r = client.get("/api/explain/tpr", params={"tp": 91})
+    assert r.status_code == 422

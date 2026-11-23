@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import type { DatasetResponse } from "../api/types";
+import type { DatasetResponse, SessionSummary } from "../api/types";
 import { go, loadActive } from "../app/actions";
 import { InlineProgress } from "../app/states";
 import { formatCount } from "../format/format";
-import { store } from "../state/store";
+import { setMode, store } from "../state/store";
 import { useApi } from "../state/useApi";
 import { uploadFile } from "./load/DropZone";
 
@@ -41,7 +41,8 @@ export function Home() {
   const open = async (id: string) => {
     setBusy("Opening session");
     try {
-      await store.api.post(`/api/sessions/${id}/open`);
+      const opened = await store.api.post<{ session: SessionSummary }>(`/api/sessions/${id}/open`);
+      setMode(opened.session.mode); // a saved session brings its own mode (spec §2)
       await loadActive();
       go("profile");
     } finally {

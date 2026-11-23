@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from playwright.sync_api import Page, expect
 
-from tests.e2e.conftest import Server, load_synthetic, shot
+from tests.e2e.conftest import Server, load_synthetic, shot, walk_to
 
 
 def _open(
@@ -27,7 +27,7 @@ def _open(
         },
     ).raise_for_status()
     app.reload()
-    app.get_by_test_id("step-combine").click()
+    walk_to(app, "combine")
     expect(app.get_by_test_id("tf-chart")).to_be_visible(timeout=60_000)
     return feats
 

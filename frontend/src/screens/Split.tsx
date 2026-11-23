@@ -9,6 +9,7 @@ import { Frame } from "../charts/Frame";
 import { Bars } from "../charts/marks";
 import { formatCount, formatRate } from "../format/format";
 import { refreshSession, serialCommit, store, useStore } from "../state/store";
+import { WhatItMeans } from "../drawer/warnings";
 import { dividers, fromTyped, moveDivider, type Shares } from "./split/splitModel";
 
 interface PartSummary {
@@ -125,6 +126,12 @@ export function Split() {
       <p className="muted">
         Thresholds and models are chosen on Train, compared on Validation, and Test is opened only once, at the end.
       </p>
+      <WhatItMeans id="split">
+        <p>
+          A threshold or model always looks better on the rows it was chosen on. Validation shows how it does on new
+          rows; Test is kept closed until the end so that its number is an honest estimate.
+        </p>
+      </WhatItMeans>
       <div className="panel stack">
         <div className="row">
           <label htmlFor="split-mode">Split method</label>

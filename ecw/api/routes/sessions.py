@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
@@ -28,12 +28,51 @@ def session_summary(a: Active) -> dict[str, Any]:
         "revision": a.state.revision,
         "can_undo": a.state.can_undo,
         "can_redo": a.state.can_redo,
+        # what the stepper needs to mark steps done (spec §10.1)
+        "has_mapping": cfg["mapping"] is not None,
+        "n_models": len(cfg["models"]),
+        "acknowledged": a.state.log["acknowledged_warnings"],
     }
 
 
 @router.get("/session")
 def get_session(request: Request) -> dict[str, Any]:
-    return session_summary(active(request))
+    a = active(request)
+    return {**session_summary(a), "config": a.state.config}
+
+
+class AckBody(BaseModel):
+    key: str
+    about: str
+    step: Literal["load", "profile", "single", "split", "combine", "report"]
+    revision: int
+
+
+@router.post("/warnings/ack")
+def acknowledge_warning(body: AckBody, request: Request) -> dict[str, Any]:
+    """Acknowledge a warning (spec §2: guided blocks until acknowledged); logged, not undoable."""
+    ws = workspace(request)
+    a = ws.require()
+    known = {(w["key"], w["about"]) for w in a.state.log["acknowledged_warnings"]}
+    if (body.key, body.about) not in known:
+        entry = {"key": body.key, "about": body.about, "step": body.step}
+        a.state.append_log("acknowledged_warnings", entry, revision=body.revision)
+        ws.persist(a)
+    return session_summary(a)
+
+
+class ModeBody(BaseModel):
+    mode: Literal["guided", "expert"]
+
+
+@router.put("/session/mode")
+def put_mode(body: ModeBody, request: Request) -> dict[str, Any]:
+    """Guided/expert toggle (spec §2): saved with the session, never an undo step."""
+    ws = workspace(request)
+    a = ws.require()
+    a.state.set_preference("ui_mode", body.mode)
+    ws.persist(a)
+    return session_summary(a)
 
 
 @router.get("/sessions")

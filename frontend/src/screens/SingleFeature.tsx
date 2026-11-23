@@ -11,6 +11,7 @@ import { ConfusionMatrix, MetricCards } from "./single/MetricCards";
 import { RankingTable } from "./single/RankingTable";
 import { PrPanel, RocPanel } from "./single/RocPanel";
 import { StabilityPanel } from "./single/StabilityPanel";
+import { WhatItMeans } from "../drawer/warnings";
 
 export function SingleFeature() {
   const session = useStore((s) => s.session);
@@ -92,6 +93,15 @@ export function SingleFeature() {
               </>
             )}
           </div>
+          {t && (
+            <WhatItMeans id="single">
+              <p>{t.sentence}</p>
+              <p>
+                Moving the line to the right calls fewer events true: fewer false alarms, but more true events missed.
+                The ROC curve shows every possible line at once; the dot is the one you chose.
+              </p>
+            </WhatItMeans>
+          )}
           {t && (
             <div className="chart-grid">
               <ConfusionMatrix t={t} />

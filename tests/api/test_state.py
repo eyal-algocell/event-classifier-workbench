@@ -157,3 +157,28 @@ def test_json_round_trip_keeps_config_log_and_stacks() -> None:
     t = SessionState.from_json(json.loads(json.dumps(s.to_json())))
     assert _dump(t) == _dump(s) and t.log == s.log and t.revision == s.revision
     assert t.can_undo and t.can_redo
+
+
+def test_ui_mode_is_a_preference_outside_undo() -> None:
+    """M9-T20 (REQ-2-01): switching mode never touches the undo history or the analysis."""
+    s = SessionState()
+    s.commit({"target_fpr": 0.05}, revision=0)
+    s.commit({"target_fpr": 0.02}, revision=1)
+    s.undo(revision=2)
+    rev = s.revision
+    s.set_preference("ui_mode", "expert")
+    assert s.revision == rev  # not a data change: open tabs stay current
+    assert s.can_redo  # redo survives a mode switch
+    s.redo(revision=rev)
+    assert s.config["target_fpr"] == 0.02
+    assert s.config["ui_mode"] == "expert"  # redo does not bring back the old mode
+    s.undo(revision=s.revision)
+    s.undo(revision=s.revision)
+    assert s.config["target_fpr"] is None
+    assert s.config["ui_mode"] == "expert"
+
+
+def test_set_preference_rejects_other_keys() -> None:
+    s = SessionState()
+    with pytest.raises(KeyError):
+        s.set_preference("target_fpr", 0.1)

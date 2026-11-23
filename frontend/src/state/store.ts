@@ -21,6 +21,13 @@ export interface ThresholdRequest {
   direction_mode?: "auto" | "upper" | "lower";
 }
 
+export interface UiWarning {
+  key: string;
+  text: string;
+  /** What the warning is about, e.g. "precision" or "AUC of f1". */
+  about: string;
+}
+
 export interface AppState {
   screen: Screen;
   session: SessionSummary | null;
@@ -34,7 +41,13 @@ export interface AppState {
   threshold: ThresholdResult | null;
   thresholdRequest: ThresholdRequest | null;
   banner: (Envelope & { kind: "stale" | "error" }) | null;
-  drawer: { open: boolean; metric: string | null };
+  drawer: { open: boolean; metric: string | null; focus?: "explain" | "warnings" };
+  /** Catalog entries (metrics.yaml) for hover meanings and the drawer. */
+  catalog: Record<string, { name: string; meaning: string; aliases?: string[] }>;
+  /** Contextual warnings registered by the visible views, by source. */
+  warnings: Record<string, UiWarning[]>;
+  /** Steps finished with "Next", per session id (spec §10.1 step states). */
+  completed: Record<string, Screen[]>;
   save: { status: SaveStatus; action?: string };
   loading: Record<string, boolean>;
   errors: Record<string, Envelope | undefined>;
@@ -80,6 +93,9 @@ export function initialState(): AppState {
     thresholdRequest: null,
     banner: null,
     drawer: { open: false, metric: null },
+    catalog: {},
+    warnings: {},
+    completed: readCompleted(),
     save: { status: "saved" },
     loading: {},
     errors: {},
@@ -146,6 +162,11 @@ export function useStore<T>(select: (s: AppState) => T, s: Store = store): T {
 export async function refreshSession(s: Store = store): Promise<SessionSummary | null> {
   try {
     const session = await s.api.get<SessionSummary>("/api/session");
+    const prev = s.get().session;
+    // a new session takes the current mode (an opened one has already set it, see Home)
+    if (session.session_id !== prev?.session_id && session.mode !== s.get().mode) {
+      void s.api.put("/api/session/mode", { mode: s.get().mode }).catch(() => undefined);
+    }
     s.set({ session });
     return session;
   } catch (e) {
@@ -194,6 +215,30 @@ export async function setThreshold(
     ...(s.isLatest("threshold", ticket) ? { threshold: result } : {}),
   }));
   return result;
+}
+
+function readCompleted(): Record<string, Screen[]> {
+  try {
+    const raw = globalThis.localStorage?.getItem("ecw.completed");
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, Screen[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function markCompleted(step: Screen, s: Store = store): void {
+  const sid = s.get().session?.session_id;
+  if (!sid) return;
+  const done = s.get().completed[sid] ?? [];
+  if (done.includes(step)) return;
+  const completed = { ...s.get().completed, [sid]: [...done, step] };
+  try {
+    globalThis.localStorage?.setItem("ecw.completed", JSON.stringify(completed));
+  } catch {
+    /* storage may be unavailable */
+  }
+  s.set({ completed });
 }
 
 export function setMode(mode: Mode, s: Store = store): void {

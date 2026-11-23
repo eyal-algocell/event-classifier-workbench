@@ -17,7 +17,7 @@ from typing import Any
 import httpx
 import psutil
 import pytest
-from playwright.sync_api import Browser, Page, Playwright, sync_playwright
+from playwright.sync_api import Browser, Page, Playwright, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "ecw" / "api" / "static"
@@ -80,10 +80,20 @@ def start_server(home: Path) -> Server:
     assert proc.stdout is not None
     deadline = time.monotonic() + 60
     url = ""
+    seen: list[str] = []
     while time.monotonic() < deadline and not url:
-        m = re.search(r"http://127\.0\.0\.1:\d+", proc.stdout.readline())
+        line = proc.stdout.readline()
+        if not line and proc.poll() is not None:
+            break
+        seen.append(line)
+        m = re.search(r"http://127\.0\.0\.1:\d+", line)
         url = m.group(0) if m else ""
-    assert url, "ecw serve did not start"
+    if not url:
+        # clean up here, or the leaked process and pipe fail the next test instead
+        proc.kill()
+        proc.wait()
+        proc.stdout.close()
+        raise AssertionError("ecw serve did not start:\n" + "".join(seen[-20:]))
     s = Server(url, home, proc)
     for _ in range(200):
         try:
@@ -183,10 +193,61 @@ def load_synthetic(page: Page, server: Server, dataset_id: str = "D02") -> None:
     page.wait_for_selector("[data-testid=shell]")
 
 
+STEP_ORDER = ("load", "profile", "single", "split", "combine", "report")
+
+
+def acknowledge_all(page: Page) -> None:
+    """Tick every unacknowledged warning in the drawer (guided mode)."""
+    boxes = page.locator("[data-testid^=ack-warning-]:not(:checked)")
+    while boxes.count():
+        box = boxes.first
+        key = box.get_attribute("data-testid")
+        box.click()  # checked once the server has logged it
+        expect(page.locator(f"[data-testid='{key}']:not(:checked)")).to_have_count(0)
+
+
+def walk_to(page: Page, step: str) -> None:
+    """Reach ``step`` the way a guided user does: Next through the steps in order,
+    acknowledging warnings on the way (spec §2); in expert mode the rail is free."""
+    target = page.get_by_test_id(f"step-{step}")
+    enabled = [s for s in STEP_ORDER if page.get_by_test_id(f"step-{s}").is_enabled()]
+    if (
+        step not in enabled
+        and page.locator("[data-testid=leftrail] [aria-current=step]").count() == 0
+    ):
+        page.get_by_test_id(f"step-{enabled[-1]}").click()
+    for _ in STEP_ORDER:
+        if target.is_enabled():
+            target.click()
+            expect(target).to_have_attribute("aria-current", "step")
+            return
+        nxt = page.get_by_test_id("btn-next")
+        nxt.wait_for()
+        requirement = page.get_by_test_id("next-requirement")
+        if requirement.count():
+            raise AssertionError(
+                f"cannot pass this step in guided mode: {requirement.inner_text()}"
+            )
+        here = page.locator("[data-testid=leftrail] [aria-current=step]").get_attribute(
+            "data-testid"
+        )
+        deadline = time.monotonic() + 60
+        while (
+            page.locator("[data-testid=leftrail] [aria-current=step]").get_attribute("data-testid")
+            == here
+        ):  # results and their warnings may still be arriving and moving the page
+            assert time.monotonic() < deadline, f"Next never left {here}"
+            acknowledge_all(page)
+            if nxt.is_enabled():
+                nxt.click()
+            page.wait_for_timeout(100)
+    raise AssertionError(f"could not reach step {step}")
+
+
 def open_single(page: Page, server: Server, dataset_id: str = "D02") -> str:
     """Load a dataset and open Single feature; returns the selected (best) feature."""
     load_synthetic(page, server, dataset_id)
-    page.get_by_test_id("step-single").click()
+    walk_to(page, "single")
     page.get_by_test_id("threshold-line").wait_for(timeout=60_000)
     title = page.locator("#single-title").inner_text()
     return title.split(": ", 1)[1]

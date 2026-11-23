@@ -1,5 +1,6 @@
 import type { MetricCard, ThresholdResult } from "../../api/types";
 import { InfoIcon } from "../../drawer/InfoIcon";
+import { useWarnings, WarningBadge } from "../../drawer/warnings";
 import { formatCi, formatCount, formatRate } from "../../format/format";
 import { useStore } from "../../state/store";
 
@@ -63,10 +64,13 @@ export function MetricCards({ t, boot }: { t: ThresholdResult; boot?: Record<str
   const byKey = (cards: MetricCard[] | undefined) => new Map((cards ?? t.metrics).map((m) => [m.key, m]));
   const main = byKey(t.parts?.[parts[0] ?? ""]);
   const second = twoParts ? byKey(t.parts?.[parts[1] ?? ""]) : null;
+  const warns = (t.warnings ?? []).map((w) => ({ key: w.key, text: w.text, about: `${t.feature}, ${w.attaches_to}` }));
+  useWarnings("threshold", warns);
   const dep = (t as ThresholdResult & { deployment?: { prevalence: number; precision: number | null; npv: number | null } | null }).deployment;
   return (
     <div className="panel" data-testid="metric-cards">
       <h2>Metrics{twoParts ? ` — ${parts[0]} and ${parts[1]}` : ""}</h2>
+      {warns.length > 0 && <div className="row">{warns.map((w) => <WarningBadge key={w.key} w={w} />)}</div>}
       <div className="cards">
         {SHOWN.map((k) => {
           const label = CARD_LABELS[k] ?? k;

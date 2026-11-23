@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from playwright.sync_api import Page, expect
 
-from tests.e2e.conftest import Server, load_synthetic, shot
+from tests.e2e.conftest import Server, load_synthetic, shot, walk_to
 
 
 def _open(app: Page, server: Server, ds: str = "D07", split: bool = True) -> None:
@@ -14,7 +14,9 @@ def _open(app: Page, server: Server, ds: str = "D07", split: bool = True) -> Non
             "/api/split", json={"mode": "stratified", "confirm": True, "revision": server.rev()}
         ).raise_for_status()
         app.reload()
-    app.get_by_test_id("step-combine").click()
+    else:
+        app.get_by_test_id("toggle-expert").check()  # guided never opens Combine without a split
+    walk_to(app, "combine")
 
 
 def test_no_split_links_to_split(app: Page, server: Server) -> None:

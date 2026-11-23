@@ -19,12 +19,12 @@ def test_shell_regions_and_top_bar(app: Page, server: Server) -> None:
     expect(steps).to_have_count(6)
     expect(steps).to_have_text(
         [
-            "1Load and map",
-            "2Profile",
-            "3Single feature",
-            "4Split",
-            "5Combine",
-            "6Report",
+            "✓Load and map, done",  # synthetic data arrives mapped
+            "2Profile, not done",
+            "3Single feature, not done",
+            "4Split, not done",
+            "5Combine, not done",
+            "6Report, not done",
         ]
     )
     expect(app.get_by_test_id("canvas")).to_be_visible()

@@ -1,6 +1,6 @@
 /** Session-level actions shared by the top bar and keyboard shortcuts. */
 import type { DatasetResponse, SessionSummary } from "../api/types";
-import { refreshSession, store, type Screen, type Store } from "../state/store";
+import { refreshSession, store, type AppState, type Screen, type Store } from "../state/store";
 
 export function go(screen: Screen, s: Store = store): void {
   try {
@@ -14,6 +14,11 @@ export function go(screen: Screen, s: Store = store): void {
 /** Anything that changes the session invalidates every derived view. */
 export function bump(s: Store = store): void {
   s.set((st) => ({ epoch: st.epoch + 1, threshold: null }));
+}
+
+export async function loadCatalog(s: Store = store): Promise<void> {
+  const catalog = await s.api.get<AppState["catalog"]>("/api/catalog");
+  s.set({ catalog });
 }
 
 export async function loadActive(s: Store = store): Promise<void> {

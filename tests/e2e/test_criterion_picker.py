@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import Page, expect
 
-from tests.e2e.conftest import Server, api_threshold, open_single, shot
+from tests.e2e.conftest import Server, api_threshold, open_single, shot, walk_to
 
 GUIDED = ["Balanced (Youden J)", "Target false-alarm rate", "Target catch rate"]
 
@@ -86,7 +86,7 @@ def test_unreachable_target_offers_nearest(app: Page, server: Server, tmp_path: 
     path.write_text("\n".join(rows) + "\n", encoding="utf-8")
     app.get_by_test_id("home-file").set_input_files(str(path))
     expect(app.get_by_test_id("mapping-table")).to_be_visible()
-    app.get_by_test_id("step-single").click()
+    walk_to(app, "single")
     app.get_by_test_id("threshold-line").wait_for(timeout=30_000)
     app.get_by_test_id("criterion-select").select_option("target_fpr")
     app.get_by_test_id("param-alpha").fill("0.001")

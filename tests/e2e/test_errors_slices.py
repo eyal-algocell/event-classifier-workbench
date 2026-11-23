@@ -8,7 +8,7 @@ from pathlib import Path
 
 from playwright.sync_api import Page, expect
 
-from tests.e2e.conftest import Server, load_synthetic, shot
+from tests.e2e.conftest import Server, load_synthetic, shot, walk_to
 
 
 def _open(app: Page, server: Server, ds: str = "D07") -> None:
@@ -29,7 +29,7 @@ def _open(app: Page, server: Server, ds: str = "D07") -> None:
         },
     ).raise_for_status()
     app.reload()
-    app.get_by_test_id("step-combine").click()
+    walk_to(app, "combine")
     expect(app.get_by_test_id("error-table")).to_be_visible(timeout=60_000)
 
 

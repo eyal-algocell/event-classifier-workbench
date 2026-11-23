@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { formatCount } from "../format/format";
-import { setMode, setTheme, store, useStore } from "../state/store";
+import { changeMode } from "../state/mode";
+import { setTheme, store, useStore } from "../state/store";
 import { go, redo, save, undo } from "./actions";
 
 export function TopBar() {
@@ -68,7 +69,7 @@ export function TopBar() {
         </button>
         <label className="switch" data-tour-id="expert-toggle">
           <input type="checkbox" role="switch" data-testid="toggle-expert" checked={mode === "expert"}
-            onChange={(e) => setMode(e.target.checked ? "expert" : "guided")} />
+            onChange={(e) => changeMode(e.target.checked ? "expert" : "guided")} />
           Expert
         </label>
         <button type="button" data-testid="toggle-theme" aria-pressed={theme === "dark"}

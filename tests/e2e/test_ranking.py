@@ -5,12 +5,12 @@ from __future__ import annotations
 from playwright.sync_api import Page, expect
 
 from ecw.core.format import format_sig3
-from tests.e2e.conftest import Server, load_synthetic, shot
+from tests.e2e.conftest import Server, load_synthetic, shot, walk_to
 
 
 def _open(app: Page, server: Server, ds: str) -> None:
     load_synthetic(app, server, ds)
-    app.get_by_test_id("step-single").click()
+    walk_to(app, "single")
     expect(app.get_by_test_id("ranking-table")).to_be_visible(timeout=30_000)
 
 

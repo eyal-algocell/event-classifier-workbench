@@ -9,6 +9,7 @@ import { Frame } from "../../charts/Frame";
 import { Line } from "../../charts/marks";
 import { unpack } from "../../charts/packed";
 import { InfoIcon } from "../../drawer/InfoIcon";
+import { useWarnings } from "../../drawer/warnings";
 import { formatCi, formatRate, formatSig3 } from "../../format/format";
 import { refreshSession, serialCommit, store, useStore } from "../../state/store";
 import { useApi } from "../../state/useApi";
@@ -60,7 +61,7 @@ export function ComparisonPanel({ comparison }: { comparison: Comparison }) {
             <th className="num">pAUC <InfoIcon metric="partial_auc" label="pAUC" /></th>
             <th className="num">TPR at FPR {formatRate(comparison.target_fpr, "guided")} <InfoIcon metric="tpr" label="TPR" /></th>
             <th className="num">Δ TPR [95% CI]</th>
-            <th className="num">paired p (AUC)</th>
+            {mode === "expert" && <th className="num">paired p (AUC)</th>}
           </tr>
         </thead>
         <tbody>
@@ -71,7 +72,7 @@ export function ComparisonPanel({ comparison }: { comparison: Comparison }) {
               <td className="num">{r.pauc === null ? "—" : formatSig3(r.pauc)}</td>
               <td className="num">{formatRate(r.tpr_at_target_fpr ?? r.tpr ?? null, mode)}</td>
               <td className="num">{r.delta_tpr === null || r.delta_tpr === undefined ? "—" : `${formatRate(r.delta_tpr, mode)} ${r.delta_tpr_ci ? formatCi(r.delta_tpr_ci[0], r.delta_tpr_ci[1], mode) : ""}`}</td>
-              <td className="num">{p(r.p_auc)}</td>
+              {mode === "expert" && <td className="num">{p(r.p_auc)}</td>}
             </tr>
           ))}
         </tbody>
@@ -122,6 +123,8 @@ export function TestGate({ models, feature }: { models: ModelSummary[]; feature:
   const [warning, setWarning] = useState<string | null>(null);
   const entries = log.data?.entries ?? [];
   const count = entries.length;
+  useWarnings("test-gate", count > 0 ? [{ key: "test_reused", about: "Test set",
+    text: "Repeated test evaluations bias the result. Use validation to compare options." }] : []);
   const evaluate = async () => {
     if (!name.trim()) return;
     setBusy(true);

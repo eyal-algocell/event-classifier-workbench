@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { loadActive } from "./app/actions";
+import { loadActive, loadCatalog } from "./app/actions";
 import { Shell } from "./app/Shell";
 import { useStore } from "./state/store";
 
@@ -10,6 +10,7 @@ export function App() {
   }, [theme]);
   useEffect(() => {
     void loadActive().catch(() => undefined);
+    void loadCatalog().catch(() => undefined);
   }, []);
   return <Shell />;
 }
