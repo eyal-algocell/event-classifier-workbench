@@ -181,9 +181,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.6-02 | 8.6 | Paired p-values: DeLong for AUC, bootstrap for pAUC and TPR | v1 | M4-T03, M4-T10, M6-T19 | S10 | unit/models/test_compare.py::test_paired_tests | passing |
 | REQ-8.6-03 | 8.6 | Overlaid ROC curves of baseline and models | v1 | M6-T19, M9-T16 | — | e2e/test_comparison_gate.py::test_roc_overlay | passing |
 | REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_compare.py::test_spec_example_sentence | passing |
-| REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | in progress |
-| REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | in progress |
-| REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | in progress |
+| REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | passing |
+| REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | passing |
+| REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | passing |
 | REQ-9-01 | 9 | Every reported metric carries a 95% confidence interval | v1 | M4-T02, M4-T06, M8-T07, M9-T11 | — | api/test_threshold.py::test_youden_threshold_equals_core | passing |
 | REQ-9.1-01 | 9.1 | AUC CI by DeLong variance | v1 | M4-T01, M4-T02 | R5, S1, S2 | reference/test_delong.py::test_r5_variance_vs_reference | passing |
 | REQ-9.1-02 | 9.1 | ΔAUC by paired DeLong test | v1 | M4-T03 | R5 | reference/test_delong_paired.py::test_r5_paired_vs_reference | passing |
@@ -195,13 +195,13 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-9.1-08 | 9.1 | All resampling uses the session seed | v1 | M0-T06, M4-T05 | P11 | property/test_bootstrap.py::test_p11_bootstrap_seed | passing |
 | REQ-9.2-01 | 9.2 | Stability panel: threshold distribution, 95% range, resulting TPR/FPR ranges | v1 | M4-T08, M8-T10, M9-T13 | — | unit/test_stability.py::test_ranges | passing |
 | REQ-9.2-02 | 9.2 | Stable / Unstable verdict line | v1 | M4-T08, M9-T13 | — | statistical/test_stability_verdict.py::test_d02_stable_d16_unstable | passing |
-| REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | in progress |
+| REQ-9.3-01 | 9.3 | Error table: FP, FN, near-miss (±δ) and all tabs on the selected part | v1 | M7-T01, M8-T11, M9-T18 | — | unit/test_error_table.py::test_tabs | passing |
 | REQ-9.3-02 | 9.3 | Columns: row ID, label, prediction, score, margin (score and Train-std units), features, metadata | v1 | M7-T01 | — | unit/test_error_table.py::test_columns | passing |
 | REQ-9.3-03 | 9.3 | Sorted by absolute margin, largest first | v1 | M7-T01 | — | unit/test_error_table.py::test_sort | passing |
-| REQ-9.3-04 | 9.3 | Per-event contribution bar for linear models | v1 | M7-T02, M9-T18 | — | unit/test_contributions.py::test_sum_to_score | in progress |
-| REQ-9.3-05 | 9.3 | CSV export with original row IDs | v1 | M7-T03, M8-T11, M9-T18 | — | unit/test_error_csv.py::test_row_ids_match_source | in progress |
+| REQ-9.3-04 | 9.3 | Per-event contribution bar for linear models | v1 | M7-T02, M9-T18 | — | unit/test_contributions.py::test_sum_to_score | passing |
+| REQ-9.3-05 | 9.3 | CSV export with original row IDs | v1 | M7-T03, M8-T11, M9-T18 | — | unit/test_error_csv.py::test_row_ids_match_source | passing |
 | REQ-9.4-01 | 9.4 | Slices by metadata column | v2 | — | S16 | — | deferred |
-| REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | in progress |
+| REQ-9.4-02 | 9.4 | Slices by feature decile with Wilson CIs; flagged when the CI is entirely worse than overall | v1 | M7-T04, M8-T11, M9-T18 | — | unit/test_slices.py::test_decile_flags | passing |
 | REQ-9.4-03 | 9.4 | Slices with < 20 events in either class greyed out and not flagged | v1 | M7-T04 | — | unit/test_slices.py::test_small_slices_greyed | passing |
 | REQ-10.1-01 | 10.1 | Top bar: dataset name and row count, split version and seed, Expert toggle, Undo/Redo, Save, Generate report | v1 | M9-T01, M9-T21, M8-T17 | — | e2e/test_shell.py::test_shell_regions_and_top_bar | in progress |
 | REQ-10.1-02 | 10.1 | Left rail: six steps with completion state; linear in guided, free in expert | v1 | M9-T01, M9-T20 | — | e2e/test_modes.py::test_step_states | in progress |
@@ -213,7 +213,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_summary_equals_api | passing |
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | passing |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | passing |
-| REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | in progress |
+| REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | passing |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | in progress |
 | REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | in progress |

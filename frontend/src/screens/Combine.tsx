@@ -3,6 +3,7 @@ import { go } from "../app/actions";
 import { EmptyState, ErrorState, InlineProgress } from "../app/states";
 import { store, useStore } from "../state/store";
 import { useApi } from "../state/useApi";
+import { ErrorTable, Slices, TwoFeatureView } from "./combine/analysis";
 import { ComparisonPanel, ModelExport, RoundingPanel, TestGate, type Comparison } from "./combine/evaluate";
 import { FeatureSelector, L1Path, MAX_FEATURES, ModelForm, ModelList, type ModelSummary } from "./combine/setup";
 import { useRanking } from "./single/data";
@@ -52,6 +53,19 @@ export function Combine() {
         </div>
       )}
       {list.length > 0 && list.map((m) => <ModelExport key={m.id} model={m} />)}
+      {list.length > 0 && <TwoFeatureView key={`tf-${list.length}`} models={list} />}
+      {(list.length > 0 || feature) && (
+        <ErrorTable key={`err-${list.length}`} targets={[
+          ...list.map((m) => ({ id: `model:${m.id}`, label: `${m.id} (${m.family})` })),
+          ...(feature ? [{ id: `feature:${feature}`, label: `Single feature: ${feature}` }] : []),
+        ]} />
+      )}
+      {(list.length > 0 || feature) && (
+        <Slices key={`sl-${list.length}`} features={candidates} targets={[
+          ...list.map((m) => ({ id: `model:${m.id}`, label: `${m.id} (${m.family})` })),
+          ...(feature ? [{ id: `feature:${feature}`, label: `Single feature: ${feature}` }] : []),
+        ]} />
+      )}
       <TestGate key={list.length} models={list} feature={feature} />
     </section>
   );

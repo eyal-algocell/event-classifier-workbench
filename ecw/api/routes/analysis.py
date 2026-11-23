@@ -198,10 +198,11 @@ def two_feature(request: Request, model: str, x: str, y: str) -> dict[str, Any]:
         )
     t = resolve_target(a, ds, f"model:{model}")
     res = a.split_result(ds)
-    tr = res.mask(0) if res is not None else np.ones(len(ds.y), dtype=bool)
-    view = two_feature_view(t.model, ds.X[tr], ds.y[tr], x, y, list(ds.features))
+    # Train and Validation (never Test): the model is fitted on Train, judged on Validation
+    rows = res.assignment != 2 if res is not None else np.ones(len(ds.y), dtype=bool)
+    view = two_feature_view(t.model, ds.X[rows], ds.y[rows], x, y, list(ds.features))
     out: dict[str, Any] = jsonable(view)
-    out["part"] = "Train"
+    out["part"] = "Train and Validation" if res is not None else "all data"
     return out
 
 

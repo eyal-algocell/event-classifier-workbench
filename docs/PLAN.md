@@ -1183,14 +1183,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_comparison_gate.py -q`
 - **Depends:** M9-T15
 
-### [ ] M9-T17 Two-feature view
+### [x] M9-T17 Two-feature view
 - **Spec:** REQ-8.7-01..03 (UI)
 - **Files:** `frontend/src/screens/combine/TwoFeatureView.tsx`, `tests/e2e/test_two_feature.py`
 - **Tests first:** scatter colored by class with filled/hollow for correct/incorrect; a linear model draws a line, a rule or tree draws step regions; D17 (8,000 points) shows per-class density contours and no point marks; expert mode: dragging a line endpoint or a rule threshold creates a "Manual boundary" model that appears in the comparison; endpoints are keyboard-operable.
 - **Done when:** `uv run pytest tests/e2e/test_two_feature.py -q`
 - **Depends:** M9-T16, M8-T11
 
-### [ ] M9-T18 Error table and slices
+### [x] M9-T18 Error table and slices
 - **Spec:** REQ-9.3-01..05 (UI), REQ-9.4-02, REQ-9.4-03 (UI)
 - **Files:** `frontend/src/screens/combine/{ErrorTable,Slices}.tsx`, `tests/e2e/test_errors_slices.py`
 - **Tests first:** tabs FP, FN, Near misses, All with counts; default sort by absolute margin descending; columns include row ID, label, prediction, score, both margins and features; linear models show a contribution bar per row; "Export CSV" downloads rows whose IDs equal the API's; slice table per decile with Wilson CIs, flagged slices first and marked with an icon + text, greyed slices not flagged; the table is virtualized (10,000 rows scroll without layout shift) and keyboard-navigable.

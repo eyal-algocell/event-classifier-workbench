@@ -197,3 +197,17 @@ def test_unknown_target(client: TestClient) -> None:
     _setup(client)
     assert client.get("/api/errors", params={"target": "model:m9"}).status_code == 404
     assert client.get("/api/errors", params={"target": "bogus"}).status_code == 422
+
+
+def test_two_feature_view_uses_train_and_validation_never_test(client: TestClient) -> None:
+    _, feats = _setup(client, "D17")
+    rev = client.get("/api/session").json()["revision"]
+    client.post(
+        "/api/model/fit",
+        json={"family": "logistic", "features": feats[:2], "settings": {"C": 1.0}, "revision": rev},
+    )
+    body = client.get(
+        "/api/two-feature", params={"model": "m1", "x": feats[0], "y": feats[1]}
+    ).json()
+    assert body["part"] == "Train and Validation"
+    assert body["points"] is None and body["density"] is not None  # 6,400 rows: contours

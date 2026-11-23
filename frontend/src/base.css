@@ -811,3 +811,79 @@ button.info {
   font-size: 1.05rem;
   font-weight: 600;
 }
+
+.chart .boundary {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.chart .boundary-rect {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.chart .manual {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.chart .handle {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.chart .contrib-axis {
+  stroke: var(--grid-line);
+}
+
+.vtable {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-variant-numeric: var(--table-numeric);
+}
+
+.vbody {
+  overflow-y: auto;
+  position: relative;
+}
+
+.vrow {
+  display: grid;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--grid-line);
+  white-space: nowrap;
+}
+
+.vbody .vrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.vhead {
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  height: 30px;
+}
+
+.vrow.focused {
+  background: var(--surface-alt);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.vrow .num {
+  text-align: right;
+}
+
+.vcell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
