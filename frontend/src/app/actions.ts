@@ -74,7 +74,8 @@ export async function save(s: Store = store): Promise<void> {
   s.set({ save: { status: "saving" } });
   try {
     await s.api.post("/api/session/save");
-    s.set({ save: { status: "saved" } });
+    // a change still on its way is not saved yet: the write observer reports it
+    if (s.pendingWrites() === 0) s.set({ save: { status: "saved" } });
   } catch (e) {
     const action = e instanceof Error && "action" in e ? String((e as { action: string }).action) : "Try again.";
     s.set({ save: { status: "failed", action } });

@@ -3,12 +3,15 @@ import { formatCount } from "../format/format";
 import { changeMode } from "../state/mode";
 import { setTheme, store, useStore } from "../state/store";
 import { go, redo, save, undo } from "./actions";
+import { useSteps } from "./Stepper";
 
 export function TopBar() {
   const session = useStore((s) => s.session);
   const mode = useStore((s) => s.mode);
   const theme = useStore((s) => s.theme);
   const saveState = useStore((s) => s.save);
+  // guided mode reaches Report through the steps; this shortcut follows the same rule
+  const reportOpen = useSteps().find((st) => st.id === "report")?.enabled ?? false;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,7 +68,8 @@ export function TopBar() {
         <button type="button" data-testid="btn-save" disabled={!session} onClick={() => void save()}>
           Save
         </button>
-        <button type="button" data-testid="btn-report" disabled={!session} onClick={() => go("report")}>
+        <button type="button" data-testid="btn-report" disabled={!reportOpen} onClick={() => go("report")}
+          title={session && !reportOpen ? "Finish the steps before Report first (guided mode)." : undefined}>
           Generate report
         </button>
         <label className="switch" data-tour-id="expert-toggle">

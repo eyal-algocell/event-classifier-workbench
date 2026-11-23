@@ -31,7 +31,9 @@ export interface Uncertainty {
 }
 
 export const useRanking = (expert: boolean) =>
-  useApi<Ranking>("ranking", () => store.api.get("/api/ranking", expert ? { pairwise: 5 } : undefined), [expert]);
+  // the rows do not depend on expert mode (only the pairwise detail does): keep them on screen
+  useApi<Ranking>("ranking", () => store.api.get("/api/ranking", expert ? { pairwise: 5 } : undefined), [expert],
+    { keepAcrossDeps: true });
 
 export const useRoc = (feature: string | null) =>
   useApi<RocResult>("roc", feature ? () => store.api.post("/api/roc", { feature }) : null, [feature]);

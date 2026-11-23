@@ -1,7 +1,7 @@
-"""Test-only server flags (M9-T22): delay or fail API responses so the UI's loading and
-error states (and the error boundary) can be exercised against the real server. Installed only when the server
-starts with ``ECW_TEST_MODE=1``; a normal ``ecw serve`` has neither the route nor the
-middleware.
+"""Test-only server flags (M9-T22): delay, fail or corrupt API responses so the UI's
+loading and error states (and its error boundary) can be exercised against the real
+server. Installed only when the server starts with ``ECW_TEST_MODE=1``; a normal
+``ecw serve`` has neither the route nor the middleware.
 """
 
 from __future__ import annotations

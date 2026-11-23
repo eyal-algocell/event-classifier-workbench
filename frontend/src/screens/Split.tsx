@@ -54,7 +54,9 @@ export function Split() {
   const mode = useStore((s) => s.mode);
   const feature0 = useStore((s) => s.feature);
   const [shares, setShares] = useState<Shares>({ train: 60, validation: 20, test: 20 });
-  const [splitMode, setSplitMode] = useState("stratified");
+  const [chosenMode, setSplitMode] = useState("stratified");
+  // guided shows (and sends) stratified only; an expert choice is kept for expert mode
+  const splitMode = mode === "guided" ? "stratified" : chosenMode;
   const [k, setK] = useState(5);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
@@ -139,7 +141,7 @@ export function Split() {
           {mode === "guided" ? (
             <span data-testid="split-mode-guided">Stratified random (keeps the share of true events equal in every part)</span>
           ) : (
-            <select id="split-mode" data-testid="split-mode" value={splitMode} onChange={(e) => setSplitMode(e.target.value)}>
+            <select id="split-mode" data-testid="split-mode" value={chosenMode} onChange={(e) => setSplitMode(e.target.value)}>
               {modes.map((m) => (
                 <option key={m.id} value={m.id} disabled={"planned" in m || (m.id === "grouped" && !hasGroup)}>
                   {m.label}{m.id === "grouped" && !hasGroup ? " — map a group column first" : ""}

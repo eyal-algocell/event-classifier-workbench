@@ -68,6 +68,8 @@ export interface Store {
   /** Claim the newest position for `kind` without a tracked request (commits). */
   ticket(kind: string): number;
   isLatest(kind: string, ticket: number): boolean;
+  /** Session writes sent and not yet answered (the autosave indicator's count). */
+  pendingWrites(): number;
   api: Client;
 }
 
@@ -125,11 +127,14 @@ export function createStore(client: Client = defaultApi, init: AppState = initia
     ticket(kind) {
       const n = (seq.get(kind) ?? 0) + 1;
       seq.set(kind, n);
+      // a superseded request never clears its own loading flag: the commit takes it over
+      if (state.loading[kind]) store.set((s) => ({ loading: { ...s.loading, [kind]: false } }));
       return n;
     },
     isLatest(kind, ticket) {
       return seq.get(kind) === ticket;
     },
+    pendingWrites: () => 0,
     async latest<T>(kind: string, run: () => Promise<T>) {
       const n = (seq.get(kind) ?? 0) + 1;
       seq.set(kind, n);
@@ -153,6 +158,7 @@ export function createStore(client: Client = defaultApi, init: AppState = initia
   };
   // Autosave indicator (spec §10.4): every commit is written at once by the server.
   let inFlight = 0;
+  store.pendingWrites = () => inFlight;
   client.observeWrites((e) => {
     if (e.phase === "start") {
       inFlight += 1;
@@ -184,6 +190,10 @@ export async function refreshSession(s: Store = store): Promise<SessionSummary |
     if (session.session_id !== prev?.session_id && session.mode !== s.get().mode) {
       void s.api.put("/api/session/mode", { mode: s.get().mode }).catch(() => undefined);
     }
+    if (prev && session.session_id !== prev.session_id) {
+      // another session: nothing of the previous analysis may stay on screen
+      s.set((st) => ({ feature: null, threshold: null, thresholdRequest: null, form: "threshold", model: null, part: null, epoch: st.epoch + 1 }));
+    }
     s.set({ session });
     return session;
   } catch (e) {
@@ -199,8 +209,25 @@ let commitChain: Promise<unknown> = Promise.resolve();
 
 /** Run commits one after another, each with the revision current when it is sent, so a
  * burst of commits (key repeat, quick clicks) never trips the stale-revision guard. */
+function revisionOf(out: unknown): number | null {
+  if (typeof out !== "object" || out === null) return null;
+  const o = out as { revision?: unknown; session?: { revision?: unknown } };
+  if (typeof o.revision === "number") return o.revision;
+  if (typeof o.session?.revision === "number") return o.session.revision;
+  return null;
+}
+
 export function serialCommit<T>(run: (revision: number) => Promise<T>, s: Store = store): Promise<T> {
-  const next = commitChain.then(() => run(s.get().session?.revision ?? 0)).catch((e: unknown) => {
+  // The new revision is recorded before the queue moves on, so the next queued commit
+  // never goes out with the revision this one replaced.
+  const step = async () => {
+    const out = await run(s.get().session?.revision ?? 0);
+    const revision = revisionOf(out);
+    if (revision === null) await refreshSession(s);
+    else s.set((st) => ({ session: st.session ? { ...st.session, revision: Math.max(st.session.revision, revision) } : st.session }));
+    return out;
+  };
+  const next = commitChain.then(step).catch((e: unknown) => {
     if (e instanceof ApiError && e.status === 409 && e.code === "stale_revision") {
       s.set({ banner: { kind: "stale", code: e.code, message: "Session changed elsewhere. Reload to continue.", action: e.action } });
     }

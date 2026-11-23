@@ -55,8 +55,15 @@ export function CriterionPicker({ feature, current, onApplied }: {
   const mode = useStore((s) => s.mode);
   const request = useStore((s) => s.thresholdRequest);
   const options = CRITERIA.filter((c) => mode === "expert" || GUIDED.includes(c.id));
-  const initial = request?.criterion && request.criterion !== "manual" ? request.criterion : current?.criterion ?? "youden";
-  const [criterion, setCriterion] = useState(options.some((o) => o.id === initial) ? initial : "youden");
+  // The select shows the criterion in effect for this feature. After a manual move it shows
+  // the criterion last applied to this feature (what "Reset to criterion" goes back to).
+  const remembered = request && request.feature === feature && request.criterion !== "manual" ? request.criterion : null;
+  const effective = current && current.criterion !== "manual" ? current.criterion : remembered ?? "youden";
+  const [draft, setDraft] = useState<{ base: string; value: string } | null>(null);
+  // an unapplied choice lasts until the criterion in effect changes (apply, undo, feature)
+  const criterion = draft && draft.base === effective ? draft.value : effective;
+  const setCriterion = (value: string) => setDraft({ base: effective, value });
+  const hidden = !options.some((o) => o.id === criterion);
   const spec = CRITERIA.find((c) => c.id === criterion) ?? CRITERIA[0];
   const [raw, setRaw] = useState<Record<string, string>>({});
   const value = (p: ParamSpec) => raw[`${criterion}.${p.key}`] ?? (p.default === null ? "" : String(p.default));
@@ -86,6 +93,10 @@ export function CriterionPicker({ feature, current, onApplied }: {
         <select id="criterion" data-testid="criterion-select" value={criterion}
           onChange={(e) => setCriterion(e.target.value)}>
           {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          {hidden && (
+            // an expert criterion stays in effect in guided mode: name it rather than hide it
+            <option value={criterion} disabled>{CRITERIA.find((c) => c.id === criterion)?.label ?? criterion} (set in expert mode)</option>
+          )}
         </select>
         {spec?.params.map((p) => {
           const err = errors.find(([k]) => k === p.key)?.[1] ?? null;

@@ -6,7 +6,7 @@ import { AxisBottom, AxisLeft } from "../charts/Axis";
 import { Frame } from "../charts/Frame";
 import { Bars, BoxPlot, Heatmap, Line } from "../charts/marks";
 import { formatCount, formatRate, formatSig3 } from "../format/format";
-import { store, useStore } from "../state/store";
+import { markCompleted, store, useStore } from "../state/store";
 import { useApi } from "../state/useApi";
 import { DataTable } from "../ui/DataTable";
 
@@ -128,6 +128,7 @@ export function Profile() {
           <button type="button" className="primary" data-testid="pick-feature"
             onClick={() => {
               store.set({ feature: current, threshold: null });
+              markCompleted("profile"); // the same step forward as Next (Profile has no warnings to hold it)
               go("single");
             }}>
             Pick “{current}” for a threshold

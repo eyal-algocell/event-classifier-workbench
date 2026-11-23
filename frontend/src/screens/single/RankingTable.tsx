@@ -1,3 +1,4 @@
+import { InlineProgress } from "../../app/states";
 import type { Ranking, RankingRow } from "../../api/types";
 import { InfoIcon } from "../../drawer/InfoIcon";
 import { useWarnings, WarningBadge } from "../../drawer/warnings";
@@ -21,7 +22,7 @@ function Sparkline({ s }: { s: RankingRow["sparkline"] }) {
 
 const num = (v: number | null | undefined) => (v === null || v === undefined ? "—" : formatSig3(v));
 
-export function RankingTable({ ranking, onOpen }: { ranking: Ranking; onOpen: (f: string) => void }) {
+export function RankingTable({ ranking, onOpen, refreshing = false }: { ranking: Ranking; onOpen: (f: string) => void; refreshing?: boolean }) {
   const mode = useStore((s) => s.mode);
   const feature = useStore((s) => s.feature);
   const fpr = ranking.rows[0]?.target_fpr_used ?? 0.1;
@@ -36,6 +37,7 @@ export function RankingTable({ ranking, onOpen }: { ranking: Ranking; onOpen: (f
       <div className="row">
         <h2>Features ranked by separation</h2>
         <span className="badge">{ranking.part}</span>
+        {refreshing && <InlineProgress label="Updating the ranking" />}
       </div>
       <DataTable<RankingRow>
         caption="Features ranked by direction-corrected AUC"

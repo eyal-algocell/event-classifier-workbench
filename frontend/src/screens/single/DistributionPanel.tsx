@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { RocResult, ThresholdResult } from "../../api/types";
 import { ErrorState, InlineProgress } from "../../app/states";
 import { unpack } from "../../charts/packed";
@@ -45,6 +45,33 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
   const lastSent = useRef<number | null>(null);
   const keyDown = useRef(false);
 
+  // After undo, redo or any other session change, show the band the session now holds;
+  // with none saved, go back to the threshold form (spec §10.4: no view keeps a stale value).
+  const epoch = useStore((s) => s.epoch);
+  useEffect(() => {
+    if (store.get().form !== "band" || !feature) return;
+    let live = true;
+    void (async () => {
+      const s = await store.api.get<{ config?: { features?: Record<string, { band?: { mode: "inside" | "outside"; a: number; b: number } }> } }>("/api/session");
+      const saved = s.config?.features?.[feature]?.band;
+      if (!live) return;
+      if (!saved) {
+        setBand(null);
+        store.set({ form: "threshold" });
+        return;
+      }
+      setBandMode(saved.mode);
+      const r = await store.latest("band", () => store.api.post<BandResult>("/api/band", { feature, mode: saved.mode, a: saved.a, b: saved.b }));
+      if (live && r) {
+        setBand(r);
+        store.set({ threshold: { ...r, index: -1, criterion: "band" } as ThresholdResult });
+      }
+    })().catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [epoch, feature]);
+
   const send = (index: number, commit = false) => {
     if (!feature) return;
     if (!commit && index === lastSent.current) return;
@@ -80,9 +107,9 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
     keyDown.current = false;
   };
 
-  const sendBand = async (a: number, b: number, commit = false) => {
+  const sendBand = async (a: number, b: number, commit = false, mode = bandMode) => {
     const [x, y] = orderBand(a, b);
-    const body = { feature, mode: bandMode, a: x, b: y };
+    const body = { feature, mode, a: x, b: y };
     let r: BandResult | undefined;
     if (commit) {
       const ticket = store.ticket("band");
@@ -120,7 +147,12 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
           </label>
           {form === "band" && (
             <select aria-label="Band mode" data-testid="band-mode" value={bandMode}
-              onChange={(e) => setBandMode(e.target.value as "inside" | "outside")}>
+              onChange={(e) => {
+                const next = e.target.value as "inside" | "outside";
+                setBandMode(next);
+                // the shading, counts and committed rule all follow the new mode at once
+                if (band) void sendBand(band.a, band.b, true, next);
+              }}>
               <option value="inside">true inside the band</option>
               <option value="outside">true outside the band</option>
             </select>

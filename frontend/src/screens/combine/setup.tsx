@@ -142,7 +142,9 @@ type Family = "logistic" | "lda" | "tree" | "rulesearch";
 
 export function ModelForm({ features }: { features: string[] }) {
   const mode = useStore((s) => s.mode);
-  const [family, setFamily] = useState<Family>("logistic");
+  const [chosen, setFamily] = useState<Family>("logistic");
+  // guided offers logistic and the depth-2 tree only; an expert family is kept for expert mode
+  const family: Family = mode === "guided" && (chosen === "lda" || chosen === "rulesearch") ? "logistic" : chosen;
   const [C, setC] = useState("");
   const [l1, setL1] = useState("0");
   const [weights, setWeights] = useState(false);

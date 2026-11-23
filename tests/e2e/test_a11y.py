@@ -91,9 +91,7 @@ def _key(el: Any) -> str:
 
 
 @pytest.mark.parametrize("screen", ["single", "combine"])
-def test_keyboard_reachability_and_focus(
-    app: Page, server: Server, screen: str
-) -> None:
+def test_keyboard_reachability_and_focus(app: Page, server: Server, screen: str) -> None:
     _analysis(app, server)
     app.get_by_test_id("toggle-expert").check()
     _show(app, screen)

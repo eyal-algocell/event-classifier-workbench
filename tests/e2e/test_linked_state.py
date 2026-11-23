@@ -11,6 +11,7 @@ Combine screen has its own model views), so "changing the model" is not exercise
 from __future__ import annotations
 
 import statistics
+import time
 from typing import Any
 
 from playwright.sync_api import Page, expect
@@ -90,9 +91,10 @@ def _padded_d17(app: Page, server: Server) -> str:
 
 
 def _committed(server: Server, feature: str, revision: int) -> dict[str, Any]:
-    for _ in range(100):
-        if server.rev() >= revision:
-            break
+    deadline = time.monotonic() + 15
+    while server.rev() < revision:
+        assert time.monotonic() < deadline, f"revision stayed at {server.rev()}, wanted {revision}"
+        time.sleep(0.05)
     t: dict[str, Any] = server.api.get("/api/threshold", params={"feature": feature}).json()
     return t
 

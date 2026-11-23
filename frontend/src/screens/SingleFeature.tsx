@@ -57,18 +57,20 @@ export function SingleFeature() {
   }
   if (ranking.error) return <ErrorState error={ranking.error} onRetry={ranking.reload} />;
   if (!ranking.data) return <InlineProgress label="Ranking the features" />;
-  const uncertainty = refined && refined.feature === feature ? refined : unc.data;
+  // a refined (B = 2,000) result holds only for the threshold it was computed at
+  const uncertainty = refined && refined.feature === feature && unc.data && String(refined.threshold) === String(unc.data.threshold)
+    ? refined : unc.data;
   const promoted = Boolean(roc.data?.pr_promoted);
   const t = threshold && threshold.feature === feature ? threshold : null;
   return (
     <section className="stack" data-testid="screen-single" aria-labelledby="single-title">
       <h1 id="single-title">Single feature{feature ? `: ${feature}` : ""}</h1>
-      <RankingTable ranking={ranking.data} onOpen={(f) => {
+      <RankingTable ranking={ranking.data} refreshing={ranking.refreshing} onOpen={(f) => {
         setRefined(null);
         setCrit(null);
         store.set({ feature: f, threshold: null });
       }} />
-      {feature && <CriterionPicker key={`${feature}-${mode}`} feature={feature} current={t}
+      {feature && <CriterionPicker key={feature} feature={feature} current={t}
         onApplied={(criterion, params) => setCrit({ criterion, params })} />}
       {roc.error && <ErrorState error={roc.error} onRetry={roc.reload} />}
       {feature && roc.data && (
