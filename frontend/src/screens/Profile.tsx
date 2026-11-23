@@ -177,7 +177,7 @@ export function Histogram({ dist, kde, title, children, share = false }: {
   const ymax = Math.max(share ? 1e-9 : 1, ...pos, ...neg);
   const rows = dist.pos_counts.map((c, i) => [formatSig3(edges[i] ?? 0), formatSig3(edges[i + 1] ?? 0), c, dist.neg_counts[i] ?? 0]);
   return (
-    <Frame title={title} testId="histogram" margins={{ top: 40, bottom: 70 }}
+    <Frame title={title} testId="histogram" margins={{ top: 40, bottom: 70 }} interactive={Boolean(children)}
       table={{ columns: ["from", "to", "true events", "false events"], rows }}>
       {({ width, height }) => {
         const x = scaleLinear().domain([lo, hi]).range([0, width]);

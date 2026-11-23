@@ -1225,7 +1225,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_states.py -q`
 - **Depends:** M9-T18
 
-### [ ] M9-T23 Keyboard operation and accessibility
+### [x] M9-T23 Keyboard operation and accessibility
 - **Spec:** REQ-10.4-06, REQ-14.1-06 (axe)
 - **Files:** `frontend/src/**` (fixes), `tests/e2e/test_a11y.py`, `tests/e2e/axe.py`
 - **Tests first:** axe-core (vendored from `node_modules`, injected from disk) reports zero serious or critical violations on each of the seven screens in light and dark, guided and expert; every interactive element is reachable by Tab in visual order and has a visible focus indicator (computed outline/box-shadow differs from unfocused); tables support arrow-key row navigation and Enter to open; sliders respond to arrows, Shift+arrows, Home, End; the stepper is operable by keyboard; no keyboard trap in the drawer.

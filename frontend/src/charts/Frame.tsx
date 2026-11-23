@@ -27,6 +27,9 @@ export interface FrameProps {
   className?: string;
   children: (plot: { width: number; height: number; m: Margins }) => ReactNode;
   overlay?: ReactNode;
+  /** The plot holds keyboard controls (sliders, handles): a group, not an image, since an
+   * image may not contain focusable elements. */
+  interactive?: boolean;
 }
 
 const DEFAULT: Margins = { top: 12, right: 16, bottom: 40, left: 48 };
@@ -66,7 +69,7 @@ export function Frame(props: FrameProps) {
         <span id={`${id}-title`} className="chart-title">{title}</span>
         <ExportMenu svgRef={svgRef} title={title} table={table} />
       </figcaption>
-      <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img"
+      <svg ref={svgRef} width={w} height={h} viewBox={`0 0 ${w} ${h}`} role={props.interactive ? "group" : "img"}
         aria-labelledby={`${id}-title`} aria-describedby={`${id}-table`} xmlns="http://www.w3.org/2000/svg">
         <title>{title}</title>
         <g transform={`translate(${m.left},${m.top})`} data-testid={testId ? `${testId}-plot` : undefined}

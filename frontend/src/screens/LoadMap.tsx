@@ -284,8 +284,9 @@ function Preview({ preview }: { preview: DatasetResponse["preview"] }) {
   if (!preview) return null;
   return (
     <div className="panel" data-testid="preview">
-      <h2>First {preview.rows.length} rows</h2>
-      <div className="table-scroll">
+      <h2 id="preview-title">First {preview.rows.length} rows</h2>
+      {/* scrollable, so it must be reachable by keyboard (arrow keys scroll it) */}
+      <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="preview-title">
         <table>
           <thead><tr>{preview.columns.map((c) => <th key={c}>{c === "row_id" ? "Row" : c}</th>)}</tr></thead>
           <tbody>

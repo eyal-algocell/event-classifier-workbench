@@ -59,7 +59,7 @@ export function Home() {
           onClick={() => fileRef.current?.click()}>
           Load file
         </button>
-        <input ref={fileRef} type="file" className="visually-hidden" data-testid="home-file"
+        <input ref={fileRef} type="file" className="visually-hidden" data-testid="home-file" aria-label="Data file to load"
           accept=".csv,.tsv,.txt,.xlsx,.xls"
           onChange={(e) => {
             const f = e.target.files?.[0];

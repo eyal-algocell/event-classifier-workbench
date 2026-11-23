@@ -95,7 +95,7 @@ function TwoFeatureChart({ v, editable }: { v: View; editable: boolean }) {
   };
   const table = { columns: [v.x, v.y, "class", "correct"], rows: (v.points ?? []).slice(0, 500).map(([px, py, c, ok]) => [px, py, c, ok ? "yes" : "no"]) };
   return (
-    <Frame title={`${v.y} against ${v.x}, coloured by class`} square maxSize={520} testId="tf-chart" table={table}>
+    <Frame title={`${v.y} against ${v.x}, coloured by class`} square maxSize={520} testId="tf-chart" table={table} interactive>
       {({ width, height }) => {
         const x = scaleLinear().domain([x0, x1]).range([0, width]);
         const y = scaleLinear().domain([y0, y1]).range([height, 0]);
@@ -328,9 +328,9 @@ export function ErrorTable({ targets }: { targets: { id: string; label: string }
             <span key={h} role="columnheader" className="vcell" title={h}>{h}</span>
           ))}
         </div>
-        <div className="vbody" ref={box} tabIndex={0} data-testid="errors-scroll" style={{ height: viewH }}
+        <div className="vbody" role="rowgroup" ref={box} tabIndex={0} data-testid="errors-scroll" style={{ height: viewH }}
           onScroll={(e: UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop)} onKeyDown={onKey}>
-          <div style={{ height: total * ROW_H, position: "relative" }}>
+          <div role="presentation" style={{ height: total * ROW_H, position: "relative" }}>
             {Array.from({ length: Math.max(0, end - start) }, (_, k) => {
               const i = start + k;
               const r = rowAt(i);
@@ -349,7 +349,7 @@ export function ErrorTable({ targets }: { targets: { id: string; label: string }
                       {features.map((f) => <span key={f} role="gridcell" className="num">{typeof r[f] === "number" ? formatSig3(r[f] as number) : String(r[f] ?? "—")}</span>)}
                       {hasContrib && <span role="gridcell"><ContributionBar c={r.contributions} /></span>}
                     </>
-                  ) : <span className="muted">…</span>}
+                  ) : <span role="gridcell" className="muted">…</span>}
                 </div>
               );
             })}

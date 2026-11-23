@@ -40,7 +40,7 @@ export function DropZone() {
         <button type="button" className="primary" data-testid="choose-file" onClick={() => input.current?.click()}>
           Choose file
         </button>
-        <input ref={input} type="file" className="visually-hidden" data-testid="file-input"
+        <input ref={input} type="file" className="visually-hidden" data-testid="file-input" aria-label="Data file to load"
           accept=".csv,.tsv,.txt,.xlsx,.xls" onChange={(e) => void take(e.target.files?.[0])} />
         <p className="muted">The file is read on this computer and never leaves it.</p>
         {busy && <InlineProgress label="Reading the file" />}
