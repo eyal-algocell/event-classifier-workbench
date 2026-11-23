@@ -12,7 +12,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-02 | 2 | Guided: linear stepper Load → … → Report; expert: free navigation | v1 | M9-T20 | — | e2e/test_modes.py::test_guided_stepper_is_linear | planned |
 | REQ-2-03 | 2 | Guided: explanation panels expanded; expert: ⓘ icons with one-line hover | v1 | M9-T19 | — | e2e/test_drawer.py::test_explanations_by_mode | planned |
 | REQ-2-04 | 2 | Guided: three criterion presets; expert: all criteria + cost matrix | v1 | M9-T12 | — | e2e/test_criterion_picker.py::test_presets_by_mode | passing |
-| REQ-2-05 | 2 | Guided: visual bar, stratified random; expert adds grouped and k-fold | v1 | M9-T14 | — | e2e/test_split_screen.py::test_modes_offered | planned |
+| REQ-2-05 | 2 | Guided: visual bar, stratified random; expert adds grouped and k-fold | v1 | M9-T14 | — | e2e/test_split_screen.py::test_modes_offered | passing |
 | REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | planned |
 | REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | in progress |
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | in progress |
@@ -133,16 +133,16 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.1-04 | 7.1 | Time-ordered split | v2 | — | — | — | deferred |
 | REQ-7.1-05 | 7.1 | Manual split (row ranges, brush) | v2 | — | — | — | deferred |
 | REQ-7.1-06 | 7.1 | k-fold CV on Train ∪ Validation, stratified or grouped; Test held out | v1 | M5-T04 | — | unit/split/test_kfold.py::test_folds_partition | passing |
-| REQ-7.1-07 | 7.1 | Random modes use the session seed; seed shown and editable | v1 | M0-T06, M5-T01, M9-T14 | P11 | property/test_split_random.py::test_p11_seed | in progress |
-| REQ-7.2-01 | 7.2 | Split bar with two dividers, default 60/20/20, snapping to 5%; exact percentages typed | v1 | M5-T01, M8-T08, M9-T14 | — | unit/split/test_model.py::test_dividers_snap | in progress |
-| REQ-7.2-02 | 7.2 | Each segment: row count, true/false mini bar, prevalence | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_summary | in progress |
-| REQ-7.2-03 | 7.2 | Three overlaid class-conditional histograms (one per part) for the selected feature | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_histograms_shared_bins | in progress |
+| REQ-7.1-07 | 7.1 | Random modes use the session seed; seed shown and editable | v1 | M0-T06, M5-T01, M9-T14 | P11 | property/test_split_random.py::test_p11_seed | passing |
+| REQ-7.2-01 | 7.2 | Split bar with two dividers, default 60/20/20, snapping to 5%; exact percentages typed | v1 | M5-T01, M8-T08, M9-T14 | — | unit/split/test_model.py::test_dividers_snap | passing |
+| REQ-7.2-02 | 7.2 | Each segment: row count, true/false mini bar, prevalence | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_summary | passing |
+| REQ-7.2-03 | 7.2 | Three overlaid class-conditional histograms (one per part) for the selected feature | v1 | M5-T05, M9-T14 | — | unit/split/test_summary.py::test_part_histograms_shared_bins | passing |
 | REQ-7.2-04 | 7.2 | Manual mode: row-index strip, drag ranges or brush to assign | v2 | — | — | — | deferred |
-| REQ-7.3-01 | 7.3 | Check: minimum class counts (< 30 warn, < 5 error) | v1 | M5-T06, M9-T14 | — | unit/split/test_checks_counts.py::test_min_class_counts | in progress |
-| REQ-7.3-02 | 7.3 | Check: prevalence drift > 30% relative | v1 | M5-T06, M9-T14 | — | unit/split/test_checks_counts.py::test_prevalence_drift | in progress |
-| REQ-7.3-03 | 7.3 | Check: Train-vs-Test KS per feature, p < 0.01 after Holm | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_ks_holm | in progress |
-| REQ-7.3-04 | 7.3 | Check: group ID in more than one part (only with a group column) | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_group_leakage | in progress |
-| REQ-7.3-05 | 7.3 | Check: identical feature vectors in Train and Test | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_duplicates_across_parts | in progress |
+| REQ-7.3-01 | 7.3 | Check: minimum class counts (< 30 warn, < 5 error) | v1 | M5-T06, M9-T14 | — | unit/split/test_checks_counts.py::test_min_class_counts | passing |
+| REQ-7.3-02 | 7.3 | Check: prevalence drift > 30% relative | v1 | M5-T06, M9-T14 | — | unit/split/test_checks_counts.py::test_prevalence_drift | passing |
+| REQ-7.3-03 | 7.3 | Check: Train-vs-Test KS per feature, p < 0.01 after Holm | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_ks_holm | passing |
+| REQ-7.3-04 | 7.3 | Check: group ID in more than one part (only with a group column) | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_group_leakage | passing |
+| REQ-7.3-05 | 7.3 | Check: identical feature vectors in Train and Test | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_duplicates_across_parts | passing |
 | REQ-7.4-01 | 7.4 | Test results hidden until "Evaluate on test" for a named configuration | v1 | M5-T08, M8-T09, M9-T16 | — | api/test_models.py::test_fit_response_has_no_test_numbers | in progress |
 | REQ-7.4-02 | 7.4 | Each evaluation logged; button shows the count and the repeated-evaluation warning | v1 | M5-T08, M9-T16 | — | unit/test_testlock.py::test_log_and_warning | in progress |
 | REQ-7.4-03 | 7.4 | The report lists every test evaluation | v1 | M5-T08, M10-T06 | — | report/test_html.py::test_test_log_lists_every_evaluation | in progress |
@@ -212,7 +212,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-02 | 10.2 | Load and map: drop zone, 50-row preview, role mapping, validation results | v1 | M9-T06 | — | e2e/test_load_map.py::test_confirm_goes_to_profile | passing |
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_summary_equals_api | passing |
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | passing |
-| REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | planned |
+| REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | passing |
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | planned |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | in progress |

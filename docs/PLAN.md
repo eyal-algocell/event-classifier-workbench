@@ -1162,7 +1162,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_stability_panel.py -q`
 - **Depends:** M9-T12, M8-T10
 
-### [ ] M9-T14 Split screen
+### [x] M9-T14 Split screen
 - **Spec:** REQ-10.2-05, REQ-7.2-01..03 (UI), REQ-7.3-01..05 (UI), REQ-7.1-07 (UI), REQ-2-05
 - **Files:** `frontend/src/screens/Split.tsx`, `frontend/src/screens/split/{SplitBar,PartHistograms,Checklist}.tsx`, `frontend/tests/splitbar.test.tsx`, `tests/e2e/test_split_screen.py`
 - **Tests first:** Vitest — divider drag snaps to 5%; typed 61/19/20 is kept; dividers cannot cross. E2E — default bar shows 60/20/20 with row count, a mini stacked true/false bar and prevalence in each segment; dragging a divider updates counts live (preview call); three overlaid class-conditional histograms for the selected feature; checklist shows pass/warn/error icons with text (icon + label, not color alone); the seed is shown and editable; guided mode offers only stratified random; expert adds Random, Grouped (disabled with a reason when no group column), k-fold; time-ordered and manual are listed as "planned" and disabled; dividers operable by keyboard; "Confirm split" commits and shows the split version in the top bar; an `error` check disables Confirm.

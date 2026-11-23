@@ -4,6 +4,7 @@ import { Home } from "./Home";
 import { LoadMap } from "./LoadMap";
 import { Profile } from "./Profile";
 import { SingleFeature } from "./SingleFeature";
+import { Split } from "./Split";
 
 function Placeholder({ name }: { name: string }) {
   return (
@@ -25,6 +26,8 @@ export function Router() {
         return <Profile />;
       case "single":
         return <SingleFeature />;
+      case "split":
+        return <Split />;
       default:
         return <Placeholder name={screen} />;
     }

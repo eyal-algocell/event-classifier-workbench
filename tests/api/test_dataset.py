@@ -241,3 +241,9 @@ def test_changing_label_column_infers_positive(client: TestClient) -> None:
     assert out["mapping"]["label"] == "other"
     assert {out["mapping"]["positive"], out["mapping"]["negative"]} == {"a", "b"}
     assert out["label_counts"] == {"a": 40, "b": 20}
+
+
+def test_blocked_dataset_says_why(client: TestClient) -> None:
+    upload(client, b"x,y\n1,2\n3,4\n5,6\n", "bad.csv")
+    r = client.get("/api/profile")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "analysis_blocked"
