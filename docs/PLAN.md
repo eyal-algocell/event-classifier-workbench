@@ -1211,7 +1211,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_modes.py -q`
 - **Depends:** M9-T19, M9-T16
 
-### [ ] M9-T21 Undo, redo, save
+### [x] M9-T21 Undo, redo, save
 - **Spec:** REQ-10.4-04 (UI), REQ-10.1-01 (controls), REQ-14.6-05, REQ-14.6-06
 - **Files:** `frontend/src/app/TopBar.tsx`, `tests/e2e/test_undo_save.py`
 - **Tests first:** Undo/Redo buttons and Ctrl+Z / Ctrl+Shift+Z work and are disabled at the ends; `test_undo_redo_20_random_actions` — 20 seeded random actions drawn from mapping changes, handling choices, split changes and threshold changes; 20 undos give a session `config` JSON identical to the start (empty diff), 20 redos identical to the end; a slider drag is one undo step; `test_save_restart_reload` — save, kill the server process, start it again, reopen the session: every visible number on Single feature and Combine equals its value before; an autosave indicator shows "Saved" / "Saving…" / "Not saved — <action>".

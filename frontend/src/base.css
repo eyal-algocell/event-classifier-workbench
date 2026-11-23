@@ -173,6 +173,11 @@ input[aria-invalid="true"] {
 .save-indicator {
   color: var(--text-muted);
   min-width: 4rem;
+  /* a long "Not saved — <action>" stays on one line; the full text is in the title */
+  max-width: 32ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .save-failed {

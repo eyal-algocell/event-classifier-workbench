@@ -106,3 +106,54 @@ describe("session store", () => {
     expect(s.get().banner).toBeNull();
   });
 });
+
+describe("autosave indicator (M9-T21, REQ-10.4-04 UI)", () => {
+  const env = { code: "save_failed", message: "The change is kept but could not be saved.", action: "Check the disk." };
+
+  it("shows Saving while a commit is in flight and Saved after it", async () => {
+    const { pending, client } = controlledFetch();
+    const s = createStore(client, initialState());
+    const p = client.put("/api/settings", { target_fpr: 0.1, revision: 0 });
+    expect(s.get().save.status).toBe("saving");
+    pending[0]?.resolve(json(200, { revision: 1 }));
+    await p;
+    expect(s.get().save).toEqual({ status: "saved" });
+  });
+
+  it("shows Not saved with the action when the server reports a failed write", async () => {
+    const { pending, client } = controlledFetch();
+    const s = createStore(client, initialState());
+    const p = client.post("/api/session/undo", { revision: 3 });
+    pending[0]?.resolve(json(200, { revision: 4, save_failed: env }));
+    await p;
+    expect(s.get().save).toEqual({ status: "failed", action: "Check the disk." });
+  });
+
+  it("ignores reads and previews, and a refused commit leaves the status as it was", async () => {
+    const { pending, client } = controlledFetch();
+    const s = createStore(client, initialState());
+    void client.get("/api/session");
+    void client.post("/api/threshold", { feature: "f", criterion: "youden" });
+    expect(s.get().save.status).toBe("saved");
+    const p = client.post("/api/split", { revision: 9 });
+    expect(s.get().save.status).toBe("saving");
+    pending[2]?.resolve(json(409, { error: { code: "stale_revision", message: "m", action: "a" } }));
+    await expect(p).rejects.toBeInstanceOf(ApiError);
+    expect(s.get().save.status).toBe("saved");
+  });
+});
+
+describe("autosave indicator, non-commit report", () => {
+  it("a failure reported on a preview does not end a commit still in flight", async () => {
+    const { pending, client } = controlledFetch();
+    const s = createStore(client, initialState());
+    const commit = client.post("/api/split", { revision: 1 });
+    const preview = client.post("/api/threshold", { feature: "f" });
+    pending[1]?.resolve(json(200, { save_failed: { code: "save_failed", message: "m", action: "Check the disk." } }));
+    await preview;
+    expect(s.get().save.status).toBe("failed");
+    pending[0]?.resolve(json(200, { revision: 2 }));
+    await commit;
+    expect(s.get().save.status).toBe("saved"); // this write reached the disk
+  });
+});

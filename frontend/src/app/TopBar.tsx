@@ -50,7 +50,8 @@ export function TopBar() {
         )}
       </div>
       <div className="topbar-actions">
-        <span className={`save-indicator save-${saveState.status}`} data-testid="save-indicator">
+        <span className={`save-indicator save-${saveState.status}`} data-testid="save-indicator" role="status"
+          title={session ? saveText : undefined}>
           {session ? saveText : ""}
         </span>
         <button type="button" data-testid="btn-undo" disabled={!session?.can_undo} onClick={() => void undo()}

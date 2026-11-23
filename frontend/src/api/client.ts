@@ -17,6 +17,12 @@ export class ApiError extends Error {
   }
 }
 
+/** A write that changes the session (it carries `revision`) starting or finishing;
+ * `saveFailed` is the server's report that the change is kept but not on disk. */
+export type WriteEvent =
+  | { phase: "start" }
+  | { phase: "end"; commit: boolean; ok: boolean; saveFailed: Envelope | null };
+
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 export interface Client {
@@ -26,6 +32,8 @@ export interface Client {
   del<T>(path: string): Promise<T>;
   upload<T>(path: string, file: Blob, params: Record<string, string>): Promise<T>;
   text(path: string, params?: Record<string, string | number | boolean | undefined>): Promise<string>;
+  /** Follow session writes (for the autosave indicator); returns an unsubscribe. */
+  observeWrites(listener: (e: WriteEvent) => void): () => void;
 }
 
 function query(params?: Record<string, string | number | boolean | undefined>): string {
@@ -50,13 +58,29 @@ async function parse<T>(res: Response): Promise<T> {
   return body as T;
 }
 
+const isCommit = (body: unknown) => typeof body === "object" && body !== null && "revision" in body;
+
 export function createClient(fetchImpl: FetchLike): Client {
-  const send = <T>(method: string, path: string, body?: unknown): Promise<T> =>
-    fetchImpl(path, {
-      method,
-      headers: body === undefined ? {} : { "content-type": "application/json" },
-      body: body === undefined ? null : JSON.stringify(body),
-    }).then((r) => parse<T>(r));
+  const listeners = new Set<(e: WriteEvent) => void>();
+  const emit = (e: WriteEvent) => listeners.forEach((l) => l(e));
+  const send = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
+    const commit = isCommit(body);
+    if (commit) emit({ phase: "start" });
+    let ok = false;
+    let saveFailed: Envelope | null = null;
+    try {
+      const out = await fetchImpl(path, {
+        method,
+        headers: body === undefined ? {} : { "content-type": "application/json" },
+        body: body === undefined ? null : JSON.stringify(body),
+      }).then((r) => parse<T>(r));
+      ok = true;
+      saveFailed = (out as { save_failed?: Envelope } | null)?.save_failed ?? null;
+      return out;
+    } finally {
+      if (commit || saveFailed) emit({ phase: "end", commit, ok, saveFailed });
+    }
+  };
   return {
     get: (path, params) => fetchImpl(path + query(params)).then((r) => parse(r)),
     post: (path, body) => send("POST", path, body ?? {}),
@@ -73,6 +97,10 @@ export function createClient(fetchImpl: FetchLike): Client {
         if (!r.ok) await parse(r);
         return r.text();
       }),
+    observeWrites: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
   };
 }
 

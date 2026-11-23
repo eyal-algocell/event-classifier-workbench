@@ -148,6 +148,20 @@ export function createStore(client: Client = defaultApi, init: AppState = initia
       }
     },
   };
+  // Autosave indicator (spec §10.4): every commit is written at once by the server.
+  let inFlight = 0;
+  client.observeWrites((e) => {
+    if (e.phase === "start") {
+      inFlight += 1;
+      if (state.save.status !== "failed") store.set({ save: { status: "saving" } });
+      return;
+    }
+    if (e.commit) inFlight = Math.max(0, inFlight - 1);
+    if (e.saveFailed) store.set({ save: { status: "failed", action: e.saveFailed.action } });
+    else if (e.ok) {
+      if (inFlight === 0) store.set({ save: { status: "saved" } });
+    } else if (inFlight === 0 && state.save.status === "saving") store.set({ save: { status: "saved" } });
+  });
   return store;
 }
 

@@ -1,6 +1,7 @@
 /** Session-level actions shared by the top bar and keyboard shortcuts. */
 import type { DatasetResponse, SessionSummary } from "../api/types";
-import { refreshSession, store, type AppState, type Screen, type Store } from "../state/store";
+import { ApiError } from "../api/client";
+import { refreshSession, serialCommit, store, type AppState, type Screen, type Store } from "../state/store";
 
 export function go(screen: Screen, s: Store = store): void {
   try {
@@ -38,12 +39,18 @@ export async function loadActive(s: Store = store): Promise<void> {
   s.set({ dataset, screen: screen === "home" ? "load" : screen });
 }
 
+/** Undo/redo queue behind other commits; each records its revision before the next is
+ * sent, so a held Ctrl+Z steps back one change per press and never goes out stale. */
 async function step(op: "undo" | "redo", s: Store): Promise<void> {
-  const revision = s.get().session?.revision ?? 0;
-  const session = await s.latest("session", () => s.api.post<SessionSummary>(`/api/session/${op}`, { revision }));
-  if (session) {
-    s.set({ session });
-    bump(s);
+  try {
+    await serialCommit(async (revision) => {
+      const session = await s.api.post<SessionSummary>(`/api/session/${op}`, { revision });
+      s.set({ session });
+      bump(s);
+    }, s);
+  } catch (e) {
+    // a press queued past the end of history: nothing left to step
+    if (!(e instanceof ApiError && e.code === `nothing_to_${op}`)) throw e;
   }
 }
 
