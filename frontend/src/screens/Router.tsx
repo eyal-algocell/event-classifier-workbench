@@ -1,5 +1,6 @@
 import { ErrorBoundary } from "../app/states";
 import { useStore } from "../state/store";
+import { Combine } from "./Combine";
 import { Home } from "./Home";
 import { LoadMap } from "./LoadMap";
 import { Profile } from "./Profile";
@@ -28,6 +29,8 @@ export function Router() {
         return <SingleFeature />;
       case "split":
         return <Split />;
+      case "combine":
+        return <Combine />;
       default:
         return <Placeholder name={screen} />;
     }

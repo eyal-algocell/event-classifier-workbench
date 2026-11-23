@@ -759,3 +759,55 @@ button.info {
   cursor: ew-resize;
   background: linear-gradient(to right, transparent 5px, var(--text) 5px, var(--text) 9px, transparent 9px);
 }
+
+/* --- combine --------------------------------------------------------------------------- */
+.chart .curve-4 {
+  stroke: var(--text-muted);
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.chart .curve-5 {
+  stroke: var(--accent-text);
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+}
+
+.chart .curve-6 {
+  stroke: var(--text);
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0;
+  border-top: 3px solid var(--accent);
+  vertical-align: middle;
+}
+
+.legend-swatch.line-false {
+  border-color: var(--class-false);
+}
+
+.legend-swatch.line-true {
+  border-color: var(--class-true);
+}
+
+.legend-swatch.curve-4 {
+  border-top-style: dashed;
+  border-color: var(--text-muted);
+}
+
+.legend-swatch.curve-5 {
+  border-top-style: dotted;
+  border-color: var(--accent-text);
+}
+
+.verdict {
+  font-size: 1.05rem;
+  font-weight: 600;
+}

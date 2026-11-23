@@ -13,7 +13,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-03 | 2 | Guided: explanation panels expanded; expert: ⓘ icons with one-line hover | v1 | M9-T19 | — | e2e/test_drawer.py::test_explanations_by_mode | planned |
 | REQ-2-04 | 2 | Guided: three criterion presets; expert: all criteria + cost matrix | v1 | M9-T12 | — | e2e/test_criterion_picker.py::test_presets_by_mode | passing |
 | REQ-2-05 | 2 | Guided: visual bar, stratified random; expert adds grouped and k-fold | v1 | M9-T14 | — | e2e/test_split_screen.py::test_modes_offered | passing |
-| REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | planned |
+| REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | passing |
 | REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | in progress |
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | in progress |
 | REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | in progress |
@@ -143,8 +143,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-7.3-03 | 7.3 | Check: Train-vs-Test KS per feature, p < 0.01 after Holm | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_ks_holm | passing |
 | REQ-7.3-04 | 7.3 | Check: group ID in more than one part (only with a group column) | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_group_leakage | passing |
 | REQ-7.3-05 | 7.3 | Check: identical feature vectors in Train and Test | v1 | M5-T07, M9-T14 | — | unit/split/test_checks_drift.py::test_duplicates_across_parts | passing |
-| REQ-7.4-01 | 7.4 | Test results hidden until "Evaluate on test" for a named configuration | v1 | M5-T08, M8-T09, M9-T16 | — | api/test_models.py::test_fit_response_has_no_test_numbers | in progress |
-| REQ-7.4-02 | 7.4 | Each evaluation logged; button shows the count and the repeated-evaluation warning | v1 | M5-T08, M9-T16 | — | unit/test_testlock.py::test_log_and_warning | in progress |
+| REQ-7.4-01 | 7.4 | Test results hidden until "Evaluate on test" for a named configuration | v1 | M5-T08, M8-T09, M9-T16 | — | api/test_models.py::test_fit_response_has_no_test_numbers | passing |
+| REQ-7.4-02 | 7.4 | Each evaluation logged; button shows the count and the repeated-evaluation warning | v1 | M5-T08, M9-T16 | — | unit/test_testlock.py::test_log_and_warning | passing |
 | REQ-7.4-03 | 7.4 | The report lists every test evaluation | v1 | M5-T08, M10-T06 | — | report/test_html.py::test_test_log_lists_every_evaluation | in progress |
 | REQ-7.4-04 | 7.4 | Changing the split after a test evaluation starts a new split version; old results stay attached | v1 | M5-T09, M8-T08 | — | unit/split/test_versions.py::test_new_version_after_evaluation | passing |
 | REQ-7.5-01 | 7.5 | Profile uses all rows, labeled "all data, descriptive only" | v1 | M5-T10, M2-T12 | — | unit/test_parts.py::test_profile_all_rows | passing |
@@ -164,23 +164,23 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-8.2-02 | 8.2 | Median imputation from Train; optional missing-indicator column | v1 | M6-T01 | — | unit/models/test_preprocess.py::test_impute_and_indicator | passing |
 | REQ-8.2-03 | 8.2 | Optional transforms: log(x + c), signed square root, clipping at Train percentiles | v1 | M6-T02 | — | unit/models/test_transforms.py::test_transforms_apply_before_imputation_and_scaling | passing |
 | REQ-8.2-04 | 8.2 | Interaction and square terms generated after standardization | v1 | M6-T03 | — | unit/models/test_interactions.py::test_generated_after_standardization | passing |
-| REQ-8.3-01 | 8.3 | Manual selection from a list pre-sorted by single-feature AUC | v1 | M6-T13, M9-T15 | — | unit/models/test_selection.py::test_sorted_candidates | in progress |
-| REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_selection.py::test_path_vs_sklearn | in progress |
+| REQ-8.3-01 | 8.3 | Manual selection from a list pre-sorted by single-feature AUC | v1 | M6-T13, M9-T15 | — | unit/models/test_selection.py::test_sorted_candidates | passing |
+| REQ-8.3-02 | 8.3 | L1 path slider; validation AUC/pAUC vs number of non-zero features | v1 | M6-T14, M9-T15 | — | unit/models/test_selection.py::test_path_vs_sklearn | passing |
 | REQ-8.3-03 | 8.3 | Forward stepwise: stop at gain < 0.005 or the maximum | v1 | M6-T15 | — | unit/models/test_selection.py::test_stop_rules | passing |
 | REQ-8.3-04 | 8.3 | Max-features constraint for all methods, default 5 | v1 | M6-T13 | — | unit/models/test_selection.py::test_max_features_default | passing |
 | REQ-8.4-01 | 8.4 | Hyperparameters by validation score (pAUC at target FPR, else AUC) or k-fold CV | v1 | M6-T08 | — | unit/models/test_tuning.py::test_selection_metric | passing |
 | REQ-8.4-02 | 8.4 | Model threshold chosen on Validation scores by the active criterion, then frozen | v1 | M6-T09 | — | unit/models/test_model_threshold.py::test_frozen | passing |
 | REQ-8.4-03 | 8.4 | Rule search: every pair/direction/AND-OR on a 50-quantile Train grid; top 20 re-scored on Validation | v1 | M6-T11 | — | unit/models/test_rulesearch.py::test_grid_and_top20_rescored | passing |
 | REQ-8.5-01 | 8.5 | Coefficients converted to original units | v1 | M6-T06 | R8 | reference/test_original_units.py::test_r8_scores_vs_pipeline | passing |
-| REQ-8.5-02 | 8.5 | Coefficient rounding to k significant digits or a fixed-point grid, with the metric change shown | v1 | M6-T16, M9-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | in progress |
+| REQ-8.5-02 | 8.5 | Coefficient rounding to k significant digits or a fixed-point grid, with the metric change shown | v1 | M6-T16, M9-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | passing |
 | REQ-8.5-03 | 8.5 | Trees and rule searches shown as readable rules | v1 | M6-T12 | — | unit/models/test_rule_text.py::test_spec_example_text | passing |
-| REQ-8.5-04 | 8.5 | JSON export with names, transforms, coefficients or rules, threshold, criterion, split version, seed, data hash, validation metrics | v1 | M6-T17, M9-T16 | — | unit/export/test_json.py::test_schema_and_fields | in progress |
+| REQ-8.5-04 | 8.5 | JSON export with names, transforms, coefficients or rules, threshold, criterion, split version, seed, data hash, validation metrics | v1 | M6-T17, M9-T16 | — | unit/export/test_json.py::test_schema_and_fields | passing |
 | REQ-8.5-05 | 8.5 | Python snippet generated from the same JSON | v1 | M6-T18 | R9 | reference/test_python_snippet.py::test_r9_labels_identical | passing |
 | REQ-8.5-06 | 8.5 | C snippet generated from the same JSON | v2 | — | R9 (C) | — | deferred |
-| REQ-8.6-01 | 8.6 | Comparison panel on Validation (Test after explicit evaluation): baseline and each model | v1 | M6-T19, M9-T16 | — | unit/models/test_compare.py::test_rows_and_columns | in progress |
+| REQ-8.6-01 | 8.6 | Comparison panel on Validation (Test after explicit evaluation): baseline and each model | v1 | M6-T19, M9-T16 | — | unit/models/test_compare.py::test_rows_and_columns | passing |
 | REQ-8.6-02 | 8.6 | Paired p-values: DeLong for AUC, bootstrap for pAUC and TPR | v1 | M4-T03, M4-T10, M6-T19 | S10 | unit/models/test_compare.py::test_paired_tests | passing |
-| REQ-8.6-03 | 8.6 | Overlaid ROC curves of baseline and models | v1 | M6-T19, M9-T16 | — | e2e/test_comparison_gate.py::test_roc_overlay | in progress |
-| REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_compare.py::test_spec_example_sentence | in progress |
+| REQ-8.6-03 | 8.6 | Overlaid ROC curves of baseline and models | v1 | M6-T19, M9-T16 | — | e2e/test_comparison_gate.py::test_roc_overlay | passing |
+| REQ-8.6-04 | 8.6 | Plain-language verdict line with CI | v1 | M6-T20, M9-T16 | — | unit/models/test_compare.py::test_spec_example_sentence | passing |
 | REQ-8.7-01 | 8.7 | Two-feature scatter with the decision boundary (line or step regions) | v1 | M6-T21, M8-T11, M9-T17 | — | unit/models/test_twofeature.py::test_boundary_on_threshold | in progress |
 | REQ-8.7-02 | 8.7 | Expert: drag the line or rule thresholds to define a manual boundary, evaluated like a model | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_manual_line_model | in progress |
 | REQ-8.7-03 | 8.7 | Above ~5,000 points, per-class density contours | v1 | M6-T21, M9-T17 | — | unit/models/test_twofeature.py::test_density_above_5000 | in progress |
@@ -213,7 +213,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-03 | 10.2 | Profile: summary bar, feature table, class histograms, correlation heatmap | v1 | M9-T07 | — | e2e/test_profile_screen.py::test_summary_equals_api | passing |
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | passing |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | passing |
-| REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | planned |
+| REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | in progress |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | in progress |
 | REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | in progress |

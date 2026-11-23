@@ -1169,14 +1169,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- splitbar && uv run pytest tests/e2e/test_split_screen.py -q`
 - **Depends:** M9-T04, M8-T08
 
-### [ ] M9-T15 Combine: features and model setup
+### [x] M9-T15 Combine: features and model setup
 - **Spec:** REQ-10.2-06 (setup), REQ-8.3-01..04 (UI), REQ-2-06
 - **Files:** `frontend/src/screens/Combine.tsx`, `frontend/src/screens/combine/{FeatureSelector,L1Path,ModelForm,ModelList}.tsx`, `tests/e2e/test_combine_setup.py`
 - **Tests first:** feature checklist is pre-sorted by single-feature AUC and stops at max features (5) with a message; the L1 path slider shows which features enter and plots Validation AUC/pAUC against the number of non-zero features; guided mode offers Logistic regression and Depth-2 tree with defaults and no hyperparameter fields; expert offers LR (penalty, C, class weights), LDA (shrinkage), rule search (pair or all pairs, grid size), tree (depth 1–4, min leaf, class weights), interactions (pairs, squares), forward stepwise, missing indicators and transforms; fitting shows inline progress; rule search over all pairs shows progress and Cancel; fitted models appear in the model list with their formula or rule text; no split yet → an empty state that links to Split.
 - **Done when:** `uv run pytest tests/e2e/test_combine_setup.py -q`
 - **Depends:** M9-T14, M8-T09
 
-### [ ] M9-T16 Combine: comparison panel and test gate
+### [x] M9-T16 Combine: comparison panel and test gate
 - **Spec:** REQ-8.6-01..04 (UI), REQ-7.4-01..03 (UI), REQ-10.2-08, REQ-8.5-02 (UI), REQ-8.5-04 (UI)
 - **Files:** `frontend/src/screens/combine/{ComparisonPanel,TestGate,RoundingPanel,ExportMenu}.tsx`, `tests/e2e/test_comparison_gate.py`
 - **Tests first:** comparison table rows (baseline + models) with AUC [CI], pAUC, TPR at target FPR, Δ, paired p equal the API; overlaid ROC curves; verdict line equals the API string; before evaluation no Test number is in the DOM (page text searched for the Test metrics obtained separately through the API in a throwaway session); "Evaluate on test" asks for a configuration name, then shows Test results; the button then reads "Evaluate on test (1)" with the repeated-evaluation warning; the log lists every evaluation; the gate behaves the same in guided and expert mode; rounding panel shows the metric change for k significant digits; export menu downloads JSON and Python.
