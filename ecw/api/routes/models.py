@@ -27,15 +27,17 @@ from ecw.core.export import export_definition
 from ecw.core.export.python_snippet import generate
 from ecw.core.models.fitted import fit_and_freeze
 from ecw.core.models.tree import fit_tree_rules
+from ecw.core.preprocess import Preprocessor
 from ecw.core.roc import auc, confusion_curve
 from ecw.core.rule_model import RuleModel
 from ecw.core.rules import ThresholdRule
+from ecw.core.selection import check_limit, forward_stepwise, l1_path
 from ecw.core.split import SplitResult
 from ecw.core.twofeature import manual_line, manual_rule
 from ecw.core.warnings import REPEAT_WARNING
 
 router = APIRouter(prefix="/api")
-FAMILIES = ("logistic", "lda", "tree")
+FAMILIES = ("logistic", "lda", "tree", "rules")
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,9 @@ def _fit(a: Active, ds: Dataset, spec: dict[str, Any]) -> Fitted:
                 float(settings["t2"]),
                 combine=settings.get("combine", "AND"),
             )
+            return Fitted(rm, lambda X: rm.predict(X).astype(np.float64), [], settings)
+        if spec["family"] == "rules":
+            rm = RuleModel.parse(str(settings.get("rule", "")), tuple(spec["features"]))
             return Fitted(rm, lambda X: rm.predict(X).astype(np.float64), [], settings)
         if spec["family"] == "tree":
             fit = fit_tree_rules(
@@ -240,6 +245,7 @@ def fit(body: FitBody, request: Request) -> dict[str, Any]:
         )
     for f in body.features:
         feature_index(ds, f)
+    check_limit(list(body.features))
     if len(set(body.features)) != len(body.features):
         raise ApiError(
             422,
@@ -526,4 +532,86 @@ def with_context(a: Active, ds: Dataset, config: dict[str, Any]) -> dict[str, An
         "seed": a.state.config["seed"],
     }
     out: dict[str, Any] = jsonable({**config, "context": context})
+    return out
+
+
+# --- Feature selection (spec §8.3) ------------------------------------------------------
+
+
+class SelectionBody(BaseModel):
+    features: list[str] | None = None
+
+
+def _selection_rows(
+    a: Active, ds: Dataset, features: list[str] | None
+) -> tuple[list[str], NDArray[np.bool_], NDArray[np.bool_]]:
+    res = _split(a, ds)
+    if features is None:
+        excluded = {r["feature"] for r in _usable_rows(a, ds) if r["excluded"]}
+        features = [f for f in ds.features if f not in excluded]
+    for f in features:
+        feature_index(ds, f)
+    return list(features), res.mask(0), res.mask(1)
+
+
+def _usable_rows(a: Active, ds: Dataset) -> list[dict[str, Any]]:
+    from ecw.core.ranking import rank_features
+    from ecw.core.validate import excluded_from_ranking
+
+    train, _ = a.train_dataset(ds)
+    out: list[dict[str, Any]] = rank_features(train, excluded=excluded_from_ranking(a.report()))
+    return out
+
+
+@router.post("/selection/l1")
+def selection_l1(body: SelectionBody, request: Request) -> dict[str, Any]:
+    a = workspace(request).require()
+    ds = a.dataset()
+    names, tr, va = _selection_rows(a, ds, body.features)
+    cols = [ds.features.index(f) for f in names]
+    seed = a.state.config["seed"]
+    key = {**a.analysis_key(), "l1": names}
+
+    def build() -> dict[str, Any]:
+        pre = Preprocessor.fit(ds.X[tr][:, cols], names)
+        path = l1_path(
+            pre.transform(ds.X[tr][:, cols]),
+            ds.y[tr],
+            pre.transform(ds.X[va][:, cols]),
+            ds.y[va],
+            names,
+            target_fpr=a.state.config["target_fpr"],
+            seed=seed,
+        )
+        return {
+            "features": names,
+            "path": jsonable(path),
+            "part": "fitted on Train, scored on Validation",
+        }
+
+    out: dict[str, Any] = a.state.cached("l1_path", key, build)
+    return out
+
+
+@router.post("/selection/stepwise")
+def selection_stepwise(body: SelectionBody, request: Request) -> dict[str, Any]:
+    a = workspace(request).require()
+    ds = a.dataset()
+    names, tr, va = _selection_rows(a, ds, body.features)
+    cols = [ds.features.index(f) for f in names]
+    key = {**a.analysis_key(), "stepwise": names}
+
+    def build() -> dict[str, Any]:
+        r = forward_stepwise(
+            ds.X[tr][:, cols],
+            ds.y[tr],
+            ds.X[va][:, cols],
+            ds.y[va],
+            names,
+            target_fpr=a.state.config["target_fpr"],
+            seed=a.state.config["seed"],
+        )
+        return {"selected": r.selected, "stopped": r.stopped, "trace": jsonable(r.trace)}
+
+    out: dict[str, Any] = a.state.cached("stepwise", key, build)
     return out

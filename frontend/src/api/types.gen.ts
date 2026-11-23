@@ -78,6 +78,10 @@ export interface SeedBody {
   revision: number;
 }
 
+export interface SelectionBody {
+  features?: null | string[];
+}
+
 export interface SettingsBody {
   revision: number;
   target_fpr?: null | number;
@@ -122,6 +126,7 @@ export interface UncertaintyBody {
 
 export const ROUTES = [
   "DELETE /api/tasks/{task_id}",
+  "GET /",
   "GET /api/catalog",
   "GET /api/dataset",
   "GET /api/errors",
@@ -151,6 +156,8 @@ export const ROUTES = [
   "POST /api/model/fit",
   "POST /api/roc",
   "POST /api/rule-search",
+  "POST /api/selection/l1",
+  "POST /api/selection/stepwise",
   "POST /api/session/redo",
   "POST /api/session/save",
   "POST /api/session/undo",
