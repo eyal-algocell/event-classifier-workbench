@@ -444,3 +444,97 @@ nox > Session slow was successful in 9 minutes.
 $ uv run python scripts/check_traceability.py
 traceability: 376 rows, 0 problems
 ```
+
+## M9 — Frontend (2026-11-24)
+
+**Built.** A React + TypeScript single-page app, bundled locally into `ecw/api/static` and served by `ecw serve` on 127.0.0.1. It has no CDN assets or outbound requests, and the CSP is unchanged (`style-src 'self'`; theme tokens are a generated stylesheet).
+- **Shell:**
+  - top bar: dataset, split, seed, autosave indicator, Undo/Redo, Save, Generate report, Expert toggle, theme;
+  - left rail: the six steps with empty/done/warning states;
+  - canvas, explanation drawer and status strip.
+- **One shared store** (`state/store.ts`):
+  - per-kind request sequencing, so stale answers are dropped;
+  - a commit queue that records each new revision before the next commit goes out;
+  - an epoch that makes views refetch;
+  - `useApi` returns data only for the dependencies it was fetched with.
+- **Screens:**
+  - Home;
+  - Load and map (mapping, handling, findings);
+  - Profile;
+  - Single feature: ranking, distribution with threshold/band, ROC/PR, cards, confusion matrix, criterion picker with deployment prevalence, stability panel;
+  - Split: shares, checks, per-part histograms, seed;
+  - Combine: feature selection, L1 path and stepwise, logistic/LDA/tree/rule search, comparison and verdict, Test gate and log, rounding, export, two-feature view with manual boundaries, error table, slices.
+- **Explanation drawer:** pinned in guided mode. It shows the six catalog fields, with live "your data" counts from `/api/explain`. A warning registry feeds badges and the drawer.
+- **Guided and expert modes:**
+  - **Guided:** a linear stepper; Next waits for results and for acknowledged warnings (logged in `acknowledged_warnings`).
+  - **Expert:** free navigation, badge-only warnings and compact density.
+  - `ui_mode` is a preference: saved with the session, but outside undo and with no revision bump.
+- **Undo/redo:** buttons and Ctrl+Z / Ctrl+Shift+Z go through the commit queue.
+- **Autosave indicator:** Saved / Saving… / Not saved — action, driven by the server's `save_failed` report.
+- **Empty, loading and error states** on every M9 screen, including the startup state. An error boundary renders inside the canvas.
+- **Accessibility:** axe-clean, keyboard-operable, and the chart grid reflows to 3/2/1 columns.
+- **API additions:**
+  - `GET /api/dataset`, `PUT /api/handling`, `POST /api/distribution`, `POST /api/band`, `PUT /api/settings`;
+  - `PUT /api/session/mode`, `POST /api/warnings/ack`, and `config` in `GET /api/session`;
+  - explain counts, selection L1/stepwise, rule models, comparison curves, rounding;
+  - the threshold that `/api/uncertainty` was computed at;
+  - the log-transform out-of-domain note (from M6): a model warning for Validation, and a count in Test evaluations;
+  - test-only flags `delay_ms` / `fail` / `corrupt` (only with `ECW_TEST_MODE=1`).
+
+**Tests.**
+- Fast suite: 1388 passed. Engine coverage: line 97.2%, branch 91.0%.
+- Vitest: 43 passed.
+- Statistical: 43 passed.
+- E2e (Playwright, real `ecw serve`, no mocked responses): 141 passed, including 6 regression tests for the review findings.
+- Screenshots of every UI task are in `tests/e2e/screenshots/M9-T*` (71 files), and I reviewed each one.
+- Linked-state latency on D17 padded to 10,000 rows: median 92.6 ms, p95 102.9 ms over 30 moves (budget: median ≤ 100 ms).
+
+**Independent review.** A reviewer that did not write the code read the M9 diff. It reported 1 blocker, 9 should-fix and 3 nits. I confirmed every finding by tracing the code path, fixed each one, and added `tests/e2e/test_review_m9.py`:
+- **Blocker:** guided Next could stay disabled for good after a drag. A commit that superseded an unanswered move never cleared `loading`.
+- Views kept the previous feature's data under the new title.
+- The band mode select did not recompute the band, and undo in band form left the undone band on screen.
+- The criterion picker showed a criterion that was not in effect. Guided Split and model fitting sent hidden expert choices.
+- Queued commits could go out with a stale revision. Load-and-map writes were not queued (the first fix commit claimed they were; `cd00bfb` actually queues them).
+- Another session inherited the previous analysis.
+- A refined (B = 2,000) result outlived its threshold.
+- **Nits:** guided-step bypasses; "Saved" shown while a write was still in flight; a test polling without a timeout.
+- **Caveat:** the regression tests pass on the fixed code. I did not run them against the pre-fix build to see each one fail first.
+
+The full run after the fixes found three regressions caused by the fixes themselves, all fixed in `adb4907`:
+- Tab out of a manual-boundary handle committed a boundary.
+- Every commit blanked the ROC band until the new bootstrap arrived; latency median was 1.17 s.
+- A step clicked while the session was opening was overridden.
+
+It also found two test races, fixed in `7806407`.
+
+**Open issues.**
+- **Pre-existing perf failure, not from M9:** `tests/perf/test_ingest_perf.py::test_infer_and_validate_200k_by_40` takes 24.8–25.4 s against a 15 s budget, on this branch and on `main` alike. M9 changes no ingest code, and M8's verification ran only the threshold-latency perf test. I did not loosen the budget; the cause needs investigating.
+- **Report screen:** M10-T09. Its empty, loading and error states, and its axe checks, join `test_states.py` and `test_a11y.py` there (DECISIONS M9-T22).
+- **Firefox:** e2e runs on Chromium only. Firefox is not installed; installing it is about an 80 MB download that needs the user's OK.
+- **Latency margin:** the linked-state latency at 10,000 rows has a small margin on this machine (median 92.6 ms against a 100 ms budget). The server answers in 11–28 ms; the rest is React rendering of the Single feature screen.
+- **Step progress:** Profile and Single feature progress is kept per browser in localStorage (DECISIONS M9-T20).
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+nox > * lint: success
+nox > * types: success
+$ uv run nox -s fast
+1388 passed, 1 skipped in 238.40s (0:03:58)
+ecw.core coverage: line 97.2% (min 90%), branch 91.0% (min 80%)
+$ uv run nox -s frontend
+Test Files  7 passed (7)
+     Tests  43 passed (43)
+11 passed in 0.11s
+nox > Session frontend was successful in 3 minutes.
+$ uv run nox -s statistical   # on cd00bfb; later commits add no statistical code
+43 passed in 1136.31s (0:18:56)
+$ uv run nox -s perf
+1 failed, 9 passed in 85.93s   (test_infer_and_validate_200k_by_40: 24.8 s > 15 s; same on main)
+$ uv run nox -s e2e
+141 passed in 2295.10s (0:38:15)
+nox > Session e2e was successful in 38 minutes.
+$ uv run python scripts/check_traceability.py
+traceability: 376 rows, 0 problems
+```
