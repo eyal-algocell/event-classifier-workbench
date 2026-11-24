@@ -47,6 +47,7 @@ def _show(app: Page, screen: str) -> None:
     else:
         walk_to(app, screen)  # direct click in expert; Next through the steps in guided
     expect(app.get_by_test_id(READY[screen]).first).to_be_visible(timeout=60_000)
+    app.wait_for_load_state("networkidle")  # later panels (stability, Refine) are in
     app.wait_for_timeout(300)  # let charts settle
 
 

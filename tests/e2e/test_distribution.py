@@ -85,10 +85,18 @@ def test_arrow_keys_move_one_and_ten_grid_steps(app: Page, server: Server) -> No
     app.keyboard.press("ArrowRight")
     one = step(th, start, 1)
     _wait_index(server, f, one)
+    _wait_shown(app, server, f)  # keys move from the threshold on screen: let it arrive
     app.keyboard.press("Shift+ArrowRight")
     _wait_index(server, f, step(th, one, 10))
+    _wait_shown(app, server, f)
     app.keyboard.press("ArrowLeft")
     _wait_index(server, f, step(th, step(th, one, 10), -1))
+
+
+def _wait_shown(app: Page, server: Server, feature: str) -> None:
+    """The page shows the committed threshold (the next key press moves from it)."""
+    rule = api_threshold(server, feature)["rule"]
+    expect(app.get_by_test_id("threshold-line")).to_have_attribute("aria-valuetext", rule)
 
 
 def _wait_manual(server: Server, feature: str, tries: int = 50) -> dict[str, Any]:
