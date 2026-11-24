@@ -35,16 +35,19 @@ function savedScreen(): Screen | null {
  * state (what to load first). */
 export async function loadActive(s: Store = store): Promise<void> {
   s.set({ startup: { status: "loading" } });
+  const before = s.get().screen;
+  // a step the user picked while the session was opening wins over the restored one
+  const chosen = (fallback: Screen): Screen => (s.get().screen !== before ? s.get().screen : fallback);
   try {
     const session = await refreshSession(s);
     const saved = savedScreen();
     if (!session) {
-      s.set({ dataset: null, screen: saved ?? "home", startup: { status: "ready" } });
+      s.set({ dataset: null, screen: chosen(saved ?? "home"), startup: { status: "ready" } });
       return;
     }
     const dataset = await s.api.get<DatasetResponse>("/api/dataset");
     const screen = saved && saved !== "home" ? saved : "load";
-    s.set({ dataset, screen, startup: { status: "ready" } });
+    s.set({ dataset, screen: chosen(screen), startup: { status: "ready" } });
   } catch (e) {
     const error = e instanceof ApiError ? { code: e.code, message: e.message, action: e.action }
       : { code: "network", message: "The workbench server did not answer.", action: "Check that ecw serve is still running, then retry." };

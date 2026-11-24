@@ -58,8 +58,10 @@ export function SingleFeature() {
   if (ranking.error) return <ErrorState error={ranking.error} onRetry={ranking.reload} />;
   if (!ranking.data) return <InlineProgress label="Ranking the features" />;
   // a refined (B = 2,000) result holds only for the threshold it was computed at
-  const uncertainty = refined && refined.feature === feature && unc.data && String(refined.threshold) === String(unc.data.threshold)
-    ? refined : unc.data;
+  // kept across a commit's refresh (the band holds), never across features
+  const base = unc.data && unc.data.feature === feature ? unc.data : null;
+  const uncertainty = refined && refined.feature === feature && base && !unc.refreshing && String(refined.threshold) === String(base.threshold)
+    ? refined : base;
   const promoted = Boolean(roc.data?.pr_promoted);
   const t = threshold && threshold.feature === feature ? threshold : null;
   return (
@@ -110,7 +112,7 @@ export function SingleFeature() {
               <MetricCards t={t} boot={form === "threshold" && uncertainty && String(uncertainty.threshold) === String(t.threshold)
                 ? uncertainty.fixed : null} />
               {form === "threshold" && (
-                <StabilityPanel feature={feature} base={uncertainty ?? null} onRefined={setRefined} paucAlpha={roc.data.pauc.alpha} />
+                <StabilityPanel feature={feature} base={uncertainty ?? null} refreshing={unc.refreshing} onRefined={setRefined} paucAlpha={roc.data.pauc.alpha} />
               )}
             </div>
           )}

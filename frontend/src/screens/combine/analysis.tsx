@@ -115,7 +115,10 @@ function TwoFeatureChart({ v, editable }: { v: View; editable: boolean }) {
           if (which === "p1") setP1(next);
           else setP2(next);
         };
-        const commitKey = () => void saveLine(a as [number, number], b as [number, number]);
+        // only the keys that moved a handle commit (Tab, Shift and the rest change nothing)
+        const commitKey = (e: KeyboardEvent<SVGCircleElement>) => {
+          if (e.key.startsWith("Arrow")) void saveLine(a as [number, number], b as [number, number]);
+        };
         return (
           <>
             <AxisLeft scale={y} label={v.y} />
@@ -206,7 +209,7 @@ function TwoFeatureChart({ v, editable }: { v: View; editable: boolean }) {
                     if (!k) return;
                     e.preventDefault();
                     setRule([r0[0] + (k * (x1 - x0)) / 50, r0[1]]);
-                  }} onKeyUp={() => void saveRule(r0)} />
+                  }} onKeyUp={(e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") void saveRule(r0); }} />
               </g>
             )}
           </>

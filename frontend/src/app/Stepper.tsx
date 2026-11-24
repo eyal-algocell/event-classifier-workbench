@@ -80,6 +80,10 @@ export function useSteps(): StepView[] {
   });
 }
 
+/** The requests whose answers carry warnings (threshold cards, ranking, band, test log):
+ * Next waits for these only, so unrelated panels loading do not make it flicker. */
+const WARNING_KINDS = ["threshold", "ranking", "band", "test-log"];
+
 /** "Next" at the foot of each step. */
 export function StepFooter() {
   const screen = useStore((s) => s.screen);
@@ -87,7 +91,7 @@ export function StepFooter() {
   const mode = useStore((s) => s.mode);
   const unacked = useUnacknowledged();
   // warnings arrive with the results: in guided, wait for them before allowing Next
-  const settling = useStore((s) => Object.values(s.loading).some(Boolean) || (s.screen === "single" && !s.threshold));
+  const settling = useStore((s) => WARNING_KINDS.some((k) => s.loading[k]) || (s.screen === "single" && !s.threshold));
   const i = STEPS.findIndex((st) => st.id === screen);
   const next = STEPS[i + 1];
   if (!session || i < 0 || !next) return null;

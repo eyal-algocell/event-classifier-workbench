@@ -19,8 +19,10 @@ interface Task {
 const num = (v: number | string | null) =>
   v === null ? "—" : typeof v === "string" ? (v === "inf" ? "∞" : "−∞") : formatThreshold(v);
 
-export function StabilityPanel({ feature, base, onRefined, paucAlpha }: {
+export function StabilityPanel({ feature, base, onRefined, paucAlpha, refreshing = false }: {
   feature: string; base: Uncertainty | null; onRefined: (u: Uncertainty) => void; paucAlpha: number;
+  /** Showing the result from before the last commit while the new one is computed. */
+  refreshing?: boolean;
 }) {
   const mode = useStore((s) => s.mode);
   const [task, setTask] = useState<Task | null>(null);
@@ -63,7 +65,8 @@ export function StabilityPanel({ feature, base, onRefined, paucAlpha }: {
   const st = u.stability;
   const h = st.histogram;
   return (
-    <div className="panel" data-testid="stability-panel" data-tour-id="stability">
+    <div className="panel" data-testid="stability-panel" data-tour-id="stability" aria-busy={refreshing}
+      data-refreshing={refreshing ? "true" : "false"}>
       <div className="row">
         <h2>Threshold stability</h2>
         <span className="badge" data-testid="stability-B">B = {u.B.toLocaleString("en-US")}</span>
@@ -71,6 +74,7 @@ export function StabilityPanel({ feature, base, onRefined, paucAlpha }: {
           Refine (B = 2,000)
         </button>
         {running && <InlineProgress label="Refining" value={task?.progress ?? 0} onCancel={() => void cancel()} />}
+        {refreshing && !running && <InlineProgress label="Updating for the new threshold" />}
         {task?.status === "cancelled" && <span className="muted" data-testid="refine-cancelled">Refine cancelled.</span>}
       </div>
       {error && <ErrorState error={{ code: error.code, message: error.message, action: error.action }} />}

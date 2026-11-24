@@ -45,7 +45,10 @@ export const useDistribution = (feature: string | null) =>
 /** B = 200 uncertainty for the feature's committed threshold (re-fetched after commits). */
 export const useUncertainty = (feature: string | null, revision: number | undefined) =>
   useApi<Uncertainty>(
-    "uncertainty", feature ? () => store.api.post("/api/uncertainty", { target: { feature } }) : null, [feature, revision]);
+    "uncertainty", feature ? () => store.api.post("/api/uncertainty", { target: { feature } }) : null, [feature, revision],
+    // ROC band and curve intervals do not depend on the threshold: keep them while the
+    // commit's refresh runs. Threshold-bound parts are checked against it by the caller.
+    { keepAcrossDeps: true });
 
 /** The feature's committed (or default) threshold into the shared store. */
 export async function loadThreshold(feature: string, s: Store = store): Promise<void> {
