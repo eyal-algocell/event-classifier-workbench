@@ -49,3 +49,35 @@ def test_transforms_apply_before_imputation_and_scaling() -> None:
     assert p.medians[0] == pytest.approx(np.nanmedian(logged))
     filled = np.where(np.isnan(logged), np.nanmedian(logged), logged)
     assert p.means[0] == pytest.approx(filled.mean())
+
+
+def test_log_out_of_domain_counts_present_values_only() -> None:
+    """M9 (open from M6): values a log transform cannot take are counted for a note.
+
+    Hand-counted: with c = 1, x + c <= 0 for x in {-1.0, -3.0} (x = -1 gives 0); NaN is
+    already missing and not counted; the identity feature is never counted."""
+    from ecw.core.preprocess import Transform, out_of_domain
+
+    X = np.array(
+        [[-1.0, -5.0], [-3.0, 2.0], [np.nan, -9.0], [0.5, 1.0], [-0.5, 0.0]], dtype=np.float64
+    )
+    tf = {"a": Transform("log", {"c": 1.0}), "b": Transform.identity()}
+    assert out_of_domain(tf, X, ("a", "b")) == {"a": 2}
+    assert out_of_domain(tf, X[3:], ("a", "b")) == {}
+
+
+def test_log_out_of_domain_warning_text() -> None:
+    from ecw.core.warnings import log_out_of_domain
+
+    w = log_out_of_domain({"f1": 3, "f2": 1}, part="Validation")
+    assert w is not None and w.key == "log_out_of_domain"
+    assert w.text == (
+        "On Validation, 3 values of f1 and 1 value of f2 are outside their log transform "
+        "(x + c ≤ 0) and are treated as missing."
+    )
+    assert w.details == {"part": "Validation", "counts": {"f1": 3, "f2": 1}}
+    assert log_out_of_domain({}, part="Validation") is None
+    one = log_out_of_domain({"f1": 1}, part="Test")
+    assert one is not None and one.text == (
+        "On Test, 1 value of f1 is outside its log transform (x + c ≤ 0) and is treated as missing."
+    )

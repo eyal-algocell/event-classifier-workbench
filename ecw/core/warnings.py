@@ -108,3 +108,21 @@ def test_reused(count: int) -> Warning:
 
 
 test_reused.__test__ = False  # type: ignore[attr-defined]  # not a pytest test
+
+
+def log_out_of_domain(counts: dict[str, int], *, part: str) -> Warning | None:
+    """Values outside a log transform's domain (x + c <= 0) are read as missing."""
+    if not counts:
+        return None
+    items = [f"{n} value{'s' if n != 1 else ''} of {f}" for f, n in counts.items()]
+    listed = items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+    verb = "is" if list(counts.values()) == [1] else "are"
+    return Warning(
+        "log_out_of_domain",
+        "warning",
+        f"On {part}, {listed} {verb} outside {'its' if len(counts) == 1 else 'their'} "
+        "log transform (x + c ≤ 0) "
+        f"and {verb} treated as missing.",
+        "model",
+        {"part": part, "counts": dict(counts)},
+    )

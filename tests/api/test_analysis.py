@@ -20,6 +20,11 @@ from tests.api.helpers import core_dataset, load_synthetic, same
 SEED = 20261120
 
 
+def _core_fields(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Error rows without the UI's contribution bars (tested in test_combine_extras)."""
+    return [{k: v for k, v in r.items() if not k.startswith("contributions")} for r in rows]
+
+
 def _setup(client: TestClient, dataset: str = "D07") -> tuple[str, list[str]]:
     sid = load_synthetic(client, dataset)["session_id"]
     client.post("/api/split", json={"mode": "stratified", "confirm": True, "revision": 0})
@@ -61,7 +66,7 @@ def test_errors_page_equals_core(client: TestClient, home: Path) -> None:
         rule, ds.X[va], ds.y[va], ds.row_ids[va], list(ds.features), train_std=std, feature=f
     )
     assert body["total"] == len(core.tabs["fp"])
-    assert same(body["rows"], core.tabs["fp"][:5])
+    assert same(_core_fields(body["rows"]), core.tabs["fp"][:5])
     assert body["columns"] == core.columns
     page2 = client.get(
         "/api/errors",
@@ -73,7 +78,7 @@ def test_errors_page_equals_core(client: TestClient, home: Path) -> None:
             "limit": 5,
         },
     ).json()
-    assert same(page2["rows"], core.tabs["fp"][5:10])
+    assert same(_core_fields(page2["rows"]), core.tabs["fp"][5:10])
 
 
 def test_errors_csv_streams_with_disposition(client: TestClient) -> None:
@@ -192,3 +197,17 @@ def test_unknown_target(client: TestClient) -> None:
     _setup(client)
     assert client.get("/api/errors", params={"target": "model:m9"}).status_code == 404
     assert client.get("/api/errors", params={"target": "bogus"}).status_code == 422
+
+
+def test_two_feature_view_uses_train_and_validation_never_test(client: TestClient) -> None:
+    _, feats = _setup(client, "D17")
+    rev = client.get("/api/session").json()["revision"]
+    client.post(
+        "/api/model/fit",
+        json={"family": "logistic", "features": feats[:2], "settings": {"C": 1.0}, "revision": rev},
+    )
+    body = client.get(
+        "/api/two-feature", params={"model": "m1", "x": feats[0], "y": feats[1]}
+    ).json()
+    assert body["part"] == "Train and Validation"
+    assert body["points"] is None and body["density"] is not None  # 6,400 rows: contours

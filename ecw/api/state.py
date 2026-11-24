@@ -28,6 +28,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "ui_mode": "guided",
     "seed": 20261120,
 }
+# Viewer preferences: kept in config (saved with the session) but outside undo/redo,
+# so switching mode never changes or discards analysis state (spec §2, REQ-2-01).
+PREFERENCES = ("ui_mode",)
 LOG_KINDS = ("test_evaluations", "split_versions", "acknowledged_warnings")
 CACHE_SIZE = 256
 
@@ -98,6 +101,19 @@ class SessionState:
         self.revision += 1
         return self.revision
 
+    def set_preference(self, key: str, value: Any) -> None:
+        """Change a viewer preference: no undo step, redo kept, revision unchanged."""
+        if key not in PREFERENCES:
+            raise KeyError(f"not a preference: {key!r}")
+        with self._lock:
+            self._config[key] = copy.deepcopy(value)
+
+    def _restore(self, snapshot: str) -> dict[str, Any]:
+        restored: dict[str, Any] = json.loads(snapshot)
+        for key in PREFERENCES:
+            restored[key] = self._config[key]
+        return restored
+
     def undo(self, *, revision: int) -> int:
         with self._lock:
             return self._undo_step(revision)
@@ -107,7 +123,7 @@ class SessionState:
         if not self._undo:
             raise LookupError("nothing to undo")
         self._redo.append(canonical(self._config))
-        self._config = json.loads(self._undo.pop())
+        self._config = self._restore(self._undo.pop())
         self.revision += 1
         return self.revision
 
@@ -120,7 +136,7 @@ class SessionState:
         if not self._redo:
             raise LookupError("nothing to redo")
         self._undo.append(canonical(self._config))
-        self._config = json.loads(self._redo.pop())
+        self._config = self._restore(self._redo.pop())
         self.revision += 1
         return self.revision
 

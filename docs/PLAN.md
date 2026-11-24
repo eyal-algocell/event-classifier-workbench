@@ -1070,7 +1070,7 @@ All routes live under `/api`. Tests use FastAPI's `TestClient` with `ECW_HOME` p
 
 Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright against a real `ecw serve` (`tests/e2e`), engine never mocked. Every interactive element has a stable `data-testid` and, where the walkthrough targets it, a `data-tour-id`. A UI task is done only when its Playwright test passes and I have looked at its screenshots (light and dark; guided and expert; empty, loading, error) against §10.3: class colors, number formats, square ROC, focus rings. Screenshots are saved under `tests/e2e/screenshots/<task>/` and listed in PROGRESS.
 
-### [ ] M9-T01 Design tokens, themes, fonts, app shell
+### [x] M9-T01 Design tokens, themes, fonts, app shell
 - **Spec:** REQ-10.1-01..05 (structure), REQ-10.3-01, REQ-10.3-04, REQ-10.3-06, REQ-3-05
 - **Files:** `frontend/src/theme/{tokens.ts,tokens.css}`, `frontend/src/app/{Shell,TopBar,LeftRail,Drawer,StatusStrip}.tsx`, `frontend/tests/theme.test.ts`, `tests/e2e/test_shell.py`
 - **Tests first:** Vitest — every text/background token pair has WCAG contrast ≥ 4.5 (≥ 3 for large text and chart marks against the surface) in light and dark, computed in the test; `classTrue` and `classFalse` are the only class colors and are distinguishable under simulated deuteranopia and protanopia (ΔE ≥ 20, computed); one font family (`Inter Variable`) with `font-variant-numeric: tabular-nums` on tables. E2E — shell shows top bar (dataset name + row count, split version, seed, Expert toggle, Undo, Redo, Save, Generate report), left rail with six steps, main canvas, right drawer, bottom strip hidden until a threshold exists; theme toggle persists across reload; fonts load from `/assets/` (request log has no other origin).
@@ -1078,168 +1078,168 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `npm --prefix frontend test -- theme && uv run pytest tests/e2e/test_shell.py -q`
 - **Depends:** M8-T16
 
-### [ ] M9-T02 API client and shared session store
+### [x] M9-T02 API client and shared session store
 - **Spec:** REQ-10.4-01
 - **Files:** `frontend/src/api/{client.ts,types.gen.ts}`, `frontend/src/state/store.ts`, `frontend/tests/store.test.ts`, `scripts/gen_api_types.py`
 - **Tests first:** `types.gen.ts` is generated from the FastAPI OpenAPI schema and a test fails if it is stale; the store holds one `session` object (revision, active feature, form, threshold state, part, model) and every view reads from it — a store action that changes the threshold triggers exactly one request and all subscribed selectors see the same response object; out-of-order responses are dropped by request sequence number (test resolves two requests in reverse order: the older one is ignored); a 409 shows the "changed elsewhere" banner.
 - **Done when:** `npm --prefix frontend test -- store`
 - **Depends:** M8-T17
 
-### [ ] M9-T03 Number formatting
+### [x] M9-T03 Number formatting
 - **Spec:** REQ-10.3-03
 - **Files:** `frontend/src/format/format.ts`, `frontend/tests/format.test.ts`
 - **Tests first:** every case in `tests/fixtures/format_cases.json` (shared with M3-T08) passes: guided rates `91.3%`, expert `0.913`, CIs `[88.1, 94.0]`, counts `12,345`, thresholds with separating digits, NaN → `—`, tiny rates (`0.04%` not `0.0%` when non-zero: one significant digit below 0.1%).
 - **Done when:** `npm --prefix frontend test -- format`
 - **Depends:** M3-T08
 
-### [ ] M9-T04 Chart primitives
+### [x] M9-T04 Chart primitives
 - **Spec:** REQ-10.4-03, REQ-10.3-02 (frame), REQ-10.3-01 (markers)
 - **Files:** `frontend/src/charts/{Frame,Axis,Tooltip,ExportMenu,Line,Bars,Scatter,Heatmap,BoxPlot,Contours}.tsx`, `frontend/tests/charts.test.tsx`, `tests/e2e/test_chart_tools.py`
 - **Tests first:** Vitest — `Frame square` renders a plot area with equal width and height at three container sizes; markers for incorrect predictions are hollow and correct ones filled (shape, not color alone); every chart exposes a table alternative (`aria-describedby`) and a title. E2E — hovering a ROC point shows a tooltip with exact FPR, TPR, threshold; "Export SVG" downloads a file that parses as SVG with no external references; "Export PNG" downloads a PNG whose dimensions match; "Copy data as CSV" puts CSV with a header on the clipboard, values equal to the API response.
 - **Done when:** `npm --prefix frontend test -- charts && uv run pytest tests/e2e/test_chart_tools.py -q`
 - **Depends:** M9-T01
 
-### [ ] M9-T05 Home screen
+### [x] M9-T05 Home screen
 - **Spec:** REQ-10.2-01
 - **Files:** `frontend/src/screens/Home.tsx`, `tests/e2e/test_home.py`
 - **Tests first:** empty state (no sessions) shows "Load file" as the primary action, "Try a synthetic dataset" and "Start walkthrough"; with sessions, the recent list shows name, rows, date and opens one on click; choosing a synthetic dataset lands on Load and map with the mapping pre-filled; tutorial completion marks render (data from M11-T03; hidden until then).
 - **Done when:** `uv run pytest tests/e2e/test_home.py -q`
 - **Depends:** M9-T02
 
-### [ ] M9-T06 Load and map screen
+### [x] M9-T06 Load and map screen
 - **Spec:** REQ-10.2-02, REQ-4-04, REQ-4-12, REQ-4-17 (UI)
 - **Files:** `frontend/src/screens/LoadMap.tsx`, `frontend/src/screens/load/{DropZone,Preview,MappingTable,Findings,HandlingChoices}.tsx`, `tests/e2e/test_load_map.py`
 - **Tests first:** dropping D02 CSV shows the first 50 rows, the inferred mapping and "Confirm mapping"; multi-sheet Excel shows a sheet picker first; swapping the positive value updates class counts; errors (three-valued label fixture) disable "Confirm mapping" and list values and counts; D13 shows each warning with its row count and the V5–V8 handling controls, and changing a V5 policy updates the counts; in guided mode each warning needs "I understand" before Confirm is enabled, in expert mode warnings are badges and Confirm is enabled; an unreadable file shows the error message and its suggested action; loading state shows inline progress.
 - **Done when:** `uv run pytest tests/e2e/test_load_map.py -q`
 - **Depends:** M9-T05
 
-### [ ] M9-T07 Profile screen
+### [x] M9-T07 Profile screen
 - **Spec:** REQ-10.2-03, REQ-4-13..16 (UI)
 - **Files:** `frontend/src/screens/Profile.tsx`, `tests/e2e/test_profile_screen.py`
 - **Tests first:** summary bar numbers for D02 equal `/api/profile`; table sorts by AUC by default and re-sorts on header click and via keyboard; selecting a row shows overlaid class histograms with shared bins, a KDE toggle and per-class box plots; heatmap renders features in clustered order with a tooltip per cell; "all data, descriptive only" label is visible; "Pick a feature" opens Single feature for that feature.
 - **Done when:** `uv run pytest tests/e2e/test_profile_screen.py -q`
 - **Depends:** M9-T06, M9-T04
 
-### [ ] M9-T08 Ranking table
+### [x] M9-T08 Ranking table
 - **Spec:** REQ-5.5-01, REQ-5.5-02, REQ-5.5-03 (UI)
 - **Files:** `frontend/src/screens/single/RankingTable.tsx`, `tests/e2e/test_ranking.py`
 - **Tests first:** columns: direction, AUC [95% CI], pAUC, KS, TPR at target FPR (header states the FPR used), Youden J and threshold, missing %, class sparkline; rows for D17 equal `/api/ranking`; sortable by each column; clicking a row (or Enter) opens the threshold view for it; expert mode shows the pairwise DeLong matrix for the top 5; excluded (V9) features are greyed with the reason.
 - **Done when:** `uv run pytest tests/e2e/test_ranking.py -q`
 - **Depends:** M9-T07
 
-### [ ] M9-T09 Distribution panel with draggable threshold
+### [x] M9-T09 Distribution panel with draggable threshold
 - **Spec:** REQ-5.4-01, REQ-5.4-06, REQ-5.1-10 (UI statement)
 - **Files:** `frontend/src/screens/single/DistributionPanel.tsx`, `frontend/tests/distribution.test.tsx`, `tests/e2e/test_distribution.py`
 - **Tests first:** Vitest — dragging maps pixel → value → nearest grid index (snap) using the threshold grid from `/api/roc`; band form renders two lines and keeps `a ≤ b`. E2E — histograms for both classes share bins; TP/FP/FN/TN regions are shaded and labeled in the legend; dragging the line changes the threshold shown in the status strip; with focus on the line, ArrowRight moves one grid step and Shift+ArrowRight ten; the line has `role="slider"` with `aria-valuetext` = the rule text; band form shows the note `A band has two parameters and overfits more easily than a single threshold. Confirm it on validation data.`
 - **Done when:** `npm --prefix frontend test -- distribution && uv run pytest tests/e2e/test_distribution.py -q`
 - **Depends:** M9-T08
 
-### [ ] M9-T10 ROC and PR panels
+### [x] M9-T10 ROC and PR panels
 - **Spec:** REQ-5.4-02, REQ-5.4-03, REQ-10.3-02, REQ-5.2-05 (promotion)
 - **Files:** `frontend/src/screens/single/{RocPanel,PrPanel}.tsx`, `tests/e2e/test_roc_pr_panels.py`
 - **Tests first:** ROC plot area is square (bounding box width = height ± 1 px) with both axes 0–1, dashed grey chance line, large operating-point marker with crosshair lines to both axes, bootstrap band shaded, and the criterion-optimal point drawn with a different marker from the manual point; the PR panel shows the same operating point; on D05 (1% positives) PR is in the main position and ROC secondary, on D02 the reverse; an imbalance note explains the promotion.
 - **Done when:** `uv run pytest tests/e2e/test_roc_pr_panels.py -q`
 - **Depends:** M9-T09
 
-### [ ] M9-T11 Confusion matrix, metric cards, status strip
+### [x] M9-T11 Confusion matrix, metric cards, status strip
 - **Spec:** REQ-5.4-04, REQ-5.4-05, REQ-10.1-05, REQ-9-01 (UI)
 - **Files:** `frontend/src/screens/single/{ConfusionMatrix,MetricCards}.tsx`, `frontend/src/app/StatusStrip.tsx`, `tests/e2e/test_cards.py`
 - **Tests first:** matrix shows counts with thousands separators and row percentages; correct cells and error cells differ by color and by a text/pattern cue; cards for TPR, FPR, TNR, precision, NPV, F1, MCC, accuracy each show value, CI in brackets and an ⓘ; values equal `/api/threshold`; the plain sentence matches the API string; when a deployment prevalence is set, precision and NPV show both in-data and deployment values; status strip shows feature/model, rule text, TPR, FPR, data part and appears once a threshold exists; Train and Validation columns appear side by side after a split.
 - **Done when:** `uv run pytest tests/e2e/test_cards.py -q`
 - **Depends:** M9-T10
 
-### [ ] M9-T12 Criterion picker
+### [x] M9-T12 Criterion picker
 - **Spec:** REQ-5.3-12, REQ-5.3-13 (UI), REQ-5.4-07, REQ-2-04
 - **Files:** `frontend/src/screens/single/CriterionPicker.tsx`, `tests/e2e/test_criterion_picker.py`
 - **Tests first:** guided mode lists exactly three presets: Balanced (Youden), Target false-alarm rate, Target catch rate; expert lists all eleven criteria of §5.3 and a cost-matrix editor; parameter fields appear beside the dropdown for the chosen criterion (α, β, p + prevalence, Fβ's β, costs + prevalence); an unreachable target FPR shows the engine's message and an "Use nearest achievable (2.0%)" button that sets the manual point; "Reset to criterion" returns the slider to the computed optimum; invalid parameter values show inline validation, no request sent.
 - **Done when:** `uv run pytest tests/e2e/test_criterion_picker.py -q`
 - **Depends:** M9-T11
 
-### [ ] M9-T13 Stability panel and Refine
+### [x] M9-T13 Stability panel and Refine
 - **Spec:** REQ-9.2-01, REQ-9.2-02 (UI), REQ-9.1-04 (Refine), REQ-2-07
 - **Files:** `frontend/src/screens/single/StabilityPanel.tsx`, `tests/e2e/test_stability_panel.py`
 - **Tests first:** panel shows the histogram of bootstrap thresholds, the 95% range, the resulting TPR/FPR ranges and the verdict line from the API; D16 reads "Unstable…", D02 d′ = 2 "Stable…"; "Refine" starts the B = 2,000 task, shows inline progress (not a modal) and a Cancel button, and updates the CIs on completion; expert mode exposes B and the pAUC range; a `widened` interval shows a footnote.
 - **Done when:** `uv run pytest tests/e2e/test_stability_panel.py -q`
 - **Depends:** M9-T12, M8-T10
 
-### [ ] M9-T14 Split screen
+### [x] M9-T14 Split screen
 - **Spec:** REQ-10.2-05, REQ-7.2-01..03 (UI), REQ-7.3-01..05 (UI), REQ-7.1-07 (UI), REQ-2-05
 - **Files:** `frontend/src/screens/Split.tsx`, `frontend/src/screens/split/{SplitBar,PartHistograms,Checklist}.tsx`, `frontend/tests/splitbar.test.tsx`, `tests/e2e/test_split_screen.py`
 - **Tests first:** Vitest — divider drag snaps to 5%; typed 61/19/20 is kept; dividers cannot cross. E2E — default bar shows 60/20/20 with row count, a mini stacked true/false bar and prevalence in each segment; dragging a divider updates counts live (preview call); three overlaid class-conditional histograms for the selected feature; checklist shows pass/warn/error icons with text (icon + label, not color alone); the seed is shown and editable; guided mode offers only stratified random; expert adds Random, Grouped (disabled with a reason when no group column), k-fold; time-ordered and manual are listed as "planned" and disabled; dividers operable by keyboard; "Confirm split" commits and shows the split version in the top bar; an `error` check disables Confirm.
 - **Done when:** `npm --prefix frontend test -- splitbar && uv run pytest tests/e2e/test_split_screen.py -q`
 - **Depends:** M9-T04, M8-T08
 
-### [ ] M9-T15 Combine: features and model setup
+### [x] M9-T15 Combine: features and model setup
 - **Spec:** REQ-10.2-06 (setup), REQ-8.3-01..04 (UI), REQ-2-06
 - **Files:** `frontend/src/screens/Combine.tsx`, `frontend/src/screens/combine/{FeatureSelector,L1Path,ModelForm,ModelList}.tsx`, `tests/e2e/test_combine_setup.py`
 - **Tests first:** feature checklist is pre-sorted by single-feature AUC and stops at max features (5) with a message; the L1 path slider shows which features enter and plots Validation AUC/pAUC against the number of non-zero features; guided mode offers Logistic regression and Depth-2 tree with defaults and no hyperparameter fields; expert offers LR (penalty, C, class weights), LDA (shrinkage), rule search (pair or all pairs, grid size), tree (depth 1–4, min leaf, class weights), interactions (pairs, squares), forward stepwise, missing indicators and transforms; fitting shows inline progress; rule search over all pairs shows progress and Cancel; fitted models appear in the model list with their formula or rule text; no split yet → an empty state that links to Split.
 - **Done when:** `uv run pytest tests/e2e/test_combine_setup.py -q`
 - **Depends:** M9-T14, M8-T09
 
-### [ ] M9-T16 Combine: comparison panel and test gate
+### [x] M9-T16 Combine: comparison panel and test gate
 - **Spec:** REQ-8.6-01..04 (UI), REQ-7.4-01..03 (UI), REQ-10.2-08, REQ-8.5-02 (UI), REQ-8.5-04 (UI)
 - **Files:** `frontend/src/screens/combine/{ComparisonPanel,TestGate,RoundingPanel,ExportMenu}.tsx`, `tests/e2e/test_comparison_gate.py`
 - **Tests first:** comparison table rows (baseline + models) with AUC [CI], pAUC, TPR at target FPR, Δ, paired p equal the API; overlaid ROC curves; verdict line equals the API string; before evaluation no Test number is in the DOM (page text searched for the Test metrics obtained separately through the API in a throwaway session); "Evaluate on test" asks for a configuration name, then shows Test results; the button then reads "Evaluate on test (1)" with the repeated-evaluation warning; the log lists every evaluation; the gate behaves the same in guided and expert mode; rounding panel shows the metric change for k significant digits; export menu downloads JSON and Python.
 - **Done when:** `uv run pytest tests/e2e/test_comparison_gate.py -q`
 - **Depends:** M9-T15
 
-### [ ] M9-T17 Two-feature view
+### [x] M9-T17 Two-feature view
 - **Spec:** REQ-8.7-01..03 (UI)
 - **Files:** `frontend/src/screens/combine/TwoFeatureView.tsx`, `tests/e2e/test_two_feature.py`
 - **Tests first:** scatter colored by class with filled/hollow for correct/incorrect; a linear model draws a line, a rule or tree draws step regions; D17 (8,000 points) shows per-class density contours and no point marks; expert mode: dragging a line endpoint or a rule threshold creates a "Manual boundary" model that appears in the comparison; endpoints are keyboard-operable.
 - **Done when:** `uv run pytest tests/e2e/test_two_feature.py -q`
 - **Depends:** M9-T16, M8-T11
 
-### [ ] M9-T18 Error table and slices
+### [x] M9-T18 Error table and slices
 - **Spec:** REQ-9.3-01..05 (UI), REQ-9.4-02, REQ-9.4-03 (UI)
 - **Files:** `frontend/src/screens/combine/{ErrorTable,Slices}.tsx`, `tests/e2e/test_errors_slices.py`
 - **Tests first:** tabs FP, FN, Near misses, All with counts; default sort by absolute margin descending; columns include row ID, label, prediction, score, both margins and features; linear models show a contribution bar per row; "Export CSV" downloads rows whose IDs equal the API's; slice table per decile with Wilson CIs, flagged slices first and marked with an icon + text, greyed slices not flagged; the table is virtualized (10,000 rows scroll without layout shift) and keyboard-navigable.
 - **Done when:** `uv run pytest tests/e2e/test_errors_slices.py -q`
 - **Depends:** M9-T16
 
-### [ ] M9-T19 Explanation drawer and warnings
+### [x] M9-T19 Explanation drawer and warnings
 - **Spec:** REQ-6-01 (UI), REQ-6.1-01, REQ-6.1-02 (UI), REQ-6.4-01..05 (UI), REQ-10.1-04, REQ-2-03
 - **Files:** `frontend/src/drawer/{ExplanationPanel,WarningsList,InfoIcon}.tsx`, `tests/e2e/test_drawer.py`
 - **Tests first:** clicking any ⓘ opens the drawer on that metric with the six fields in order (name + aliases, meaning, formula, your data now, when it matters, pitfall), texts equal `/api/catalog`, live counts equal the current confusion matrix and update when the threshold moves; every metric label on every screen has an ⓘ bound to a catalog key (DOM scan: no element with `data-metric` lacks a catalog entry); guided mode: drawer pinned open and "What does this mean?" panels expanded; expert: collapsed, hovering ⓘ shows the one-line meaning; each contextual warning appears next to the affected number and in the drawer's warnings list; clicking a warning badge opens the drawer.
 - **Done when:** `uv run pytest tests/e2e/test_drawer.py -q`
 - **Depends:** M9-T11, M8-T12
 
-### [ ] M9-T20 Guided and expert modes
+### [x] M9-T20 Guided and expert modes
 - **Spec:** REQ-2-01, REQ-2-02, REQ-2-07, REQ-2-08, REQ-10.1-02, REQ-10.2-08, REQ-10.3-05, REQ-14.6-04
 - **Files:** `frontend/src/app/{ModeToggle,Stepper}.tsx`, `frontend/src/state/mode.ts`, `tests/e2e/test_modes.py`
 - **Tests first:** default mode is guided; the left rail is a linear stepper (Load → Profile → Single feature → Split → Combine → Report) where later steps are disabled until the previous is complete, each with state empty/done/warning; expert allows any step; unacknowledged warnings block "next" in guided and show as non-blocking badges in expert; expert shows compact tables/smaller charts (density class asserted) and guided larger charts with fewer columns; the toggle persists across reload; `test_expert_toggle_preserves_state` — mid-analysis on D17, ten toggles at random points (seeded) leave `GET /api/session` config byte-identical except `ui_mode`, and the threshold, feature and scroll target unchanged.
 - **Done when:** `uv run pytest tests/e2e/test_modes.py -q`
 - **Depends:** M9-T19, M9-T16
 
-### [ ] M9-T21 Undo, redo, save
+### [x] M9-T21 Undo, redo, save
 - **Spec:** REQ-10.4-04 (UI), REQ-10.1-01 (controls), REQ-14.6-05, REQ-14.6-06
 - **Files:** `frontend/src/app/TopBar.tsx`, `tests/e2e/test_undo_save.py`
 - **Tests first:** Undo/Redo buttons and Ctrl+Z / Ctrl+Shift+Z work and are disabled at the ends; `test_undo_redo_20_random_actions` — 20 seeded random actions drawn from mapping changes, handling choices, split changes and threshold changes; 20 undos give a session `config` JSON identical to the start (empty diff), 20 redos identical to the end; a slider drag is one undo step; `test_save_restart_reload` — save, kill the server process, start it again, reopen the session: every visible number on Single feature and Combine equals its value before; an autosave indicator shows "Saved" / "Saving…" / "Not saved — <action>".
 - **Done when:** `uv run pytest tests/e2e/test_undo_save.py -q`
 - **Depends:** M9-T20
 
-### [ ] M9-T22 Empty, loading and error states
+### [x] M9-T22 Empty, loading and error states
 - **Spec:** REQ-10.4-05, REQ-10.4-02 (progress indicator), REQ-15-12 (UI)
 - **Files:** `frontend/src/app/{EmptyState,InlineProgress,ErrorState,ErrorBoundary}.tsx`, `tests/e2e/test_states.py`
 - **Tests first:** parametrized over the seven screens × {empty, loading, error}: empty shows what to do next with a primary button; loading (API delayed by a test-only server flag) shows an inline progress indicator within 150 ms and no modal (`[role=dialog]` absent); error (API forced to fail by the flag) shows the envelope's message and action and a Retry; a thrown render error is caught by the boundary with the same layout; screenshots of all 21 states are saved for review.
 - **Done when:** `uv run pytest tests/e2e/test_states.py -q`
 - **Depends:** M9-T18
 
-### [ ] M9-T23 Keyboard operation and accessibility
+### [x] M9-T23 Keyboard operation and accessibility
 - **Spec:** REQ-10.4-06, REQ-14.1-06 (axe)
 - **Files:** `frontend/src/**` (fixes), `tests/e2e/test_a11y.py`, `tests/e2e/axe.py`
 - **Tests first:** axe-core (vendored from `node_modules`, injected from disk) reports zero serious or critical violations on each of the seven screens in light and dark, guided and expert; every interactive element is reachable by Tab in visual order and has a visible focus indicator (computed outline/box-shadow differs from unfocused); tables support arrow-key row navigation and Enter to open; sliders respond to arrows, Shift+arrows, Home, End; the stepper is operable by keyboard; no keyboard trap in the drawer.
 - **Done when:** `uv run pytest tests/e2e/test_a11y.py -q`
 - **Depends:** M9-T22
 
-### [ ] M9-T24 Responsive grid
+### [x] M9-T24 Responsive grid
 - **Spec:** REQ-10.1-03
 - **Files:** `frontend/src/app/Grid.tsx`, `tests/e2e/test_layout.py`
 - **Tests first:** at 1,600 px viewport the Single feature canvas has 3 chart columns; at 1,280 px 2 columns; at 1,599 px 2; at 1,279 px 1 column with no horizontal scrollbar on the page; the ROC plot stays square at each width.
 - **Done when:** `uv run pytest tests/e2e/test_layout.py -q`
 - **Depends:** M9-T11
 
-### [ ] M9-T25 Linked-state latency
+### [x] M9-T25 Linked-state latency
 - **Spec:** REQ-5.4-08, REQ-10.4-01, REQ-10.4-02, REQ-14.6-03, REQ-15-01 (10,000 rows)
 - **Files:** `tests/e2e/test_linked_state.py`
 - **Tests first:** on D17 padded to 10,000 rows: after a programmatic slider move, a `MutationObserver` records when the histogram line, ROC point, PR point, confusion matrix, each metric card and the status strip last changed; all show the new threshold's values (compared with the API response for that index) and the last change is ≤ 100 ms after the input event (median of 30 moves; 95th percentile reported); no view shows a value from a different threshold at the end of a 50-move burst; changing feature, split part or model also updates all six views.

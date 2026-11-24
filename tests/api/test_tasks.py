@@ -167,3 +167,13 @@ def test_uncertainty_unknown_feature(client: TestClient, refine: bool) -> None:
     load_synthetic(client)
     r = client.post("/api/uncertainty", json={"target": {"feature": "nope"}, "refine": refine})
     assert r.status_code == 404
+
+
+def test_uncertainty_names_its_threshold(client: TestClient) -> None:
+    """M9-T25 (REQ-10.4-01): fixed-threshold intervals say which threshold they are for, so
+    the cards never pair a new value with the previous threshold's interval."""
+    load_synthetic(client, "D02")
+    f = _feature(client)
+    t = client.get("/api/threshold", params={"feature": f}).json()
+    r = client.post("/api/uncertainty", json={"target": {"feature": f}}).json()
+    assert r["threshold"] == t["threshold"]

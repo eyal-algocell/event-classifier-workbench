@@ -10,11 +10,11 @@ from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ecw import __version__
-from ecw.api import errors
+from ecw.api import errors, testing
 from ecw.api.autosave import Autosaver
 from ecw.api.routes import (
     analysis,
@@ -79,6 +79,8 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(catalog.router)
     app.state.tasks = task_manager
     errors.install(app, ws.store.home)
+    if testing.enabled():
+        testing.install(app)
 
     @app.middleware("http")
     async def report_save_failure(request: Request, call_next: Any) -> Any:
@@ -95,8 +97,14 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
         return JSONResponse(data, status_code=response.status_code, headers=headers)
 
     static = Path(__file__).parent / "static"
-    if (static / "index.html").is_file():  # after the API routes, so /api/* always wins
-        app.mount("/", StaticFiles(directory=static, html=True), name="static")
+    if (static / "index.html").is_file():
+        # only /assets/* and / are static, so /api/* can never be shadowed
+        if (static / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=static / "assets"), name="assets")
+
+        @app.get("/", response_class=FileResponse)
+        def index() -> FileResponse:
+            return FileResponse(static / "index.html", media_type="text/html")
     else:
 
         @app.get("/", response_class=HTMLResponse)

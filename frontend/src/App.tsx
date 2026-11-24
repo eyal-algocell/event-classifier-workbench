@@ -1,10 +1,16 @@
+import { useEffect } from "react";
+import { loadActive, loadCatalog } from "./app/actions";
+import { Shell } from "./app/Shell";
+import { useStore } from "./state/store";
+
 export function App() {
-  return (
-    <div className="ecw-shell">
-      <header role="banner" className="ecw-topbar">
-        Event Classifier Workbench
-      </header>
-      <main className="ecw-canvas" />
-    </div>
-  );
+  const theme = useStore((s) => s.theme);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  useEffect(() => {
+    void loadActive();
+    void loadCatalog().catch(() => undefined);
+  }, []);
+  return <Shell />;
 }

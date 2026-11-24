@@ -66,3 +66,38 @@ def test_session_summary_fields(client: TestClient) -> None:
     load_synthetic(client)
     s = client.get("/api/session").json()
     assert {"dataset_name", "rows", "split_version", "seed", "mode", "revision"} <= set(s)
+
+
+def test_put_mode(client: TestClient) -> None:
+    """M9-T20 (REQ-2-01): the expert toggle persists in the session, outside undo."""
+    load_synthetic(client, "D02")
+    before = client.get("/api/session").json()
+    r = client.put("/api/session/mode", json={"mode": "expert"})
+    assert r.status_code == 200, r.text
+    assert r.json()["mode"] == "expert"
+    after = client.get("/api/session").json()
+    assert after["revision"] == before["revision"]
+    assert after["can_undo"] == before["can_undo"]
+    assert client.put("/api/session/mode", json={"mode": "novice"}).status_code == 422
+
+
+def test_acknowledge_warning_is_logged(client: TestClient) -> None:
+    """M9-T20 (REQ-2-08): acknowledgements go to the log, which undo never touches."""
+    load_synthetic(client, "D02")
+    s = client.get("/api/session").json()
+    assert s["acknowledged"] == []
+    body = {"key": "in_sample", "about": "f_d30, threshold", "step": "single"}
+    body["revision"] = s["revision"]
+    r = client.post("/api/warnings/ack", json=body)
+    assert r.status_code == 200, r.text
+    s2 = client.get("/api/session").json()
+    assert [(w["key"], w["about"], w["step"]) for w in s2["acknowledged"]] == [
+        ("in_sample", "f_d30, threshold", "single")
+    ]
+    assert s2["config"] == s["config"]
+    assert s2["has_mapping"] is True and s2["n_models"] == 0
+    again = client.post("/api/warnings/ack", json={**body, "revision": s2["revision"]})
+    assert again.status_code == 200
+    assert len(client.get("/api/session").json()["acknowledged"]) == 1  # idempotent
+    stale = client.post("/api/warnings/ack", json={**body, "key": "x", "revision": 0})
+    assert stale.status_code == 409

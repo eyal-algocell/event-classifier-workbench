@@ -16,26 +16,28 @@ from pydantic import BaseModel
 from ecw.api.deps import feature_index, workspace
 from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
-from ecw.api.routes.single import ThresholdBody, counts_payload, threshold_result
+from ecw.api.routes.single import ThresholdBody, counts_payload, pack, threshold_result
 from ecw.api.workspace import Active
 from ecw.core.compare import Entry, compare
 from ecw.core.criteria import CRITERIA, CriterionSpec
 from ecw.core.dataset import Dataset
-from ecw.core.deploy import LinearModel, Term
+from ecw.core.deploy import LinearModel, Term, round_model
 from ecw.core.direction import resolve_direction
 from ecw.core.export import export_definition
 from ecw.core.export.python_snippet import generate
 from ecw.core.models.fitted import fit_and_freeze
 from ecw.core.models.tree import fit_tree_rules
+from ecw.core.preprocess import Preprocessor, out_of_domain
 from ecw.core.roc import auc, confusion_curve
 from ecw.core.rule_model import RuleModel
 from ecw.core.rules import ThresholdRule
+from ecw.core.selection import check_limit, forward_stepwise, l1_path
 from ecw.core.split import SplitResult
 from ecw.core.twofeature import manual_line, manual_rule
-from ecw.core.warnings import REPEAT_WARNING
+from ecw.core.warnings import REPEAT_WARNING, log_out_of_domain
 
 router = APIRouter(prefix="/api")
-FAMILIES = ("logistic", "lda", "tree")
+FAMILIES = ("logistic", "lda", "tree", "rules")
 
 
 @dataclass(frozen=True)
@@ -87,6 +89,9 @@ def _fit(a: Active, ds: Dataset, spec: dict[str, Any]) -> Fitted:
                 float(settings["t2"]),
                 combine=settings.get("combine", "AND"),
             )
+            return Fitted(rm, lambda X: rm.predict(X).astype(np.float64), [], settings)
+        if spec["family"] == "rules":
+            rm = RuleModel.parse(str(settings.get("rule", "")), tuple(spec["features"]))
             return Fitted(rm, lambda X: rm.predict(X).astype(np.float64), [], settings)
         if spec["family"] == "tree":
             fit = fit_tree_rules(
@@ -175,6 +180,12 @@ def summary(a: Active, ds: Dataset, spec: dict[str, Any]) -> dict[str, Any]:
     }
     m = fitted.model
     if isinstance(m, LinearModel):
+        # Validation values outside a log transform are read as missing: say how many
+        ood = log_out_of_domain(
+            out_of_domain(m.transforms, Xva, spec["features"]), part="Validation"
+        )
+        if ood is not None:
+            out["warnings"] = [*out["warnings"], jsonable(ood)]
         out |= {
             "formula": formula(m),
             "intercept": m.intercept,
@@ -240,6 +251,7 @@ def fit(body: FitBody, request: Request) -> dict[str, Any]:
         )
     for f in body.features:
         feature_index(ds, f)
+    check_limit(list(body.features))
     if len(set(body.features)) != len(body.features):
         raise ApiError(
             422,
@@ -339,6 +351,10 @@ def list_models(request: Request) -> dict[str, Any]:
         return {
             "baseline": name,
             "rows": jsonable(table.rows),
+            "roc": {
+                name: {"fpr": pack(np.asarray(fpr)), "tpr": pack(np.asarray(tpr))}
+                for name, (fpr, tpr) in table.roc.items()
+            },
             "verdict": table.verdict,
             "part": "Validation",
             "target_fpr": target,
@@ -369,6 +385,11 @@ def _test_results(
         extra: dict[str, Any] = {
             "auc": jsonable(auc(confusion_curve(fitted.scores_fn(Xt), yt, "upper")))
         }
+        if isinstance(fitted.model, LinearModel):
+            ood = out_of_domain(fitted.model.transforms, Xt, spec["features"])
+            if ood:  # Test values outside a log transform are read as missing
+                extra["out_of_domain"] = ood
+                extra["warnings"] = ["log_out_of_domain"]
         config: dict[str, Any] = {"model": spec}
     elif "feature" in target:
         f = target["feature"]
@@ -527,3 +548,118 @@ def with_context(a: Active, ds: Dataset, config: dict[str, Any]) -> dict[str, An
     }
     out: dict[str, Any] = jsonable({**config, "context": context})
     return out
+
+
+# --- Feature selection (spec §8.3) ------------------------------------------------------
+
+
+class SelectionBody(BaseModel):
+    features: list[str] | None = None
+
+
+def _selection_rows(
+    a: Active, ds: Dataset, features: list[str] | None
+) -> tuple[list[str], NDArray[np.bool_], NDArray[np.bool_]]:
+    res = _split(a, ds)
+    if features is None:
+        excluded = {r["feature"] for r in _usable_rows(a, ds) if r["excluded"]}
+        features = [f for f in ds.features if f not in excluded]
+    for f in features:
+        feature_index(ds, f)
+    return list(features), res.mask(0), res.mask(1)
+
+
+def _usable_rows(a: Active, ds: Dataset) -> list[dict[str, Any]]:
+    from ecw.core.ranking import rank_features
+    from ecw.core.validate import excluded_from_ranking
+
+    train, _ = a.train_dataset(ds)
+    out: list[dict[str, Any]] = rank_features(train, excluded=excluded_from_ranking(a.report()))
+    return out
+
+
+@router.post("/selection/l1")
+def selection_l1(body: SelectionBody, request: Request) -> dict[str, Any]:
+    a = workspace(request).require()
+    ds = a.dataset()
+    names, tr, va = _selection_rows(a, ds, body.features)
+    cols = [ds.features.index(f) for f in names]
+    seed = a.state.config["seed"]
+    key = {**a.analysis_key(), "l1": names}
+
+    def build() -> dict[str, Any]:
+        pre = Preprocessor.fit(ds.X[tr][:, cols], names)
+        path = l1_path(
+            pre.transform(ds.X[tr][:, cols]),
+            ds.y[tr],
+            pre.transform(ds.X[va][:, cols]),
+            ds.y[va],
+            names,
+            target_fpr=a.state.config["target_fpr"],
+            seed=seed,
+        )
+        return {
+            "features": names,
+            "path": jsonable(path),
+            "part": "fitted on Train, scored on Validation",
+        }
+
+    out: dict[str, Any] = a.state.cached("l1_path", key, build)
+    return out
+
+
+@router.post("/selection/stepwise")
+def selection_stepwise(body: SelectionBody, request: Request) -> dict[str, Any]:
+    a = workspace(request).require()
+    ds = a.dataset()
+    names, tr, va = _selection_rows(a, ds, body.features)
+    cols = [ds.features.index(f) for f in names]
+    key = {**a.analysis_key(), "stepwise": names}
+
+    def build() -> dict[str, Any]:
+        r = forward_stepwise(
+            ds.X[tr][:, cols],
+            ds.y[tr],
+            ds.X[va][:, cols],
+            ds.y[va],
+            names,
+            target_fpr=a.state.config["target_fpr"],
+            seed=a.state.config["seed"],
+        )
+        return {"selected": r.selected, "stopped": r.stopped, "trace": jsonable(r.trace)}
+
+    out: dict[str, Any] = a.state.cached("stepwise", key, build)
+    return out
+
+
+@router.get("/model/{model_id}/rounding")
+def rounding(model_id: str, request: Request, digits: int = 3) -> dict[str, Any]:
+    """Coefficients rounded to k significant digits and what that does on Validation."""
+    a = workspace(request).require()
+    ds = a.dataset()
+    spec = _model_spec(a, model_id)
+    fitted = _fit(a, ds, spec)
+    if not isinstance(fitted.model, LinearModel):
+        raise ApiError(
+            422,
+            "not_linear",
+            "Only linear models have coefficients to round.",
+            "Pick a logistic regression or LDA model.",
+        )
+    if not 1 <= digits <= 6:
+        raise ApiError(
+            422,
+            "invalid_digits",
+            "Round to 1–6 significant digits.",
+            "Choose a number of digits from 1 to 6.",
+        )
+    va = _split(a, ds).mask(1)
+    cols = [ds.features.index(f) for f in spec["features"]]
+    r = round_model(fitted.model, ds.X[va][:, cols], ds.y[va], digits=digits)
+    return {
+        "digits": digits,
+        "formula": formula(r.model),
+        "threshold": jsonable(r.model.threshold),
+        "changes": jsonable(r.changes),
+        "threshold_crossed": r.threshold_crossed,
+    }

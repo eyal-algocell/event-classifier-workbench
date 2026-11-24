@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from ecw.api.errors import NoSession
+from ecw.api.errors import ApiError, NoSession
 from ecw.api.session import SessionStore
 from ecw.api.state import DEFAULT_CONFIG, SessionState
 from ecw.core.dataset import Dataset, HandlingChoices, prepare
@@ -137,8 +137,16 @@ class Active:
     def dataset(self) -> Dataset:
         """The prepared dataset for the current mapping and handling choices."""
         m = self.mapping()
-        if self.table is None or m is None or not self.analysis_allowed():
+        if self.table is None or m is None:
             raise NoSession()
+        if not self.analysis_allowed():
+            raise ApiError(
+                409,
+                "analysis_blocked",
+                "This dataset cannot be analysed until the errors on the Load screen are fixed.",
+                "Open Load and map, fix the listed errors (for example the label column), "
+                "then come back.",
+            )
         cfg = self.state.config
         table = self.table
 

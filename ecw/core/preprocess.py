@@ -16,6 +16,7 @@ Order, all fitted on Train only and then applied unchanged to Validation and Tes
 from __future__ import annotations
 
 import itertools
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -74,6 +75,27 @@ class Transform:
     @classmethod
     def from_json(cls, d: dict[str, Any]) -> Transform:
         return cls(d["kind"], {k: float(v) for k, v in d.get("params", {}).items()})
+
+
+def out_of_domain(
+    transforms: Mapping[str, Transform], X: NDArray[np.float64], features: Sequence[str]
+) -> dict[str, int]:
+    """Present values a log transform cannot take (x + c <= 0), per feature.
+
+    ``Transform.apply`` reads them as missing (as the exported snippet does); this count
+    lets the UI and report say so, since Train is checked at fit time but Validation and
+    Test are not.
+    """
+    out: dict[str, int] = {}
+    for j, f in enumerate(features):
+        t = transforms.get(f)
+        if t is None or t.kind != "log":
+            continue
+        x = np.asarray(X[:, j], dtype=np.float64)
+        n = int(((~np.isnan(x)) & (x + t.params["c"] <= 0)).sum())
+        if n:
+            out[f] = n
+    return out
 
 
 @dataclass(frozen=True)
