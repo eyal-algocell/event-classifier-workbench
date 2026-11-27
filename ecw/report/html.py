@@ -53,7 +53,7 @@ def _asset(name: str) -> str:
 
 
 @cache
-def _font_uri() -> str:
+def font_uri() -> str:
     data = (TEMPLATES / "fonts" / "inter-latin-wght-normal.woff2").read_bytes()
     return "data:font/woff2;base64," + base64.b64encode(data).decode("ascii")
 
@@ -289,8 +289,8 @@ def render_html(data: ReportData, extra_css: str = "") -> str:
             "handling_groups": _handling_groups,
             "settings_json": json.dumps(
                 data.sections["reproducibility"]["settings"],  # type: ignore[index]
-                indent=1,
                 sort_keys=True,
+                separators=(", ", ": "),  # complete but compact: wraps in a few lines
             ),
         }
         return str(getattr(macros, key)(data.sections[key], h))
@@ -322,7 +322,7 @@ def render_html(data: ReportData, extra_css: str = "") -> str:
             date=str(summary.get("date", ""))[:10],
             author=summary.get("author", ""),
             version=__version__,
-            font_uri=_trusted(_font_uri()),
+            font_uri=_trusted(font_uri()),
             tokens_css=_trusted(_asset("tokens.css")),
             report_css=_trusted(_asset("report.css")),
             extra_css=_trusted(extra_css),

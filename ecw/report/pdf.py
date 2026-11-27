@@ -249,14 +249,25 @@ def _stamp_html(titles: Sequence[str]) -> str:
     )
     return (
         "<!doctype html><html><head><meta charset='utf-8'><style>"
+        f"{_font_face()}"
         "@page{size:A4;margin:0}html,body{margin:0;background:transparent}"
-        "body{font-family:sans-serif;font-size:8.5pt;color:#4d5563}"
+        "body{font-family:'Inter Variable',sans-serif;font-size:8.5pt;color:#4d5563}"
         ".p{position:relative;width:210mm;height:297mm;break-after:page;overflow:hidden}"
         ".p:last-child{break-after:auto}"
         ".h{position:absolute;top:9mm;left:16mm;right:16mm;border-bottom:0.3pt solid #c9ced8;"
         "padding-bottom:1.5mm}"
         ".f{position:absolute;bottom:8mm;right:16mm}"
         f"</style></head><body>{pages}</body></html>"
+    )
+
+
+def _font_face() -> str:
+    """The report's font, so the stamped header and footer match the body."""
+    from ecw.report.html import font_uri
+
+    return (
+        "@font-face{font-family:'Inter Variable';font-weight:100 900;"
+        f"src:url({font_uri()}) format('woff2')}}"
     )
 
 
@@ -271,3 +282,15 @@ def _remove(path: Path) -> None:
         except OSError:
             time.sleep(0.1)
     shutil.rmtree(path)
+
+
+def render_report_pdf(data: Any, *, workdir: Path, renderer: PdfRenderer | None = None) -> bytes:
+    """The report as an A4 PDF: the same HTML as the HTML report, with the print styles,
+    stamped with each page's section title and number."""
+    from ecw.report.data import SECTION_TITLES
+    from ecw.report.html import render_html
+
+    css = (Path(__file__).parent / "templates" / "print.css").read_text(encoding="utf-8")
+    doc = render_html(data, extra_css=css)
+    marks = [SectionMark(k, SECTION_TITLES[k]) for k in data.included()]
+    return render_pdf(doc, marks, workdir=workdir, renderer=renderer)

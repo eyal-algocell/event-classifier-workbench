@@ -20,7 +20,7 @@ from xml.sax.saxutils import escape, quoteattr
 from ecw.core.format import format_count, format_sig3, format_threshold
 
 TOKENS = Path(__file__).parent / "templates" / "tokens.css"
-FONT = "Inter Variable, system-ui, sans-serif"
+FONT = "'Inter Variable', system-ui, sans-serif"
 CHAR_W = 6.4  # average glyph width at 12 px
 TITLE_CHAR_W = 7.4  # the same for the bold title, so it wraps before the edge
 

@@ -1,0 +1,25 @@
+/* Print layout for the PDF report (spec §11.1, §11.3): A4, compact enough for 6–10
+   pages, no figure split across pages, table headers repeated on continuation pages. */
+body { background: #fff; font-size: 9pt; line-height: 1.35; }
+main { max-width: none; margin: 0; padding: 0; }
+header.report-head { margin-bottom: 4mm; }
+header.report-head h1 { font-size: 15pt; }
+h2 { font-size: 12pt; break-after: avoid; }
+h3 { font-size: 9.5pt; margin: 3mm 0 1mm; break-after: avoid; }
+.finding { font-size: 10pt; break-after: avoid; }
+.report-section { margin-bottom: 5mm; }
+.report-section[data-section="data"],
+.report-section[data-section="operating_point"],
+.report-section[data-section="models"] { break-before: page; }
+table { font-size: 8pt; margin: 1mm 0 3mm; }
+th, td { padding: 0.6mm 1.5mm; }
+thead { display: table-header-group; }  /* repeated at the top of each continued page */
+tr, dl.facts, .metric-card, .caveats li, .author-note, .rule-box { break-inside: avoid; }
+figure { break-inside: avoid; margin: 2mm 0 3mm; }
+figure svg { width: auto; max-height: 88mm; }
+.charts { gap: 2mm; flex-wrap: nowrap; }
+.charts figure { flex: 1 1 0; min-width: 0; }
+.charts figure svg { width: 100%; height: auto; }
+pre.settings { font-size: 6.5pt; padding: 2mm; }
+#tooltip, script { display: none; }
+a { color: inherit; text-decoration: none; }
