@@ -1250,7 +1250,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 
 ## M10 — Report (§11)
 
-### [ ] M10-T01 PDF renderer spike and interface
+### [x] M10-T01 PDF renderer spike and interface
 - **Spec:** REQ-3-06, REQ-11.1-02 (mechanics)
 - **Files:** `ecw/report/pdf.py`, `tests/report/test_pdf_renderer.py`
 - **Tests first:** `render_pdf(html: str, sections: list[SectionMark]) -> bytes` on a 3-section fixture: pages are A4 (595 × 842 pt ± 1); every page's extracted text contains `Page k of n` and the title of the section the page belongs to; text is selectable and charts are vector (no raster image objects for chart content, checked with pypdf); the renderer process makes no outbound connection (network guard log empty; Chromium launched with `--host-resolver-rules=MAP * ~NOTFOUND`, background networking and component updates disabled, every non-`data:`/`about:` request aborted and recorded); temp profile directory is inside the session folder and removed afterwards; if no renderer is available → `PdfUnavailable` with the install action; `PdfRenderer` is a protocol with `ChromiumRenderer` default and `WeasyPrintRenderer` selected when installed and configured.
