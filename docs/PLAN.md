@@ -1293,7 +1293,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_html.py -q`
 - **Depends:** M10-T04, M10-T05
 
-### [ ] M10-T07 PDF report
+### [x] M10-T07 PDF report
 - **Spec:** REQ-11.1-02, REQ-11.3-08, REQ-14.7-03
 - **Files:** `ecw/report/pdf.py`, `ecw/report/templates/print.css`, `tests/report/test_pdf.py`
 - **Tests first:** PDFs render for scripted D01, D05 and D17 analyses; the D17 standard analysis (target FPR 1% threshold, 60/20/20 split, logistic regression on the top 5 features, one test evaluation) has 6–10 pages; page numbers and section headers on every page; no figure is split across pages (each chart's bounding box lies on one page) and any table continuing onto a new page repeats its header row; fonts are embedded; the page-1 text contains the rule, the Test metrics and the caveats.

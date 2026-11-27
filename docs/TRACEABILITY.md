@@ -230,7 +230,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.4-06 | 10.4 | Full keyboard operation for sliders, tables and navigation; visible focus | v1 | M9-T23 | §14.6 keyboard | e2e/test_a11y.py::test_keyboard_reachability_and_focus | passing |
 | REQ-11-01 | 11 | Page 1 answers: which rule, how well on held-out data with uncertainty, what caveats | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_page1_block | passing |
 | REQ-11.1-01 | 11.1 | HTML: one self-contained file, opens offline, charts with tooltips | v1 | M10-T06 | §14.7 | report/test_html.py::test_self_contained_and_offline | passing |
-| REQ-11.1-02 | 11.1 | PDF: A4, same HTML, vector charts, page numbers and section headers on every page | v1 | M10-T01, M10-T07 | §14.7 | report/test_pdf.py::test_page_numbers_and_headers | in progress |
+| REQ-11.1-02 | 11.1 | PDF: A4, same HTML, vector charts, page numbers and section headers on every page | v1 | M10-T01, M10-T07 | §14.7 | report/test_pdf.py::test_page_numbers_and_headers | passing |
 | REQ-11.1-03 | 11.1 | JSON: deployable definition plus all reported numbers | v1 | M6-T17, M10-T08 | — | report/test_json_report.py::test_schema_and_numbers | in progress |
 | REQ-11.2-01 | 11.2 | Section 1 Summary | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | passing |
 | REQ-11.2-02 | 11.2 | Section 2 Data | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | passing |
@@ -249,7 +249,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.3-05 | 11.3 | Caveats generated from session warnings and never suppressed | v1 | M10-T04 | §14.7 | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
 | REQ-11.3-06 | 11.3 | Free-text note per section, visibly marked as an author note | v1 | M10-T06 | — | report/test_html.py::test_author_notes_marked_and_escaped | passing |
 | REQ-11.3-07 | 11.3 | Toggles drop sections 4, 6, 7, 9; the others are always included | v1 | M10-T06, M10-T09 | — | report/test_html.py::test_section_toggles | in progress |
-| REQ-11.3-08 | 11.3 | Target length 6–10 PDF pages for a typical analysis | v1 | M10-T07 | §14.7 | report/test_pdf.py::test_d17_page_count | planned |
+| REQ-11.3-08 | 11.3 | Target length 6–10 PDF pages for a typical analysis | v1 | M10-T07 | §14.7 | report/test_pdf.py::test_d17_page_count | passing |
 | REQ-12.1-01 | 12.1 | `ecw.synth`: one function per dataset, every parameter an argument | v1 | M1-T01 | — | unit/synth/test_registry.py::test_generate_is_deterministic | passing |
 | REQ-12.1-02 | 12.1 | Pre-generated `.csv` and `.xlsx` copies ship, seed 20261120 | v1 | M1-T12 | — | unit/synth/test_shipped.py::test_shipped_csv_reproducible | passing |
 | REQ-12.1-03 | 12.1 | `<id>.truth.json` sidecar with parameters, ground truth and expected warnings | v1 | M1-T11, M1-T13 | — | unit/synth/test_truth_schema.py::test_truth_validates | passing |
@@ -361,7 +361,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.6-07 | 14.6 | Keyboard-only run of the T2 flow | v1 | M11-T07 | — | e2e/test_t2_keyboard.py::test_t2_keyboard_only | planned |
 | REQ-14.7-01 | 14.7 | Every report number checked against engine output for the same session | v1 | M10-T02, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | in progress |
 | REQ-14.7-02 | 14.7 | Each warning type appears as a caveat on page 1 | v1 | M10-T04 | — | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
-| REQ-14.7-03 | 14.7 | PDF renders for D01, D05, D17; D17 is 6–10 pages; no split figure or headerless table continuation | v1 | M10-T07 | — | report/test_pdf.py::test_d17_page_count | planned |
+| REQ-14.7-03 | 14.7 | PDF renders for D01, D05, D17; D17 is 6–10 pages; no split figure or headerless table continuation | v1 | M10-T07 | — | report/test_pdf.py::test_d17_page_count | passing |
 | REQ-14.7-04 | 14.7 | HTML report opens with networking disabled and shows all charts | v1 | M10-T06 | — | report/test_html.py::test_self_contained_and_offline | passing |
 | REQ-14.8-01 | 14.8 | Five new engineers complete T1–T5 without help | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
 | REQ-14.8-02 | 14.8 | ≥ 4 of 5 produce a D17 report with a target-FPR threshold in under 30 minutes | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
