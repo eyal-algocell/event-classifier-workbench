@@ -1307,7 +1307,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_json_report.py -q`
 - **Depends:** M10-T02, M6-T17
 
-### [ ] M10-T09 Report endpoint and screen
+### [x] M10-T09 Report endpoint and screen
 - **Spec:** REQ-3-13 (`POST /report`), REQ-10.2-07, REQ-10.1-01 (Generate report)
 - **Files:** `ecw/api/routes/report.py`, `frontend/src/screens/Report.tsx`, `tests/api/test_report_api.py`, `tests/e2e/test_report_screen.py`
 - **Tests first:** API — `POST /api/report {format, sections, notes}` returns HTML, PDF (as a task with progress) or JSON; with no threshold set → 409 with the action `Set an operating point first`. E2E — the Report screen shows a preview, toggles for sections 4, 6, 7, 9 (others shown as always included), a note field per section and Export HTML / PDF / JSON buttons that download files; "Generate report" in the top bar opens the screen; the empty state explains what is missing.

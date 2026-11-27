@@ -28,7 +28,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-3-10 | 3 | A CI test asserts zero outbound requests during an end-to-end run | v1 | M0-T05, M12-T06 | §14.1 Security | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-3-11 | 3 | Uploads processed in memory or the session folder; no temp files elsewhere | v1 | M8-T04 | — | api/test_dataset.py::test_upload_creates_no_file_outside_home | passing |
 | REQ-3-12 | 3 | No telemetry, no update checks | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_no_update_or_telemetry_urls | in progress |
-| REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | in progress |
+| REQ-3-13 | 3 | JSON endpoints `/dataset`, `/profile`, `/roc`, `/threshold`, `/split`, `/model/fit`, `/model/evaluate`, `/report` as thin wrappers over the engine | v1 | M8-T04, M8-T05, M8-T06, M8-T07, M8-T08, M8-T09, M10-T09 | — | api/test_roc.py::test_roc_equals_core | passing |
 | REQ-3-14 | 3 | All endpoints deterministic given the session seed | v1 | M8-T15 | P11 | api/test_determinism.py::test_two_fresh_processes_give_identical_bodies | passing |
 | REQ-4-01 | 4 | CSV/TSV with auto-detected delimiter and encoding | v1 | M2-T01 | E11 | unit/io/test_csv.py::test_delimiter_encoding_matrix | passing |
 | REQ-4-02 | 4 | Excel `.xlsx`/`.xls`; sheet picker if more than one sheet | v1 | M2-T02 | E10 | unit/io/test_excel.py::test_list_sheets | passing |
@@ -214,7 +214,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-04 | 10.2 | Single feature: ranking table, interactive threshold view, stability panel | v1 | M9-T08, M9-T09, M9-T13 | — | e2e/test_ranking.py::test_single_feature_screen_parts | passing |
 | REQ-10.2-05 | 10.2 | Split: bar, per-part distributions, checklist; Confirm split | v1 | M9-T14 | — | e2e/test_split_screen.py::test_confirm_split | passing |
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | passing |
-| REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
+| REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | passing |
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | passing |
 | REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | passing |
 | REQ-10.3-02 | 10.3 | ROC/PR: square plot, axes 0–1, dashed grey chance line, large marker with crosshair | v1 | M9-T04, M9-T10, M10-T05 | — | e2e/test_roc_pr_panels.py::test_roc_is_square | passing |
@@ -248,7 +248,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.3-04 | 11.3 | Numbers follow the UI formatting rules; every metric is in the glossary | v1 | M10-T06, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | in progress |
 | REQ-11.3-05 | 11.3 | Caveats generated from session warnings and never suppressed | v1 | M10-T04 | §14.7 | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
 | REQ-11.3-06 | 11.3 | Free-text note per section, visibly marked as an author note | v1 | M10-T06 | — | report/test_html.py::test_author_notes_marked_and_escaped | passing |
-| REQ-11.3-07 | 11.3 | Toggles drop sections 4, 6, 7, 9; the others are always included | v1 | M10-T06, M10-T09 | — | report/test_html.py::test_section_toggles | in progress |
+| REQ-11.3-07 | 11.3 | Toggles drop sections 4, 6, 7, 9; the others are always included | v1 | M10-T06, M10-T09 | — | report/test_html.py::test_section_toggles | passing |
 | REQ-11.3-08 | 11.3 | Target length 6–10 PDF pages for a typical analysis | v1 | M10-T07 | §14.7 | report/test_pdf.py::test_d17_page_count | passing |
 | REQ-12.1-01 | 12.1 | `ecw.synth`: one function per dataset, every parameter an argument | v1 | M1-T01 | — | unit/synth/test_registry.py::test_generate_is_deterministic | passing |
 | REQ-12.1-02 | 12.1 | Pre-generated `.csv` and `.xlsx` copies ship, seed 20261120 | v1 | M1-T12 | — | unit/synth/test_shipped.py::test_shipped_csv_reproducible | passing |
