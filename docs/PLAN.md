@@ -1258,7 +1258,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_pdf_renderer.py -q`
 - **Depends:** M8-T16
 
-### [ ] M10-T02 Report data model
+### [x] M10-T02 Report data model
 - **Spec:** REQ-11-01, REQ-11.2-01..10 (content), REQ-14.7-01 (source of numbers)
 - **Files:** `ecw/report/data.py`, `tests/report/test_report_data.py`
 - **Tests first:** `build_report_data(session, options, clock) -> ReportData` contains, per section, exactly the items of §11.2: summary (verdict, recommended rule, headline Test metrics with CIs or "not evaluated on test", ≤ 3 caveats, dataset, date, author), data (file name, SHA-256, rows, class counts, mapped columns, V5–V8 choices and counts, warnings), split (mode, proportions, seed, per-part counts and prevalence, checklist), screening (top 10 rows, top 3 ROC curves), operating point (criterion + params, histograms, ROC, PR, matrix, metric table with CIs, stability), models (only if fitted), errors (FP/FN counts, 10 most confident errors, slices flagged first), test log (every entry), glossary (only metrics used), reproducibility (app version, library versions, seed, settings JSON, data hash); every numeric leaf carries the raw engine value and is the same object the API returns (no recomputation: the engine functions are spied and not called again when results are cached); bootstrap CIs are at B = 2,000.

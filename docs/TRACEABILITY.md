@@ -228,20 +228,20 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.4-04 | 10.4 | Undo/redo covers mapping, handling choices, split and threshold changes | v1 | M8-T03, M9-T21 | §14.6 undo | e2e/test_undo_save.py::test_undo_redo_20_random_actions | passing |
 | REQ-10.4-05 | 10.4 | Empty, loading and error states for every screen; errors say what happened and what to do | v1 | M8-T14, M9-T22 | — | e2e/test_states.py::test_every_screen_state | passing |
 | REQ-10.4-06 | 10.4 | Full keyboard operation for sliders, tables and navigation; visible focus | v1 | M9-T23 | §14.6 keyboard | e2e/test_a11y.py::test_keyboard_reachability_and_focus | passing |
-| REQ-11-01 | 11 | Page 1 answers: which rule, how well on held-out data with uncertainty, what caveats | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_page1_block | planned |
+| REQ-11-01 | 11 | Page 1 answers: which rule, how well on held-out data with uncertainty, what caveats | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_page1_block | in progress |
 | REQ-11.1-01 | 11.1 | HTML: one self-contained file, opens offline, charts with tooltips | v1 | M10-T06 | §14.7 | report/test_html.py::test_self_contained_and_offline | planned |
 | REQ-11.1-02 | 11.1 | PDF: A4, same HTML, vector charts, page numbers and section headers on every page | v1 | M10-T01, M10-T07 | §14.7 | report/test_pdf.py::test_page_numbers_and_headers | in progress |
 | REQ-11.1-03 | 11.1 | JSON: deployable definition plus all reported numbers | v1 | M6-T17, M10-T08 | — | report/test_json_report.py::test_schema_and_numbers | in progress |
-| REQ-11.2-01 | 11.2 | Section 1 Summary | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
-| REQ-11.2-02 | 11.2 | Section 2 Data | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
-| REQ-11.2-03 | 11.2 | Section 3 Split | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
-| REQ-11.2-04 | 11.2 | Section 4 Feature screening | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
-| REQ-11.2-05 | 11.2 | Section 5 Operating point | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
-| REQ-11.2-06 | 11.2 | Section 6 Combined models (only if fitted) | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_section6_only_if_fitted | planned |
-| REQ-11.2-07 | 11.2 | Section 7 Errors | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
-| REQ-11.2-08 | 11.2 | Section 8 Test evaluation log | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_test_log_lists_every_evaluation | planned |
-| REQ-11.2-09 | 11.2 | Section 9 Glossary: only the metrics used | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_glossary_only_used_metrics | planned |
-| REQ-11.2-10 | 11.2 | Section 10 Reproducibility | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | planned |
+| REQ-11.2-01 | 11.2 | Section 1 Summary | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
+| REQ-11.2-02 | 11.2 | Section 2 Data | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
+| REQ-11.2-03 | 11.2 | Section 3 Split | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
+| REQ-11.2-04 | 11.2 | Section 4 Feature screening | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
+| REQ-11.2-05 | 11.2 | Section 5 Operating point | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
+| REQ-11.2-06 | 11.2 | Section 6 Combined models (only if fitted) | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_section6_only_if_fitted | in progress |
+| REQ-11.2-07 | 11.2 | Section 7 Errors | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
+| REQ-11.2-08 | 11.2 | Section 8 Test evaluation log | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_test_log_lists_every_evaluation | in progress |
+| REQ-11.2-09 | 11.2 | Section 9 Glossary: only the metrics used | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_glossary_only_used_metrics | in progress |
+| REQ-11.2-10 | 11.2 | Section 10 Reproducibility | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
 | REQ-11.3-01 | 11.3 | Each section opens with one generated finding sentence | v1 | M10-T03 | — | report/test_sentences.py::test_screening_sentence_spec_example | planned |
 | REQ-11.3-02 | 11.3 | Sentences come from templates with tested wording; no free-form generation | v1 | M10-T03 | — | report/test_sentences.py::test_only_template_output | planned |
 | REQ-11.3-03 | 11.3 | Figures: finding as title, labeled axes with units, legend only with > 1 series, caption naming the data part | v1 | M10-T05 | — | report/test_svg.py::test_figure_rules | planned |
@@ -359,7 +359,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.6-05 | 14.6 | Undo/redo of 20 random actions returns to the identical state | v1 | M9-T21 | — | e2e/test_undo_save.py::test_undo_redo_20_random_actions | passing |
 | REQ-14.6-06 | 14.6 | Save, restart, reload: identical results | v1 | M8-T13, M9-T21 | — | e2e/test_undo_save.py::test_save_restart_reload | passing |
 | REQ-14.6-07 | 14.6 | Keyboard-only run of the T2 flow | v1 | M11-T07 | — | e2e/test_t2_keyboard.py::test_t2_keyboard_only | planned |
-| REQ-14.7-01 | 14.7 | Every report number checked against engine output for the same session | v1 | M10-T02, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | planned |
+| REQ-14.7-01 | 14.7 | Every report number checked against engine output for the same session | v1 | M10-T02, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | in progress |
 | REQ-14.7-02 | 14.7 | Each warning type appears as a caveat on page 1 | v1 | M10-T04 | — | report/test_caveats.py::test_each_warning_type_on_page1 | planned |
 | REQ-14.7-03 | 14.7 | PDF renders for D01, D05, D17; D17 is 6–10 pages; no split figure or headerless table continuation | v1 | M10-T07 | — | report/test_pdf.py::test_d17_page_count | planned |
 | REQ-14.7-04 | 14.7 | HTML report opens with networking disabled and shows all charts | v1 | M10-T06 | — | report/test_html.py::test_self_contained_and_offline | planned |
