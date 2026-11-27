@@ -1272,7 +1272,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_sentences.py -q`
 - **Depends:** M10-T02
 
-### [ ] M10-T04 Caveats
+### [x] M10-T04 Caveats
 - **Spec:** REQ-11.3-05, REQ-14.7-02
 - **Files:** `ecw/report/caveats.py`, `tests/report/test_caveats.py`
 - **Tests first:** parametrized over the six warning types (small counts, in-sample result, repeated test evaluation, prevalence mismatch, unstable threshold, flagged slices): triggering it in a session yields a caveat with fixed wording on page 1; with more than three, the three highest-priority appear on page 1 followed by `2 more caveats are listed in section 5` and the rest appear in their sections — none is dropped; there is no option that removes a caveat (API schema has no such field); priority order: in-sample, repeated test evaluation, small counts, unstable threshold, prevalence mismatch, flagged slices.
