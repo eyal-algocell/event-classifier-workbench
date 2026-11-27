@@ -231,7 +231,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11-01 | 11 | Page 1 answers: which rule, how well on held-out data with uncertainty, what caveats | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_page1_block | passing |
 | REQ-11.1-01 | 11.1 | HTML: one self-contained file, opens offline, charts with tooltips | v1 | M10-T06 | §14.7 | report/test_html.py::test_self_contained_and_offline | passing |
 | REQ-11.1-02 | 11.1 | PDF: A4, same HTML, vector charts, page numbers and section headers on every page | v1 | M10-T01, M10-T07 | §14.7 | report/test_pdf.py::test_page_numbers_and_headers | passing |
-| REQ-11.1-03 | 11.1 | JSON: deployable definition plus all reported numbers | v1 | M6-T17, M10-T08 | — | report/test_json_report.py::test_schema_and_numbers | in progress |
+| REQ-11.1-03 | 11.1 | JSON: deployable definition plus all reported numbers | v1 | M6-T17, M10-T08 | — | report/test_json_report.py::test_schema_and_numbers | passing |
 | REQ-11.2-01 | 11.2 | Section 1 Summary | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | passing |
 | REQ-11.2-02 | 11.2 | Section 2 Data | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | passing |
 | REQ-11.2-03 | 11.2 | Section 3 Split | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | passing |

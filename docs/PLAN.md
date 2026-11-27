@@ -1300,7 +1300,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_pdf.py -q`
 - **Depends:** M10-T01, M10-T06
 
-### [ ] M10-T08 JSON report
+### [x] M10-T08 JSON report
 - **Spec:** REQ-11.1-03
 - **Files:** `ecw/report/json_report.py`, `ecw/report/report.schema.json`, `tests/report/test_json_report.py`
 - **Tests first:** validates against the schema; `classifier` equals the M6-T17 export of the recommended configuration; `numbers` contains every numeric leaf of `ReportData` at full precision with its section and key; `test_log`, `caveats`, `settings`, `versions` present; no NaN/Infinity literals (null + reason instead).
