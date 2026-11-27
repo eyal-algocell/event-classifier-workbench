@@ -245,7 +245,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.3-01 | 11.3 | Each section opens with one generated finding sentence | v1 | M10-T03 | — | report/test_sentences.py::test_screening_sentence_spec_example | passing |
 | REQ-11.3-02 | 11.3 | Sentences come from templates with tested wording; no free-form generation | v1 | M10-T03 | — | report/test_sentences.py::test_only_template_output | passing |
 | REQ-11.3-03 | 11.3 | Figures: finding as title, labeled axes with units, legend only with > 1 series, caption naming the data part | v1 | M10-T05 | — | report/test_svg.py::test_figure_rules | passing |
-| REQ-11.3-04 | 11.3 | Numbers follow the UI formatting rules; every metric is in the glossary | v1 | M10-T06, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | in progress |
+| REQ-11.3-04 | 11.3 | Numbers follow the UI formatting rules; every metric is in the glossary | v1 | M10-T06, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | passing |
 | REQ-11.3-05 | 11.3 | Caveats generated from session warnings and never suppressed | v1 | M10-T04 | §14.7 | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
 | REQ-11.3-06 | 11.3 | Free-text note per section, visibly marked as an author note | v1 | M10-T06 | — | report/test_html.py::test_author_notes_marked_and_escaped | passing |
 | REQ-11.3-07 | 11.3 | Toggles drop sections 4, 6, 7, 9; the others are always included | v1 | M10-T06, M10-T09 | — | report/test_html.py::test_section_toggles | passing |
@@ -294,7 +294,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.1-04 | 14.1 | Statistical level: nightly, all §14.4 tolerances met | v1 | M0-T07, M12-T11 | S1–S17 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
 | REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-06 | 14.1 | E2E level: Playwright Chromium and Firefox; zero serious axe-core violations | v1 | M9-T23, M12-T05 | — | e2e/test_a11y.py::test_axe_zero_serious | in progress |
-| REQ-14.1-07 | 14.1 | Report level: numbers equal engine output; layout snapshot unchanged or approved | v1 | M10-T10 | — | report/test_snapshot.py::test_layout_snapshot | planned |
+| REQ-14.1-07 | 14.1 | Report level: numbers equal engine output; layout snapshot unchanged or approved | v1 | M10-T10 | — | report/test_snapshot.py::test_layout_snapshot | passing |
 | REQ-14.1-08 | 14.1 | Performance level: pytest-benchmark and Playwright traces, nightly | v1 | M12-T01, M12-T02 | — | perf/test_budgets.py::test_engine_budgets | planned |
 | REQ-14.1-09 | 14.1 | Security level: network capture during E2E, zero outbound connections | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-14.1-10 | 14.1 | Usability level: moderated sessions before each release | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
@@ -359,7 +359,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.6-05 | 14.6 | Undo/redo of 20 random actions returns to the identical state | v1 | M9-T21 | — | e2e/test_undo_save.py::test_undo_redo_20_random_actions | passing |
 | REQ-14.6-06 | 14.6 | Save, restart, reload: identical results | v1 | M8-T13, M9-T21 | — | e2e/test_undo_save.py::test_save_restart_reload | passing |
 | REQ-14.6-07 | 14.6 | Keyboard-only run of the T2 flow | v1 | M11-T07 | — | e2e/test_t2_keyboard.py::test_t2_keyboard_only | planned |
-| REQ-14.7-01 | 14.7 | Every report number checked against engine output for the same session | v1 | M10-T02, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | in progress |
+| REQ-14.7-01 | 14.7 | Every report number checked against engine output for the same session | v1 | M10-T02, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | passing |
 | REQ-14.7-02 | 14.7 | Each warning type appears as a caveat on page 1 | v1 | M10-T04 | — | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
 | REQ-14.7-03 | 14.7 | PDF renders for D01, D05, D17; D17 is 6–10 pages; no split figure or headerless table continuation | v1 | M10-T07 | — | report/test_pdf.py::test_d17_page_count | passing |
 | REQ-14.7-04 | 14.7 | HTML report opens with networking disabled and shows all charts | v1 | M10-T06 | — | report/test_html.py::test_self_contained_and_offline | passing |

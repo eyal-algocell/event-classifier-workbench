@@ -1,0 +1,783 @@
+<html>
+  <head>
+    <meta>
+    <meta>
+    <title>
+    <style>
+  <body>
+    <main>
+      <header class="report-head">
+        <h1>
+        <p>
+      <section class="report-section" data-section="summary">
+        <h2>
+        <p class="finding">
+        <div class="rule-box" data-recommended="model">
+        <h3>
+          <code>
+        <div class="headline">
+          <div class="metric-card">
+            <div>
+              <span class="metric" data-metric="tpr">
+            <div class="value">
+              <span class="num" data-num-format="rate">
+            <div class="ci">
+              <span class="num ci" data-num-format="ci-rate">
+          <div class="metric-card">
+            <div>
+              <span class="metric" data-metric="fpr">
+            <div class="value">
+              <span class="num" data-num-format="rate">
+            <div class="ci">
+              <span class="num ci" data-num-format="ci-rate">
+          <div class="metric-card">
+            <div>
+              <span class="metric" data-metric="precision">
+            <div class="value">
+              <span class="num" data-num-format="rate">
+            <div class="ci">
+              <span class="num ci" data-num-format="ci-rate">
+        <ul class="caveats">
+          <li>
+        <dl class="facts">
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+      <section class="report-section" data-section="data">
+        <h2>
+        <p class="finding">
+        <dl class="facts">
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+            <code>
+          <dt>
+          <dd>
+            <span class="num" data-num-format="count">
+        <h3>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+          <tbody>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+        <h3>
+        <dl class="facts">
+          <dt>
+          <dd class="label">
+          <dt>
+          <dd class="label">
+        <h3>
+        <p class="muted">
+      <section class="report-section" data-section="split">
+        <h2>
+        <p class="finding">
+        <dl class="facts">
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+              <th class="n">
+              <th class="n">
+              <th class="n">
+                <span class="metric" data-metric="prevalence">
+          <tbody>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+        <h3>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th>
+          <tbody>
+            <tr>
+              <td class="message">
+              <td class="status-pass">
+            <tr>
+              <td class="message">
+              <td class="status-pass">
+            <tr>
+              <td class="message">
+              <td class="status-pass">
+            <tr>
+              <td class="message">
+              <td class="status-not_applicable">
+            <tr>
+              <td class="message">
+              <td class="status-pass">
+      <section class="report-section" data-section="screening">
+        <h2>
+        <p class="finding">
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th>
+              <th class="n">
+                <span class="metric" data-metric="auc">
+              <th class="n">
+                <span class="metric" data-metric="partial_auc">
+              <th class="n">
+                <span class="metric" data-metric="tpr">
+                <span class="metric" data-metric="fpr">
+          <tbody>
+            <tr>
+              <td class="label">
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+                <span class="num ci" data-num-format="ci-sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+            <tr>
+              <td class="label">
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+                <span class="num ci" data-num-format="ci-sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+        <figure>
+          <svg>
+      <section class="report-section" data-section="operating_point">
+        <h2>
+        <p class="finding">
+        <dl class="facts">
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+            <code>
+          <dt>
+          <dd>
+        <figure>
+          <svg>
+        <div class="charts">
+          <figure>
+            <svg>
+          <figure>
+            <svg>
+        <h3>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+              <th class="n">
+          <tbody>
+            <tr>
+              <th>
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+            <tr>
+              <th>
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="count">
+        <h3>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+              <th class="n">
+              <th>
+          <tbody>
+            <tr>
+              <td>
+                <span class="metric" data-metric="tpr">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="fpr">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="tnr">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="fnr">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="precision">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="npv">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="accuracy">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="balanced_accuracy">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="f1">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="muted">
+                <span class="num" data-num-format="count">
+            <tr>
+              <td>
+                <span class="metric" data-metric="mcc">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num ci" data-num-format="ci-sig3">
+              <td class="muted">
+                <span class="num" data-num-format="count">
+            <tr>
+              <td>
+                <span class="metric" data-metric="youden_j">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+              <td class="muted">
+            <tr>
+              <td>
+                <span class="metric" data-metric="prevalence">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+              <td class="muted">
+        <h3>
+        <p class="message">
+        <figure>
+          <svg>
+      <section class="report-section" data-section="models">
+        <h2>
+        <p class="finding">
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+                <span class="metric" data-metric="auc">
+              <th class="n">
+                <span class="metric" data-metric="partial_auc">
+              <th class="n">
+                <span class="metric" data-metric="tpr">
+              <th class="n">
+              <th class="n">
+          <tbody>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+                <span class="num ci" data-num-format="ci-sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+              <td class="n">
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+                <span class="num ci" data-num-format="ci-sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="p">
+        <figure>
+          <svg>
+        <h3>
+        <p>
+          <code>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+          <tbody>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+        <figure>
+          <svg>
+      <section class="report-section" data-section="errors">
+        <h2>
+        <p class="finding">
+        <dl class="facts">
+          <dt>
+          <dd class="label">
+          <dt>
+          <dd>
+            <span class="num" data-num-format="count">
+          <dt>
+          <dd>
+            <span class="num" data-num-format="count">
+        <h3>
+        <table>
+          <thead>
+            <tr>
+              <th class="n">
+              <th>
+              <th>
+              <th class="n">
+              <th class="n">
+          <tbody>
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+            <tr>
+              <td class="n id">
+              <td>
+              <td>
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+              <td class="n">
+                <span class="num" data-num-format="sig3">
+        <h3>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th class="n">
+              <th class="n">
+                <span class="metric" data-metric="tpr">
+              <th class="n">
+                <span class="metric" data-metric="fpr">
+              <th>
+          <tbody>
+            <tr class="flagged">
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr class="flagged">
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr class="flagged">
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr class="flagged">
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+            <tr>
+              <td class="label">
+              <td class="n">
+                <span class="num" data-num-format="count">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+                <span class="num ci" data-num-format="ci-rate">
+              <td>
+      <section class="report-section" data-section="test_log">
+        <h2>
+        <p class="finding">
+        <table>
+          <thead>
+            <tr>
+              <th class="n">
+              <th>
+              <th>
+              <th>
+              <th class="n">
+                <span class="metric" data-metric="tpr">
+              <th class="n">
+                <span class="metric" data-metric="fpr">
+          <tbody>
+            <tr>
+              <td class="n id">
+              <td class="when">
+              <td class="label">
+              <td class="id">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+              <td class="n">
+                <span class="num" data-num-format="rate">
+      <section class="report-section" data-section="glossary">
+        <h2>
+        <p class="finding">
+        <dl class="glossary">
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+          <dd>
+            <code>
+          <dt>
+            <strong>
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
+          <dd>
+            <code>
+      <section class="report-section" data-section="reproducibility">
+        <h2>
+        <p class="finding">
+        <dl class="facts">
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+          <dt>
+          <dd>
+            <code>
+        <table>
+          <thead>
+            <tr>
+              <th>
+              <th>
+          <tbody>
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+            <tr>
+              <td class="label">
+              <td class="id">
+        <h3>
+        <pre class="settings">
+    <div>
+    <script>

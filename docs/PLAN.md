@@ -1314,7 +1314,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/api/test_report_api.py tests/e2e/test_report_screen.py -q`
 - **Depends:** M10-T07, M10-T08, M9-T22
 
-### [ ] M10-T10 Report numbers equal engine output; snapshots
+### [x] M10-T10 Report numbers equal engine output; snapshots
 - **Spec:** REQ-14.7-01, REQ-14.1-07, REQ-11.3-04
 - **Files:** `tests/report/test_numbers_match.py`, `tests/report/test_snapshot.py`, `tests/report/snapshots/`
 - **Tests first:** every element with `data-num-key` in the HTML report (all numbers are emitted through one macro that adds it) has text equal to `format(engine value)` where the engine value is fetched from the API for the same session — for the D01, D05 and D17 scripted analyses; the same keys in the JSON report equal the raw API values exactly; text extracted from the PDF contains each formatted headline number; a body number without `data-num-key` fails the test (regex scan of text nodes for digits outside whitelisted elements); layout snapshot: the HTML structure (tag/class skeleton with numbers masked) equals the stored snapshot, updated only by an explicit `--snapshot-update` run that is noted in PROGRESS.

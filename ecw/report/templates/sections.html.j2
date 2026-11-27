@@ -50,23 +50,23 @@
 </dl>
 <h3>Classes</h3>
 <table><thead><tr><th>Label value</th><th class="n">Rows</th></tr></thead><tbody>
-{% for value, n in d.class_counts.items() %}<tr><td>{{ value }}{% if d.mapping and value == d.mapping.positive %} (true event){% endif %}</td><td class="n">{{ h.num("data.class_counts." ~ value, "count") }}</td></tr>{% endfor %}
+{% for value, n in d.class_counts.items() %}<tr><td class="label">{{ value }}{% if d.mapping and value == d.mapping.positive %} (true event){% endif %}</td><td class="n">{{ h.num("data.class_counts." ~ value, "count") }}</td></tr>{% endfor %}
 </tbody></table>
 {% if d.mapping %}
 <h3>Mapped columns</h3>
 <dl class="facts">
-{% for role, cols in h.roles(d.mapping) %}<dt>{{ role }}</dt><dd>{{ cols | join(", ") }}</dd>{% endfor %}
+{% for role, cols in h.roles(d.mapping) %}<dt>{{ role }}</dt><dd class="label">{{ cols | join(", ") }}</dd>{% endfor %}
 </dl>
 {% endif %}
 <h3>Handling choices (V5–V8)</h3>
 {% set groups = h.handling_groups(d.handling) %}
 {% if groups %}
 <table><thead><tr><th>Cells</th><th>Choice</th><th>Features (affected cells)</th></tr></thead><tbody>
-{% for g in groups %}<tr><td>{{ g.kind }}</td><td>{{ g.policy }}</td><td>{% for i, feature in g["items"] %}{{ feature }} {{ h.num("data.handling." ~ i ~ "." ~ g.key ~ ".cells", "count") }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}
+{% for g in groups %}<tr><td>{{ g.kind }}</td><td>{{ g.policy }}</td><td>{% for i, feature in g["items"] %}<span class="label">{{ feature }}</span> {{ h.num("data.handling." ~ i ~ "." ~ g.key ~ ".cells", "count") }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}
 </tbody></table>
 {% endif %}
 <p class="muted">{% if groups %}No other feature has{% else %}No feature has{% endif %} missing, infinite, sentinel or non-numeric cells.</p>
-{% if d.warnings %}<h3>Validation findings</h3><ul>{% for w in d.warnings %}<li>{{ w.message }}</li>{% endfor %}</ul>{% endif %}
+{% if d.warnings %}<h3>Validation findings</h3><ul>{% for w in d.warnings %}<li class="message">{{ w.message }}</li>{% endfor %}</ul>{% endif %}
 {{ close(h.note, h.caveats) }}
 {%- endmacro %}
 
@@ -80,11 +80,11 @@
 <dt>Split version</dt><dd>v{{ sp.version }}</dd>
 </dl>
 <table><thead><tr><th>Part</th><th class="n">Rows</th><th class="n">True</th><th class="n">False</th><th class="n">{{ h.metric("prevalence", "Prevalence") }}</th></tr></thead><tbody>
-{% for p in sp.parts %}{% set i = loop.index0 %}<tr><td>{{ p.name }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".rows", "count") }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".positives", "count") }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".negatives", "count") }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".prevalence", "rate") }}</td></tr>{% endfor %}
+{% for p in sp.parts %}{% set i = loop.index0 %}<tr><td class="label">{{ p.name }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".rows", "count") }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".positives", "count") }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".negatives", "count") }}</td><td class="n">{{ h.num("split.parts." ~ i ~ ".prevalence", "rate") }}</td></tr>{% endfor %}
 </tbody></table>
 <h3>Representativeness checks</h3>
 <table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
-{% for c in sp.checks %}<tr><td>{{ c.message }}</td><td class="status-{{ c.status }}">{{ c.status | replace("_", " ") }}</td></tr>{% endfor %}
+{% for c in sp.checks %}<tr><td class="message">{{ c.message }}</td><td class="status-{{ c.status }}">{{ c.status | replace("_", " ") }}</td></tr>{% endfor %}
 </tbody></table>
 {% endif %}
 {{ close(h.note, h.caveats) }}
@@ -93,7 +93,7 @@
 {% macro screening(sc, h) -%}
 {{ open("screening", h.title, h.sentence) }}
 <table><thead><tr><th>Feature</th><th>Direction</th><th class="n">{{ h.metric("auc", "AUC") }} [95% CI]</th><th class="n">{{ h.metric("partial_auc", "pAUC") }}</th><th class="n">{{ h.metric("tpr", "TPR") }} at target {{ h.metric("fpr", "FPR") }}</th></tr></thead><tbody>
-{% for r in sc.rows %}{% set i = loop.index0 %}<tr><td>{{ r.feature }}{% if r.excluded %} <span class="muted">(excluded)</span>{% endif %}</td><td>{{ "higher is true" if r.direction == "upper" else "lower is true" }}</td>
+{% for r in sc.rows %}{% set i = loop.index0 %}<tr><td class="label">{{ r.feature }}{% if r.excluded %} <span class="muted">(excluded)</span>{% endif %}</td><td>{{ "higher is true" if r.direction == "upper" else "lower is true" }}</td>
 <td class="n">{% if r.auc_corrected is not none %}{{ h.num("screening.rows." ~ i ~ ".auc_corrected", "sig3") }} {{ h.ci("screening.rows." ~ i ~ ".auc_ci", "sig3") }}{% else %}—{% endif %}</td>
 <td class="n">{% if r.pauc %}{{ h.num("screening.rows." ~ i ~ ".pauc.standardized", "sig3") }}{% else %}—{% endif %}</td>
 <td class="n">{% if r.tpr_at_target_fpr is not none %}{{ h.num("screening.rows." ~ i ~ ".tpr_at_target_fpr", "rate") }}{% else %}—{% endif %}</td></tr>{% endfor %}
@@ -122,10 +122,10 @@
 {% for m in op.threshold.metrics %}{% set i = loop.index0 %}{% set kind = "sig3" if m.key == "mcc" else "rate" %}
 <tr><td>{{ h.metric(m.key) }}</td><td class="n">{{ h.num("operating_point.threshold.metrics." ~ i ~ ".value", kind) }}</td>
 <td class="n">{% if m.ci %}{{ h.ci("operating_point.threshold.metrics." ~ i ~ ".ci", kind) }}{% elif op.uncertainty.fixed.get(m.key) %}{{ h.ci("operating_point.uncertainty.fixed." ~ m.key ~ ".ci", kind) }}{% else %}—{% endif %}</td>
-<td class="muted">{% if m.ci %}Wilson{% elif op.uncertainty.fixed.get(m.key) %}bootstrap, B = {{ op.uncertainty.B }}{% endif %}</td></tr>{% endfor %}
+<td class="muted">{% if m.ci %}Wilson{% elif op.uncertainty.fixed.get(m.key) %}bootstrap, B = {{ h.num("operating_point.uncertainty.B", "count") }}{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 <h3>Threshold stability</h3>
-<p>{{ op.uncertainty.stability.text }}</p>
+<p class="message">{{ op.uncertainty.stability.text }}</p>
 <figure>{{ h.charts.stability }}</figure>
 {{ close(h.note, h.caveats) }}
 {%- endmacro %}
@@ -134,7 +134,7 @@
 {{ open("models", h.title, h.sentence) }}
 {% if md.comparison %}
 <table><thead><tr><th>Configuration</th><th class="n">{{ h.metric("auc", "AUC") }} [95% CI]</th><th class="n">{{ h.metric("partial_auc", "pAUC") }}</th><th class="n">{{ h.metric("tpr", "TPR") }} at target</th><th class="n">Δ TPR [95% CI]</th><th class="n">paired p (AUC)</th></tr></thead><tbody>
-{% for r in md.comparison.rows %}{% set i = loop.index0 %}<tr><td>{{ r.name }}{% if r.role == "baseline" %} (best single feature){% endif %}</td>
+{% for r in md.comparison.rows %}{% set i = loop.index0 %}<tr><td class="label">{{ r.name }}{% if r.role == "baseline" %} (best single feature){% endif %}</td>
 <td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".auc", "sig3") }} {{ h.ci("models.comparison.rows." ~ i ~ ".auc_ci", "sig3") }}</td>
 <td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".pauc", "sig3") }}</td>
 <td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".tpr_at_target_fpr", "rate") }}</td>
@@ -147,7 +147,7 @@
 <h3>{{ m.id }} · {{ m.family }}{% if m.name and m.name != m.id %} · {{ m.name }}{% endif %}</h3>
 {% if m.formula %}<p><code>{{ m.formula }}</code></p>
 <table><thead><tr><th>Term</th><th class="n">Coefficient</th></tr></thead><tbody>
-{% for t in m.terms %}<tr><td>{{ t.label }}</td><td class="n">{{ h.num("models.models." ~ i ~ ".terms." ~ loop.index0 ~ ".coef", "sig3") }}</td></tr>{% endfor %}
+{% for t in m.terms %}<tr><td class="label">{{ t.label }}</td><td class="n">{{ h.num("models.models." ~ i ~ ".terms." ~ loop.index0 ~ ".coef", "sig3") }}</td></tr>{% endfor %}
 <tr><td>intercept</td><td class="n">{{ h.num("models.models." ~ i ~ ".intercept", "sig3") }}</td></tr>
 </tbody></table>
 {% if h.charts.coefficients.get(m.id) %}<figure>{{ h.charts.coefficients[m.id] }}</figure>{% endif %}
@@ -160,19 +160,19 @@
 {% macro errors(er, h) -%}
 {{ open("errors", h.title, h.sentence) }}
 <dl class="facts">
-<dt>Evaluated</dt><dd>{{ er.target }} on {{ er.part }}</dd>
+<dt>Evaluated</dt><dd class="label">{{ er.target }} on {{ er.part }}</dd>
 <dt>False alarms (FP)</dt><dd>{{ h.num("errors.counts.fp", "count") }}</dd>
 <dt>Missed true events (FN)</dt><dd>{{ h.num("errors.counts.fn", "count") }}</dd>
 </dl>
 <h3>The {{ er.most_confident | length }} most confident errors</h3>
 <table><thead><tr><th class="n">Row</th><th>Label</th><th>Called</th><th class="n">Score</th><th class="n">Margin</th></tr></thead><tbody>
-{% for r in er.most_confident %}{% set i = loop.index0 %}<tr><td class="n">{{ r.row_id }}</td><td>{{ "true" if r.label == 1 else "false" }}</td><td>{{ "true" if r.prediction else "false" }}</td>
+{% for r in er.most_confident %}{% set i = loop.index0 %}<tr><td class="n id">{{ r.row_id }}</td><td>{{ "true" if r.label == 1 else "false" }}</td><td>{{ "true" if r.prediction else "false" }}</td>
 <td class="n">{% if r.score is not none %}{{ h.num("errors.most_confident." ~ i ~ ".score", "sig3") }}{% else %}—{% endif %}</td>
 <td class="n">{% if r.margin is not none %}{{ h.num("errors.most_confident." ~ i ~ ".margin", "sig3") }}{% else %}—{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 <h3>Slices of {{ er.slices.feature }} (flagged first)</h3>
 <table><thead><tr><th>Slice</th><th class="n">Rows</th><th class="n">{{ h.metric("tpr", "TPR") }} [95% CI]</th><th class="n">{{ h.metric("fpr", "FPR") }} [95% CI]</th><th>Flag</th></tr></thead><tbody>
-{% for r in er.slices.slices %}{% set i = loop.index0 %}<tr{% if r.tpr_flag or r.fpr_flag %} class="flagged"{% endif %}><td>{{ r.label }}</td><td class="n">{{ h.num("errors.slices.slices." ~ i ~ ".n", "count") }}</td>
+{% for r in er.slices.slices %}{% set i = loop.index0 %}<tr{% if r.tpr_flag or r.fpr_flag %} class="flagged"{% endif %}><td class="label">{{ r.label }}</td><td class="n">{{ h.num("errors.slices.slices." ~ i ~ ".n", "count") }}</td>
 <td class="n">{{ h.num("errors.slices.slices." ~ i ~ ".tpr", "rate") }} {{ h.ci("errors.slices.slices." ~ i ~ ".tpr_ci", "rate") }}</td>
 <td class="n">{{ h.num("errors.slices.slices." ~ i ~ ".fpr", "rate") }} {{ h.ci("errors.slices.slices." ~ i ~ ".fpr_ci", "rate") }}</td>
 <td>{% if r.tpr_flag %}misses more true events{% elif r.fpr_flag %}more false alarms{% elif r.greyed %}too few events to judge{% endif %}</td></tr>{% endfor %}
@@ -184,7 +184,7 @@
 {{ open("test_log", h.title, h.sentence) }}
 {% if tl.entries %}
 <table><thead><tr><th class="n">#</th><th>When</th><th>Configuration</th><th>Split</th><th class="n">{{ h.metric("tpr", "TPR") }}</th><th class="n">{{ h.metric("fpr", "FPR") }}</th></tr></thead><tbody>
-{% for e in tl.entries %}{% set i = loop.index0 %}<tr data-test-entry="{{ e.n }}"><td class="n">{{ e.n }}</td><td>{{ e.timestamp }}</td><td>{{ e.config_name }}</td><td>v{{ e.split_version }}</td>
+{% for e in tl.entries %}{% set i = loop.index0 %}<tr data-test-entry="{{ e.n }}"><td class="n id">{{ e.n }}</td><td class="when">{{ e.timestamp }}</td><td class="label">{{ e.config_name }}</td><td class="id">v{{ e.split_version }}</td>
 {% for key in ("tpr", "fpr") %}<td class="n">{% for m in e.results.metrics %}{% if m.key == key %}{{ h.num("test_log.entries." ~ i ~ ".results.metrics." ~ loop.index0 ~ ".value", "rate") }}{% endif %}{% endfor %}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table>
 {% endif %}
@@ -208,7 +208,7 @@
 <dt>Data SHA-256</dt><dd><code>{{ r.sha256 }}</code></dd>
 </dl>
 <table><thead><tr><th>Library</th><th>Version</th></tr></thead><tbody>
-{% for name, v in r.libraries.items() %}<tr><td>{{ name }}</td><td>{{ v or "not installed" }}</td></tr>{% endfor %}
+{% for name, v in r.libraries.items() %}<tr><td class="label">{{ name }}</td><td class="id">{{ v or "not installed" }}</td></tr>{% endfor %}
 </tbody></table>
 <h3>Settings</h3>
 <pre class="settings">{{ h.settings_json }}</pre>
