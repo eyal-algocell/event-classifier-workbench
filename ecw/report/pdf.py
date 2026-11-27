@@ -11,20 +11,27 @@ text stays selectable and vector.
 The default renderer is Playwright's Chromium with networking hard-blocked: a host
 resolver that resolves nothing, background networking and component updates off, an
 offline context, and every request other than ``data:``/``about:`` aborted and recorded.
-Its profile lives in a temporary folder inside the session folder and is removed after
-each render. WeasyPrint is used instead when ``ECW_PDF_RENDERER=weasyprint`` and it is
-installed (it needs GTK/Pango, which pip cannot install on Windows).
+One browser serves the process (started on first use; starting Chromium per report took
+10-20 s on the target machine); each report prints in a fresh in-memory context that is
+closed afterwards, so nothing of a report stays on disk. The browser's own temporary
+folder lives in ECW_HOME and is removed when the server stops (`shutdown_renderers`).
+WeasyPrint is used instead when ``ECW_PDF_RENDERER=weasyprint`` and it is installed (it
+needs GTK/Pango, which pip cannot install on Windows).
 """
 
 from __future__ import annotations
 
+import atexit
 import html
 import io
 import os
+import queue
 import shutil
+import threading
 import time
 import uuid
 from collections.abc import Callable, Iterator, Sequence
+from concurrent.futures import Future
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,7 +42,7 @@ from pypdf import PdfReader, PdfWriter
 from ecw.core.exceptions import EcwError
 
 if TYPE_CHECKING:
-    from playwright.sync_api import FloatRect, Page, PdfMargins
+    from playwright.sync_api import Browser, FloatRect, Page, PdfMargins
 
 INSTALL_ACTION = (
     "Install the PDF renderer: run `python -m playwright install chromium` "
@@ -73,11 +80,127 @@ class PdfRenderer(Protocol):
     def open(self, workdir: Path) -> Any: ...
 
 
+class _Browser:
+    """One headless Chromium, owned by one thread (Playwright's sync API is bound to the
+    thread that starts it). Other threads hand it jobs with `call`. The browser's own
+    temporary folder is created inside ``root`` (in ECW_HOME) and removed on `close`."""
+
+    def __init__(self, root: Path, executable: Path | None) -> None:
+        self.root = root
+        self.executable = executable
+        self._jobs: queue.Queue[tuple[Callable[[], Any], Future[Any]] | None] = queue.Queue()
+        self._ready = threading.Event()
+        self._error: Exception | None = None
+        self.browser: Browser
+        self._thread = threading.Thread(target=self._loop, name="ecw-pdf-browser", daemon=True)
+        self._thread.start()
+
+    def _loop(self) -> None:
+        from playwright.sync_api import Error as PlaywrightError
+        from playwright.sync_api import sync_playwright
+
+        self.root.mkdir(parents=True, exist_ok=True)
+        try:
+            with _ENV_LOCK:  # the driver puts the browser's temp profile in its temp folder
+                saved = {k: os.environ.get(k) for k in _TEMP_VARS}
+                os.environ.update({k: str(self.root) for k in _TEMP_VARS})
+                try:
+                    pw = sync_playwright().start()
+                finally:
+                    for k, v in saved.items():
+                        if v is None:
+                            os.environ.pop(k, None)
+                        else:
+                            os.environ[k] = v
+            try:
+                browser = pw.chromium.launch(
+                    headless=True,
+                    args=ChromiumRenderer.launch_args(),
+                    executable_path=str(self.executable) if self.executable else None,
+                )
+            except PlaywrightError as e:
+                pw.stop()
+                raise PdfUnavailable(f"The PDF renderer could not start: {e.message}") from e
+        except Exception as e:
+            self._error = e
+            _remove(self.root)  # before waking the caller, so nothing is left behind
+            self._ready.set()
+            return
+        self.browser = browser
+        self._ready.set()
+        try:
+            while (item := self._jobs.get()) is not None:
+                fn, fut = item
+                try:
+                    fut.set_result(fn())
+                except BaseException as e:
+                    fut.set_exception(e)
+        finally:
+            try:
+                browser.close()
+            finally:
+                pw.stop()
+                _remove(self.root)
+
+    def call(self, fn: Callable[[], Any]) -> Any:
+        self._ready.wait()
+        if self._error is not None:
+            raise self._error
+        fut: Future[Any] = Future()
+        self._jobs.put((fn, fut))
+        return fut.result()
+
+    @property
+    def browser_root(self) -> Path:
+        return self.root
+
+    def close(self) -> None:
+        self._jobs.put(None)
+        self._thread.join(timeout=60)
+
+
+_TEMP_VARS = ("TMP", "TEMP", "TMPDIR")
+_ENV_LOCK = threading.Lock()
+_BROWSERS: dict[tuple[str, str], _Browser] = {}
+_BROWSERS_LOCK = threading.Lock()
+
+
+def _browser(executable: Path | None) -> _Browser:
+    """The process's browser for this ECW_HOME, started on first use (user ruling, M10-T11:
+    starting Chromium per report took 10-20 s on the target machine)."""
+    from ecw.api.session import ecw_home
+
+    key = (str(ecw_home()), str(executable or ""))
+    with _BROWSERS_LOCK:
+        b = _BROWSERS.get(key)
+        if b is None or b._error is not None:
+            root = ecw_home() / f".renderer-{os.getpid()}-{uuid.uuid4().hex[:6]}"
+            b = _BROWSERS[key] = _Browser(root, executable)
+    b._ready.wait()
+    if b._error is not None:
+        with _BROWSERS_LOCK:
+            _BROWSERS.pop(key, None)
+        raise b._error
+    return b
+
+
+def shutdown_renderers() -> None:
+    """Close every browser and remove its temp folder (server shutdown, tests, exit)."""
+    with _BROWSERS_LOCK:
+        browsers = list(_BROWSERS.values())
+        _BROWSERS.clear()
+    for b in browsers:
+        b.close()
+
+
+atexit.register(shutdown_renderers)
+
+
 @dataclass
 class ChromiumRenderer:
     executable: Path | None = None
     blocked: list[str] = field(default_factory=list)
-    last_profile: Path | None = None
+    browser_root: Path | None = None
 
     @staticmethod
     def launch_args() -> list[str]:
@@ -94,60 +217,56 @@ class ChromiumRenderer:
         ]
 
     @contextmanager
-    def open(self, workdir: Path) -> Iterator[Print]:
-        with self.page(workdir) as page:
+    def session(self) -> Iterator[Callable[[Callable[[Page], Any]], Any]]:
+        """A fresh in-memory (incognito) context for one report, offline, every request
+        but ``data:``/``about:`` aborted and recorded; closed afterwards, so nothing of the
+        report stays in the browser. Yields ``run(fn)``, which calls ``fn(page)`` in the
+        browser's thread."""
+        b = _browser(self.executable)
+        self.browser_root = b.browser_root
 
-            def print_pdf(doc: str, margins: dict[str, str]) -> bytes:
-                page.set_content(doc, wait_until="load")
-                out: bytes = page.pdf(
-                    format="A4",
-                    print_background=True,
-                    margin=cast("PdfMargins", margins),
-                    prefer_css_page_size=False,
-                    outline=True,
-                    tagged=True,
-                )
-                return out
+        def open_page() -> tuple[Any, Page]:
+            from playwright.sync_api import Route
 
-            yield print_pdf
+            def guard(route: Route) -> None:
+                url = route.request.url
+                if url.startswith(("data:", "about:")):
+                    route.continue_()
+                else:
+                    self.blocked.append(url)
+                    route.abort()
+
+            ctx = b.browser.new_context(offline=True, service_workers="block")
+            ctx.route("**/*", guard)
+            return ctx, ctx.new_page()
+
+        ctx, page = b.call(open_page)
+        try:
+            yield lambda fn: b.call(lambda: fn(page))
+        finally:
+            b.call(ctx.close)
 
     @contextmanager
-    def page(self, workdir: Path) -> Iterator[Page]:
-        """An offline Chromium page; its profile lives in ``workdir`` and is removed."""
-        from playwright.sync_api import Error as PlaywrightError
-        from playwright.sync_api import Route, sync_playwright
+    def open(self, workdir: Path) -> Iterator[Print]:
+        with self.session() as run:
 
-        profile = workdir / f".pdf-profile-{uuid.uuid4().hex[:8]}"
-        self.last_profile = profile
-
-        def guard(route: Route) -> None:
-            url = route.request.url
-            if url.startswith(("data:", "about:")):
-                route.continue_()
-            else:
-                self.blocked.append(url)
-                route.abort()
-
-        try:
-            with sync_playwright() as p:
-                try:
-                    ctx = p.chromium.launch_persistent_context(
-                        str(profile),
-                        headless=True,
-                        args=self.launch_args(),
-                        executable_path=str(self.executable) if self.executable else None,
-                        offline=True,
-                        service_workers="block",
+            def print_pdf(doc: str, margins: dict[str, str]) -> bytes:
+                def job(page: Page) -> bytes:
+                    page.set_content(doc, wait_until="load")
+                    out: bytes = page.pdf(
+                        format="A4",
+                        print_background=True,
+                        margin=cast("PdfMargins", margins),
+                        prefer_css_page_size=False,
+                        outline=True,
+                        tagged=True,
                     )
-                except PlaywrightError as e:
-                    raise PdfUnavailable(f"The PDF renderer could not start: {e.message}") from e
-                try:
-                    ctx.route("**/*", guard)
-                    yield ctx.new_page()
-                finally:
-                    ctx.close()
-        finally:
-            _remove(profile)
+                    return out
+
+                result: bytes = run(job)
+                return result
+
+            yield print_pdf
 
 
 @dataclass
@@ -313,7 +432,8 @@ def render_preview(
     not allow framing a document with inline styles, so the screen shows images of
     exactly the file that Export HTML writes."""
     r = renderer or ChromiumRenderer()
-    with r.page(workdir) as page:
+
+    def job(page: Page) -> list[bytes]:
         page.set_viewport_size({"width": PREVIEW_WIDTH, "height": PREVIEW_SLICE})
         page.set_content(doc, wait_until="load")
         height = int(page.evaluate("document.documentElement.scrollHeight"))
@@ -327,3 +447,7 @@ def render_preview(
             }
             slices.append(page.screenshot(clip=cast("FloatRect", clip), full_page=True, type="png"))
         return slices
+
+    with r.session() as run:
+        out: list[bytes] = run(job)
+        return out

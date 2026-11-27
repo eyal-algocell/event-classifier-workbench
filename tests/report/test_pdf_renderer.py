@@ -8,8 +8,10 @@ Expected page geometry is the A4 definition (210 x 297 mm = 595.28 x 841.89 pt).
 from __future__ import annotations
 
 import io
+import os
 import sys
 import types
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,7 @@ from ecw.report.pdf import (
     WeasyPrintRenderer,
     render_pdf,
     select_renderer,
+    shutdown_renderers,
 )
 
 A4 = (595.28, 841.89)
@@ -60,13 +63,25 @@ def _fixture() -> str:
 
 
 @pytest.fixture(scope="module")
-def rendered(tmp_path_factory: pytest.TempPathFactory) -> tuple[bytes, ChromiumRenderer, Path]:
-    workdir = tmp_path_factory.mktemp("session")
-    renderer = ChromiumRenderer()
-    before = len(_netguard.attempts())
-    pdf = render_pdf(_fixture(), SECTIONS, workdir=workdir, renderer=renderer)
-    assert _netguard.attempts()[before:] == []  # this process tried nothing either
-    return pdf, renderer, workdir
+def rendered(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[tuple[bytes, ChromiumRenderer, Path]]:
+    home = tmp_path_factory.mktemp("ecw_home")
+    old = os.environ.get("ECW_HOME")
+    os.environ["ECW_HOME"] = str(home)
+    try:
+        workdir = tmp_path_factory.mktemp("session")
+        renderer = ChromiumRenderer()
+        before = len(_netguard.attempts())
+        pdf = render_pdf(_fixture(), SECTIONS, workdir=workdir, renderer=renderer)
+        assert _netguard.attempts()[before:] == []  # this process tried nothing either
+        yield pdf, renderer, workdir
+    finally:
+        shutdown_renderers()
+        if old is None:
+            os.environ.pop("ECW_HOME", None)
+        else:
+            os.environ["ECW_HOME"] = old
 
 
 def test_pages_are_a4(rendered: tuple[bytes, ChromiumRenderer, Path]) -> None:
@@ -121,23 +136,32 @@ def test_renderer_makes_no_outbound_connection(
     assert "--disable-component-update" in args
 
 
-def test_profile_lives_in_the_session_folder_and_is_removed(
-    rendered: tuple[bytes, ChromiumRenderer, Path],
-) -> None:
+def test_nothing_stays_on_disk(rendered: tuple[bytes, ChromiumRenderer, Path]) -> None:
+    """User ruling (M10-T11): one browser per process, a fresh in-memory context per
+    report. The report leaves nothing in the session folder; the browser's own temp
+    folder is inside ECW_HOME and is removed when the renderers shut down."""
     renderer, workdir = rendered[1], rendered[2]
-    assert renderer.last_profile is not None
-    assert renderer.last_profile.parent == workdir
-    assert not renderer.last_profile.exists()
     assert list(workdir.iterdir()) == []
+    root = renderer.browser_root
+    assert root is not None and root.parent == Path(os.environ["ECW_HOME"])
+    assert root.exists()
+    shutdown_renderers()
+    assert not root.exists()
 
 
-def test_no_renderer_means_pdf_unavailable_with_the_install_action(tmp_path: Path) -> None:
+def test_no_renderer_means_pdf_unavailable_with_the_install_action(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home, workdir = tmp_path / "home", tmp_path / "session"
+    home.mkdir()
+    workdir.mkdir()
+    monkeypatch.setenv("ECW_HOME", str(home))
     broken = ChromiumRenderer(executable=tmp_path / "no-chromium.exe")
     with pytest.raises(PdfUnavailable) as err:
-        render_pdf(_fixture(), SECTIONS, workdir=tmp_path, renderer=broken)
+        render_pdf(_fixture(), SECTIONS, workdir=workdir, renderer=broken)
     assert err.value.code == "pdf_unavailable"
     assert "playwright install chromium" in err.value.action
-    assert list(tmp_path.iterdir()) == []
+    assert list(workdir.iterdir()) == [] and list(home.iterdir()) == []
 
 
 def test_select_renderer(monkeypatch: pytest.MonkeyPatch) -> None:
