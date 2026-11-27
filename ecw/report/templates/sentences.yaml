@@ -22,6 +22,7 @@ models:
   not_better: "No combined model catches clearly more true events than the best single feature `{baseline}` at a false-alarm rate of {target_fpr} on Validation."
 errors:
   flagged: "On {part}, the rule makes {n_fp} false alarms and misses {n_fn} true events; {n_flagged} slices of `{feature}` are flagged."
+  flagged_one: "On {part}, the rule makes {n_fp} false alarms and misses {n_fn} true events; 1 slice of `{feature}` is flagged."
   none_flagged: "On {part}, the rule makes {n_fp} false alarms and misses {n_fn} true events; no slice of `{feature}` stands out."
 test_log:
   none: "Test has not been opened: no configuration was evaluated on Test."

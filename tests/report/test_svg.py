@@ -91,8 +91,8 @@ def test_figure_rules(name: str) -> None:
     assert root.tag == f"{NS}svg"
     title = root.find(f"{NS}title")
     assert title is not None and title.text
-    texts = _texts(root)
-    assert title.text in texts  # the finding is the visible title too
+    visible = next(t for t in root.iter(f"{NS}text") if t.get("class") == "chart-title")
+    assert " ".join(visible.itertext()) == title.text  # the finding is the visible title too
     axes = [t for t in root.iter(f"{NS}text") if "axis-label" in (t.get("class") or "")]
     assert len(axes) == 2
     assert all(re.search(r"\(.+\)", "".join(a.itertext())) for a in axes)  # units in brackets

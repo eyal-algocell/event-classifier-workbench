@@ -97,9 +97,14 @@ def build_caveats(data: ReportData) -> list[Caveat]:
             "feature": str(err["slices"]["feature"]),
         }
     tpl = templates()
-    return [
-        Caveat(k, tpl[k]["section"], fill(tpl[k]["text"], found[k])) for k in PRIORITY if k in found
-    ]
+    out = []
+    for k in PRIORITY:
+        if k in found:
+            one = found[k].get("n") == "1" and "text_one" in tpl[k]
+            out.append(
+                Caveat(k, tpl[k]["section"], fill(tpl[k]["text_one" if one else "text"], found[k]))
+            )
+    return out
 
 
 def page1(caveats: list[Caveat], sections_off: Iterable[str]) -> tuple[list[Caveat], str | None]:
@@ -118,7 +123,8 @@ def page1(caveats: list[Caveat], sections_off: Iterable[str]) -> tuple[list[Cave
         if len(numbers) == 1
         else "sections " + ", ".join(map(str, numbers[:-1])) + f" and {numbers[-1]}"
     )
-    return shown, fill(templates()["more"], {"n": format_count(len(later)), "where": where})
+    key = "more_one" if len(later) == 1 else "more"
+    return shown, fill(templates()[key], {"n": format_count(len(later)), "where": where})
 
 
 def _rate(v: float | None, mode: str) -> str:

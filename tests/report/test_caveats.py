@@ -90,7 +90,8 @@ def _scenario(client: TestClient, kind: str) -> str:
     ).json()
     n = sum(r["tpr_flag"] or r["fpr_flag"] for r in s["slices"])
     assert n > 0
-    return f"The rule does clearly worse on {n} slices of `{a.feature}` than overall."
+    slices = "1 slice" if n == 1 else f"{n} slices"
+    return f"The rule does clearly worse on {slices} of `{a.feature}` than overall."
 
 
 @pytest.mark.parametrize("kind", PRIORITY)
@@ -123,7 +124,8 @@ def test_priority_order_and_more_line(client: TestClient) -> None:
         if len(sections) == 1
         else "sections " + ", ".join(map(str, sections[:-1])) + f" and {sections[-1]}"
     )
-    assert more == f"{len(rest)} more caveats are listed in {where}."
+    noun = "1 more caveat is" if len(rest) == 1 else f"{len(rest)} more caveats are"
+    assert more == f"{noun} listed in {where}."
 
 
 def test_no_caveat_is_dropped_with_its_section(client: TestClient) -> None:

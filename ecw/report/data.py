@@ -137,6 +137,7 @@ def build_report_data(
     feature = options.feature or _op_feature(a, recommended, screening["rows"])
     op = _operating_point(request, a, feature)
     recommended["rule"] = _rule_text(request, recommended, op, models)
+    recommended["label"] = _label(recommended, models)
     data = _data(a)
     sections: dict[str, dict[str, Any] | None] = {
         "summary": {
@@ -301,6 +302,16 @@ def _recommended(
             model_id = str(best["name"]).split(" ")[0]
             return {"kind": "model", "id": model_id, "config_name": None}, headline
     return {"kind": "feature", "id": None, "config_name": None}, headline
+
+
+def _label(rec: dict[str, Any], models: dict[str, Any] | None) -> str:
+    """How page 1's sentence names the recommendation: a model by id, family and size
+    (its formula is in the box below), a feature rule by the rule itself."""
+    if rec["kind"] == "model":
+        for m in (models or {}).get("models", []):
+            if m["id"] == rec["id"]:
+                return f"model {m['id']} ({m['family']}, {len(m['features'])} features)"
+    return str(rec["rule"])
 
 
 def _rule_text(

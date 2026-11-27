@@ -170,7 +170,7 @@ def test_errors_test_log_glossary_reproducibility() -> None:
     }
     assert section_sentence("errors", {"errors": er}, "guided") == (
         "On Validation, the rule makes 84 false alarms and misses 1,107 true events; "
-        "1 slices of `f1` are flagged."
+        "1 slice of `f1` is flagged."
     )
     er["slices"]["slices"][0]["tpr_flag"] = False
     assert section_sentence("errors", {"errors": er}, "guided").endswith(

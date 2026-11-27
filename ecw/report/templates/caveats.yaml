@@ -18,4 +18,6 @@ prevalence_mismatch:
 flagged_slices:
   section: errors
   text: "The rule does clearly worse on {n} slices of `{feature}` than overall."
+  text_one: "The rule does clearly worse on 1 slice of `{feature}` than overall."
 more: "{n} more caveats are listed in {where}."
+more_one: "1 more caveat is listed in {where}."

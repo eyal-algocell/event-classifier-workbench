@@ -74,12 +74,12 @@ def _summary(s: Sections, mode: str) -> tuple[str, Values]:
     if head["evaluated"]:
         m = head["metrics"]
         return "evaluated", {
-            "rule": str(rec["rule"]),
+            "rule": str(rec.get("label") or rec["rule"]),
             "tpr": _rate(_metric(m, "tpr"), mode),
             "fpr": _rate(_metric(m, "fpr"), mode),
         }
     return "not_evaluated", {
-        "rule": str(rec["rule"]),
+        "rule": str(rec.get("label") or rec["rule"]),
         "part": str(s["operating_point"]["threshold"]["part"]),
     }
 
@@ -181,6 +181,8 @@ def _errors(s: Sections, mode: str) -> tuple[str, Values]:
         "n_fn": format_count(e["counts"]["fn"]),
         "feature": str(e["slices"]["feature"]),
     }
+    if len(flagged) == 1:
+        return "flagged_one", values
     if flagged:
         return "flagged", {**values, "n_flagged": format_count(len(flagged))}
     return "none_flagged", values

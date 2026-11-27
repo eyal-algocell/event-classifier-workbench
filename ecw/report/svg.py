@@ -21,7 +21,8 @@ from ecw.core.format import format_count, format_sig3, format_threshold
 
 TOKENS = Path(__file__).parent / "templates" / "tokens.css"
 FONT = "Inter Variable, system-ui, sans-serif"
-CHAR_W = 6.4  # average glyph width at 12 px, for wrapping titles
+CHAR_W = 6.4  # average glyph width at 12 px
+TITLE_CHAR_W = 7.4  # the same for the bold title, so it wraps before the edge
 
 Points = Sequence[float]
 Scale = Callable[[float], float]
@@ -77,7 +78,7 @@ class _Figure:
     def __init__(self, width: float, plot_w: float, plot_h: float, title: str) -> None:
         self.parts: list[str] = []
         self.title = title
-        self.lines = _wrap(title, int(width / CHAR_W))
+        self.lines = _wrap(title, int((width - self.left) / TITLE_CHAR_W))
         self.top = 14.0 + 16.0 * len(self.lines) + 8.0
         self.width, self.plot_w, self.plot_h = width, plot_w, plot_h
         self.height = self.top + plot_h + 64.0
@@ -122,14 +123,17 @@ class _Figure:
             _text(f"Data: {part}.", class_="caption", x=L, y=T + H + 54.0, fill=c["text-muted"]),
         ]  # fmt: skip
         if len(legend) > 1:  # spec §11.3: a legend only with more than one series
-            # below the plot, beside the caption: never on top of the data
-            items, y = [], T + H + 45.0
-            x = L + W - sum(24.0 + CHAR_W * len(name) for name, _ in legend)
+            # rows below the caption: never on top of the data, never past the edge
+            items, x, y = [], L, T + H + 66.0
             for name, colour in legend:
+                w = 24.0 + CHAR_W * len(name)
+                if x > L and x + w > self.width - 8.0:
+                    x, y = L, y + 16.0
                 items.append(_el("rect", x=x, y=y, width=10, height=10, fill=colour))
                 items.append(_text(name, x=x + 14.0, y=y + 9.0))
-                x += 24.0 + CHAR_W * len(name)
+                x += w
             tail.append(f'<g class="legend">{"".join(items)}</g>')
+            self.height = y + 24.0
         spans = "".join(
             f"<tspan{_attrs(x=L, dy='0' if i == 0 else '16')}>{escape(line)}</tspan>"
             for i, line in enumerate(self.lines)
