@@ -1286,7 +1286,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_svg.py -q`
 - **Depends:** M10-T03
 
-### [ ] M10-T06 HTML report
+### [x] M10-T06 HTML report
 - **Spec:** REQ-11.1-01, REQ-11.2-01..10 (layout), REQ-11.3-04, REQ-11.3-06, REQ-11.3-07, REQ-4-17 (report), REQ-7.4-03, REQ-14.7-04
 - **Files:** `ecw/report/html.py`, `ecw/report/templates/{report.html.j2,report.css,tooltip.js}`, `tests/report/test_html.py`
 - **Tests first:** output is one file with no `src`/`href` to anything but `data:` and `#` anchors (fonts, CSS, JS inlined); sections appear in the order of §11.2; page-1 block contains the verdict sentence, the highlighted rule, headline metrics with CIs, caveats, dataset, date, author; toggles can drop sections 4, 6, 7, 9 and a request to drop 1–3, 5, 8 or 10 is rejected; section 6 is absent when no model is fitted; author notes render in a block labeled `Author note` and are HTML-escaped; glossary lists exactly the metrics that appear in the body, with catalog texts; numbers are formatted by `ecw.core.format` in the session's mode; the test-log section lists every evaluation; opened in Playwright with all network requests blocked, every chart is visible and hovering a ROC point shows a tooltip (REQ-14.7-04); Jinja2 autoescape is on (a feature named `<script>` renders as text).
