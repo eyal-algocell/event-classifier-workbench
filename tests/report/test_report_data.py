@@ -31,25 +31,55 @@ def _build(client: TestClient, **opts: Any) -> Any:
 def test_section_contents(client: TestClient) -> None:
     a = standard(client, "D07", n_model_features=2)
     r = _build(client, author="A. Engineer")
-    assert list(r.sections) == list(SECTION_KEYS) == [
-        "summary", "data", "split", "screening", "operating_point",
-        "models", "errors", "test_log", "glossary", "reproducibility",
-    ]  # fmt: skip
+    assert (
+        list(r.sections)
+        == list(SECTION_KEYS)
+        == [
+            "summary",
+            "data",
+            "split",
+            "screening",
+            "operating_point",
+            "models",
+            "errors",
+            "test_log",
+            "glossary",
+            "reproducibility",
+        ]
+    )
     s = r.sections
     assert set(s["summary"]) >= {
-        "verdict", "recommended", "headline", "caveats", "dataset", "date", "author",
-    }  # fmt: skip
+        "verdict",
+        "recommended",
+        "headline",
+        "caveats",
+        "dataset",
+        "date",
+        "author",
+    }
     assert s["summary"]["date"] == CLOCK.isoformat() and s["summary"]["author"] == "A. Engineer"
     assert s["summary"]["dataset"] == "D07"
     assert set(s["data"]) >= {
-        "file_name", "sha256", "rows", "class_counts", "mapping", "handling", "warnings",
-    }  # fmt: skip
+        "file_name",
+        "sha256",
+        "rows",
+        "class_counts",
+        "mapping",
+        "handling",
+        "warnings",
+    }
     assert len(s["data"]["sha256"]) == 64
     assert set(s["split"]) >= {"mode", "proportions", "seed", "parts", "checks"}
     assert set(s["screening"]) >= {"rows", "roc"}
     assert set(s["operating_point"]) >= {
-        "feature", "criterion", "params", "threshold", "distribution", "roc", "uncertainty",
-    }  # fmt: skip
+        "feature",
+        "criterion",
+        "params",
+        "threshold",
+        "distribution",
+        "roc",
+        "uncertainty",
+    }
     assert set(s["models"]) >= {"models", "comparison"}
     assert set(s["errors"]) >= {"target", "counts", "most_confident", "slices"}
     assert set(s["test_log"]) == {"entries"}
@@ -129,6 +159,8 @@ def test_summary_headline_is_the_logged_test_result(client: TestClient) -> None:
     assert s["headline"]["evaluated"] is True
     assert _json(s["headline"]["metrics"]) == entry["results"]["metrics"]
     assert s["recommended"]["kind"] == "model" and s["recommended"]["id"] == a.model
+    m = next(m for m in client.get("/api/models").json()["models"] if m["id"] == a.model)
+    assert s["recommended"]["rule"].startswith(m["formula"])
 
 
 def test_no_models_section_without_a_fitted_model(client: TestClient) -> None:
@@ -136,6 +168,9 @@ def test_no_models_section_without_a_fitted_model(client: TestClient) -> None:
     r = _build(client)
     assert r.sections["models"] is None
     assert r.sections["summary"]["recommended"]["kind"] == "feature"
+    rec = r.sections["summary"]["recommended"]
+    t = client.get("/api/threshold", params={"feature": rec["id"]}).json()
+    assert rec["rule"] == t["rule"]
 
 
 def test_glossary_lists_only_metrics_used_with_catalog_texts(client: TestClient) -> None:

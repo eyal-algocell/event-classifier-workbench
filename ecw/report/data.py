@@ -39,6 +39,7 @@ from ecw.api.routes.single import roc as roc_route
 from ecw.api.routes.split import SplitBody, post_split
 from ecw.api.routes.uncertainty import refined_uncertainty
 from ecw.api.workspace import Active
+from ecw.core.format import format_threshold
 
 SECTION_KEYS = (
     "summary",
@@ -135,6 +136,7 @@ def build_report_data(
     recommended, headline = _recommended(a, log["entries"], models)
     feature = options.feature or _op_feature(a, recommended, screening["rows"])
     op = _operating_point(request, a, feature)
+    recommended["rule"] = _rule_text(request, recommended, op, models)
     data = _data(a)
     sections: dict[str, dict[str, Any] | None] = {
         "summary": {
@@ -299,6 +301,23 @@ def _recommended(
             model_id = str(best["name"]).split(" ")[0]
             return {"kind": "model", "id": model_id, "config_name": None}, headline
     return {"kind": "feature", "id": None, "config_name": None}, headline
+
+
+def _rule_text(
+    request: Request, rec: dict[str, Any], op: dict[str, Any], models: dict[str, Any] | None
+) -> str:
+    """The recommended rule as the screens print it (threshold rule, formula or rule list)."""
+    if rec["kind"] == "feature":
+        if rec["id"] == op["feature"]:
+            return str(op["threshold"]["rule"])
+        return str(current_threshold(str(rec["id"]), request)["rule"])
+    for m in (models or {}).get("models", []):
+        if m["id"] == rec["id"]:
+            text = m.get("formula") or m.get("rule")
+            if m.get("formula"):
+                return f"{text}; true when score ≥ {format_threshold(float(m['threshold']))}"
+            return str(text)
+    return str(rec["id"])
 
 
 def _op_feature(a: Active, recommended: dict[str, Any], rows: list[dict[str, Any]]) -> str:
