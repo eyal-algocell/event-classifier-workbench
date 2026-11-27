@@ -28,7 +28,7 @@ def _build(client: TestClient, **opts: Any) -> Any:
     return build_report_data(request_for(client), ReportOptions(**opts), lambda: CLOCK)
 
 
-def test_sections_in_spec_order_with_their_items(client: TestClient) -> None:
+def test_section_contents(client: TestClient) -> None:
     a = standard(client, "D07", n_model_features=2)
     r = _build(client, author="A. Engineer")
     assert list(r.sections) == list(SECTION_KEYS) == [
