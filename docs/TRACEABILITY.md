@@ -242,8 +242,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.2-08 | 11.2 | Section 8 Test evaluation log | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_test_log_lists_every_evaluation | in progress |
 | REQ-11.2-09 | 11.2 | Section 9 Glossary: only the metrics used | v1 | M10-T02, M10-T06 | — | report/test_html.py::test_glossary_only_used_metrics | in progress |
 | REQ-11.2-10 | 11.2 | Section 10 Reproducibility | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
-| REQ-11.3-01 | 11.3 | Each section opens with one generated finding sentence | v1 | M10-T03 | — | report/test_sentences.py::test_screening_sentence_spec_example | planned |
-| REQ-11.3-02 | 11.3 | Sentences come from templates with tested wording; no free-form generation | v1 | M10-T03 | — | report/test_sentences.py::test_only_template_output | planned |
+| REQ-11.3-01 | 11.3 | Each section opens with one generated finding sentence | v1 | M10-T03 | — | report/test_sentences.py::test_screening_sentence_spec_example | passing |
+| REQ-11.3-02 | 11.3 | Sentences come from templates with tested wording; no free-form generation | v1 | M10-T03 | — | report/test_sentences.py::test_only_template_output | passing |
 | REQ-11.3-03 | 11.3 | Figures: finding as title, labeled axes with units, legend only with > 1 series, caption naming the data part | v1 | M10-T05 | — | report/test_svg.py::test_figure_rules | planned |
 | REQ-11.3-04 | 11.3 | Numbers follow the UI formatting rules; every metric is in the glossary | v1 | M10-T06, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | planned |
 | REQ-11.3-05 | 11.3 | Caveats generated from session warnings and never suppressed | v1 | M10-T04 | §14.7 | report/test_caveats.py::test_each_warning_type_on_page1 | planned |

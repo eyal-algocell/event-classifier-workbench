@@ -1265,7 +1265,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_report_data.py -q`
 - **Depends:** M8-T15, M7-T04
 
-### [ ] M10-T03 Finding sentences
+### [x] M10-T03 Finding sentences
 - **Spec:** REQ-11.3-01, REQ-11.3-02
 - **Files:** `ecw/report/sentences.py`, `ecw/report/templates/sentences.yaml`, `tests/report/test_sentences.py`
 - **Tests first:** one template per section; screening with AUC 0.91 [0.89, 0.93] and runner-up 0.87 → exactly ``Feature `ttc_s` separates the classes best (AUC 0.91 [0.89, 0.93]); the next best is 0.04 lower.``; each template has tests for its branches (single feature only, no split, no test evaluation, band rule, no model better than baseline); every placeholder is filled (no `{`/`}` left) for Hypothesis-generated `ReportData`; sentences are produced only by template substitution (the module imports no text-generation code and all output strings match a template regex).
