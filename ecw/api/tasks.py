@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ecw.core.bootstrap import Cancelled
+from ecw.core.exceptions import EcwError
 
 MAX_FINISHED = 50
 TaskFn = Callable[[threading.Event, Callable[[float], None]], Any]
@@ -28,6 +29,7 @@ class Task:
     status: str = "queued"  # queued | running | done | cancelled | failed
     progress: float = 0.0
     result: Any = None
+    action: str | None = None  # what the user can do about a failure
     error: str | None = None
     cancel: threading.Event = field(default_factory=threading.Event)
 
@@ -43,6 +45,8 @@ class Task:
             out["result"] = self.result
         if self.error:
             out["error"] = self.error
+        if self.action:
+            out["action"] = self.action
         return out
 
 
@@ -77,6 +81,9 @@ class TaskManager:
             result = fn(task.cancel, progress)
         except Cancelled:
             task.status = "cancelled"
+            return
+        except EcwError as e:  # the user can act on it: keep the message and the action
+            task.status, task.error, task.action = "failed", str(e), e.action
             return
         except Exception as e:  # reported to the client, never raised in the worker
             task.status, task.error = "failed", f"{type(e).__name__}: {e}"

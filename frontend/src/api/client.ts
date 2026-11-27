@@ -32,6 +32,8 @@ export interface Client {
   del<T>(path: string): Promise<T>;
   upload<T>(path: string, file: Blob, params: Record<string, string>): Promise<T>;
   text(path: string, params?: Record<string, string | number | boolean | undefined>): Promise<string>;
+  /** A file the server sends (report exports): its bytes and the name it suggests. */
+  download(method: "GET" | "POST", path: string, body?: unknown): Promise<{ blob: Blob; filename: string }>;
   /** Follow session writes (for the autosave indicator); returns an unsubscribe. */
   observeWrites(listener: (e: WriteEvent) => void): () => void;
 }
@@ -97,6 +99,17 @@ export function createClient(fetchImpl: FetchLike): Client {
         if (!r.ok) await parse(r);
         return r.text();
       }),
+    download: async (method, path, body) => {
+      const r = await fetchImpl(path, {
+        method,
+        headers: body === undefined ? {} : { "content-type": "application/json" },
+        body: body === undefined ? null : JSON.stringify(body),
+      });
+      if (!r.ok) await parse(r); // throws the error envelope
+      const cd = r.headers.get("content-disposition") ?? "";
+      const m = /filename="([^"]+)"/.exec(cd);
+      return { blob: await r.blob(), filename: m?.[1] ?? "ecw_report" };
+    },
     observeWrites: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

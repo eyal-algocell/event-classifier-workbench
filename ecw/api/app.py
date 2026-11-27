@@ -22,6 +22,7 @@ from ecw.api.routes import (
     dataset,
     models,
     profile,
+    report,
     sessions,
     single,
     split,
@@ -77,6 +78,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(uncertainty.router)
     app.include_router(analysis.router)
     app.include_router(catalog.router)
+    app.include_router(report.router)
     app.state.tasks = task_manager
     errors.install(app, ws.store.home)
     if testing.enabled():

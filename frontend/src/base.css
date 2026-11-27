@@ -955,3 +955,29 @@ button.info {
   padding: 0;
   min-width: 0;
 }
+
+/* --- report screen (spec §10.2) ------------------------------------------------------ */
+.report-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.report-preview img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+}
+
+.report-section-option textarea {
+  width: 100%;
+  font: inherit;
+}
+
+@media (max-width: 1279px) {
+  .report-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

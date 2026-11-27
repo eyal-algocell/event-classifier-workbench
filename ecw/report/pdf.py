@@ -35,7 +35,7 @@ from pypdf import PdfReader, PdfWriter
 from ecw.core.exceptions import EcwError
 
 if TYPE_CHECKING:
-    from playwright.sync_api import PdfMargins
+    from playwright.sync_api import FloatRect, Page, PdfMargins
 
 INSTALL_ACTION = (
     "Install the PDF renderer: run `python -m playwright install chromium` "
@@ -95,6 +95,25 @@ class ChromiumRenderer:
 
     @contextmanager
     def open(self, workdir: Path) -> Iterator[Print]:
+        with self.page(workdir) as page:
+
+            def print_pdf(doc: str, margins: dict[str, str]) -> bytes:
+                page.set_content(doc, wait_until="load")
+                out: bytes = page.pdf(
+                    format="A4",
+                    print_background=True,
+                    margin=cast("PdfMargins", margins),
+                    prefer_css_page_size=False,
+                    outline=True,
+                    tagged=True,
+                )
+                return out
+
+            yield print_pdf
+
+    @contextmanager
+    def page(self, workdir: Path) -> Iterator[Page]:
+        """An offline Chromium page; its profile lives in ``workdir`` and is removed."""
         from playwright.sync_api import Error as PlaywrightError
         from playwright.sync_api import Route, sync_playwright
 
@@ -124,20 +143,7 @@ class ChromiumRenderer:
                     raise PdfUnavailable(f"The PDF renderer could not start: {e.message}") from e
                 try:
                     ctx.route("**/*", guard)
-                    page = ctx.new_page()
-
-                    def print_pdf(doc: str, margins: dict[str, str]) -> bytes:
-                        page.set_content(doc, wait_until="load")
-                        return page.pdf(
-                            format="A4",
-                            print_background=True,
-                            margin=cast("PdfMargins", margins),
-                            prefer_css_page_size=False,
-                            outline=True,
-                            tagged=True,
-                        )
-
-                    yield print_pdf
+                    yield ctx.new_page()
                 finally:
                     ctx.close()
         finally:
@@ -294,3 +300,30 @@ def render_report_pdf(data: Any, *, workdir: Path, renderer: PdfRenderer | None 
     doc = render_html(data, extra_css=css)
     marks = [SectionMark(k, SECTION_TITLES[k]) for k in data.included()]
     return render_pdf(doc, marks, workdir=workdir, renderer=renderer)
+
+
+PREVIEW_WIDTH = 900
+PREVIEW_SLICE = 1400
+
+
+def render_preview(
+    doc: str, *, workdir: Path, renderer: ChromiumRenderer | None = None
+) -> list[bytes]:
+    """The HTML report as PNG slices, for the Report screen's preview: the app's CSP does
+    not allow framing a document with inline styles, so the screen shows images of
+    exactly the file that Export HTML writes."""
+    r = renderer or ChromiumRenderer()
+    with r.page(workdir) as page:
+        page.set_viewport_size({"width": PREVIEW_WIDTH, "height": PREVIEW_SLICE})
+        page.set_content(doc, wait_until="load")
+        height = int(page.evaluate("document.documentElement.scrollHeight"))
+        slices = []
+        for top in range(0, height, PREVIEW_SLICE):
+            clip = {
+                "x": 0,
+                "y": top,
+                "width": PREVIEW_WIDTH,
+                "height": min(PREVIEW_SLICE, height - top),
+            }
+            slices.append(page.screenshot(clip=cast("FloatRect", clip), full_page=True, type="png"))
+        return slices

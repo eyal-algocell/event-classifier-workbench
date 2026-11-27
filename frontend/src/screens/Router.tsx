@@ -5,16 +5,9 @@ import { Combine } from "./Combine";
 import { Home } from "./Home";
 import { LoadMap } from "./LoadMap";
 import { Profile } from "./Profile";
+import { Report } from "./Report";
 import { SingleFeature } from "./SingleFeature";
 import { Split } from "./Split";
-
-function Placeholder({ name }: { name: string }) {
-  return (
-    <section data-testid={`screen-${name}`}>
-      <h1>{name}</h1>
-    </section>
-  );
-}
 
 export function Router() {
   const screen = useStore((s) => s.screen);
@@ -41,8 +34,8 @@ export function Router() {
         return <Split />;
       case "combine":
         return <Combine />;
-      default:
-        return <Placeholder name={screen} />;
+      case "report":
+        return <Report />;
     }
   })();
   return <ErrorBoundary key={screen}>{view}</ErrorBoundary>;
