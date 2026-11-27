@@ -1,0 +1,21 @@
+# Caveats (spec §11.3): generated from the session's warnings, never suppressed.
+# Order is priority: the first three that apply go on page 1.
+in_sample:
+  section: split
+  text: "No split was confirmed, so every number is in-sample and likely better than on new data."
+test_reused:
+  section: test_log
+  text: "Test was opened {n} times; repeated evaluations bias the Test result upward."
+small_counts:
+  section: operating_point
+  text: "Few events back these numbers ({n_pos} true, {n_neg} false on {part}); the 95% interval for TPR is {ci}."
+unstable_threshold:
+  section: operating_point
+  text: "The threshold is unstable: across bootstrap resamples the chosen threshold ranges from {low} to {high}."
+prevalence_mismatch:
+  section: operating_point
+  text: "True events are {data} of this data but expected at {deployment} in deployment, where precision would be {precision_deployment} instead of {precision_data}."
+flagged_slices:
+  section: errors
+  text: "The rule does clearly worse on {n} slices of `{feature}` than overall."
+more: "{n} more caveats are listed in {where}."
