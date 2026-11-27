@@ -1279,7 +1279,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_caveats.py -q`
 - **Depends:** M10-T02
 
-### [ ] M10-T05 SVG charts
+### [x] M10-T05 SVG charts
 - **Spec:** REQ-11.3-03, REQ-10.3-01, REQ-10.3-02
 - **Files:** `ecw/report/svg.py`, `tests/report/test_svg.py`
 - **Tests first:** histogram-with-threshold, ROC (single, overlay, with band), PR, stability histogram, coefficient bars: each returns well-formed SVG (parsed with `xml.etree`) with a title that states the finding (from M10-T03), axis labels including units, a legend only when > 1 series, and a caption naming the data part; ROC/PR plot areas are square with 0–1 axes and a dashed chance line; class colors come from `tokens.css`; data points carry `data-tip` attributes; no `<image>`, no external `href`; output is byte-identical across runs.

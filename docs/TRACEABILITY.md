@@ -216,8 +216,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-10.2-06 | 10.2 | Combine: feature selector, model list, comparison panel, two-feature view, error table | v1 | M9-T15, M9-T16, M9-T17, M9-T18 | — | e2e/test_combine_setup.py::test_fit_and_list | passing |
 | REQ-10.2-07 | 10.2 | Report: preview, section toggles, export buttons | v1 | M10-T09 | — | e2e/test_report_screen.py::test_preview_toggles_export | planned |
 | REQ-10.2-08 | 10.2 | Guided walks the order, expert any order; the test gate and its log apply in both | v1 | M9-T16, M9-T20, M8-T09 | — | e2e/test_comparison_gate.py::test_gate_in_both_modes | passing |
-| REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | in progress |
-| REQ-10.3-02 | 10.3 | ROC/PR: square plot, axes 0–1, dashed grey chance line, large marker with crosshair | v1 | M9-T04, M9-T10, M10-T05 | — | e2e/test_roc_pr_panels.py::test_roc_is_square | in progress |
+| REQ-10.3-01 | 10.3 | One colorblind-safe class color pair; correct vs incorrect by filled vs hollow markers | v1 | M9-T01, M9-T04, M10-T05 | — | frontend/tests/theme.test.ts::the two class colours stay apart under colour-vision deficiency | passing |
+| REQ-10.3-02 | 10.3 | ROC/PR: square plot, axes 0–1, dashed grey chance line, large marker with crosshair | v1 | M9-T04, M9-T10, M10-T05 | — | e2e/test_roc_pr_panels.py::test_roc_is_square | passing |
 | REQ-10.3-03 | 10.3 | Number formats: guided %, expert 3 significant digits, bracketed CIs, thousands separators, separating threshold digits | v1 | M3-T08, M3-T10, M9-T03 | — | unit/test_explanations.py::test_format_cases | passing |
 | REQ-10.3-04 | 10.3 | One bundled sans-serif family; tabular figures in tables | v1 | M9-T01 | — | frontend/tests/theme.test.ts::uses one font family and tabular figures for tables | passing |
 | REQ-10.3-05 | 10.3 | Guided: larger charts, fewer columns; expert: compact tables | v1 | M9-T20 | — | e2e/test_modes.py::test_density_by_mode | passing |
@@ -244,7 +244,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-11.2-10 | 11.2 | Section 10 Reproducibility | v1 | M10-T02, M10-T06 | — | report/test_report_data.py::test_section_contents | in progress |
 | REQ-11.3-01 | 11.3 | Each section opens with one generated finding sentence | v1 | M10-T03 | — | report/test_sentences.py::test_screening_sentence_spec_example | passing |
 | REQ-11.3-02 | 11.3 | Sentences come from templates with tested wording; no free-form generation | v1 | M10-T03 | — | report/test_sentences.py::test_only_template_output | passing |
-| REQ-11.3-03 | 11.3 | Figures: finding as title, labeled axes with units, legend only with > 1 series, caption naming the data part | v1 | M10-T05 | — | report/test_svg.py::test_figure_rules | planned |
+| REQ-11.3-03 | 11.3 | Figures: finding as title, labeled axes with units, legend only with > 1 series, caption naming the data part | v1 | M10-T05 | — | report/test_svg.py::test_figure_rules | passing |
 | REQ-11.3-04 | 11.3 | Numbers follow the UI formatting rules; every metric is in the glossary | v1 | M10-T06, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | planned |
 | REQ-11.3-05 | 11.3 | Caveats generated from session warnings and never suppressed | v1 | M10-T04 | §14.7 | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
 | REQ-11.3-06 | 11.3 | Free-text note per section, visibly marked as an author note | v1 | M10-T06 | — | report/test_html.py::test_author_notes_marked_and_escaped | planned |
