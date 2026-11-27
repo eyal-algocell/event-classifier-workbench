@@ -1321,7 +1321,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_numbers_match.py tests/report/test_snapshot.py -q`
 - **Depends:** M10-T09
 
-### [ ] M10-T11 Report latency
+### [x] M10-T11 Report latency
 - **Spec:** REQ-15-06
 - **Files:** `tests/perf/test_report_perf.py`
 - **Tests first:** (`perf`) for the D17 analysis with cached results: HTML ≤ 5 s, PDF ≤ 20 s (best of 3).
