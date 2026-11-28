@@ -538,3 +538,94 @@ nox > Session e2e was successful in 38 minutes.
 $ uv run python scripts/check_traceability.py
 traceability: 376 rows, 0 problems
 ```
+
+## M10 — Report (2026-11-28)
+
+**Built.** The report in HTML, PDF and JSON, plus the Report screen. Every number comes from the same route functions the screens call.
+- **Data model** (`ecw/report/data.py`): ten sections in spec order. Page 1 recommends the configuration last evaluated on Test. Before any Test evaluation, it recommends the best Validation model, or the committed feature (DECISIONS M10-T02).
+- **Sentences** from YAML templates, with numbers formatted by the UI rules (user ruling, M10-T03).
+- **Caveats** in a fixed priority order, at the top of page 1.
+- **SVG charts:** byte-identical across runs; titles state the finding; `data-tip` tooltips.
+- **HTML:**
+  - self-contained, with the font, style and script inline;
+  - author notes are marked and escaped;
+  - the glossary lists only the metrics the report uses;
+  - a strict CSP meta, so the file loads nothing even in an ordinary browser.
+- **PDF:**
+  - printed by an offline Chromium with networking blocked;
+  - pypdf stamps the running header and page numbers, using the outline to map pages to sections;
+  - one shared browser per server process, with a fresh context per report (user ruling, M10-T11);
+  - a dead or hung Chromium is replaced on the next export.
+- **JSON:** every tagged number with its raw value, the same glossary, and the reproducibility block.
+- **Report screen:**
+  - a preview rendered as PNGs of exactly the exported HTML;
+  - toggles for sections 4, 6, 7 and 9 only;
+  - a note per section;
+  - HTML/PDF/JSON exports;
+  - empty, loading and error states (added to `test_states.py`).
+- **API:** `POST /api/report` (HTML/JSON directly; preview/PDF as tasks) and `GET /api/report/file/{token}`. The file is deleted after download, and a job fails with `session_changed` if the session or revision moved since the request.
+
+**Tests.**
+- Fast suite: 1394 passed. Engine coverage: line 97.2%, branch 91.0%.
+- Report: 87 passed. This includes `test_numbers_match.py`, which rebuilds every number from public API calls for D01, D05 and D17 and checks the HTML, JSON and PDF against it, plus page 1's rule box.
+- Vitest: 43 passed.
+- Statistical: 43 passed.
+- E2e: 146 passed after the fix below.
+- Report latency (`tests/perf/test_report_perf.py`, D17): within HTML ≤ 5 s and PDF ≤ 20 s.
+- Layout snapshot: `tests/report/snapshots/d07_standard.skeleton.txt`, created in M10-T10. I rewrote it once with `--snapshot-update` after the review fixes. The diff is the intended one: the CSP meta, `data-metric` on the operating-point figures, and the AP glossary entry.
+- Screenshots: `tests/e2e/screenshots/M10-T09` and `M9-T22/report-{empty,loading,error}.png`. I reviewed them, along with the M9 screenshots this run changed (timing and rendering noise only).
+
+**Independent review.** A reviewer that did not write the code read the M10 diff. It reported 19 findings. I fixed 17 in `ac1c320`, with regression tests in `tests/report/test_review_m10.py` (10 tests):
+- **Blocker:** label values with a dot (`1.0`/`0.0`) broke the report's number paths. Class counts are now a list.
+- A band committed without a threshold crashed threshold, uncertainty, Test evaluation and the report. These routes now fall back to the default threshold.
+- Page 1 paired Test numbers with a rule retuned after the evaluation. It now shows the evaluated rule, and a new caveat, `changed_since_test`, leads the list.
+- The operating-point feature was looked up only among the top 10 of the ranking.
+- Queued report jobs read whichever session was active when they ran.
+- Exported PDFs were never deleted.
+- A Chromium that died after starting broke PDF export until the server restarted.
+- AUC and AP from chart titles were missing from the glossary, and the JSON glossary could differ from the HTML one.
+- A new `small_counts_test` caveat flags Test numbers that rest on few events.
+- Missing labels were counted as false events in the data sentence.
+- The exported HTML had no CSP.
+- Report screen: a superseded preview showed an error, and Retry did not repeat the failed action.
+- Tests: the traversal test never reached the route; an unknown note key got the wrong error; the unstable-threshold caveat test took its expected value from the report's own data.
+- **Not changed:**
+  - The process-wide TMP setting for Chromium (documented in `ecw/report/pdf.py`).
+  - Committed bands: see Open issues.
+- **Caveat:** as in M9, I did not run the regression tests against the pre-fix build.
+
+The full run after the fixes found one test race: `walk_to` waited out a 15 s click after a warning disabled Next. It now clicks with a 2 s timeout inside its retry loop. `test_split_screen.py`: 9 passed.
+
+**Open issues.**
+- **Committed bands are not the operating point** (DECISIONS "M10 review"). Since M6, a committed band is stored, but Test evaluation, errors, export, uncertainty and the report use the threshold rule. This needs a ruling from the user.
+- **Pre-existing perf failure:** `test_infer_and_validate_200k_by_40` took 20.8 s against a 15 s budget (from M9; a linked session is investigating). The budget is unchanged.
+- **Report fonts:** symbols outside Inter's Latin subset fall back to a system font.
+- **Tiny CI bounds** print at full length (e.g. `0.000000000000000139`) in the slices table. This is the existing CI formatter, the same as on the Combine screen.
+- **Firefox:** e2e runs on Chromium only.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+nox > * lint: success          (37 s)
+nox > * types: success         (50 s)
+$ uv run nox -s fast
+1394 passed, 1 skipped in 248.93s (0:04:08)
+ecw.core coverage: line 97.2% (min 90%), branch 91.0% (min 80%)
+$ uv run nox -s frontend
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+11 passed in 0.10s
+$ uv run nox -s report
+87 passed in 509.86s (0:08:29)
+$ uv run nox -s statistical
+43 passed in 644.95s (0:10:44)
+$ uv run nox -s perf
+1 failed, 10 passed in 116.72s   (test_infer_and_validate_200k_by_40: 20.8 s > 15 s; pre-existing)
+$ uv run nox -s e2e
+2 failed, 144 passed in 3449.63s (0:57:29)   (test_split_screen: walk_to click race)
+$ uv run pytest tests/e2e/test_split_screen.py -q -m e2e   # after the walk_to fix
+9 passed in 218.31s (0:03:38)
+$ uv run python scripts/check_traceability.py
+traceability: 376 rows, 0 problems
+```
