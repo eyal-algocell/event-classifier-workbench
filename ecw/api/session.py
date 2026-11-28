@@ -76,9 +76,16 @@ class SessionRef:
 
 
 class SessionStore:
-    def __init__(self, home: Path | None = None, *, clock: Callable[[], dt.datetime] = _now):
+    def __init__(
+        self,
+        home: Path | None = None,
+        *,
+        clock: Callable[[], dt.datetime] = _now,
+        folder: str = "sessions",
+    ):
         self.home = home or ecw_home()
-        self.root = self.home / "sessions"
+        # "sessions" for the user's own; "sandbox" for tutorials (spec §13.1)
+        self.root = self.home / folder
         self.clock = clock
 
     def _folder(self, sid: str) -> Path:

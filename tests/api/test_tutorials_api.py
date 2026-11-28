@@ -1,0 +1,229 @@
+"""M11-T03: tutorial sessions, progress and first launch (REQ-13.1-01, REQ-13.1-02,
+REQ-13.2-01).
+
+Tutorials run in sandbox sessions under ``<ECW_HOME>/sandbox/``; progress is kept in
+``prefs.json`` so a walkthrough resumes where it stopped, even after a restart.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+
+from ecw.api.app import create_app
+from tests.api.conftest import BASE
+from tests.api.helpers import load_synthetic
+
+IDS = ("T1", "T2", "T3", "T4", "T5", "T6", "T8")
+
+
+def _tutorial(tid: str, datasets: list[str], steps: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"id": tid, "title": f"Tutorial {tid}", "minutes": 5, "datasets": datasets,
+            "takeaway": "Something learned.", "steps": steps}  # fmt: skip
+
+
+def _steps() -> list[dict[str, Any]]:
+    return [
+        {"target": "step-load", "instruction": "This is the loaded file.",
+         "expect": [{"path": "dataset.mapped", "equals": True}]},
+        {"target": "ranking", "instruction": "Read the ranking.",
+         "checkpoint": {"question": "Which feature has the highest AUC?",
+                        "answer": {"path": "ranking[0].feature"},
+                        "hint": "The table is sorted by AUC, highest first."}},
+        {"target": "criterion", "instruction": "Commit a threshold.",
+         "expect": [{"path": "threshold.criterion", "equals": "target_fpr"}]},
+    ]  # fmt: skip
+
+
+@pytest.fixture()
+def tdir(tmp_path: Path) -> Path:
+    d = tmp_path / "tutorials"
+    d.mkdir()
+    for tid in IDS:
+        data = _tutorial(tid, ["D02"], _steps())
+        (d / f"{tid.lower()}.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    return d
+
+
+def _client(tdir: Path) -> TestClient:
+    return TestClient(create_app(tutorials_dir=tdir), base_url=BASE, client=("127.0.0.1", 50000))
+
+
+@pytest.fixture()
+def tc(home: Path, tdir: Path) -> Iterator[TestClient]:
+    with _client(tdir) as c:
+        yield c
+
+
+def _best(c: TestClient) -> str:
+    feature: str = c.get("/api/ranking").json()["rows"][0]["feature"]
+    return feature
+
+
+def test_list_shows_tutorials_core_minutes_and_completion(tc: TestClient) -> None:
+    body = tc.get("/api/tutorials").json()
+    rows = body["tutorials"]
+    assert [r["id"] for r in rows] == list(IDS)
+    assert [r["id"] for r in rows if r["core"]] == ["T1", "T2", "T3", "T4", "T5"]
+    assert all(r["minutes"] == 5 and r["completed"] is False for r in rows)
+    assert body["progress"] is None
+
+
+def test_sandbox_not_listed(tc: TestClient, home: Path) -> None:
+    mine = load_synthetic(tc, "D07")["session_id"]
+    r = tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    assert r.status_code == 200, r.text
+    sid = r.json()["session"]["session_id"]
+    assert (home / "sandbox" / sid / "session.json").is_file()
+    assert not (home / "sessions" / sid).exists()
+    assert [s["id"] for s in tc.get("/api/sessions").json()["sessions"]] == [mine]
+    assert tc.get("/api/session").json()["session_id"] == sid  # the tutorial is active
+    # a sandbox session cannot be opened as one of the user's own
+    assert tc.post(f"/api/sessions/{sid}/open").status_code == 404
+
+
+def test_datasets_loaded_during_a_tutorial_stay_in_the_sandbox(tc: TestClient, home: Path) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "let_me"})
+    second = load_synthetic(tc, "D04")["session_id"]  # a later stage's dataset
+    assert (home / "sandbox" / second).is_dir()
+    assert tc.get("/api/sessions").json()["sessions"] == []
+    assert tc.get("/api/tutorials").json()["progress"]["session_id"] == second
+
+
+def test_check_advances_only_when_expectations_pass(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "let_me"})
+    r = tc.post("/api/tutorials/check", json={"step": 0}).json()
+    assert r["passed"] is True and r["progress"]["step"] == 1
+    # step 1: a checkpoint; a wrong answer gets the hint and does not advance
+    r = tc.post("/api/tutorials/check", json={"step": 1, "answer": "not a feature"}).json()
+    assert r["passed"] is False and r["checkpoint"]["correct"] is False
+    assert r["checkpoint"]["hint"] == "The table is sorted by AUC, highest first."
+    assert r["progress"]["step"] == 1
+    best = _best(tc)
+    r = tc.post("/api/tutorials/check", json={"step": 1, "answer": best}).json()
+    assert r["passed"] is True and r["progress"]["step"] == 2
+    # step 2 expects a target-FPR threshold on the open feature
+    ui = {"feature": best}
+    r = tc.post("/api/tutorials/check", json={"step": 2, "ui": ui}).json()
+    assert r["passed"] is False
+    assert r["expect"] == [{"path": "threshold.criterion", "ok": False}]
+    rev = tc.get("/api/session").json()["revision"]
+    tc.post("/api/threshold", json={"feature": best, "criterion": "target_fpr",
+                                    "params": {"alpha": 0.1}, "commit": True,
+                                    "revision": rev})  # fmt: skip
+    r = tc.post("/api/tutorials/check", json={"step": 2, "ui": ui}).json()
+    assert r["passed"] is True and r["completed"] is True
+
+
+def test_check_refuses_a_step_that_is_not_current(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    r = tc.post("/api/tutorials/check", json={"step": 2})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "stale_step"
+
+
+def test_check_without_a_running_tutorial(tc: TestClient) -> None:
+    r = tc.post("/api/tutorials/check", json={"step": 0})
+    assert r.status_code == 409 and r.json()["error"]["code"] == "no_tutorial"
+
+
+def test_unknown_tutorial(tc: TestClient) -> None:
+    r = tc.post("/api/tutorials/T9/start", json={"mode": "show_me"})
+    assert r.status_code == 404 and r.json()["error"]["code"] == "unknown_tutorial"
+
+
+def test_resume_after_restart(home: Path, tdir: Path) -> None:
+    with _client(tdir) as c:
+        sid = c.post("/api/tutorials/T2/start", json={"mode": "let_me"}).json()["session"][
+            "session_id"
+        ]
+        c.post("/api/tutorials/check", json={"step": 0})
+        best = _best(c)
+        c.post("/api/tutorials/check", json={"step": 1, "answer": best})
+        rev = c.get("/api/session").json()["revision"]
+        c.post("/api/threshold", json={"feature": best, "criterion": "manual", "index": 5,
+                                       "commit": True, "revision": rev})  # fmt: skip
+    with _client(tdir) as c:  # a new server process on the same ECW_HOME
+        listing = c.get("/api/tutorials").json()
+        assert listing["progress"] == {"id": "T2", "step": 2, "mode": "let_me", "session_id": sid}
+        r = c.post("/api/tutorials/resume")
+        assert r.status_code == 200, r.text
+        assert r.json()["session"]["session_id"] == sid
+        assert r.json()["progress"]["step"] == 2
+        assert [s["target"] for s in r.json()["tutorial"]["steps"]] == [
+            "step-load", "ranking", "criterion"
+        ]  # fmt: skip
+        t = c.get("/api/threshold", params={"feature": best}).json()
+        assert (t["criterion"], t["index"]) == ("manual", 5)  # the same state
+
+
+def test_pause_returns_to_the_users_session(tc: TestClient) -> None:
+    mine = load_synthetic(tc, "D07")["session_id"]
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    tc.post("/api/tutorials/check", json={"step": 0})
+    r = tc.post("/api/tutorials/pause")
+    assert r.status_code == 200
+    assert tc.get("/api/session").json()["session_id"] == mine
+    assert tc.get("/api/tutorials").json()["progress"]["step"] == 1  # still resumable
+    tc.post("/api/tutorials/resume")
+    assert tc.get("/api/session").json()["session_id"] != mine
+
+
+def test_resume_with_nothing_to_resume(tc: TestClient) -> None:
+    r = tc.post("/api/tutorials/resume")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "no_progress"
+
+
+def test_completion_marked(home: Path, tdir: Path) -> None:
+    with _client(tdir) as c:
+        c.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+        c.post("/api/tutorials/check", json={"step": 0})
+        best = _best(c)
+        c.post("/api/tutorials/check", json={"step": 1, "answer": best})
+        rev = c.get("/api/session").json()["revision"]
+        c.post("/api/threshold", json={"feature": best, "criterion": "target_fpr",
+                                       "params": {"alpha": 0.1}, "commit": True,
+                                       "revision": rev})  # fmt: skip
+        assert c.post("/api/tutorials/check", json={"step": 2, "ui": {"feature": best}}).json()[
+            "completed"
+        ]
+    prefs = json.loads((home / "prefs.json").read_text(encoding="utf-8"))
+    assert prefs["completed"] == ["T1"] and prefs["progress"] is None
+    with _client(tdir) as c:
+        rows = {r["id"]: r for r in c.get("/api/tutorials").json()["tutorials"]}
+        assert rows["T1"]["completed"] is True and rows["T2"]["completed"] is False
+
+
+def test_first_launch_until_the_offer_is_answered(home: Path, tdir: Path) -> None:
+    with _client(tdir) as c:
+        assert c.get("/api/tutorials").json()["first_launch"] is True
+        assert c.post("/api/tutorials/offer", json={"accepted": False}).status_code == 200
+        assert c.get("/api/tutorials").json()["first_launch"] is False
+    with _client(tdir) as c:
+        assert c.get("/api/tutorials").json()["first_launch"] is False
+
+
+def test_tutorial_content_is_served_from_the_yaml(tc: TestClient, tdir: Path) -> None:
+    t = tc.get("/api/tutorials/T3").json()
+    assert t["steps"][0]["instruction"] == "This is the loaded file."
+    p = tdir / "t3.yaml"
+    data = yaml.safe_load(p.read_text(encoding="utf-8"))
+    data["steps"][0]["instruction"] = "Edited without code."
+    p.write_text(yaml.safe_dump(data), encoding="utf-8")
+    assert tc.get("/api/tutorials/T3").json()["steps"][0]["instruction"] == "Edited without code."
+
+
+def test_view_reads_the_session(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    best = _best(tc)
+    v = tc.get("/api/tutorials/view", params={"feature": best}).json()
+    assert v["dataset"] == {"id": "D02", "rows": 5000, "mapped": True}
+    assert v["ranking"][0]["feature"] == best
+    assert v["threshold"]["feature"] == best and v["threshold"]["criterion"] == "youden"
+    assert v["split"] == {"confirmed": False, "mode": None}
+    assert v["test_log"] == {"count": 0} and v["models"] == []

@@ -1346,7 +1346,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/unit/tutorials/test_predicates.py -q`
 - **Depends:** M11-T01
 
-### [ ] M11-T03 Sandbox sessions, progress, first launch
+### [x] M11-T03 Sandbox sessions, progress, first launch
 - **Spec:** REQ-13.1-01, REQ-13.1-02, REQ-13.2-01
 - **Files:** `ecw/api/routes/tutorials.py`, `ecw/api/prefs.py`, `tests/api/test_tutorials_api.py`
 - **Tests first:** `POST /api/tutorials/{id}/start` creates a session under `<ECW_HOME>/sandbox/` that does not appear in `GET /api/sessions`; progress (tutorial, step index, mode) is saved after every step and `resume` returns to the same step and state after a server restart; `GET /api/tutorials` lists T1–T6 and T8 with `core: true` for T1–T5, minutes, completion state; completing the last step marks the tutorial complete in `prefs.json`; `first_launch` is true until the walkthrough offer is accepted or dismissed.

@@ -108,7 +108,7 @@ def save_session(request: Request) -> dict[str, Any]:
     ws.persist(a)
     if ws.save_error:
         raise ApiError(507, "save_failed", ws.save_error["message"], ws.save_error["action"])
-    return {"path": str(ws.store.root / a.id / "session.json"), "revision": a.state.revision}
+    return {"path": str(ws.store_for(a).root / a.id / "session.json"), "revision": a.state.revision}
 
 
 class RevisionBody(BaseModel):

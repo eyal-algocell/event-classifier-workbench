@@ -4,6 +4,7 @@ the uploaded file (read once, then cached by the config it depends on)."""
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -34,6 +35,7 @@ class Active:
     table: RawTable | None = None
     read_error: TableReadError | None = None
     sheets: list[str] | None = None
+    sandbox: bool = False  # a tutorial session, stored under <ECW_HOME>/sandbox
     _report: tuple[str, ValidationReport] | None = field(default=None, repr=False)
 
     def mapping(self) -> ColumnMapping | None:
@@ -162,10 +164,24 @@ class Active:
 class Workspace:
     def __init__(self, store: SessionStore, limits: Limits) -> None:
         self.store = store
+        # tutorials run in sessions of their own, never listed with the user's (§13.1)
+        self.sandbox_store = SessionStore(store.home, clock=store.clock, folder="sandbox")
         self.limits = limits
         self.active: Active | None = None
         self.dirty = False
         self.save_error: dict[str, str] | None = None
+        # while a tutorial runs, a dataset loaded on the Load screen becomes a sandbox
+        # session too; the tutorial routes record it as the run's session
+        self.in_tutorial = False
+        self.on_sandbox_open: Callable[[Active], None] | None = None
+
+    def store_for(self, a: Active) -> SessionStore:
+        return self.sandbox_store if a.sandbox else self.store
+
+    @property
+    def new_session_store(self) -> SessionStore:
+        """Where a newly loaded dataset is stored: the sandbox during a tutorial."""
+        return self.sandbox_store if self.in_tutorial else self.store
 
     def require(self) -> Active:
         if self.active is None:
@@ -176,14 +192,14 @@ class Workspace:
         """Write the session; on failure keep the change in memory and report it."""
         a.doc = {**a.doc, **a.state.to_json()}
         try:
-            self.store.save(a.id, a.doc)
+            self.store_for(a).save(a.id, a.doc)
         except OSError as e:
             self.dirty = True
             self.save_error = {
                 "code": "save_failed",
                 "message": f"The change is kept but could not be saved: {e.strerror or e}.",
                 "action": (
-                    f"Check that {self.store.root} is writable and has free space; "
+                    f"Check that {self.store_for(a).root} is writable and has free space; "
                     "ECW retries every 30 seconds."
                 ),
             }
@@ -191,25 +207,31 @@ class Workspace:
         self.dirty = False
         self.save_error = None
 
-    def open_existing(self, sid: str) -> Active:
-        doc = self.store.load(sid)
-        a = Active(sid, doc, SessionState.from_json(doc))
+    def open_existing(self, sid: str, *, sandbox: bool = False) -> Active:
+        store = self.sandbox_store if sandbox else self.store
+        doc = store.load(sid)
+        a = Active(sid, doc, SessionState.from_json(doc), sandbox=sandbox)
         self.read(a, sheet=doc["dataset"].get("sheet"), reset=False)
         self.active = a
         return a
 
     def open_new(self, sid: str) -> Active:
-        doc = self.store.load(sid)
-        a = Active(sid, doc, SessionState())
+        """Open a session just created in ``new_session_store``."""
+        sandbox = self.in_tutorial
+        doc = (self.sandbox_store if sandbox else self.store).load(sid)
+        a = Active(sid, doc, SessionState(), sandbox=sandbox)
         self.active = a
         self.read(a, sheet=None)
+        if sandbox and self.on_sandbox_open is not None:
+            self.on_sandbox_open(a)
         return a
 
     def read(self, a: Active, sheet: str | None, *, reset: bool = True) -> None:
         """Read the stored upload; on success infer the mapping as the initial config."""
         a.table, a.read_error, a.sheets = None, None, None
         try:
-            a.table = read_table(self.store.input_path(a.id), sheet=sheet, limits=self.limits)
+            path = self.store_for(a).input_path(a.id)
+            a.table = read_table(path, sheet=sheet, limits=self.limits)
         except SheetChoiceRequired as e:
             a.sheets = list(e.sheets)
         except TableReadError as e:

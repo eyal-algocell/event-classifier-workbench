@@ -1,0 +1,345 @@
+"""Walkthrough endpoints (spec §13.1; M11-T03).
+
+A tutorial runs in a sandbox session (``<ECW_HOME>/sandbox``), never listed with the
+user's own. Progress (tutorial, step, mode, sandbox session) is saved in ``prefs.json``
+after every step, so a run resumes where it stopped, even after a restart. The server
+decides when a step is done: its ``expect`` predicates and its checkpoint answer are
+checked against a read-only view of the session, built here from the same functions the
+screens call.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import APIRouter, Request
+from pydantic import BaseModel
+
+from ecw.api.deps import workspace
+from ecw.api.errors import ApiError
+from ecw.api.prefs import Prefs
+from ecw.api.routes.dataset import open_synthetic
+from ecw.api.routes.sessions import session_summary
+from ecw.api.routes.single import operating_point, ranking_rows
+from ecw.api.workspace import Active, Workspace
+from ecw.core.validate import Severity
+from ecw.tutorials.loader import CORE_IDS, Tutorial, TutorialError, load_all
+from ecw.tutorials.predicates import check_answer, evaluate
+
+router = APIRouter(prefix="/api")
+
+Mode = Literal["show_me", "let_me"]
+
+
+class Ui(BaseModel):
+    """What only the screen knows: where the user is and which feature is open."""
+
+    screen: str | None = None
+    feature: str | None = None
+
+
+def _prefs(request: Request) -> Prefs:
+    prefs: Prefs = request.app.state.prefs
+    return prefs
+
+
+def _tutorials(request: Request) -> dict[str, Tutorial]:
+    directory: Path | None = request.app.state.tutorials_dir
+    try:
+        return load_all(directory)
+    except TutorialError as e:
+        raise ApiError(
+            500,
+            "tutorial_invalid",
+            f"A tutorial file is invalid: {e}.",
+            "Fix the named file and step, then reload.",
+        ) from e
+
+
+def _tutorial(request: Request, tid: str) -> Tutorial:
+    found = _tutorials(request).get(tid)
+    if found is None:
+        raise ApiError(
+            404,
+            "unknown_tutorial",
+            f"There is no tutorial {tid!r}.",
+            "Choose a tutorial from the list on Home.",
+        )
+    return found
+
+
+def _content(t: Tutorial) -> dict[str, Any]:
+    return {**t.model_dump(mode="json", by_alias=True), "core": t.id in CORE_IDS}
+
+
+# --- the read-only view predicates are checked against --------------------------------
+
+
+def _view_dataset(a: Active) -> dict[str, Any]:
+    return {
+        "id": a.doc["dataset"]["name"],
+        "rows": a.doc["dataset"].get("rows"),
+        "mapped": a.state.config["mapping"] is not None,
+    }
+
+
+def _view_ranking(a: Active) -> list[dict[str, Any]] | None:
+    try:
+        _, rows, _ = ranking_rows(a)
+    except ApiError:
+        return None  # no analysable dataset yet
+    return [
+        {"feature": r["feature"], "auc": r["auc_corrected"], "direction": r["direction"]}
+        for r in rows
+    ]
+
+
+def _view_threshold(a: Active, feature: str | None) -> dict[str, Any] | None:
+    if feature is None:
+        return None
+    try:
+        op = operating_point(a, feature)
+    except (ApiError, KeyError):
+        return None
+    out: dict[str, Any] = {
+        "feature": feature,
+        "form": op.get("form", "threshold"),
+        "criterion": op["criterion"],
+        "value": op["threshold"],
+        "metrics": {m["key"]: m["value"] for m in op["metrics"]},
+        "counts": op["confusion"]["counts"],
+        "band": None,
+    }
+    if op.get("form") == "band":
+        out["band"] = {"mode": op["mode"], "a": op["a"], "b": op["b"]}
+    dep = op.get("deployment") or {}
+    if dep.get("precision") is not None:
+        out["metrics"]["precision_deployment"] = dep["precision"]
+    return out
+
+
+def _view_split(a: Active) -> dict[str, Any]:
+    number = a.state.config["split"]["active_version"]
+    mode = None if number is None else a.split_config(number)["mode"]
+    return {"confirmed": number is not None, "mode": mode}
+
+
+def _view_findings(a: Active) -> dict[str, Any] | None:
+    if a.table is None and a.read_error is None:
+        return None
+    serious = (Severity.ERROR, Severity.WARNING)
+    return {"unresolved": sum(1 for f in a.findings() if f.severity in serious)}
+
+
+def build_view(a: Active, ui: Ui, roots: set[str] | None = None) -> dict[str, Any]:
+    """The tutorial view (``ecw.tutorials.predicates.VIEW_SCHEMA``). Only the roots asked
+    for are computed; None asks for all of them."""
+    builders: dict[str, Any] = {
+        "screen": lambda: ui.screen,
+        "mode": lambda: a.state.config["ui_mode"],
+        "dataset": lambda: _view_dataset(a),
+        "ranking": lambda: _view_ranking(a),
+        "feature": lambda: ui.feature,
+        "threshold": lambda: _view_threshold(a, ui.feature),
+        "prevalence": lambda: a.state.config["deployment_prevalence"],
+        "split": lambda: _view_split(a),
+        "test_log": lambda: {"count": len(a.state.log["test_evaluations"])},
+        "models": lambda: [
+            {"name": m["name"], "family": m["family"]} for m in a.state.config["models"]
+        ],
+        "findings": lambda: _view_findings(a),
+    }
+    wanted = set(builders) if roots is None else roots & set(builders)
+    return {k: builders[k]() for k in sorted(wanted)}
+
+
+def _roots(paths: list[str]) -> set[str]:
+    return {p.split(".", 1)[0].split("[", 1)[0] for p in paths}
+
+
+# --- routes ---------------------------------------------------------------------------
+
+
+@router.get("/tutorials")
+def list_tutorials(request: Request) -> dict[str, Any]:
+    prefs = _prefs(request).load()
+    done = set(prefs["completed"])
+    rows = [
+        {
+            "id": t.id,
+            "title": t.title,
+            "minutes": t.minutes,
+            "datasets": t.datasets,
+            "core": t.id in CORE_IDS,
+            "completed": t.id in done,
+        }
+        for t in sorted(_tutorials(request).values(), key=lambda t: (len(t.id), t.id))
+    ]
+    return {
+        "tutorials": rows,
+        "first_launch": not prefs["first_launch_done"],
+        "progress": prefs["progress"],
+    }
+
+
+@router.get("/tutorials/view")
+def view(request: Request, feature: str | None = None, screen: str | None = None) -> Any:
+    """The state a tutorial step is checked against (for authors and the E2E runner)."""
+    return build_view(workspace(request).require(), Ui(screen=screen, feature=feature))
+
+
+@router.get("/tutorials/{tid}")
+def get_tutorial(tid: str, request: Request) -> dict[str, Any]:
+    return _content(_tutorial(request, tid))
+
+
+class StartBody(BaseModel):
+    mode: Mode = "show_me"
+
+
+def _enter(ws: Workspace, prefs: Prefs) -> None:
+    """Remember the user's own session before switching to a sandbox one."""
+    if ws.active is not None and not ws.active.sandbox:
+        prefs.update(return_to=ws.active.id)
+    ws.in_tutorial = True
+
+
+def _run(request: Request, t: Tutorial, a: Active) -> dict[str, Any]:
+    return {
+        "progress": _prefs(request).load()["progress"],
+        "tutorial": _content(t),
+        "session": session_summary(a),
+    }
+
+
+@router.post("/tutorials/{tid}/start")
+def start(tid: str, body: StartBody, request: Request) -> dict[str, Any]:
+    t = _tutorial(request, tid)
+    ws, prefs = workspace(request), _prefs(request)
+    _enter(ws, prefs)
+    prefs.update(progress={"id": t.id, "step": 0, "mode": body.mode, "session_id": None})
+    a = open_synthetic(ws, t.datasets[0])  # records the sandbox session in progress
+    return _run(request, t, a)
+
+
+@router.post("/tutorials/resume")
+def resume(request: Request) -> dict[str, Any]:
+    ws, prefs = workspace(request), _prefs(request)
+    progress = prefs.load()["progress"]
+    if progress is None:
+        raise ApiError(
+            404, "no_progress", "There is no walkthrough to resume.", "Start one from Home."
+        )
+    t = _tutorial(request, progress["id"])
+    _enter(ws, prefs)
+    try:
+        a = ws.open_existing(progress["session_id"], sandbox=True)
+    except KeyError as e:
+        ws.in_tutorial = False
+        raise ApiError(
+            409,
+            "sandbox_missing",
+            "The walkthrough's practice session is gone.",
+            f"Start {t.id} again from Home.",
+        ) from e
+    return _run(request, t, a)
+
+
+@router.post("/tutorials/pause")
+def pause(request: Request) -> dict[str, Any]:
+    """Leave the walkthrough (Esc): progress is kept; the user's own session comes back."""
+    ws, prefs = workspace(request), _prefs(request)
+    ws.in_tutorial = False
+    back = prefs.load()["return_to"]
+    ws.active = None
+    if back is not None:
+        try:
+            ws.open_existing(back)
+        except KeyError:
+            prefs.update(return_to=None)
+    return {
+        "progress": prefs.load()["progress"],
+        "session": None if ws.active is None else session_summary(ws.active),
+    }
+
+
+class CheckBody(BaseModel):
+    step: int
+    answer: str | None = None
+    mode: Mode | None = None
+    ui: Ui = Ui()
+
+
+@router.post("/tutorials/check")
+def check(body: CheckBody, request: Request) -> dict[str, Any]:
+    """Whether the current step is done; if so, the run moves to the next step."""
+    ws, prefs = workspace(request), _prefs(request)
+    progress = prefs.load()["progress"]
+    a = ws.active
+    if progress is None or not ws.in_tutorial or a is None or not a.sandbox:
+        raise ApiError(
+            409, "no_tutorial", "No walkthrough is running.", "Start or resume one from Home."
+        )
+    if body.step != progress["step"]:
+        raise ApiError(
+            409,
+            "stale_step",
+            f"The walkthrough is at step {progress['step'] + 1}, not {body.step + 1}.",
+            "Reload the page to continue from the current step.",
+        )
+    t = _tutorial(request, progress["id"])
+    step = t.steps[body.step]
+    cp = step.checkpoint
+    paths = [p.path for p in step.expect]
+    if cp is not None and cp.answer.path is not None:
+        paths.append(cp.answer.path)
+    v = build_view(a, body.ui, _roots(paths))
+    results = [{"path": p.path, "ok": evaluate(p, v)} for p in step.expect]
+    checkpoint = None
+    if cp is not None:
+        correct = body.answer is not None and check_answer(cp.answer, body.answer, v)
+        checkpoint = {"correct": correct, "hint": None if correct else cp.hint}
+    passed = all(r["ok"] for r in results) and (checkpoint is None or checkpoint["correct"])
+    completed = False
+    if body.mode is not None:
+        progress["mode"] = body.mode
+    if passed:
+        progress["step"] += 1
+        if progress["step"] >= len(t.steps):
+            completed = True
+            done = prefs.load()["completed"]
+            prefs.update(completed=done if t.id in done else [*done, t.id], progress=None)
+            ws.in_tutorial = False
+            progress = None
+    if progress is not None:
+        prefs.update(progress=progress)
+    return {
+        "passed": passed,
+        "expect": results,
+        "checkpoint": checkpoint,
+        "progress": progress,
+        "completed": completed,
+    }
+
+
+class OfferBody(BaseModel):
+    accepted: bool
+
+
+@router.post("/tutorials/offer")
+def answer_offer(body: OfferBody, request: Request) -> dict[str, Any]:
+    """The first-launch offer was answered either way: do not offer it again."""
+    _prefs(request).update(first_launch_done=True)
+    return {"first_launch": False, "accepted": body.accepted}
+
+
+def install(ws: Workspace, prefs: Prefs) -> None:
+    """Record a sandbox session opened during a run (a later stage's dataset)."""
+
+    def opened(a: Active) -> None:
+        progress = prefs.load()["progress"]
+        if progress is not None:
+            prefs.update(progress={**progress, "session_id": a.id})
+
+    ws.on_sandbox_open = opened

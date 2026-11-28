@@ -111,7 +111,7 @@ def _filename(a: Active, ext: str) -> str:
 
 
 def _reports_dir(request: Request, a: Active) -> Path:
-    folder = Path(workspace(request).store.root) / a.id / "reports"
+    folder = Path(workspace(request).store_for(a).root) / a.id / "reports"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
