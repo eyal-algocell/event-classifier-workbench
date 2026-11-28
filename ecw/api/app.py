@@ -48,12 +48,12 @@ DEFAULT_PORT = 8765
 
 
 def create_app(*, limits: Limits | None = None, tutorials_dir: Path | None = None) -> FastAPI:
-    """``tutorials_dir`` replaces the shipped tutorials (tests); a server started with
-    ``ECW_TEST_MODE=1`` also takes it from ``ECW_TUTORIALS_DIR``."""
+    """``tutorials_dir`` replaces the shipped tutorials (unit tests). A server started with
+    ``ECW_TEST_MODE=1`` also serves the tutorials in ``ECW_TUTORIALS_EXTRA`` (E2E
+    fixtures); a normal server never does."""
     task_manager = TaskManager()
     ws = Workspace(SessionStore(), limits or Limits())
-    if tutorials_dir is None and testing.enabled() and os.environ.get("ECW_TUTORIALS_DIR"):
-        tutorials_dir = Path(os.environ["ECW_TUTORIALS_DIR"])
+    extra = os.environ.get("ECW_TUTORIALS_EXTRA") if testing.enabled() else None
     prefs = Prefs(ws.store.home)
     tutorials.install(ws, prefs)
     saver = Autosaver(ws)
@@ -82,6 +82,7 @@ def create_app(*, limits: Limits | None = None, tutorials_dir: Path | None = Non
     app.state.workspace = ws
     app.state.prefs = prefs
     app.state.tutorials_dir = tutorials_dir
+    app.state.tutorials_extra = Path(extra) if extra else None
     app.include_router(dataset.router)
     app.include_router(profile.router)
     app.include_router(single.router)

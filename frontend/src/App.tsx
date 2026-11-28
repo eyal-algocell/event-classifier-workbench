@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { loadActive, loadCatalog } from "./app/actions";
 import { Shell } from "./app/Shell";
+import { initTour } from "./tour/TourRunner";
 import { useStore } from "./state/store";
 
 export function App() {
@@ -9,7 +10,7 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
   useEffect(() => {
-    void loadActive();
+    void loadActive().then(() => initTour()).catch(() => undefined);
     void loadCatalog().catch(() => undefined);
   }, []);
   return <Shell />;

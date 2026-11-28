@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { ApiError, api as defaultApi, type Client, type Envelope } from "../api/client";
 import type { DatasetResponse, SessionSummary, ThresholdResult } from "../api/types";
+import type { TourState } from "../tour/types";
 
 export type Screen = "home" | "load" | "profile" | "single" | "split" | "combine" | "report";
 export type Mode = "guided" | "expert";
@@ -55,6 +56,12 @@ export interface AppState {
   errors: Record<string, Envelope | undefined>;
   /** Bumped whenever the session changes (undo, redo, mapping, split…): views refetch. */
   epoch: number;
+  /** The running walkthrough (spec §13.1), or null. */
+  tour: TourState | null;
+  /** The first-launch offer of the walkthrough is showing. */
+  tourOffer: boolean;
+  /** A walkthrough just finished: its takeaway is shown once. */
+  tourFinished: { title: string; takeaway: string } | null;
 }
 
 type Listener = () => void;
@@ -105,6 +112,9 @@ export function initialState(): AppState {
     loading: {},
     errors: {},
     epoch: 0,
+    tour: null,
+    tourOffer: false,
+    tourFinished: null,
   };
 }
 

@@ -1,0 +1,29 @@
+# A four-step fixture tutorial for the overlay engine and the E2E runner (M11-T04, T05).
+# Served only by a test-mode server (ECW_TUTORIALS_EXTRA).
+id: FX
+title: Fixture walkthrough
+minutes: 2
+datasets: [D02]
+takeaway: The overlay engine works in both modes.
+steps:
+  - target: step-profile
+    instruction: Open the profile of the loaded file.
+    action: {type: navigate, screen: profile}
+    expect:
+      - {path: screen, equals: profile}
+  - target: step-single
+    instruction: Open the single-feature screen.
+    action: {type: navigate, screen: single}
+    expect:
+      - {path: screen, equals: single}
+  - target: ranking
+    instruction: The features are ranked by how well each separates true from false events.
+    checkpoint:
+      question: Which feature has the highest AUC?
+      answer: {path: "ranking[0].feature"}
+      hint: The table is sorted by AUC, highest first; read the first row.
+  - target: threshold-line
+    instruction: Move the threshold one step to the right with the arrow key.
+    action: {type: press_keys, keys: [ArrowRight]}
+    expect:
+      - {path: threshold.criterion, equals: manual}

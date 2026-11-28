@@ -204,3 +204,10 @@ def test_tour_id_scan_expands_the_stepper_and_rejects_unknown_templates(tmp_path
     src.write_text("<div data-tour-id={`row-${i}`} />", encoding="utf-8")
     with pytest.raises(ValueError, match="row-"):
         gen.scan([src], step_ids=["load"])
+
+
+def test_fixture_tutorials_valid() -> None:
+    """The E2E fixture tutorials point at elements the frontend renders, too."""
+    known = set(json.loads(IDS.read_text(encoding="utf-8")))
+    loaded = load_all(ROOT / "tests" / "fixtures" / "tutorials", known_ids=known)
+    assert "FX" in loaded and len(loaded["FX"].steps) == 4

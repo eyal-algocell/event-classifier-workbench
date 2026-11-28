@@ -150,7 +150,9 @@ def test_resume_after_restart(home: Path, tdir: Path) -> None:
                                        "commit": True, "revision": rev})  # fmt: skip
     with _client(tdir) as c:  # a new server process on the same ECW_HOME
         listing = c.get("/api/tutorials").json()
-        assert listing["progress"] == {"id": "T2", "step": 2, "mode": "let_me", "session_id": sid}
+        assert listing["progress"] == {
+            "id": "T2", "step": 2, "mode": "let_me", "session_id": sid, "screen": "load"
+        }  # fmt: skip
         r = c.post("/api/tutorials/resume")
         assert r.status_code == 200, r.text
         assert r.json()["session"]["session_id"] == sid
@@ -227,3 +229,36 @@ def test_view_reads_the_session(tc: TestClient) -> None:
     assert v["threshold"]["feature"] == best and v["threshold"]["criterion"] == "youden"
     assert v["split"] == {"confirmed": False, "mode": None}
     assert v["test_log"] == {"count": 0} and v["models"] == []
+
+
+def test_show_me_reveals_the_checkpoint_answer(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    tc.post("/api/tutorials/check", json={"step": 0})
+    r = tc.post("/api/tutorials/check", json={"step": 1, "show_me": True}).json()
+    assert r["passed"] is True
+    assert r["checkpoint"] == {"correct": True, "hint": None, "answer": _best(tc)}
+
+
+def test_progress_remembers_the_screen(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "let_me"})
+    assert tc.get("/api/tutorials").json()["progress"]["screen"] == "load"
+    tc.post("/api/tutorials/check", json={"step": 0, "ui": {"screen": "profile"}})
+    assert tc.get("/api/tutorials").json()["progress"]["screen"] == "profile"
+
+
+def test_test_mode_adds_extra_tutorials(
+    home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    extra = tmp_path / "extra"
+    extra.mkdir()
+    data = _tutorial("FX", ["D02"], _steps())
+    (extra / "fx.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    monkeypatch.setenv("ECW_TUTORIALS_EXTRA", str(extra))
+    monkeypatch.setenv("ECW_TEST_MODE", "1")
+    with TestClient(create_app(), base_url=BASE, client=("127.0.0.1", 50000)) as c:
+        ids = [t["id"] for t in c.get("/api/tutorials").json()["tutorials"]]
+    assert "FX" in ids
+    monkeypatch.delenv("ECW_TEST_MODE")
+    with TestClient(create_app(), base_url=BASE, client=("127.0.0.1", 50000)) as c:
+        ids = [t["id"] for t in c.get("/api/tutorials").json()["tutorials"]]
+    assert "FX" not in ids  # never outside test mode

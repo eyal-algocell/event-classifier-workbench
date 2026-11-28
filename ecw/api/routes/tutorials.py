@@ -25,7 +25,7 @@ from ecw.api.routes.single import operating_point, ranking_rows
 from ecw.api.workspace import Active, Workspace
 from ecw.core.validate import Severity
 from ecw.tutorials.loader import CORE_IDS, Tutorial, TutorialError, load_all
-from ecw.tutorials.predicates import check_answer, evaluate
+from ecw.tutorials.predicates import check_answer, evaluate, resolve
 
 router = APIRouter(prefix="/api")
 
@@ -46,8 +46,12 @@ def _prefs(request: Request) -> Prefs:
 
 def _tutorials(request: Request) -> dict[str, Tutorial]:
     directory: Path | None = request.app.state.tutorials_dir
+    extra: Path | None = request.app.state.tutorials_extra
     try:
-        return load_all(directory)
+        found = load_all(directory)
+        if extra is not None:
+            found.update(load_all(extra))
+        return found
     except TutorialError as e:
         raise ApiError(
             500,
@@ -218,7 +222,9 @@ def start(tid: str, body: StartBody, request: Request) -> dict[str, Any]:
     t = _tutorial(request, tid)
     ws, prefs = workspace(request), _prefs(request)
     _enter(ws, prefs)
-    prefs.update(progress={"id": t.id, "step": 0, "mode": body.mode, "session_id": None})
+    prefs.update(
+        progress={"id": t.id, "step": 0, "mode": body.mode, "session_id": None, "screen": "load"}
+    )
     a = open_synthetic(ws, t.datasets[0])  # records the sandbox session in progress
     return _run(request, t, a)
 
@@ -268,6 +274,8 @@ class CheckBody(BaseModel):
     step: int
     answer: str | None = None
     mode: Mode | None = None
+    # "Show me" on a checkpoint: the app gives the answer (and the step counts as answered)
+    show_me: bool = False
     ui: Ui = Ui()
 
 
@@ -297,13 +305,18 @@ def check(body: CheckBody, request: Request) -> dict[str, Any]:
     v = build_view(a, body.ui, _roots(paths))
     results = [{"path": p.path, "ok": evaluate(p, v)} for p in step.expect]
     checkpoint = None
-    if cp is not None:
+    if cp is not None and body.show_me:
+        expected = resolve(v, cp.answer.path) if cp.answer.path is not None else cp.answer.equals
+        checkpoint = {"correct": True, "hint": None, "answer": expected}
+    elif cp is not None:
         correct = body.answer is not None and check_answer(cp.answer, body.answer, v)
         checkpoint = {"correct": correct, "hint": None if correct else cp.hint}
     passed = all(r["ok"] for r in results) and (checkpoint is None or checkpoint["correct"])
     completed = False
     if body.mode is not None:
         progress["mode"] = body.mode
+    if body.ui.screen is not None:
+        progress["screen"] = body.ui.screen  # resume returns to this screen
     if passed:
         progress["step"] += 1
         if progress["step"] >= len(t.steps):

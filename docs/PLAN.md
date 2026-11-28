@@ -1353,7 +1353,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/api/test_tutorials_api.py -q`
 - **Depends:** M11-T02, M8-T17
 
-### [ ] M11-T04 Overlay engine
+### [x] M11-T04 Overlay engine
 - **Spec:** REQ-13.1-03, REQ-13.1-04
 - **Files:** `frontend/src/tour/{TourOverlay,TourRunner,actions}.ts(x)`, `frontend/tests/tour.test.tsx`, `tests/e2e/test_tour_engine.py`
 - **Tests first:** Vitest — the runner advances only when a step's `expect` predicates pass (checked by the API); "Show me" dispatches the step's action through the same UI event path a user would trigger; "Let me do it" performs no action and waits. E2E on a 4-step fixture tutorial: the target element is highlighted and the rest dimmed, the instruction is next to it and stays inside the viewport; a wrong checkpoint answer shows the hint and allows another try (not blocked); a right answer advances; Esc pauses and "Resume walkthrough" on Home returns to the step; the overlay is keyboard-operable and passes axe; first launch offers the walkthrough.
