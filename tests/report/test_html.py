@@ -193,6 +193,12 @@ def test_autoescape_feature_names(client: TestClient) -> None:
         headers={"content-type": "application/octet-stream"},
     )
     assert r.status_code == 200, r.text
+    # the report needs a committed operating point (spec §11; the route answers 409)
+    commit = client.post(
+        "/api/threshold",
+        json={"feature": "<script>alert(1)</script>", "commit": True, "revision": rev(client)},
+    )
+    assert commit.status_code == 200, commit.text
     html = _html(client)
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html

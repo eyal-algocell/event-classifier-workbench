@@ -25,6 +25,7 @@ from ecw.api.routes.models import feature_rule
 from ecw.core.export import export_definition
 from ecw.report.caveats import build_caveats
 from ecw.report.data import ReportData
+from ecw.report.html import render_html
 from ecw.report.sentences import section_sentence
 
 SCHEMA = Path(__file__).parent / "report.schema.json"
@@ -88,6 +89,9 @@ def classifier(request: Request, data: ReportData) -> dict[str, Any]:
 
 def render_json(data: ReportData, request: Request) -> str:
     s = data.sections
+    if "glossary" in data.included():
+        # the glossary of the HTML report: exactly the metrics its body names
+        render_html(data)
     caveats = build_caveats(data)
     summary = s["summary"] or {}
     repro = s["reproducibility"] or {}

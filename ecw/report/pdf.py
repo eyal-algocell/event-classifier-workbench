@@ -32,6 +32,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Future
+from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -51,6 +52,7 @@ INSTALL_ACTION = (
 # content margins leave room for the stamped header and footer
 MARGINS = {"top": "22mm", "bottom": "20mm", "left": "16mm", "right": "16mm"}
 NO_MARGINS = {"top": "0", "bottom": "0", "left": "0", "right": "0"}
+CALL_TIMEOUT = 300.0  # seconds for one step in the browser (a long report prints in < 30 s)
 
 
 class PdfUnavailable(EcwError):
@@ -61,6 +63,12 @@ class PdfUnavailable(EcwError):
     @property
     def message(self) -> str:
         return str(self)
+
+
+class RendererStopped(PdfUnavailable):
+    """The browser died or hung after a good start; the next report starts a new one."""
+
+    action = "Export again; the PDF renderer restarts."
 
 
 @dataclass(frozen=True)
@@ -91,6 +99,8 @@ class _Browser:
         self._jobs: queue.Queue[tuple[Callable[[], Any], Future[Any]] | None] = queue.Queue()
         self._ready = threading.Event()
         self._error: Exception | None = None
+        self._closed = False
+        self.dead = False  # a call failed in a way that leaves the browser unusable
         self.browser: Browser
         self._thread = threading.Thread(target=self._loop, name="ecw-pdf-browser", daemon=True)
         self._thread.start()
@@ -142,19 +152,36 @@ class _Browser:
                 pw.stop()
                 _remove(self.root)
 
-    def call(self, fn: Callable[[], Any]) -> Any:
+    def call(self, fn: Callable[[], Any], timeout: float = CALL_TIMEOUT) -> Any:
         self._ready.wait()
         if self._error is not None:
             raise self._error
+        if self._closed or not self._thread.is_alive():
+            raise RendererStopped("The PDF renderer has stopped. Export again to restart it.")
         fut: Future[Any] = Future()
         self._jobs.put((fn, fut))
-        return fut.result()
+        try:
+            return fut.result(timeout=timeout)
+        except FutureTimeout as e:
+            self.dead = True
+            raise RendererStopped("The PDF renderer did not answer. Export again.") from e
+
+    def alive(self) -> bool:
+        """The browser thread runs and Chromium is still connected (it can crash, or be
+        stopped by other software, after a good start)."""
+        if self.dead or self._closed or not self._thread.is_alive():
+            return False
+        try:
+            return bool(self.call(self.browser.is_connected, timeout=30))
+        except Exception:
+            return False
 
     @property
     def browser_root(self) -> Path:
         return self.root
 
     def close(self) -> None:
+        self._closed = True
         self._jobs.put(None)
         self._thread.join(timeout=60)
 
@@ -173,6 +200,9 @@ def _browser(executable: Path | None) -> _Browser:
     key = (str(ecw_home()), str(executable or ""))
     with _BROWSERS_LOCK:
         b = _BROWSERS.get(key)
+        if b is not None and b._error is None and not b.alive():
+            b.close()  # crashed after a good start: replace it
+            b = None
         if b is None or b._error is not None:
             root = ecw_home() / f".renderer-{os.getpid()}-{uuid.uuid4().hex[:6]}"
             b = _BROWSERS[key] = _Browser(root, executable)
@@ -240,11 +270,20 @@ class ChromiumRenderer:
             ctx.route("**/*", guard)
             return ctx, ctx.new_page()
 
-        ctx, page = b.call(open_page)
+        from playwright.sync_api import Error as PlaywrightError
+
+        try:
+            ctx, page = b.call(open_page)
+        except PlaywrightError as e:  # Chromium went away: the next report relaunches it
+            b.dead = True
+            raise RendererStopped(f"The PDF renderer stopped: {e.message}") from e
         try:
             yield lambda fn: b.call(lambda: fn(page))
         finally:
-            b.call(ctx.close)
+            try:
+                b.call(ctx.close)
+            except (PlaywrightError, PdfUnavailable):
+                b.dead = True
 
     @contextmanager
     def open(self, workdir: Path) -> Iterator[Print]:

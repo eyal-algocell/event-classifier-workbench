@@ -2,6 +2,7 @@
   <head>
     <meta>
     <meta>
+    <meta>
     <title>
     <style>
   <body>
@@ -209,9 +210,9 @@
         <figure>
           <svg>
         <div class="charts">
-          <figure>
+          <figure data-metric="auc">
             <svg>
-          <figure>
+          <figure data-metric="average_precision">
             <svg>
         <h3>
         <table>
@@ -695,6 +696,11 @@
             <code>
           <dt>
             <strong>
+          <dd>
+            <code>
+          <dt>
+            <strong>
+            <span class="muted">
           <dd>
             <code>
           <dt>

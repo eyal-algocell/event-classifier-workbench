@@ -2,7 +2,9 @@
 
 ``POST /api/report {format, sections, notes, author}``: ``html`` and ``json`` answer with
 the file; ``pdf`` and ``preview`` run as background tasks with progress (Chromium takes a
-few seconds). A finished PDF is fetched once by its token. Without a committed operating
+few seconds). A finished PDF is fetched once by its token and removed once sent; a job
+fails, writing nothing, if the active session or its revision changed since the request
+(the job reads the session through the routes). Without a committed operating
 point there is nothing to report: 409 with the action "Set an operating point first".
 The body has no field that could remove a caveat (unknown fields are refused).
 """
@@ -23,11 +25,14 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict
 from pypdf import PdfReader
+from starlette.background import BackgroundTask
 
 from ecw.api.deps import workspace
 from ecw.api.errors import ApiError
 from ecw.api.routes.uncertainty import tasks
 from ecw.api.workspace import Active
+from ecw.core.bootstrap import Cancelled
+from ecw.core.exceptions import EcwError
 from ecw.report.data import (
     OPTIONAL_SECTIONS,
     SECTION_KEYS,
@@ -58,6 +63,14 @@ def _clock() -> dt.datetime:
 
 
 def _options(body: ReportBody) -> ReportOptions:
+    unknown_notes = set(body.notes) - set(SECTION_KEYS)
+    if unknown_notes:
+        raise ApiError(
+            422,
+            "unknown_section",
+            f"Notes name unknown report sections: {', '.join(sorted(unknown_notes))}.",
+            f"Use: {', '.join(SECTION_KEYS)}.",
+        )
     unknown = set(body.sections) - set(SECTION_KEYS)
     if unknown:
         raise ApiError(
@@ -123,10 +136,20 @@ def report(body: ReportBody, request: Request) -> Any:
         )
     folder = _reports_dir(request, a)
     name = _filename(a, "pdf")
+    session_id, revision = a.id, a.state.revision
+
+    def unchanged() -> None:
+        """The job reads the active session through the routes: fail rather than report
+        (or file into this session's folder) another session or a later revision."""
+        now = workspace(request).require()
+        if now.id != session_id or now.state.revision != revision:
+            raise ReportStale()
 
     def job(cancel: threading.Event, progress: Callable[[float], None]) -> dict[str, Any]:
         progress(0.05)
+        unchanged()
         data: ReportData = build_report_data(request, options, _clock)
+        unchanged()
         progress(0.5)
         if body.format == "preview":
             images = render_preview(render_html(data), workdir=folder)
@@ -137,6 +160,9 @@ def report(body: ReportBody, request: Request) -> Any:
                 ]
             }
         pdf = render_report_pdf(data, workdir=folder)
+        if cancel.is_set():  # superseded: write nothing
+            raise Cancelled()
+        _sweep(folder)  # only the newest report waits for its download
         token = f"{secrets.token_hex(16)}.pdf"
         (folder / token).write_bytes(pdf)
         return {
@@ -149,6 +175,21 @@ def report(body: ReportBody, request: Request) -> Any:
     return JSONResponse({"task_id": tid, "status": "queued"}, status_code=202)
 
 
+class ReportStale(EcwError):
+    code = "session_changed"
+    status = 409
+    action = "Export the report again"
+
+    def __init__(self) -> None:
+        super().__init__("The session changed while the report was being built.")
+
+
+def _sweep(folder: Path) -> None:
+    for old in folder.glob("*.pdf"):
+        if _TOKEN.fullmatch(old.name):
+            old.unlink(missing_ok=True)
+
+
 @router.get("/report/file/{token}", response_model=None)
 def report_file(token: str, request: Request) -> Any:
     a = workspace(request).require()
@@ -157,4 +198,10 @@ def report_file(token: str, request: Request) -> Any:
     path = _reports_dir(request, a) / token
     if not path.is_file():
         raise ApiError(404, "unknown_report", "There is no such report file.", "Export it again.")
-    return FileResponse(path, media_type="application/pdf", filename=_filename(a, "pdf"))
+    # fetched once: the confidential copy is removed as soon as it has been sent
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=_filename(a, "pdf"),
+        background=BackgroundTask(path.unlink, missing_ok=True),
+    )

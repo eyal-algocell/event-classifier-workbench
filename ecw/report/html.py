@@ -150,7 +150,9 @@ def _float(v: Any) -> float | None:
     return f if math.isfinite(f) else None
 
 
-def _charts(data: ReportData, sentences: dict[str, str]) -> dict[str, Any]:
+def _charts(data: ReportData, sentences: dict[str, str], used: set[str]) -> dict[str, Any]:
+    """The report's figures. Metrics named in a chart title are added to ``used``, so
+    the glossary defines them too."""
     s = data.sections
     out: dict[str, Any] = {"coefficients": {}}
     sc = s["screening"]
@@ -177,6 +179,7 @@ def _charts(data: ReportData, sentences: dict[str, str]) -> dict[str, Any]:
             )
         )
         tpr, fpr, precision = (_metric(t["metrics"], k) for k in ("tpr", "fpr", "precision"))
+        used |= {"auc", "average_precision"}  # the ROC and PR titles below
         band = u["roc_band"]
         out["op_roc"] = _trusted(
             svg.roc(
@@ -299,7 +302,7 @@ def render_html(data: ReportData, extra_css: str = "") -> str:
     for key in included:
         if key != "glossary":
             sentences[key] = section_sentence(key, data.sections, data.mode)
-    charts = _charts(data, sentences)
+    charts = _charts(data, sentences, helpers.metrics)
     parts = {key: render(key) for key in included if key != "glossary"}
     if "glossary" in included:
         # exactly the metrics the body named, in catalog order, with catalog texts

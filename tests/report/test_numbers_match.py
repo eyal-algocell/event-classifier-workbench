@@ -9,6 +9,7 @@ in the JSON report, and the headline numbers in the PDF text.
 from __future__ import annotations
 
 import datetime as dt
+import html as htmlmod
 import io
 import json
 import re
@@ -82,7 +83,7 @@ def _mirror(client: TestClient, feature: str) -> dict[str, Any]:
         "summary": {"headline": {"metrics": log[-1]["results"]["metrics"] if log else []}},
         "data": {
             "rows": ds["dataset"]["rows"],
-            "class_counts": ds["label_counts"],
+            "class_counts": [{"value": k, "count": v} for k, v in ds["label_counts"].items()],
             "handling": ds["handling_summary"],
         },
         "split": {"parts": split.get("parts")},
@@ -204,6 +205,20 @@ def test_html_numbers_equal_engine(client: TestClient, tmp_path: Path, dataset: 
     ]
     assert not wrong, wrong[:10]
     assert not p.untagged, p.untagged[:20]  # every body number is tagged
+
+    # the recommended rule on page 1 (exempt from the scan above) is the evaluated one
+    box = re.search(r'<div class="rule-box"[^>]*>(.*?)</div>', html, re.DOTALL)
+    assert box is not None
+    log = mirror["test_log"]["entries"]
+    target = log[-1]["results"]["target"] if log else {"feature": a.feature}
+    if "model" in target:
+        m = next(m for m in mirror["models"]["models"] if m["id"] == target["model"])
+        want = f"{m['formula']}; true when score ≥ {format_threshold(float(m['threshold']))}"
+    elif log:
+        want = log[-1]["config"]["rule"]
+    else:
+        want = mirror["operating_point"]["threshold"]["rule"]
+    assert htmlmod.unescape(box.group(1)) == want
 
     # the JSON report: the same keys carry the API's raw values exactly
     doc = json.loads(render_json(data, request))

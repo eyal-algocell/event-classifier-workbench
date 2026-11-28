@@ -50,7 +50,7 @@
 </dl>
 <h3>Classes</h3>
 <table><thead><tr><th>Label value</th><th class="n">Rows</th></tr></thead><tbody>
-{% for value, n in d.class_counts.items() %}<tr><td class="label">{{ value }}{% if d.mapping and value == d.mapping.positive %} (true event){% endif %}</td><td class="n">{{ h.num("data.class_counts." ~ value, "count") }}</td></tr>{% endfor %}
+{% for c in d.class_counts %}<tr><td class="label">{{ c.value }}{% if d.mapping and c.value == d.mapping.positive %} (true event){% endif %}</td><td class="n">{{ h.num("data.class_counts." ~ loop.index0 ~ ".count", "count") }}</td></tr>{% endfor %}
 </tbody></table>
 {% if d.mapping %}
 <h3>Mapped columns</h3>
@@ -111,7 +111,8 @@
 <dt>Data part</dt><dd>{{ op.threshold.part }}</dd>
 </dl>
 <figure>{{ h.charts.histogram }}</figure>
-<div class="charts"><figure>{{ h.charts.op_roc }}</figure><figure>{{ h.charts.op_pr }}</figure></div>
+{#- the titles name AUC and AP (html._charts adds both to the glossary) -#}
+<div class="charts"><figure data-metric="auc">{{ h.charts.op_roc }}</figure><figure data-metric="average_precision">{{ h.charts.op_pr }}</figure></div>
 <h3>Confusion matrix</h3>
 <table><thead><tr><th></th><th class="n">Called true</th><th class="n">Called false</th></tr></thead><tbody>
 <tr><th>True events</th><td class="n">{{ h.num("operating_point.threshold.confusion.counts.tp", "count") }} (TP)</td><td class="n">{{ h.num("operating_point.threshold.confusion.counts.fn", "count") }} (FN)</td></tr>

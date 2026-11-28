@@ -484,7 +484,7 @@ def feature_rule(a: Active, f: str) -> tuple[ThresholdRule, dict[str, Any]]:
     saved = a.state.config["features"].get(f)
     tb = (
         ThresholdBody(feature=f)
-        if saved is None
+        if saved is None or "criterion" not in saved  # nothing, or only a band, committed
         else ThresholdBody(
             feature=f,
             criterion=saved["criterion"],

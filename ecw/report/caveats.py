@@ -17,13 +17,16 @@ import yaml
 
 from ecw.core.format import format_ci, format_count, format_rate, format_threshold
 from ecw.core.metrics import prevalence_mismatch
+from ecw.core.warnings import small_counts
 from ecw.report.data import SECTION_KEYS, ReportData
 from ecw.report.sentences import fill
 
 TEMPLATES = Path(__file__).parent / "templates" / "caveats.yaml"
 PRIORITY = (
+    "changed_since_test",
     "in_sample",
     "test_reused",
+    "small_counts_test",
     "small_counts",
     "unstable_threshold",
     "prevalence_mismatch",
@@ -59,8 +62,24 @@ def build_caveats(data: ReportData) -> list[Caveat]:
     if not split.get("confirmed"):
         found["in_sample"] = {}
     entries = (s["test_log"] or {}).get("entries", [])
+    head = (s["summary"] or {}).get("headline") or {}
+    if head.get("evaluated") and head.get("current") is False:
+        found["changed_since_test"] = {"config": str(head["config_name"])}
     if len(entries) > 1:
         found["test_reused"] = {"n": format_count(len(entries))}
+    if head.get("evaluated") and entries:
+        # the same small-count rule the screens apply, to the Test counts on page 1
+        res = entries[-1]["results"]
+        c = res["confusion"]["counts"]
+        tpr = next(m for m in res["metrics"] if m["key"] == "tpr")
+        n_pos, n_neg = c["tp"] + c["fn"], c["fp"] + c["tn"]
+        lo, hi = (float("nan") if v is None else float(v) for v in tpr["ci"])
+        if small_counts(n_pos=n_pos, n_neg=n_neg, tpr_ci=(lo, hi)) is not None:
+            found["small_counts_test"] = {
+                "n_pos": format_count(n_pos),
+                "n_neg": format_count(n_neg),
+                "ci": format_ci(lo, hi, mode),  # type: ignore[arg-type]
+            }
     op = s["operating_point"] or {}
     t = op.get("threshold") or {}
     if any(w.get("key") == "small_counts" for w in t.get("warnings", [])):

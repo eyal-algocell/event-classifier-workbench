@@ -100,11 +100,16 @@ def test_data_sentence() -> None:
     d = {
         "file_name": "events.csv",
         "rows": 5000,
-        "class_counts": {"1": 1250, "0": 3750},
+        "class_counts": [{"value": "1", "count": 1250}, {"value": "0", "count": 3750}],
         "mapping": {"positive": "1"},
         "warnings": [],
     }
     assert section_sentence("data", {"data": d}, "guided") == (
+        "events.csv has 5,000 rows: 1,250 true and 3,750 false events (25.0% true)."
+    )
+    # a missing label ("nan", "null") is neither class (review M10, finding 10)
+    with_missing = {**d, "class_counts": [*d["class_counts"], {"value": "nan", "count": 40}]}
+    assert section_sentence("data", {"data": with_missing}, "guided") == (
         "events.csv has 5,000 rows: 1,250 true and 3,750 false events (25.0% true)."
     )
     d["warnings"] = [{"rule": "V3"}, {"rule": "V6"}]
@@ -241,7 +246,7 @@ def report_sections(draw: Any) -> dict[str, Any]:
         "data": {
             "file_name": draw(NAME),
             "rows": pos + neg,
-            "class_counts": {"1": pos, "0": neg},
+            "class_counts": [{"value": "1", "count": pos}, {"value": "0", "count": neg}],
             "mapping": {"positive": "1"},
             "warnings": [{}] * draw(st.integers(0, 3)),
         },
@@ -327,6 +332,7 @@ def test_only_template_output() -> None:
         "collections.abc",
         "yaml",
         "ecw.core.format",
+        "ecw.core.mapping",  # MISSING_TOKENS only: data, not text (review M10, finding 10)
     }
     assert imported <= allowed, imported - allowed
     assert "format(" not in src.replace("format_", "")  # no ad-hoc string formatting

@@ -22,11 +22,12 @@ from fastapi import Request
 
 from ecw import __version__
 from ecw.api.deps import workspace
+from ecw.api.errors import ApiError
 from ecw.api.routes.analysis import errors as errors_route
 from ecw.api.routes.analysis import slices as slices_route
 from ecw.api.routes.catalog import catalog as catalog_route
 from ecw.api.routes.dataset import dataset_response
-from ecw.api.routes.models import list_models
+from ecw.api.routes.models import feature_rule, list_models, with_context
 from ecw.api.routes.models import test_log as test_log_route
 from ecw.api.routes.single import (
     DistributionBody,
@@ -134,9 +135,15 @@ def build_report_data(
     models = _models(request) if config["models"] else None
     log = test_log_route(request)
     recommended, headline = _recommended(a, log["entries"], models)
-    feature = options.feature or _op_feature(a, recommended, screening["rows"])
+    feature = options.feature or _op_feature(a, recommended, ranking(request)["rows"])
     op = _operating_point(request, a, feature)
     recommended["rule"] = _rule_text(request, recommended, op, models)
+    if headline["evaluated"]:
+        last = log["entries"][-1]
+        headline["current"] = _still_current(a, last, recommended)
+        if not headline["current"] and recommended["kind"] == "feature":
+            # page 1 pairs the Test numbers with the rule they were measured for
+            recommended["rule"] = str(last["config"].get("rule", recommended["rule"]))
     recommended["label"] = _label(recommended, models)
     data = _data(a)
     sections: dict[str, dict[str, Any] | None] = {
@@ -178,7 +185,8 @@ def _data(a: Active) -> dict[str, Any]:
         "file_name": a.doc["dataset"]["original_name"],
         "sha256": a.doc["dataset"]["sha256"],
         "rows": d["dataset"]["rows"],
-        "class_counts": d["label_counts"],
+        # a list, not a dict: label values may hold "." and become no part of a key path
+        "class_counts": [{"value": k, "count": v} for k, v in d["label_counts"].items()],
         "mapping": d["mapping"],
         "handling": d["handling_summary"],
         "warnings": d["findings"],
@@ -332,18 +340,40 @@ def _rule_text(
 
 
 def _op_feature(a: Active, recommended: dict[str, Any], rows: list[dict[str, Any]]) -> str:
-    usable = [str(r["feature"]) for r in rows if not r.get("excluded")]
+    """The feature whose operating point the report shows: the recommended feature, else
+    the best-ranked committed feature (searching the whole ranking, not only the top
+    rows the report prints)."""
     if recommended["kind"] == "feature" and recommended["id"]:
         return str(recommended["id"])
     committed = a.state.config["features"]
-    for f in usable:
-        if f in committed:
-            if recommended["kind"] == "feature":
-                recommended["id"] = f
-            return f
+    ranked = [str(r["feature"]) for r in rows if not r.get("excluded")]
+    choice = next((f for f in ranked if f in committed), None)
+    if choice is None:
+        raise ApiError(
+            409,
+            "no_operating_point",
+            "No feature with a committed operating point can be analysed.",
+            "Set an operating point first",
+        )
     if recommended["kind"] == "feature":
-        recommended["id"] = usable[0]
-    return usable[0]
+        recommended["id"] = choice
+    return choice
+
+
+def _still_current(a: Active, entry: dict[str, Any], rec: dict[str, Any]) -> bool:
+    """Whether the configuration last evaluated on Test is still the current one: the
+    logged configuration equals what an evaluation would log now (same rule or model,
+    data, split and seed)."""
+    ds = a.dataset()
+    if rec["kind"] == "model":
+        spec = next((m for m in a.state.config["models"] if m["id"] == rec["id"]), None)
+        if spec is None:
+            return False
+        now = with_context(a, ds, {"model": spec})
+    else:
+        _, config = feature_rule(a, str(rec["id"]))
+        now = with_context(a, ds, config)
+    return bool(now == entry["config"])
 
 
 # --- glossary and versions ----------------------------------------------------------------

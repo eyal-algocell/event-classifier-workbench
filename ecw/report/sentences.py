@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 from ecw.core.format import format_ci, format_count, format_rate, format_sig3
+from ecw.core.mapping import MISSING_TOKENS
 
 TEMPLATES = Path(__file__).parent / "templates" / "sentences.yaml"
 _PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
@@ -86,10 +87,11 @@ def _summary(s: Sections, mode: str) -> tuple[str, Values]:
 
 def _data(s: Sections, mode: str) -> tuple[str, Values]:
     d = s["data"]
-    counts = {str(k): int(v) for k, v in d["class_counts"].items()}
+    counts = {str(c["value"]): int(c["count"]) for c in d["class_counts"]}
     positive = str((d.get("mapping") or {}).get("positive"))
     n_pos = counts.get(positive, 0)
-    n_neg = sum(v for k, v in counts.items() if k != positive)
+    # a missing label ("nan", "null") is neither class, as in the label mapping
+    n_neg = sum(v for k, v in counts.items() if k != positive and k not in MISSING_TOKENS)
     values = {
         "file": str(d["file_name"]),
         "rows": format_count(d["rows"]),

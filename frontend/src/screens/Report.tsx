@@ -39,7 +39,10 @@ async function runTask(body: unknown, onProgress: (p: number) => void): Promise<
     const t = await store.api.get<TaskState>(`/api/tasks/${task_id}`);
     onProgress(t.progress);
     if (t.status === "done") return t;
-    if (t.status === "failed" || t.status === "cancelled") {
+    if (t.status === "cancelled") {
+      throw new ApiError(409, { code: "cancelled", message: "A newer request replaced this one.", action: "Wait for the newer result." });
+    }
+    if (t.status === "failed") {
       throw new ApiError(500, { code: "report_failed", message: t.error ?? "The report could not be made.", action: t.action ?? "Try again." });
     }
     await new Promise((r) => setTimeout(r, 400));
@@ -65,30 +68,42 @@ export function Report() {
   const [images, setImages] = useState<string[] | null>(null);
   const [previewing, setPreviewing] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<Envelope | null>(null);
+  const [error, setErrorState] = useState<Envelope | null>(null);
+  const retry = useRef<() => void>(() => undefined); // what Retry repeats
+  const setError = (e: Envelope | null, again?: () => void) => {
+    if (again) retry.current = again;
+    setErrorState(e);
+  };
   const [missing, setMissing] = useState<Envelope | null>(null);
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
   const body = (format: string) => ({ format, sections: SECTIONS.filter((s) => included.has(s.key)).map((s) => s.key), notes, author });
 
+  const latest = useRef(0); // only the newest preview may change the screen
+
   const preview = async () => {
+    const mine = ++latest.current;
+    const current = () => live.current && mine === latest.current;
     setPreviewing(0);
     setError(null);
     try {
-      const t = await runTask(body("preview"), (p) => live.current && setPreviewing(p));
-      if (live.current) setImages(t.result?.images ?? []);
+      const t = await runTask(body("preview"), (p) => current() && setPreviewing(p));
+      if (current()) {
+        setImages(t.result?.images ?? []);
+        setMissing(null);
+      }
     } catch (e) {
-      if (!live.current) return;
+      if (!current()) return; // superseded: the newer preview reports
       if (e instanceof ApiError && e.code === "no_operating_point") setMissing(envelope(e));
-      else setError(envelope(e));
+      else if (!(e instanceof ApiError && e.code === "cancelled")) setError(envelope(e), () => void preview());
     } finally {
-      if (live.current) setPreviewing(null);
+      if (current()) setPreviewing(null);
     }
   };
 
   useEffect(() => {
-    if (!session) return;
+    if (!session) return; // a new session's first preview clears or sets `missing`
     const t = setTimeout(() => void preview(), 0); // the first preview, once the session is known
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per session
@@ -108,7 +123,7 @@ export function Report() {
       }
     } catch (e) {
       if (e instanceof ApiError && e.code === "no_operating_point") setMissing(envelope(e));
-      else setError(envelope(e));
+      else setError(envelope(e), () => void exportFile(format));
     } finally {
       setBusy(null);
     }
@@ -168,7 +183,7 @@ export function Report() {
             <button type="button" data-testid="export-json" disabled={busy !== null} onClick={() => void exportFile("json")}>Export JSON</button>
           </div>
           {busy && <InlineProgress label={busy === "pdf" ? "Printing the PDF" : `Writing the ${busy.toUpperCase()} file`} />}
-          {error && <ErrorState error={error} onRetry={() => setError(null)} />}
+          {error && <ErrorState error={error} onRetry={() => { setError(null); retry.current(); }} />}
         </div>
         <div className="panel stack report-preview" data-testid="report-preview-pane" aria-live="polite">
           <h2>Preview</h2>

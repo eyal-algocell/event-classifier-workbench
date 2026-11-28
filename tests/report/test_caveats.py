@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import time
 from typing import Any
 
 import pytest
@@ -35,6 +36,17 @@ def _evaluate_again(client: TestClient, target: dict[str, str]) -> None:
     )
 
 
+def _task_result(client: TestClient, tid: str) -> dict[str, Any]:
+    for _ in range(1200):
+        t: dict[str, Any] = client.get(f"/api/tasks/{tid}").json()
+        if t["status"] == "done":
+            out: dict[str, Any] = t["result"]
+            return out
+        assert t["status"] in ("queued", "running"), t
+        time.sleep(0.25)
+    raise AssertionError("task did not finish")
+
+
 def _scenario(client: TestClient, kind: str) -> str:
     """Trigger warning ``kind``; return the expected caveat text."""
     if kind == "in_sample":
@@ -57,9 +69,42 @@ def _scenario(client: TestClient, kind: str) -> str:
             f"{format_count(c['fp'] + c['tn'])} false on {t['part']}); the 95% interval for "
             f"TPR is {format_ci(tpr['ci'][0], tpr['ci'][1], 'guided')}."
         )
+    if kind == "changed_since_test":
+        a = standard(client, "D07", model=False)  # evaluates the feature rule on Test
+        ok(
+            client.post(
+                "/api/threshold",
+                json={
+                    "feature": a.feature,
+                    "criterion": "target_fpr",
+                    "params": {"alpha": 0.05},
+                    "commit": True,
+                    "revision": rev(client),
+                },
+            )
+        )
+        return (
+            "The settings changed after `standard` was evaluated on Test: the Test numbers on "
+            "page 1 are for the rule as evaluated, not for the current configuration. Evaluate "
+            "on Test again to report the current one."
+        )
+    if kind == "small_counts_test":
+        standard(client, "D16", model=False)  # n = 60: a Test part of about 12 rows
+        res = client.get("/api/test-log").json()["entries"][-1]["results"]
+        c = res["confusion"]["counts"]
+        tpr = next(m for m in res["metrics"] if m["key"] == "tpr")
+        return (
+            f"Few events back the Test numbers ({format_count(c['tp'] + c['fn'])} true, "
+            f"{format_count(c['fp'] + c['tn'])} false); the 95% interval for TPR is "
+            f"{format_ci(tpr['ci'][0], tpr['ci'][1], 'guided')}."
+        )
     if kind == "unstable_threshold":
         a = standard(client, "D16", model=False, evaluate=False)
-        u = _data(client).sections["operating_point"]["uncertainty"]["stability"]
+        # the public Refine task (B = 2,000), not the report's own data
+        tid = client.post(
+            "/api/uncertainty", json={"target": {"feature": a.feature}, "refine": True}
+        ).json()["task_id"]
+        u = _task_result(client, tid)["stability"]
         assert u["verdict"] == "unstable"  # D16's truth: an unstable threshold
         lo, hi = u["threshold_range"]
         return (
