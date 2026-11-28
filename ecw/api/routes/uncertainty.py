@@ -15,7 +15,12 @@ from pydantic import BaseModel
 from ecw.api.deps import feature_index, part_rows, workspace
 from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
-from ecw.api.routes.single import ThresholdBody, threshold_result
+from ecw.api.routes.single import (
+    band_rule,
+    committed_band,
+    committed_threshold_body,
+    threshold_result,
+)
 from ecw.api.tasks import TaskManager
 from ecw.api.workspace import Active
 from ecw.core.bootstrap import B_INTERACTIVE, BootResult, curve_cis, fixed_threshold_cis, roc_band
@@ -59,18 +64,7 @@ def _uncertainty_job(
         )
     j = feature_index(ds, f)
     rows, label = part_rows(a, ds, None)
-    saved = a.state.config["features"].get(f)
-    tb = (
-        ThresholdBody(feature=f)
-        if saved is None or "criterion" not in saved  # nothing, or only a band, committed
-        else ThresholdBody(
-            feature=f,
-            criterion=saved["criterion"],
-            params=saved["params"],
-            index=saved.get("index"),
-            direction_mode=saved["direction_mode"],
-        )
-    )
+    tb = committed_threshold_body(a, f)
     chosen = threshold_result(a, tb)
     direction = chosen["direction"]
     spec = (
@@ -85,7 +79,24 @@ def _uncertainty_job(
     target_fpr = a.state.config["target_fpr"] or 0.1
     groups_all = a.groups(ds)
     groups = None if groups_all is None else groups_all[rows][keep]
-    pred = ThresholdRule(direction, float(chosen["threshold"])).predict(x)
+    # the fixed intervals are at the operating point: the committed band, else the threshold
+    band = committed_band(a, f)
+    point = (
+        band_rule(a, f, band["mode"], float(band["a"]), float(band["b"]))
+        if band is not None
+        else ThresholdRule(direction, float(chosen["threshold"]))
+    )
+    pred = point.predict(x)
+    # a band was placed by hand: its stability is that of the Youden band (as for a manual
+    # threshold); its edge with the wider range is the one plotted
+    form = band["mode"] if band is not None else direction
+    st_spec = CriterionSpec("youden") if band is not None else spec
+
+    op_point = (
+        f"band:{band['mode']}:{float(band['a'])!r}:{float(band['b'])!r}"
+        if band is not None
+        else chosen["point"]
+    )
 
     def run(
         cancel: threading.Event | None, progress: Callable[[float], None] | None
@@ -109,27 +120,31 @@ def _uncertainty_job(
             cancel=cancel,
             progress=stage(1),
         )
-        band = roc_band(
+        rband = roc_band(
             x, y, direction, B=B, seed=seed, groups=groups, cancel=cancel, progress=stage(2)
         )
         st = threshold_stability(
-            x, y, direction, spec, B=B, seed=seed, groups=groups, cancel=cancel, progress=stage(3)
+            x, y, form, st_spec, B=B, seed=seed, groups=groups, cancel=cancel, progress=stage(3)
         )
         return {
             "feature": f,
             "part": label,
             "B": B,
             # the intervals in "fixed" hold at this threshold only (spec §10.4: no stale view)
-            "threshold": jsonable(chosen["threshold"]),
+            "threshold": None if band is not None else jsonable(chosen["threshold"]),
+            "band": None
+            if band is None
+            else {"mode": band["mode"], "a": float(band["a"]), "b": float(band["b"])},
+            "point": op_point,
             "fixed": {k: _boot(v) for k, v in fixed.items()},
             "curve": {k: _boot(v) for k, v in cc.items()},
             "roc_band": jsonable(
                 {
-                    "grid": band.grid,
-                    "lower": band.lower,
-                    "upper": band.upper,
-                    "empirical": band.empirical,
-                    "n_failed": band.n_failed,
+                    "grid": rband.grid,
+                    "lower": rband.lower,
+                    "upper": rband.upper,
+                    "empirical": rband.empirical,
+                    "n_failed": rband.n_failed,
                 }
             ),
             "stability": jsonable(

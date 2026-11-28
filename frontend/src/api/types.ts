@@ -107,6 +107,8 @@ export interface ThresholdResult {
   warnings: Warning[];
   revision: number;
   form?: "threshold" | "band";
+  /** Identifies the operating point (threshold or band) that the numbers belong to. */
+  point?: string;
   deployment?: { prevalence: number; precision: number | null; npv: number | null } | null;
 }
 

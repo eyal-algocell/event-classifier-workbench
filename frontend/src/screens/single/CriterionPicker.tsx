@@ -49,8 +49,11 @@ function validate(p: ParamSpec, raw: string): string | null {
   return null;
 }
 
-export function CriterionPicker({ feature, current, onApplied }: {
+export function CriterionPicker({ feature, current, onApplied, band = false }: {
   feature: string; current: ThresholdResult | null; onApplied: (criterion: string, params: Record<string, number>) => void;
+  /** The band form is showing: a criterion applies to a threshold, and applying one here
+   * would silently replace the band, so the picker says how to get back instead. */
+  band?: boolean;
 }) {
   const mode = useStore((s) => s.mode);
   const request = useStore((s) => s.thresholdRequest);
@@ -88,6 +91,11 @@ export function CriterionPicker({ feature, current, onApplied }: {
   const nearest = current?.nearest_achievable;
   return (
     <div className="panel criterion" data-testid="criterion-picker" data-tour-id="criterion">
+      {band ? (
+        <p className="note" data-testid="criterion-band-note">
+          The band is this feature&apos;s operating point. Choose Threshold in the distribution panel to set a threshold by a criterion.
+        </p>
+      ) : (
       <div className="row">
         <label htmlFor="criterion">How to choose the threshold</label>
         <select id="criterion" data-testid="criterion-select" value={criterion}
@@ -118,8 +126,9 @@ export function CriterionPicker({ feature, current, onApplied }: {
           <button type="button" data-testid="reset-criterion" onClick={apply}>Reset to criterion</button>
         )}
       </div>
+      )}
       <DeploymentPrevalence />
-      {current && !current.feasible && current.message && (
+      {!band && current && !current.feasible && current.message && (
         <div className="note warn" role="status" data-testid="unmet-message">
           <span>{current.message}</span>{" "}
           {nearest && (

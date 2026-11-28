@@ -16,6 +16,8 @@ export interface Uncertainty {
   B: number;
   /** The threshold the "fixed" intervals were computed at. */
   threshold: number | string | null;
+  /** The operating point (committed band, else threshold) of the "fixed" intervals. */
+  point: string;
   fixed: Record<string, Boot>;
   curve: Record<string, Boot>;
   roc_band: { grid: number[]; lower: number[]; upper: number[]; empirical: number[]; n_failed: number };
@@ -50,8 +52,16 @@ export const useUncertainty = (feature: string | null, revision: number | undefi
     // commit's refresh runs. Threshold-bound parts are checked against it by the caller.
     { keepAcrossDeps: true });
 
-/** The feature's committed (or default) threshold into the shared store. */
+/** The feature's operating point (committed band, else committed or default threshold) into the shared store. */
 export async function loadThreshold(feature: string, s: Store = store): Promise<void> {
-  const t = await s.latest("threshold", () => s.api.get<ThresholdResult>("/api/threshold", { feature }));
-  if (t) s.set({ threshold: t, thresholdRequest: { feature, criterion: t.criterion, params: t.params } });
+  // the operating point: a committed band (which opens the band form) or the threshold
+  const t = await s.latest("threshold", () => s.api.get<ThresholdResult>("/api/operating-point", { feature }));
+  if (t?.form === "band") {
+    s.set({ form: "band", threshold: { ...t, index: -1, criterion: "band" } });
+    return;
+  }
+  // the band form may have been chosen meanwhile: its result is the one on screen
+  if (t && s.get().form === "threshold") {
+    s.set({ threshold: t, thresholdRequest: { feature, criterion: t.criterion, params: t.params } });
+  }
 }

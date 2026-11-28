@@ -32,7 +32,7 @@ from ecw.api.routes.models import test_log as test_log_route
 from ecw.api.routes.single import (
     DistributionBody,
     RocBody,
-    current_threshold,
+    current_operating_point,
     part_distribution,
     ranking,
 )
@@ -233,12 +233,13 @@ def _models(request: Request) -> dict[str, Any]:
 
 
 def _operating_point(request: Request, a: Active, feature: str) -> dict[str, Any]:
-    t = current_threshold(feature, request)
+    t = current_operating_point(feature, request)  # the committed band, else the threshold
     saved = a.state.config["features"].get(feature) or {}
+    band = t["form"] == "band"
     return {
         "feature": feature,
-        "criterion": saved.get("criterion", t["criterion"]),
-        "params": saved.get("params", t.get("params", {})),
+        "criterion": "band" if band else saved.get("criterion", t["criterion"]),
+        "params": {} if band else saved.get("params", t.get("params", {})),
         "threshold": t,
         "distribution": part_distribution(DistributionBody(feature=feature), request),
         "roc": roc_route(RocBody(feature=feature), request),
@@ -329,7 +330,7 @@ def _rule_text(
     if rec["kind"] == "feature":
         if rec["id"] == op["feature"]:
             return str(op["threshold"]["rule"])
-        return str(current_threshold(str(rec["id"]), request)["rule"])
+        return str(current_operating_point(str(rec["id"]), request)["rule"])
     for m in (models or {}).get("models", []):
         if m["id"] == rec["id"]:
             text = m.get("formula") or m.get("rule")

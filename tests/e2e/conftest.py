@@ -113,9 +113,13 @@ def stop_server(s: Server) -> None:
     except psutil.NoSuchProcess:
         pass
     s.proc.kill()
-    s.proc.wait(timeout=10)
-    if s.proc.stdout is not None:
-        s.proc.stdout.close()
+    try:
+        # a loaded machine can take well over 10 s to reap a killed server; giving up
+        # early leaked the process and its pipe, whose ResourceWarnings failed later tests
+        s.proc.wait(timeout=60)
+    finally:
+        if s.proc.stdout is not None:
+            s.proc.stdout.close()
 
 
 @pytest.fixture()
@@ -173,6 +177,16 @@ def shot(page: Page, task: str, name: str) -> Path:
         const sh = document.querySelector('.shell'); const cv = document.querySelector('.canvas');
         if (sh) { sh.style.height = 'auto'; sh.style.minHeight = '100vh'; }
         if (cv) cv.style.overflow = 'visible';
+    }""")
+    # panels still loading below the fold grow the page during the capture, which then
+    # cuts it off mid-table: wait until the height holds still for half a second
+    page.evaluate("""async () => {
+        let last = -1, same = 0;
+        for (let i = 0; i < 200 && same < 10; i++) {
+            const h = document.documentElement.scrollHeight;
+            same = h === last ? same + 1 : 0; last = h;
+            await new Promise((r) => setTimeout(r, 50));
+        }
     }""")
     page.screenshot(path=str(out), full_page=True)
     page.evaluate("""() => {

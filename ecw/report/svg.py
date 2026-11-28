@@ -318,6 +318,7 @@ def histogram(
     title: str,
     part: str,
     threshold: float | None = None,
+    band: tuple[float | None, float | None] | None = None,
 ) -> str:
     c = colors()
     lo, hi = float(edges[0]), float(edges[-1])
@@ -330,6 +331,14 @@ def histogram(
             _el("line", class_="threshold", x1=tx, y1=f.top, x2=tx, y2=f.bottom, stroke=c["text"],
                 stroke_width=2, data_tip=f"threshold {format_threshold(threshold)}")
         )  # fmt: skip
+    for edge in band or ():
+        if edge is not None and math.isfinite(edge) and lo <= edge <= hi:
+            ex = sx(edge)
+            f.add(
+                _el("line", class_="band-edge", x1=ex, y1=f.top, x2=ex, y2=f.bottom,
+                    stroke=c["text"], stroke_width=2,
+                    data_tip=f"band edge {format_threshold(edge)}")
+            )  # fmt: skip
     legend = [("true events", c["class-true"]), ("false events", c["class-false"])]
     return f.render(f"{feature} (original units)", "Events (count)", part, legend)
 
