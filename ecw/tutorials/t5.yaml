@@ -1,0 +1,131 @@
+# T5 (spec §13.2): split with the bar, read the checks, evaluate on test once, read the
+# stability panel (D17, then D16).
+id: T5
+title: Honest evaluation
+minutes: 12
+datasets: [D17, D16]
+takeaway: >-
+  A threshold chosen on some data looks better on that data than it will on new data.
+  Split first: Train to choose, Validation to compare choices, Test once, for the
+  configuration you would deploy, so its numbers are an honest estimate. Every extra look
+  at Test makes it less honest. With little data even the choice itself is uncertain: the
+  stability panel shows how far the threshold moves when the data is resampled.
+steps:
+  - target: load-findings
+    instruction: Back to D17, the driving-signals file. First the checks.
+  - target: load-ack
+    instruction: Tick "I understand" to acknowledge the missing-values warning.
+    action: {type: click}
+  - target: confirm-mapping
+    instruction: Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: warning-ack
+    instruction: >-
+      The panel on the right warns that these numbers are in-sample: the threshold was
+      chosen on the same events it is scored on. That is exactly what a split fixes.
+      Acknowledge the warning.
+    action: {type: click}
+  - target: next
+    instruction: Go on to the Split screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: split}
+  - target: split-bar
+    instruction: >-
+      The bar divides the events into Train (to choose the threshold), Validation (to
+      compare choices) and Test (opened once, at the end). Drag its handles to change the
+      shares; 60/20/20 suits this file.
+  - target: split-checks
+    instruction: >-
+      ECW checks the split before you confirm it: enough true events in every part, the
+      same share of true events in each, and no duplicate rows across parts.
+  - target: confirm-split
+    instruction: Confirm the split.
+    action: {type: click}
+    expect:
+      - {path: split.confirmed, equals: true}
+  - target: step-single
+    instruction: Go back to the single-feature screen.
+    action: {type: navigate, screen: single}
+    expect:
+      - {path: screen, equals: single}
+  - target: metric-cards
+    instruction: >-
+      The threshold is now chosen on Train, and each card also shows Validation: events
+      the threshold has not seen.
+    checkpoint:
+      question: What true positive rate (TPR) does Validation give?
+      answer: {path: threshold.validation.tpr, tol: 0.001}
+      hint: The second line of the TPR card is the Validation value.
+      read:
+        selector: "[data-testid=card-tpr-validation]"
+        pattern: "([\\d.]+%)"
+  - target: step-combine
+    instruction: Open the Combine screen, where the Test set is.
+    action: {type: navigate, screen: combine}
+    expect:
+      - {path: screen, equals: combine}
+  - target: evaluate-test
+    instruction: >-
+      Evaluate the single feature on Test, once. Choose Evaluate on test.
+    action: {type: click}
+  - target: config-name
+    instruction: Every evaluation is logged under a name. Call this one "first".
+    action: {type: set_value, value: first}
+  - target: config-name-ok
+    instruction: Evaluate.
+    action: {type: click}
+    expect:
+      - {path: test_log.count, equals: 1}
+  - target: test-log
+    instruction: The log records the evaluation, its split version and its numbers.
+    checkpoint:
+      question: What TPR did the Test set give?
+      answer: {path: test_log.tpr, tol: 0.001}
+      hint: Read the TPR column of the log's first row.
+      read:
+        selector: "[data-testid=test-log-1] td:nth-child(4)"
+        pattern: "([\\d.]+%)"
+  - target: repeat-warning
+    instruction: >-
+      Compare the Test TPR with the Validation TPR you read before: Validation is what
+      you tune on, Test is the honest check. The note says what a second evaluation would
+      cost. Do not evaluate again; compare options on Validation.
+    expect:
+      - {path: test_log.count, equals: 1}
+  - target: step-load
+    instruction: >-
+      Now a small file, D16: few events, so even the best threshold is uncertain. Load it.
+    action: {type: load_dataset, dataset: D16}
+    expect:
+      - {path: dataset.id, equals: D16}
+  - target: confirm-mapping
+    instruction: Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: stability
+    instruction: >-
+      The stability panel draws new samples from the data (the bootstrap) and chooses the
+      threshold again on each. Here the choices spread widely: the threshold is unstable.
+    expect:
+      - {path: stability.verdict, equals: unstable}
+    checkpoint:
+      question: What is the lower end of the 95% threshold range?
+      answer: {path: stability.low, tol: 0.0005}
+      hint: The panel gives the range as [lower, upper].
+      read:
+        selector: "[data-testid=range-threshold]"
+        pattern: "\\[([-−\\d.]+),"

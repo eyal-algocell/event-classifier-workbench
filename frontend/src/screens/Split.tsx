@@ -188,7 +188,7 @@ export function Split() {
         </div>
       )}
       <div className="row">
-        <button type="button" className="primary" data-testid="confirm-split"
+        <button type="button" className="primary" data-testid="confirm-split" data-tour-id="confirm-split"
           disabled={!preview || preview.blocks_fit || Boolean(busy) || typeof typedError === "string"}
           onClick={() => void confirm()}>
           Confirm split
@@ -223,7 +223,7 @@ function SplitBar({ shares, onChange, preview }: { shares: Shares; onChange: (s:
     { name: "Test", from: b, to: 100 },
   ];
   return (
-    <div className="splitbar" ref={ref} data-testid="split-bar"
+    <div className="splitbar" ref={ref} data-testid="split-bar" data-tour-id="split-bar"
       onPointerMove={(e) => {
         if (drag.current === null || e.buttons !== 1) return;
         onChange(moveDivider(shares, drag.current, pctAt(e)));
@@ -269,7 +269,7 @@ function SplitBar({ shares, onChange, preview }: { shares: Shares; onChange: (s:
 
 function Checklist({ checks }: { checks: Check[] }) {
   return (
-    <div className="panel" data-testid="split-checklist">
+    <div className="panel" data-testid="split-checklist" data-tour-id="split-checks">
       <h2>Checks</h2>
       <ul className="plain-list stack">
         {checks.map((c) => (

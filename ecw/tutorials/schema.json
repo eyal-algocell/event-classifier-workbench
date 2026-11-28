@@ -175,6 +175,10 @@
           "default": null,
           "title": "Approx"
         },
+        "contains": {
+          "default": null,
+          "title": "Contains"
+        },
         "equals": {
           "default": null,
           "title": "Equals"

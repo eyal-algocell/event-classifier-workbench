@@ -324,7 +324,11 @@ def _baseline(a: Active, ds: Dataset, res: SplitResult) -> tuple[str, NDArray[np
 
 @router.get("/models")
 def list_models(request: Request) -> dict[str, Any]:
-    a = workspace(request).require()
+    return models_payload(workspace(request).require())
+
+
+def models_payload(a: Active) -> dict[str, Any]:
+    """Every fitted model's summary and, with a split, the Validation comparison."""
     ds = a.dataset()
     specs = a.state.config["models"]
     out: dict[str, Any] = {"models": [summary(a, ds, s) for s in specs]}

@@ -162,3 +162,12 @@ def test_no_eval_or_exec() -> None:
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
     }
     assert not called & {"eval", "exec", "compile", "__import__"}
+
+
+def test_contains_tests_list_membership() -> None:
+    view = {"models": [{"warnings": ["collinear_features"], "negative_features": ["f2"]}]}
+    assert evaluate(P(path="models[-1].warnings", contains="collinear_features"), view)
+    assert not evaluate(P(path="models[-1].warnings", contains="perfect_separation"), view)
+    assert evaluate(P(path="models[0].negative_features", contains="f2"), view)
+    assert not evaluate(P(path="models[3].warnings", contains="x"), view)  # missing list
+    assert not evaluate(P(path="test_log.count", contains=1), VIEW)  # not a list

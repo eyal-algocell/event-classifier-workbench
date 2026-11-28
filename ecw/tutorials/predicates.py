@@ -37,6 +37,8 @@ VIEW_SCHEMA: dict[str, Any] = {
         "criterion": LEAF,
         "value": LEAF,
         "metrics": _METRICS,
+        # the Validation part's metrics at the same threshold, once a split is confirmed
+        "validation": _METRICS,
         "counts": {"tp": LEAF, "fp": LEAF, "fn": LEAF, "tn": LEAF},
         # as the confusion-matrix sentence states them (ecw.core.format)
         "false_alarms_per_1000": LEAF,
@@ -48,8 +50,13 @@ VIEW_SCHEMA: dict[str, Any] = {
     "prevalence": LEAF,
     "split": {"confirmed": LEAF, "mode": LEAF},
     "stability": {"verdict": LEAF, "low": LEAF, "high": LEAF},
-    "test_log": {"count": LEAF},
-    "models": [{"name": LEAF, "family": LEAF}],
+    # how many Test evaluations, and the last one's numbers
+    "test_log": {"count": LEAF, "tpr": LEAF, "fpr": LEAF},
+    # per model: features with a negative weight, and the model's warning keys (lists,
+    # tested with `contains`)
+    "models": [{"name": LEAF, "family": LEAF, "negative_features": LEAF, "warnings": LEAF}],
+    # the Combine screen's comparison of the best model with the best single feature
+    "comparison": {"verdict": LEAF, "significant": LEAF, "gain_per_100": LEAF},
     "findings": {"unresolved": LEAF},
 }
 
@@ -126,6 +133,8 @@ def evaluate(pred: Predicate, view: dict[str, Any]) -> bool:
         return _same(value, pred.equals)
     if op == "in":
         return any(_same(value, v) for v in pred.in_ or [])
+    if op == "contains":
+        return isinstance(value, list) and any(_same(v, pred.contains) for v in value)
     if not _is_number(value):
         return False
     if op == "approx":

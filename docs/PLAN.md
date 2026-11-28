@@ -1395,14 +1395,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T4`
 - **Depends:** M11-T05
 
-### [ ] M11-T10 T5 Honest evaluation (D17, D16)
+### [x] M11-T10 T5 Honest evaluation (D17, D16)
 - **Spec:** T5
 - **Files:** `ecw/tutorials/t5.yaml`
 - **Tests first:** passes the runner in both modes; stage 1 (D17): split with the bar, read the checks, evaluate on test once (expects `test_log.count == 1`), see the repeated-evaluation warning text without triggering it; stage 2 (D16): stability panel reads "Unstable"; checkpoints: Test TPR vs Validation TPR, the 95% threshold range.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T5`
 - **Depends:** M11-T05
 
-### [ ] M11-T11 T6 Combining features (D06, D07, D08)
+### [x] M11-T11 T6 Combining features (D06, D07, D08)
 - **Spec:** T6
 - **Files:** `ecw/tutorials/t6.yaml`
 - **Tests first:** passes the runner in both modes; D06: fit logistic regression, read the comparison panel (verdict reports a gain), inspect coefficients in original units; D07: the feature with AUC ≈ 0.5 gets a negative weight; D08: verdict is "no significant gain" and the collinearity warning shows; checkpoints read the Δ and the verdict.

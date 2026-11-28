@@ -34,7 +34,7 @@ V2_IDS = frozenset({"T7", "T9"})  # rules/nonlinear and leakage tutorials: v2 (S
 CORE_IDS = ("T1", "T2", "T3", "T4", "T5")  # the core path (spec §13.2)
 
 Text = Annotated[str, Field(min_length=1)]
-OPERATORS = ("equals", "approx", "in", "exists", "gte", "lte")
+OPERATORS = ("equals", "approx", "in", "contains", "exists", "gte", "lte")
 
 
 class _Model(BaseModel):
@@ -49,6 +49,7 @@ class Predicate(_Model):
     approx: float | None = None
     tol: float | None = Field(default=None, gt=0)
     in_: list[Any] | None = Field(default=None, alias="in")
+    contains: Any = None  # the value at path is a list that includes this
     exists: bool | None = None
     gte: float | None = None
     lte: float | None = None

@@ -32,7 +32,7 @@ export function FeatureSelector({ ranking, selected, onChange }: {
     .sort((a, b) => (b.auc_corrected ?? 0) - (a.auc_corrected ?? 0));
   const full = selected.length >= MAX_FEATURES;
   return (
-    <div className="panel" data-testid="feature-selector">
+    <div className="panel" data-testid="feature-selector" data-tour-id="feature-selector">
       <h2>Features ({selected.length} of at most {MAX_FEATURES})</h2>
       <ul className="plain-list">
         {usable.map((r) => {
@@ -244,7 +244,7 @@ export function ModelForm({ features }: { features: string[] }) {
         <RuleSearch features={features} />
       ) : (
         <div className="row">
-          <button type="button" className="primary" data-testid="fit-model" disabled={!features.length || Boolean(busy)} onClick={() => void fit()}>
+          <button type="button" className="primary" data-testid="fit-model" data-tour-id="fit-model" disabled={!features.length || Boolean(busy)} onClick={() => void fit()}>
             Fit on Train
           </button>
           {busy && <InlineProgress label={busy} />}
@@ -316,7 +316,7 @@ function RuleSearch({ features }: { features: string[] }) {
 export function ModelList({ models }: { models: ModelSummary[] }) {
   if (!models.length) return <p className="muted" data-testid="model-list-empty">No model yet: choose features and fit one.</p>;
   return (
-    <div className="panel" data-testid="model-list">
+    <div className="panel" data-testid="model-list" data-tour-id="model-list">
       <h2>Fitted models</h2>
       <ul className="plain-list stack">
         {models.map((m) => (

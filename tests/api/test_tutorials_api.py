@@ -228,7 +228,8 @@ def test_view_reads_the_session(tc: TestClient) -> None:
     assert v["ranking"][0]["feature"] == best
     assert v["threshold"]["feature"] == best and v["threshold"]["criterion"] == "youden"
     assert v["split"] == {"confirmed": False, "mode": None}
-    assert v["test_log"] == {"count": 0} and v["models"] == []
+    assert v["test_log"] == {"count": 0, "tpr": None, "fpr": None} and v["models"] == []
+    assert v["threshold"]["validation"] is None  # no split yet
 
 
 def test_show_me_reveals_the_checkpoint_answer(tc: TestClient) -> None:
@@ -287,3 +288,46 @@ def test_view_stability_matches_the_panel(tc: TestClient) -> None:
     assert v == {
         "verdict": st["verdict"], "low": st["threshold_range"][0], "high": st["threshold_range"][1]
     }  # fmt: skip
+
+
+def test_view_after_a_split_and_a_test_evaluation(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    rev = tc.get("/api/session").json()["revision"]
+    r = tc.post("/api/split", json={"mode": "stratified", "confirm": True, "revision": rev})
+    assert r.status_code == 200, r.text
+    best = _best(tc)
+    op = tc.get("/api/operating-point", params={"feature": best}).json()
+    val = {m["key"]: m["value"] for m in op["parts"]["Validation"]}
+    rev = tc.get("/api/session").json()["revision"]
+    r = tc.post("/api/model/evaluate", json={"config_name": "first", "target": {"feature": best},
+                                             "revision": rev})  # fmt: skip
+    assert r.status_code == 200, r.text
+    last = tc.get("/api/test-log").json()["entries"][-1]["results"]["metrics"]
+    test = {m["key"]: m["value"] for m in last}
+    v = tc.get("/api/tutorials/view", params={"feature": best}).json()
+    assert v["split"]["confirmed"] is True and v["split"]["mode"] == "stratified"
+    assert v["threshold"]["validation"]["tpr"] == val["tpr"]
+    assert v["test_log"] == {"count": 1, "tpr": test["tpr"], "fpr": test["fpr"]}
+
+
+def test_view_models_and_comparison(tc: TestClient) -> None:
+    """D07: f2 alone is near chance and gets a negative weight; the model gains."""
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    load_synthetic(tc, "D07")
+    rev = tc.get("/api/session").json()["revision"]
+    tc.post("/api/split", json={"mode": "stratified", "confirm": True, "revision": rev})
+    rev = tc.get("/api/session").json()["revision"]
+    r = tc.post("/api/model/fit", json={"family": "logistic", "features": ["f1", "f2"],
+                                        "revision": rev})  # fmt: skip
+    assert r.status_code == 200, r.text
+    m = tc.get("/api/models").json()
+    terms = {t["label"]: t["coef"] for t in m["models"][0]["terms"]}
+    row = next(r for r in m["comparison"]["rows"] if r["role"] == "model")
+    v = tc.get("/api/tutorials/view").json()
+    assert v["models"][0]["negative_features"] == [f for f, c in terms.items() if c < 0]
+    lo, hi = row["delta_tpr_ci"]
+    assert v["comparison"] == {
+        "verdict": m["comparison"]["verdict"],
+        "significant": not lo <= 0 <= hi,
+        "gain_per_100": round(row["delta_tpr"] * 100),
+    }

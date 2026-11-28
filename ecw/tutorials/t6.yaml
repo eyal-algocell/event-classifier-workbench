@@ -1,0 +1,172 @@
+# T6 (spec §13.2): fit logistic regression, read the comparison panel, inspect the
+# coefficients in original units (D06, D07, D08).
+id: T6
+title: Combining features
+minutes: 12
+datasets: [D06, D07, D08]
+takeaway: >-
+  A model is worth its extra complexity only when it catches clearly more true events
+  than the best single feature at the same false-alarm rate, on Validation: the verdict
+  line says whether it does, with its uncertainty. Combining helps when features carry
+  different information (D06), even a feature useless on its own can help by correcting
+  another (D07), and two features that say the same thing add nothing (D08).
+steps:
+  - target: confirm-mapping
+    instruction: >-
+      D06 has three features, each moderately useful on its own. Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: warning-ack
+    instruction: Acknowledge the in-sample warning; the split below takes care of it.
+    action: {type: click}
+  - target: next
+    instruction: Go on to the Split screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: split}
+  - target: confirm-split
+    instruction: Models are fitted on Train and compared on Validation. Confirm the split.
+    action: {type: click}
+    expect:
+      - {path: split.confirmed, equals: true}
+  - target: next
+    instruction: Go on to the Combine screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: combine}
+  - target: feature-selector
+    instruction: >-
+      The two best single features are ticked. A model may use at most five; fewer is
+      easier to explain and to trust.
+  - target: fit-model
+    instruction: Fit a logistic regression on Train.
+    action: {type: click}
+    expect:
+      - {path: "models[-1].family", equals: logistic}
+  - target: comparison
+    instruction: >-
+      The comparison sets the model against the best single feature on Validation, at the
+      same false-alarm rate.
+    expect:
+      - {path: comparison.significant, equals: true}
+    checkpoint:
+      question: How many more true events per 100 does the model catch?
+      answer: {path: comparison.gain_per_100}
+      hint: The verdict line, in bold, says it per 100 true events.
+      read:
+        selector: "[data-testid=verdict]"
+        pattern: "catches (\\d+) more"
+  - target: model-list
+    instruction: >-
+      The formula is in the features' own units: a score above the threshold calls an
+      event true, and each weight says how much one unit of that feature moves the score.
+  - target: step-load
+    instruction: >-
+      D07 has a feature with AUC about 0.5: useless on its own. Load it and see what a
+      model does with it.
+    action: {type: load_dataset, dataset: D07}
+    expect:
+      - {path: dataset.id, equals: D07}
+  - target: confirm-mapping
+    instruction: Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: warning-ack
+    instruction: Acknowledge the in-sample warning.
+    action: {type: click}
+  - target: next
+    instruction: Go on to the Split screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: split}
+  - target: confirm-split
+    instruction: Confirm the split.
+    action: {type: click}
+    expect:
+      - {path: split.confirmed, equals: true}
+  - target: next
+    instruction: Go on to the Combine screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: combine}
+  - target: fit-model
+    instruction: Fit a logistic regression with both features.
+    action: {type: click}
+    expect:
+      - {path: "models[-1].family", equals: logistic}
+      - {path: "models[-1].negative_features", contains: f2}
+  - target: model-list
+    instruction: >-
+      f2 gets a negative weight. It does not separate the classes itself, but it carries
+      the same disturbance that blurs f1; subtracting it sharpens f1, and the model gains.
+    checkpoint:
+      question: Which feature has a negative weight?
+      answer: {equals: f2}
+      hint: Look for the minus sign in the formula.
+      read:
+        selector: "[data-testid=model-m1-text]"
+        pattern: "−\\s*[\\d.]+·(\\w+)"
+  - target: step-load
+    instruction: >-
+      D08 has two features that measure nearly the same thing. Load it.
+    action: {type: load_dataset, dataset: D08}
+    expect:
+      - {path: dataset.id, equals: D08}
+  - target: confirm-mapping
+    instruction: Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: warning-ack
+    instruction: Acknowledge the in-sample warning.
+    action: {type: click}
+  - target: next
+    instruction: Go on to the Split screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: split}
+  - target: confirm-split
+    instruction: Confirm the split.
+    action: {type: click}
+    expect:
+      - {path: split.confirmed, equals: true}
+  - target: next
+    instruction: Go on to the Combine screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: combine}
+  - target: fit-model
+    instruction: Fit a logistic regression with both features.
+    action: {type: click}
+    expect:
+      - {path: "models[-1].warnings", contains: collinear_features}
+  - target: comparison
+    instruction: >-
+      The model carries a warning that its features are collinear: they say the same
+      thing, so their weights cannot be told apart.
+    expect:
+      - {path: comparison.significant, equals: false}
+    checkpoint:
+      question: Does the model give a significant gain over the best single feature?
+      answer: {equals: "no"}
+      hint: Read the verdict line.
+      read:
+        selector: "[data-testid=verdict]"
+        pattern: "shows (no) significant gain"

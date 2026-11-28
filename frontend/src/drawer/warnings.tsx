@@ -54,7 +54,7 @@ export function WarningsList() {
                 <strong>{w.about}:</strong> {w.text}
                 {mode === "guided" && (
                   <label className="row ack">
-                    <input type="checkbox" data-testid={`ack-warning-${w.key}`} checked={done} disabled={done}
+                    <input type="checkbox" data-testid={`ack-warning-${w.key}`} data-tour-id="warning-ack" checked={done} disabled={done}
                       onChange={() => void acknowledge(w)} />
                     {done ? "Acknowledged" : "I understand; continue anyway"}
                   </label>

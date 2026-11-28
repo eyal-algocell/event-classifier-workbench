@@ -20,6 +20,7 @@ from ecw.api.deps import workspace
 from ecw.api.errors import ApiError
 from ecw.api.prefs import Prefs
 from ecw.api.routes.dataset import open_synthetic
+from ecw.api.routes.models import models_payload
 from ecw.api.routes.sessions import session_summary
 from ecw.api.routes.single import operating_point, ranking_rows
 from ecw.api.routes.uncertainty import interactive_uncertainty
@@ -113,6 +114,8 @@ def _view_threshold(a: Active, feature: str | None) -> dict[str, Any] | None:
         "criterion": op["criterion"],
         "value": op["threshold"],
         "metrics": {m["key"]: m["value"] for m in op["metrics"]},
+        "validation": {m["key"]: m["value"] for m in (op.get("parts") or {}).get("Validation", [])}
+        or None,
         "counts": op["confusion"]["counts"],
         "band": None,
     }
@@ -145,6 +148,58 @@ def _view_stability(a: Active, feature: str | None) -> dict[str, Any] | None:
     return {"verdict": st["verdict"], "low": low, "high": high}
 
 
+def _models(a: Active) -> dict[str, Any] | None:
+    if not a.state.config["models"] and a.state.config["split"]["active_version"] is None:
+        return None
+    try:
+        return models_payload(a)
+    except ApiError:
+        return None
+
+
+def _view_models(a: Active) -> list[dict[str, Any]]:
+    payload = _models(a)
+    out = []
+    for m in payload["models"] if payload else []:
+        main = [t for t in m.get("terms", []) if t["kind"] == "linear"]
+        out.append(
+            {
+                "name": m["name"],
+                "family": m["family"],
+                "negative_features": [t["features"][0] for t in main if t["coef"] < 0],
+                "warnings": [w["key"] for w in m["warnings"]],
+            }
+        )
+    return out
+
+
+def _view_comparison(a: Active) -> dict[str, Any] | None:
+    """The best model against the best single feature, as the verdict line states it."""
+    payload = _models(a)
+    cmp = payload.get("comparison") if payload else None
+    if not cmp:
+        return None
+    rows = [r for r in cmp["rows"] if r.get("delta_tpr") is not None]
+    if not rows:
+        return {"verdict": cmp["verdict"], "significant": None, "gain_per_100": None}
+    best = max(rows, key=lambda r: r["delta_tpr"])
+    lo, hi = best["delta_tpr_ci"]
+    return {
+        "verdict": cmp["verdict"],
+        "significant": not lo <= 0.0 <= hi,
+        "gain_per_100": round(best["delta_tpr"] * 100),
+    }
+
+
+def _view_test_log(a: Active) -> dict[str, Any]:
+    entries = a.state.log["test_evaluations"]
+    out: dict[str, Any] = {"count": len(entries), "tpr": None, "fpr": None}
+    if entries:
+        m = {c["key"]: c["value"] for c in entries[-1]["results"]["metrics"]}
+        out["tpr"], out["fpr"] = m.get("tpr"), m.get("fpr")
+    return out
+
+
 def _view_split(a: Active) -> dict[str, Any]:
     number = a.state.config["split"]["active_version"]
     mode = None if number is None else a.split_config(number)["mode"]
@@ -171,10 +226,9 @@ def build_view(a: Active, ui: Ui, roots: set[str] | None = None) -> dict[str, An
         "prevalence": lambda: a.state.config["deployment_prevalence"],
         "split": lambda: _view_split(a),
         "stability": lambda: _view_stability(a, ui.feature),
-        "test_log": lambda: {"count": len(a.state.log["test_evaluations"])},
-        "models": lambda: [
-            {"name": m["name"], "family": m["family"]} for m in a.state.config["models"]
-        ],
+        "test_log": lambda: _view_test_log(a),
+        "models": lambda: _view_models(a),
+        "comparison": lambda: _view_comparison(a),
         "findings": lambda: _view_findings(a),
     }
     wanted = set(builders) if roots is None else roots & set(builders)

@@ -282,8 +282,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | T2 | 13.2 | Choosing a threshold (D17) | v1 | M11-T07 | §14.6 | e2e/test_tutorials.py::test_tutorial[T2-show_me] | passing |
 | T3 | 13.2 | Rare events (D05) | v1 | M11-T08 | §14.6 | e2e/test_tutorials.py::test_tutorial[T3-show_me] | passing |
 | T4 | 13.2 | Direction and bands (D03, D04) | v1 | M11-T09 | §14.6 | e2e/test_tutorials.py::test_tutorial[T4-show_me] | passing |
-| T5 | 13.2 | Honest evaluation (D17, D16) | v1 | M11-T10 | §14.6 | e2e/test_tutorials.py::test_tutorial[T5-show_me] | planned |
-| T6 | 13.2 | Combining features (D06, D07, D08) | v1 | M11-T11 | §14.6 | e2e/test_tutorials.py::test_tutorial[T6-show_me] | planned |
+| T5 | 13.2 | Honest evaluation (D17, D16) | v1 | M11-T10 | §14.6 | e2e/test_tutorials.py::test_tutorial[T5-show_me] | passing |
+| T6 | 13.2 | Combining features (D06, D07, D08) | v1 | M11-T11 | §14.6 | e2e/test_tutorials.py::test_tutorial[T6-show_me] | passing |
 | T7 | 13.2 | Rules and nonlinear models (D09, D10) | v2 | — | — | — | deferred |
 | T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | planned |
 | T9 | 13.2 | Leakage and slices (D14, D15) | v2 | — | — | — | deferred |
