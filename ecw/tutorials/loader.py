@@ -20,6 +20,8 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from ecw.tutorials.predicates import UnknownPath, check_path
+
 V2_IDS = frozenset({"T7", "T9"})  # rules/nonlinear and leakage tutorials: v2 (SPEC_NOTES N01)
 CORE_IDS = ("T1", "T2", "T3", "T4", "T5")  # the core path (spec §13.2)
 
@@ -187,10 +189,17 @@ def load_tutorial(path: Path, known_ids: set[str] | None = None) -> Tutorial:
         tutorial = Tutorial.model_validate(data)
     except ValidationError as e:
         raise _from_validation(name, e) from e
-    if known_ids is not None:
-        for i, step in enumerate(tutorial.steps, start=1):
-            if step.target not in known_ids:
-                raise TutorialError(name, i, f"target: no element has tour id {step.target!r}")
+    for i, step in enumerate(tutorial.steps, start=1):
+        if known_ids is not None and step.target not in known_ids:
+            raise TutorialError(name, i, f"target: no element has tour id {step.target!r}")
+        paths = [p.path for p in step.expect]
+        if step.checkpoint is not None and step.checkpoint.answer.path is not None:
+            paths.append(step.checkpoint.answer.path)
+        for p in paths:
+            try:
+                check_path(p)
+            except UnknownPath as e:
+                raise TutorialError(name, i, f"path: {e}") from e
     return tutorial
 
 

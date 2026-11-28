@@ -276,7 +276,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-13.1-01 | 13.1 | Offered on first launch and from Home; always resumable | v1 | M11-T03, M11-T04 | — | api/test_tutorials_api.py::test_resume_after_restart | planned |
 | REQ-13.1-02 | 13.1 | Runs in a sandbox session separate from the user's sessions | v1 | M11-T03 | — | api/test_tutorials_api.py::test_sandbox_not_listed | planned |
 | REQ-13.1-03 | 13.1 | Each step highlights one element; Show me and Let me do it modes | v1 | M11-T04 | — | e2e/test_tour_engine.py::test_highlight_and_modes | planned |
-| REQ-13.1-04 | 13.1 | Checkpoint answers checked against session state; a wrong answer gets a hint, not a block | v1 | M11-T02, M11-T04 | — | e2e/test_tour_engine.py::test_wrong_answer_gets_hint | planned |
+| REQ-13.1-04 | 13.1 | Checkpoint answers checked against session state; a wrong answer gets a hint, not a block | v1 | M11-T02, M11-T04 | — | e2e/test_tour_engine.py::test_wrong_answer_gets_hint | in progress |
 | REQ-13.1-05 | 13.1 | Tutorial content in YAML, editable without code changes, run as end-to-end tests | v1 | M11-T01, M11-T05 | — | unit/tutorials/test_schema.py::test_shipped_tutorials_valid | in progress |
 | T1 | 13.2 | Your first ROC curve (D02) | v1 | M11-T06 | §14.6 | e2e/test_tutorials.py::test_tutorial[T1-show_me] | planned |
 | T2 | 13.2 | Choosing a threshold (D17) | v1 | M11-T07 | §14.6 | e2e/test_tutorials.py::test_tutorial[T2-show_me] | planned |

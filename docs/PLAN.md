@@ -1339,7 +1339,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/unit/tutorials/test_schema.py -q`
 - **Depends:** M9-T23
 
-### [ ] M11-T02 State predicates
+### [x] M11-T02 State predicates
 - **Spec:** REQ-13.1-04 (checking)
 - **Files:** `ecw/tutorials/predicates.py`, `tests/unit/tutorials/test_predicates.py`
 - **Tests first:** `path` resolves against a read-only tutorial view of the session (`ranking[0].feature`, `threshold.criterion`, `threshold.metrics.fpr`, `split.confirmed`, `test_log.count`, `models[-1].family`, `findings.unresolved`); operators `equals`, `approx` (with `tol`), `in`, `exists`, `gte`, `lte`; `answer: {path: "ranking[0].feature"}` compares the user's answer with the live value; unknown paths raise at load time, not at run time; no use of `eval`/`exec` (AST scan of the module).
