@@ -178,6 +178,16 @@ def shot(page: Page, task: str, name: str) -> Path:
         if (sh) { sh.style.height = 'auto'; sh.style.minHeight = '100vh'; }
         if (cv) cv.style.overflow = 'visible';
     }""")
+    # panels still loading below the fold grow the page during the capture, which then
+    # cuts it off mid-table: wait until the height holds still for half a second
+    page.evaluate("""async () => {
+        let last = -1, same = 0;
+        for (let i = 0; i < 200 && same < 10; i++) {
+            const h = document.documentElement.scrollHeight;
+            same = h === last ? same + 1 : 0; last = h;
+            await new Promise((r) => setTimeout(r, 50));
+        }
+    }""")
     page.screenshot(path=str(out), full_page=True)
     page.evaluate("""() => {
         const sh = document.querySelector('.shell'); const cv = document.querySelector('.canvas');
