@@ -38,6 +38,11 @@ VIEW_SCHEMA: dict[str, Any] = {
         "value": LEAF,
         "metrics": _METRICS,
         "counts": {"tp": LEAF, "fp": LEAF, "fn": LEAF, "tn": LEAF},
+        # as the confusion-matrix sentence states them (ecw.core.format)
+        "false_alarms_per_1000": LEAF,
+        "caught_per_100": LEAF,
+        "pr_promoted": LEAF,  # the precision-recall curve leads (rare events, spec §5.2)
+        "accuracy_trap": LEAF,  # the "accuracy is misleading" note is shown (spec §6.3)
         "band": {"mode": LEAF, "a": LEAF, "b": LEAF},
     },
     "prevalence": LEAF,

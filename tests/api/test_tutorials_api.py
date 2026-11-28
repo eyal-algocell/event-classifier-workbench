@@ -262,3 +262,28 @@ def test_test_mode_adds_extra_tutorials(
     with TestClient(create_app(), base_url=BASE, client=("127.0.0.1", 50000)) as c:
         ids = [t["id"] for t in c.get("/api/tutorials").json()["tutorials"]]
     assert "FX" not in ids  # never outside test mode
+
+
+def test_view_counts_per_1000_as_the_sentence_says(tc: TestClient) -> None:
+    import re
+
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    best = _best(tc)
+    t = tc.get("/api/threshold", params={"feature": best}).json()
+    m = re.search(
+        r"out of 1,000 false events, ([\d,]+) .* out of 100 true events, (\d+)", t["sentence"]
+    )
+    assert m is not None
+    v = tc.get("/api/tutorials/view", params={"feature": best}).json()["threshold"]
+    assert v["false_alarms_per_1000"] == int(m.group(1).replace(",", ""))
+    assert v["caught_per_100"] == int(m.group(2))
+
+
+def test_view_stability_matches_the_panel(tc: TestClient) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    best = _best(tc)
+    st = tc.post("/api/uncertainty", json={"target": {"feature": best}}).json()["stability"]
+    v = tc.get("/api/tutorials/view", params={"feature": best}).json()["stability"]
+    assert v == {
+        "verdict": st["verdict"], "low": st["threshold_range"][0], "high": st["threshold_range"][1]
+    }  # fmt: skip

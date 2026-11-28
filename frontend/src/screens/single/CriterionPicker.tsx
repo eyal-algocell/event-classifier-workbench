@@ -98,7 +98,7 @@ export function CriterionPicker({ feature, current, onApplied, band = false }: {
       ) : (
       <div className="row">
         <label htmlFor="criterion">How to choose the threshold</label>
-        <select id="criterion" data-testid="criterion-select" value={criterion}
+        <select id="criterion" data-testid="criterion-select" data-tour-id="criterion-select" value={criterion}
           onChange={(e) => setCriterion(e.target.value)}>
           {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           {hidden && (
@@ -112,14 +112,14 @@ export function CriterionPicker({ feature, current, onApplied, band = false }: {
           return (
             <span key={p.key} className="param">
               <label htmlFor={id}>{p.label}</label>{" "}
-              <input id={id} type="text" inputMode="decimal" size={7} data-testid={id} value={value(p)}
+              <input id={id} type="text" inputMode="decimal" size={7} data-testid={id} data-tour-id="criterion-param" value={value(p)}
                 aria-invalid={err ? "true" : "false"} aria-describedby={err ? `${id}-err` : undefined}
                 onChange={(e) => setRaw({ ...raw, [`${criterion}.${p.key}`]: e.target.value })} />
               {err && <span id={`${id}-err`} className="field-error" role="alert" data-testid={`${id}-error`}>{err}</span>}
             </span>
           );
         })}
-        <button type="button" className="primary" data-testid="criterion-apply" disabled={!valid} onClick={apply}>
+        <button type="button" className="primary" data-testid="criterion-apply" data-tour-id="criterion-apply" disabled={!valid} onClick={apply}>
           Apply
         </button>
         {isManual && (
@@ -164,9 +164,9 @@ function DeploymentPrevalence() {
   return (
     <div className="row">
       <label htmlFor="deploy-prev">True events in deployment (%, optional)</label>
-      <input id="deploy-prev" type="text" inputMode="decimal" size={6} data-testid="deployment-prevalence"
+      <input id="deploy-prev" type="text" inputMode="decimal" size={6} data-testid="deployment-prevalence" data-tour-id="deployment-prevalence"
         value={raw} aria-invalid={err ? "true" : "false"} onChange={(e) => setRaw(e.target.value)} />
-      <button type="button" data-testid="deployment-apply" onClick={() => void save()}>Set</button>
+      <button type="button" data-testid="deployment-apply" data-tour-id="deployment-apply" onClick={() => void save()}>Set</button>
       {err && <span className="field-error" role="alert">{err}</span>}
     </div>
   );

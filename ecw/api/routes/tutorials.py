@@ -22,8 +22,9 @@ from ecw.api.prefs import Prefs
 from ecw.api.routes.dataset import open_synthetic
 from ecw.api.routes.sessions import session_summary
 from ecw.api.routes.single import operating_point, ranking_rows
+from ecw.api.routes.uncertainty import interactive_uncertainty
 from ecw.api.workspace import Active, Workspace
-from ecw.core.validate import Severity
+from ecw.core.validate import Severity, pr_promoted
 from ecw.tutorials.loader import CORE_IDS, Tutorial, TutorialError, load_all
 from ecw.tutorials.predicates import check_answer, evaluate, resolve
 
@@ -115,12 +116,33 @@ def _view_threshold(a: Active, feature: str | None) -> dict[str, Any] | None:
         "counts": op["confusion"]["counts"],
         "band": None,
     }
+    m = out["metrics"]
+    if m.get("fpr") is not None and m.get("tpr") is not None:
+        # the same rounding as the confusion-matrix sentence (operating_point_sentence)
+        out["false_alarms_per_1000"] = round(m["fpr"] * 1000)
+        out["caught_per_100"] = round(m["tpr"] * 100)
+    c = out["counts"]
+    total = c["tp"] + c["fp"] + c["fn"] + c["tn"]
+    out["pr_promoted"] = bool(total) and pr_promoted((c["tp"] + c["fn"]) / total)
+    out["accuracy_trap"] = any(w["key"] == "accuracy_trap" for w in op.get("warnings", []))
     if op.get("form") == "band":
         out["band"] = {"mode": op["mode"], "a": op["a"], "b": op["b"]}
     dep = op.get("deployment") or {}
     if dep.get("precision") is not None:
         out["metrics"]["precision_deployment"] = dep["precision"]
     return out
+
+
+def _view_stability(a: Active, feature: str | None) -> dict[str, Any] | None:
+    """The stability panel's verdict and 95% threshold range (B = 200, as on screen)."""
+    if feature is None:
+        return None
+    try:
+        st = interactive_uncertainty(a, feature)["stability"]
+    except (ApiError, KeyError):
+        return None
+    low, high = st["threshold_range"]
+    return {"verdict": st["verdict"], "low": low, "high": high}
 
 
 def _view_split(a: Active) -> dict[str, Any]:
@@ -148,6 +170,7 @@ def build_view(a: Active, ui: Ui, roots: set[str] | None = None) -> dict[str, An
         "threshold": lambda: _view_threshold(a, ui.feature),
         "prevalence": lambda: a.state.config["deployment_prevalence"],
         "split": lambda: _view_split(a),
+        "stability": lambda: _view_stability(a, ui.feature),
         "test_log": lambda: {"count": len(a.state.log["test_evaluations"])},
         "models": lambda: [
             {"name": m["name"], "family": m["family"]} for m in a.state.config["models"]

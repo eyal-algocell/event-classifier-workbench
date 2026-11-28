@@ -22,6 +22,7 @@ from ecw.tutorials.loader import (
     load_all,
     load_tutorial,
     schema_text,
+    target_known,
     tutorials_dir,
 )
 
@@ -168,7 +169,7 @@ def test_shipped_tutorials_valid() -> None:
     assert sorted(loaded) == sorted(load_tutorial(f).id for f in files)
     for t in loaded.values():
         assert t.id not in ("T7", "T9")
-        assert all(s.target in known for s in t.steps)
+        assert all(target_known(s.target, known) for s in t.steps)
 
 
 def test_editing_an_instruction_changes_the_content(tmp_path: Path) -> None:
@@ -211,3 +212,35 @@ def test_fixture_tutorials_valid() -> None:
     known = set(json.loads(IDS.read_text(encoding="utf-8")))
     loaded = load_all(ROOT / "tests" / "fixtures" / "tutorials", known_ids=known)
     assert "FX" in loaded and len(loaded["FX"].steps) == 4
+
+
+def test_checkpoint_read_says_where_the_answer_is_shown(tmp_path: Path) -> None:
+    data = _minimal()
+    data["steps"][1]["checkpoint"]["read"] = {
+        "selector": "[data-testid=ranking-table] tbody tr:first-child td:first-child",
+        "pattern": r"^(\S+)",
+    }
+    cp = load_tutorial(_write(tmp_path, data)).steps[1].checkpoint
+    assert cp is not None and cp.read is not None and cp.read.pattern == r"^(\S+)"
+    data["steps"][1]["checkpoint"]["read"]["pattern"] = "(unclosed"
+    with pytest.raises(TutorialError) as e:
+        load_tutorial(_write(tmp_path, data))
+    assert e.value.step == 2 and "pattern" in str(e.value)
+
+
+def test_row_patterns_match_any_feature_row() -> None:
+    known = {"ranking", "feature-*"}
+    assert target_known("feature-road_angle_deg", known)
+    assert target_known("ranking", known)
+    assert not target_known("feature-", known)
+    assert not target_known("features", known)
+
+
+def test_tour_id_scan_reads_feature_rows(tmp_path: Path) -> None:
+    gen = _gen()
+    src = tmp_path / "T.tsx"
+    src.write_text("<DataTable rowTourId={(r) => `feature-${r.feature}`} />", encoding="utf-8")
+    assert gen.scan([src], step_ids=[]) == ["feature-*"]
+    src.write_text("<DataTable rowTourId={(r) => `x-${r.id}`} />", encoding="utf-8")
+    with pytest.raises(ValueError, match="row tour id"):
+        gen.scan([src], step_ids=[])

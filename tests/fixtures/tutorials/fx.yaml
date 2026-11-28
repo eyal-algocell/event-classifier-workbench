@@ -11,9 +11,9 @@ steps:
     action: {type: navigate, screen: profile}
     expect:
       - {path: screen, equals: profile}
-  - target: step-single
-    instruction: Open the single-feature screen.
-    action: {type: navigate, screen: single}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
     expect:
       - {path: screen, equals: single}
   - target: ranking
@@ -22,6 +22,7 @@ steps:
       question: Which feature has the highest AUC?
       answer: {path: "ranking[0].feature"}
       hint: The table is sorted by AUC, highest first; read the first row.
+      read: {selector: "[data-testid=ranking-table] tbody tr:first-child td:first-child"}
   - target: threshold-line
     instruction: Move the threshold one step to the right with the arrow key.
     action: {type: press_keys, keys: [ArrowRight]}

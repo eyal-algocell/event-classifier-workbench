@@ -28,7 +28,7 @@ export function ConfusionMatrix({ t }: { t: ThresholdResult }) {
     </td>
   );
   return (
-    <div className="panel" data-testid="confusion-matrix">
+    <div className="panel" data-testid="confusion-matrix" data-tour-id="confusion">
       <h2>Confusion matrix <span className="badge">{t.part}</span></h2>
       <table className="cm">
         <thead>
@@ -68,7 +68,7 @@ export function MetricCards({ t, boot }: { t: ThresholdResult; boot?: Record<str
   useWarnings("threshold", warns);
   const dep = (t as ThresholdResult & { deployment?: { prevalence: number; precision: number | null; npv: number | null } | null }).deployment;
   return (
-    <div className="panel" data-testid="metric-cards">
+    <div className="panel" data-testid="metric-cards" data-tour-id="metric-cards">
       <h2>Metrics{twoParts ? ` — ${parts[0]} and ${parts[1]}` : ""}</h2>
       {warns.length > 0 && <div className="row">{warns.map((w) => <WarningBadge key={w.key} w={w} />)}</div>}
       <div className="cards">

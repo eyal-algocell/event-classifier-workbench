@@ -185,15 +185,23 @@ def refined_uncertainty(a: Active, feature: str) -> dict[str, Any]:
     return out
 
 
+def interactive_uncertainty(a: Active, feature: str) -> dict[str, Any]:
+    """B = 200 intervals for ``feature``, from the cache the screen's request fills."""
+    body = UncertaintyBody(target={"feature": feature})
+    job = _uncertainty_job(a, body, B_INTERACTIVE)
+    out: dict[str, Any] = a.state.cached(
+        "uncertainty", _key(a, body.target), lambda: job(None, None)
+    )
+    return out
+
+
 @router.post("/uncertainty", response_model=None)
 def uncertainty(body: UncertaintyBody, request: Request) -> Any:
     a = workspace(request).require()
     if not body.refine:
-        job = _uncertainty_job(a, body, B_INTERACTIVE)
-        out: dict[str, Any] = a.state.cached(
-            "uncertainty", _key(a, body.target), lambda: job(None, None)
-        )
-        return out
+        if "feature" not in body.target:
+            _uncertainty_job(a, body, B_INTERACTIVE)  # raises the invalid_target error
+        return interactive_uncertainty(a, body.target["feature"])
     refine = _uncertainty_job(a, body, B_REFINED)
     key = _key(a, body.target)
 

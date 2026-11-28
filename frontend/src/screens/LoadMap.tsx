@@ -117,7 +117,7 @@ export function LoadMap() {
             )}
           </fieldset>
           <div className="row">
-            <button type="button" className="primary" data-testid="confirm-mapping" disabled={!canConfirm} onClick={confirm}>
+            <button type="button" className="primary" data-testid="confirm-mapping" data-tour-id="confirm-mapping" disabled={!canConfirm} onClick={confirm}>
               Confirm mapping
             </button>
             {!canConfirm && !busy && (
@@ -140,7 +140,7 @@ function Findings({ findings, mode, acked, onAck, counts, label }: {
 }) {
   if (!findings.length) return <p className="note ok" data-testid="findings-none">No problems found in this file.</p>;
   return (
-    <div className="panel" data-testid="findings">
+    <div className="panel" data-testid="findings" data-tour-id="load-findings">
       <h2>Checks</h2>
       <ul className="plain-list stack">
         {findings.map((f) => {
@@ -158,7 +158,7 @@ function Findings({ findings, mode, acked, onAck, counts, label }: {
               )}
               {f.severity === "warning" && mode === "guided" && (
                 <label className="row ack">
-                  <input type="checkbox" data-testid={`ack-${f.rule}`} checked={acked.has(k)} onChange={() => onAck(k)} />
+                  <input type="checkbox" data-testid={`ack-${f.rule}`} data-tour-id="load-ack" checked={acked.has(k)} onChange={() => onAck(k)} />
                   I understand
                 </label>
               )}
@@ -184,7 +184,7 @@ function MappingTable({ mapping, counts, onChange }: { mapping: Mapping; counts:
   const pos = mapping.positive ? counts[mapping.positive] ?? 0 : null;
   const neg = mapping.negative ? counts[mapping.negative] ?? 0 : null;
   return (
-    <div className="panel" data-testid="mapping-table">
+    <div className="panel" data-testid="mapping-table" data-tour-id="mapping">
       <h2>Columns</h2>
       {mapping.label && (
         <div className="row" data-testid="class-counts">

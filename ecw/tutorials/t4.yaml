@@ -1,0 +1,92 @@
+# T4 (spec §13.2): find an inverted feature (D03), fit a band (D04).
+id: T4
+title: Direction and bands
+minutes: 7
+datasets: [D03, D04]
+takeaway: >-
+  Not every feature works as "bigger means true". ECW finds the direction on its own and
+  says it: for some features, lower values mean a true event. And when true events sit
+  in a middle range, any single threshold is no better than chance (AUC about 0.5), while
+  a band with two edges separates them well. A band has two parameters, so confirm it on
+  validation data.
+steps:
+  - target: load-findings
+    instruction: >-
+      D03 has one feature, f1, and one note from the checks: a row that repeats an
+      earlier one exactly. It is kept.
+  - target: load-ack
+    instruction: Tick "I understand" to acknowledge it.
+    action: {type: click}
+  - target: confirm-mapping
+    instruction: Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: ranking
+    instruction: >-
+      The Direction column says which way the feature points. ECW measured it from the
+      data; for f1 it is not the usual one.
+    expect:
+      - {path: "ranking[0].direction", equals: lower}
+    checkpoint:
+      question: For f1, do higher or lower values mean a true event?
+      answer: {equals: lower}
+      hint: Read the Direction column of the ranking.
+      read:
+        selector: "[data-testid=ranking-table] tbody tr:first-child td:nth-child(2)"
+        pattern: "^(\\w+)"
+  - target: distribution
+    instruction: >-
+      True events sit on the left here, so the rule calls an event true below the
+      threshold. Nothing had to be flipped by hand.
+  - target: step-load
+    instruction: >-
+      A second practice file, D04, has a different shape: true events sit in a middle
+      range of road_angle_deg. Load it.
+    action: {type: load_dataset, dataset: D04}
+    expect:
+      - {path: dataset.id, equals: D04}
+  - target: confirm-mapping
+    instruction: Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: ranking
+    instruction: >-
+      True events are both above and below the false ones' middle, so a single threshold
+      cuts through both groups.
+    checkpoint:
+      question: What is the AUC of road_angle_deg with a single threshold?
+      answer: {path: "ranking[0].auc", tol: 0.005}
+      hint: Read the AUC column of the ranking; it is close to 0.5, no better than chance.
+      read:
+        selector: "[data-testid=ranking-table] tbody tr:first-child td:nth-child(3)"
+        pattern: "^([\\d.]+)"
+  - target: form-band
+    instruction: >-
+      Switch the rule to a band: an event is true when its value falls between two edges.
+    action: {type: click}
+  - target: distribution
+    instruction: Drag the left edge of the band to about −0.86.
+    action: {type: drag_threshold_to, value: -0.86}
+    expect:
+      - {path: threshold.form, equals: band}
+  - target: distribution
+    instruction: Now drag the right edge to about 0.86.
+    action: {type: drag_threshold_to, value: 0.86}
+    expect:
+      - {path: threshold.form, equals: band}
+      - {path: threshold.band.mode, equals: inside}
+      # the true optimal edges are ±0.860; the tolerance is D04's calibrated S7_edges
+      - {path: threshold.band.a, approx: -0.86, tol: 0.1851}
+      - {path: threshold.band.b, approx: 0.86, tol: 0.1851}

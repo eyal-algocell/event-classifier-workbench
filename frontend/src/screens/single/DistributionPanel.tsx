@@ -164,7 +164,7 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
               onChange={() => void toThreshold().catch(() => undefined)} /> Threshold
           </label>
           <label className="switch">
-            <input type="radio" name="form" data-testid="form-band" checked={form === "band"}
+            <input type="radio" name="form" data-testid="form-band" data-tour-id="form-band" checked={form === "band"}
               onChange={() => {
                 store.set({ form: "band" });
                 const q = (lo + hi) / 2;
@@ -211,9 +211,13 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
                   x={upper ? lx : 0} width={upper ? width - lx : lx} y={0} height={height} />
               )}
               <rect data-testid="drag-surface" x={0} y={0} width={width} height={height} fill="transparent"
-                style={{ cursor: "ew-resize", touchAction: "none" }}
+                data-lo={lo} data-hi={hi} style={{ cursor: "ew-resize", touchAction: "none" }}
                 onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
+                  try {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  } catch {
+                    /* a pointer the browser no longer tracks: the drag still works */
+                  }
                   throttled(snapIndex(thresholds, valueAt(e), lo, hi));
                 }}
                 onPointerMove={(e) => {
@@ -284,11 +288,16 @@ function BandLines({ band, x, height, clampX, valueAt, onMove, onCommit, lo, hi 
           <rect className="called-true" x={bx} width={Math.max(0, width - bx)} y={0} height={height} />
         </>
       )}
-      <rect x={0} y={0} width={width} height={height} fill="transparent" style={{ cursor: "ew-resize", touchAction: "none" }}
+      <rect data-testid="band-surface" data-lo={lo} data-hi={hi} x={0} y={0} width={width} height={height} fill="transparent"
+        style={{ cursor: "ew-resize", touchAction: "none" }}
         onPointerDown={(e) => {
           const v = valueAt(e);
           drag.current = Math.abs(v - band.a) <= Math.abs(v - band.b) ? "a" : "b";
-          e.currentTarget.setPointerCapture(e.pointerId);
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            /* a pointer the browser no longer tracks: the drag still works */
+          }
         }}
         onPointerMove={(e) => {
           if (e.buttons !== 1 || !drag.current) return;

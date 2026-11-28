@@ -13,12 +13,20 @@ module is generated from them for editors and reviewers (``scripts/gen_tutorial_
 from __future__ import annotations
 
 import json
+import re
 from importlib import resources
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from ecw.tutorials.predicates import UnknownPath, check_path
 
@@ -79,10 +87,30 @@ class Answer(_Model):
         return self
 
 
+class Read(_Model):
+    """Where the screen shows the answer: an element (CSS selector) and, optionally, a
+    regular expression whose first group is the answer in its text. Authors document the
+    place; the E2E runner answers from it as a learner would (M11-T05)."""
+
+    selector: Text
+    pattern: str | None = None
+
+    @field_validator("pattern")
+    @classmethod
+    def _compiles(cls, v: str | None) -> str | None:
+        if v is not None:
+            try:
+                re.compile(v)
+            except re.error as e:
+                raise ValueError(f"pattern does not compile: {e}") from e
+        return v
+
+
 class Checkpoint(_Model):
     question: Text
     answer: Answer
     hint: Text
+    read: Read | None = None
 
 
 class Click(_Model):
@@ -157,6 +185,13 @@ class TutorialError(ValueError):
         super().__init__(f"{where}: {reason}")
 
 
+def target_known(target: str, known: set[str]) -> bool:
+    """``known`` holds tour ids and patterns such as ``feature-*`` (a row per feature)."""
+    return target in known or any(
+        k.endswith("*") and target.startswith(k[:-1]) and len(target) > len(k) - 1 for k in known
+    )
+
+
 def tutorials_dir() -> Path:
     return Path(str(resources.files("ecw.tutorials")))
 
@@ -190,7 +225,7 @@ def load_tutorial(path: Path, known_ids: set[str] | None = None) -> Tutorial:
     except ValidationError as e:
         raise _from_validation(name, e) from e
     for i, step in enumerate(tutorial.steps, start=1):
-        if known_ids is not None and step.target not in known_ids:
+        if known_ids is not None and not target_known(step.target, known_ids):
             raise TutorialError(name, i, f"target: no element has tour id {step.target!r}")
         paths = [p.path for p in step.expect]
         if step.checkpoint is not None and step.checkpoint.answer.path is not None:

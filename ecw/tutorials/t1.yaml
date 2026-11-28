@@ -1,0 +1,67 @@
+# T1 (spec §13.2): load, map columns, read the profile, open the top feature.
+id: T1
+title: Your first ROC curve
+minutes: 8
+datasets: [D02]
+takeaway: >-
+  TPR is the share of true events a threshold catches, and FPR is the share of false
+  events it flags as true. The ROC curve traces both for every possible threshold, and
+  AUC sums the curve up in one number: 0.5 is no better than chance, 1.0 is perfect
+  separation. The more the two classes overlap, the closer the curve sits to the diagonal.
+steps:
+  - target: mapping
+    instruction: >-
+      ECW has read the practice file D02: 5,000 events, six measured features and a
+      label column. Each column has a role. The label says whether an event is true (1)
+      or false (0); the other columns are features ECW can use to tell them apart.
+    expect:
+      - {path: dataset.mapped, equals: true}
+  - target: confirm-mapping
+    instruction: Confirm the mapping to accept these roles.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: profile-summary
+    instruction: >-
+      The profile summarises the data before any analysis: how many events, how many of
+      them are true (the prevalence), and how many values are missing.
+    expect:
+      - {path: screen, equals: profile}
+  - target: profile-distribution
+    instruction: >-
+      Each feature's values, drawn separately for true and false events. Where the two
+      classes overlap, no single threshold can separate them without mistakes.
+  - target: next
+    instruction: Go on to the single-feature screen with Next, to rank the features.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: ranking
+    instruction: >-
+      Features are ranked by AUC: the chance that a randomly chosen true event scores
+      higher than a randomly chosen false one. 0.5 means the feature cannot tell the
+      classes apart; 1.0 means it separates them perfectly.
+    checkpoint:
+      question: Which feature has the highest AUC?
+      answer: {path: "ranking[0].feature"}
+      hint: The table is sorted by AUC, highest first; read the first row.
+      read: {selector: "[data-testid=ranking-table] tbody tr:first-child td:first-child"}
+  - target: distribution
+    instruction: >-
+      ECW opened the top feature. The vertical line is the threshold: events to its right
+      are called true. True events to the right are caught; false events to the right are
+      false alarms.
+    expect:
+      - {path: threshold.feature, exists: true}
+  - target: roc
+    instruction: >-
+      The ROC curve shows every possible threshold at once: the share of true events
+      caught (TPR, up) against the share of false events flagged (FPR, across). The dot
+      is the current threshold. A curve hugging the top-left corner means little overlap.
+  - target: metric-cards
+    instruction: The cards give the numbers at the current threshold.
+    checkpoint:
+      question: What share of true events does this threshold catch?
+      answer: {path: threshold.metrics.tpr, tol: 0.005}
+      hint: That share is the true positive rate (TPR), on the first card.
+      read: {selector: "[data-testid=card-tpr-value]"}

@@ -22,8 +22,13 @@ IDS_OUT = SRC / "tour" / "ids.gen.json"
 SCHEMA_OUT = ROOT / "ecw" / "tutorials" / "schema.json"
 
 LITERAL = re.compile(r'data-tour-id="([^"]+)"')
-COMPUTED = re.compile(r"data-tour-id=\{([^}]*\}?[^}]*)\}")
+COMPUTED = re.compile(r"data-tour-id=\{(`[^`]*`|[^{}]*)\}")
 STEP_TEMPLATE = "`step-${step.id}`"
+# A table row's id, given by its table (DataTable's rowTourId). Rows are data, so the list
+# holds a pattern: "feature-*" matches the row of any feature.
+ROW_TEMPLATE = "p.rowTourId?.(r)"
+ROW_IDS = re.compile(r"rowTourId=\{(\([^)]*\) => `[^`]*`|[^{}]*)\}")
+FEATURE_ROW = "(r) => `feature-${r.feature}`"
 
 
 def step_ids() -> list[str]:
@@ -39,8 +44,14 @@ def scan(files: list[Path], step_ids: list[str]) -> list[str]:
         for expr in COMPUTED.findall(text):
             if expr.strip() == STEP_TEMPLATE:
                 found.update(f"step-{s}" for s in step_ids)
+            elif expr.strip() == ROW_TEMPLATE:
+                pass  # the patterns come from the tables that pass rowTourId
             else:
                 raise ValueError(f"{f.name}: computed data-tour-id {expr} is not known")
+        for expr in ROW_IDS.findall(text):
+            if expr.strip() != FEATURE_ROW:
+                raise ValueError(f"{f.name}: row tour id {expr} is not known")
+            found.add("feature-*")
     return sorted(found)
 
 

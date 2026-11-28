@@ -53,6 +53,17 @@
           "minLength": 1,
           "title": "Question",
           "type": "string"
+        },
+        "read": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Read"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -265,6 +276,34 @@
         "keys"
       ],
       "title": "PressKeys",
+      "type": "object"
+    },
+    "Read": {
+      "additionalProperties": false,
+      "description": "Where the screen shows the answer: an element (CSS selector) and, optionally, a\nregular expression whose first group is the answer in its text. Authors document the\nplace; the E2E runner answers from it as a learner would (M11-T05).",
+      "properties": {
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "selector": {
+          "minLength": 1,
+          "title": "Selector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "selector"
+      ],
+      "title": "Read",
       "type": "object"
     },
     "Select": {
