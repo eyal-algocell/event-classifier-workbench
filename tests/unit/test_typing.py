@@ -72,3 +72,38 @@ def test_all_missing_column_is_not_numeric() -> None:
 def test_distinct_values_after_trim_and_casefold() -> None:
     t = type_column(col([" Yes", "yes", "NO", "no ", ""]))
     assert t.distinct == {"yes", "no"}
+
+
+def _parse_reference(cells: pd.Series) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The parsing rules written out cell by cell: trim, then missing tokens, infinity
+    tokens, else a number or non-numeric."""
+    from ecw.core.mapping import _NEG_INF, _POS_INF, MISSING_TOKENS
+
+    vals, miss, bad = [], [], []
+    for c in cells.astype(str):
+        s = c.strip()
+        low = s.lower()
+        if low in MISSING_TOKENS:
+            vals.append(np.nan), miss.append(True), bad.append(False)
+        elif low in _POS_INF or low in _NEG_INF:
+            vals.append(np.inf if low in _POS_INF else -np.inf)
+            miss.append(False), bad.append(False)
+        else:
+            v = pd.to_numeric(pd.Series([s]), errors="coerce").iloc[0]
+            vals.append(float(v)), miss.append(False), bad.append(bool(np.isnan(v)))
+    return np.array(vals, dtype=float), np.array(miss, dtype=bool), np.array(bad, dtype=bool)
+
+
+@pytest.mark.parametrize("seed", range(25))
+def test_parse_numeric_matches_its_definition(seed: int) -> None:
+    import random
+
+    rnd = random.Random(seed)
+    pool = ["1.5", " 1.5 ", "-0.0", "+3", "1e300", "5e-324", "", " ", "nan", "NaN", "NULL",
+            "inf", "-inf", "Infinity", " -INF", "abc", "1,5", "0x10", "7", "  ", "1e999",
+            "nan "]  # fmt: skip
+    cells = pd.Series([rnd.choice(pool) for _ in range(rnd.randint(0, 60))], dtype=object)
+    got = parse_numeric(cells)
+    want = _parse_reference(cells)
+    for g, w in zip(got, want, strict=True):
+        np.testing.assert_array_equal(g, w)

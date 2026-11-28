@@ -1427,7 +1427,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 
 ## M12 — Performance, cross-platform, release (§14, §15)
 
-### [ ] M12-T01 Engine performance budgets
+### [x] M12-T01 Engine performance budgets
 - **Spec:** REQ-15-02, REQ-15-03, REQ-15-04, REQ-15-05, REQ-14.1-08
 - **Files:** `tests/perf/test_budgets.py`, `tests/perf/conftest.py`
 - **Tests first:** (`perf`, pytest-benchmark, best of 5, on the CI runner class recorded in DECISIONS) at 10,000 rows × 40 features: ranking ≤ 1 s; logistic regression fit ≤ 2 s; rule search over all pairs ≤ 30 s; bootstrap B = 200 ≤ 2 s and B = 2,000 ≤ 20 s. Benchmarks are saved as JSON artifacts and compared with the previous nightly (regression > 25% fails).

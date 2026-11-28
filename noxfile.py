@@ -99,8 +99,22 @@ def statistical(session: nox.Session) -> None:
 
 @nox.session
 def perf(session: nox.Session) -> None:
-    """Performance budgets (spec §15)."""
-    _run_suite(session, ["tests/perf"], "-m", "perf")
+    """Performance budgets (spec §15). Each run is saved (``.benchmarks/``, kept between
+    nightly runs by the CI cache) and written to ``perf-results.json`` (the artifact);
+    once a previous run exists, a slowdown of more than 25% fails (REQ-14.1-08)."""
+    storage = Path(".benchmarks")
+    previous = storage.is_dir() and any(storage.rglob("*.json"))
+    compare = ["--benchmark-compare", "--benchmark-compare-fail=min:25%"] if previous else []
+    _run_suite(
+        session,
+        ["tests/perf"],
+        "-m",
+        "perf",
+        "--benchmark-autosave",
+        f"--benchmark-storage=file://{storage.resolve().as_posix()}",
+        "--benchmark-json=perf-results.json",
+        *compare,
+    )
 
 
 @nox.session
