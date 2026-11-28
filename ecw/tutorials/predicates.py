@@ -57,7 +57,14 @@ VIEW_SCHEMA: dict[str, Any] = {
     "models": [{"name": LEAF, "family": LEAF, "negative_features": LEAF, "warnings": LEAF}],
     # the Combine screen's comparison of the best model with the best single feature
     "comparison": {"verdict": LEAF, "significant": LEAF, "gain_per_100": LEAF},
-    "findings": {"unresolved": LEAF},
+    # the Load screen's checks: warnings not yet acknowledged (and errors), rows without a
+    # label (V4), duplicate rows (V10), placeholder columns confirmed as missing (V7)
+    "findings": {
+        "unresolved": LEAF,
+        "missing_label_rows": LEAF,
+        "duplicate_rows": LEAF,
+        "placeholders_missing": LEAF,
+    },
 }
 
 _SEGMENT = re.compile(r"([a-z_][a-z0-9_]*)((?:\[-?\d+\])*)")

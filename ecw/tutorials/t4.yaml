@@ -14,7 +14,7 @@ steps:
     instruction: >-
       D03 has one feature, f1, and one note from the checks: a row that repeats an
       earlier one exactly. It is kept.
-  - target: load-ack
+  - target: ack-V10
     instruction: Tick "I understand" to acknowledge it.
     action: {type: click}
   - target: confirm-mapping

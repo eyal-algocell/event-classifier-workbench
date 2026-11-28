@@ -16,7 +16,7 @@ steps:
       D17 mixes driving signals: 8,000 events, 15% of them true. ECW checked the file
       before anything else and lists what it found: here, missing values in one column,
       and how they will be handled.
-  - target: load-ack
+  - target: ack-V5
     instruction: Tick "I understand" to acknowledge the warning.
     action: {type: click}
   - target: confirm-mapping

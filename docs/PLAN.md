@@ -1409,14 +1409,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T6`
 - **Depends:** M11-T05
 
-### [ ] M11-T12 T8 Messy data (D13)
+### [x] M11-T12 T8 Messy data (D13)
 - **Spec:** T8
 - **Files:** `ecw/tutorials/t8.yaml`
 - **Tests first:** passes the runner in both modes; the user resolves every validation warning (expects `findings.unresolved == 0`); checkpoints: number of rows dropped for missing labels (2), number of duplicate rows (15), what the −999 value is treated as after confirmation.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T8`
 - **Depends:** M11-T05
 
-### [ ] M11-T13 User guide generation
+### [x] M11-T13 User guide generation
 - **Spec:** REQ-15-15 (user guide)
 - **Files:** `ecw/docs_gen.py`, `ecw/cli.py` (`ecw docs`), `docs/USER_GUIDE.md`, `tests/unit/test_user_guide.py`
 - **Tests first:** the generated guide contains one section per catalog metric with its six fields and one per shipped tutorial with its steps and takeaway; regenerating gives a file identical to the committed `docs/USER_GUIDE.md` (stale guide fails the test); no hand-written metric definitions appear outside the generated blocks.

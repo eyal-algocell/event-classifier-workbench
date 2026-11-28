@@ -285,7 +285,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | T5 | 13.2 | Honest evaluation (D17, D16) | v1 | M11-T10 | §14.6 | e2e/test_tutorials.py::test_tutorial[T5-show_me] | passing |
 | T6 | 13.2 | Combining features (D06, D07, D08) | v1 | M11-T11 | §14.6 | e2e/test_tutorials.py::test_tutorial[T6-show_me] | passing |
 | T7 | 13.2 | Rules and nonlinear models (D09, D10) | v2 | — | — | — | deferred |
-| T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | planned |
+| T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | passing |
 | T9 | 13.2 | Leakage and slices (D14, D15) | v2 | — | — | — | deferred |
 | REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | passing |
 | REQ-14.1-01 | 14.1 | Unit level: every commit; 100% pass; engine line ≥ 90%, branch ≥ 80% | v1 | M0-T03, M0-T07 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
@@ -352,7 +352,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E12 | 14.5 | 50 MB file accepted under the limit, or a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_50mb_accepted | passing |
 | E13 | 14.5 | Target FPR unreachable → message plus nearest achievable point | v1 | M3-T14 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | passing |
 | E14 | 14.5 | Rounding to 1 significant digit → metric change shown; export uses rounded values | v1 | M6-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | passing |
-| REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | in progress |
+| REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | passing |
 | REQ-14.6-02 | 14.6 | Full D17 path to HTML/PDF/JSON export; exported numbers match the API | v1 | M12-T05 | — | e2e/test_full_path.py::test_full_d17_path | planned |
 | REQ-14.6-03 | 14.6 | Linked-state: all views update within 100 ms of a slider move | v1 | M9-T25 | — | e2e/test_linked_state.py::test_all_views_update_within_100ms | passing |
 | REQ-14.6-04 | 14.6 | Expert toggle: state preserved across ten random toggles | v1 | M9-T20 | — | e2e/test_modes.py::test_expert_toggle_preserves_state | passing |
@@ -381,7 +381,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-12 | 15 | No unhandled exception reaches the UI; every error has a message and a suggested action | v1 | M8-T14, M9-T22 | — | api/test_error_envelope.py::test_non_2xx_bodies_use_the_envelope | passing |
 | REQ-15-13 | 15 | Autosave every 30 s and on every committed change | v1 | M8-T13 | — | api/test_persistence.py::test_timer_saves_dirty_sessions_every_30s | passing |
 | REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
-| REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | planned |
+| REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | in progress |
 | REQ-15-16 | 15 | Semantic versioning; session files carry the app version and are migrated forward | v1 | M0-T01, M8-T02, M12-T08 | — | api/test_session_store.py::test_v0_session_is_migrated_and_saved | in progress |
 | REQ-BRIEF-01 | brief §4.2 | Traceability matrix stays consistent with the plan and the test tree | v1 | M0-T08 | — | unit/test_traceability.py::test_real_documents_are_consistent | passing |
 

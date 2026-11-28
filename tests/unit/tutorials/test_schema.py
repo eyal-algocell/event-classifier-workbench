@@ -244,3 +244,8 @@ def test_tour_id_scan_reads_feature_rows(tmp_path: Path) -> None:
     src.write_text("<DataTable rowTourId={(r) => `x-${r.id}`} />", encoding="utf-8")
     with pytest.raises(ValueError, match="row tour id"):
         gen.scan([src], step_ids=[])
+
+
+def test_v1_ships_t1_to_t6_and_t8() -> None:
+    """Spec §13.2 with SPEC_NOTES N01: T7 and T9 are v2."""
+    assert sorted(load_all()) == ["T1", "T2", "T3", "T4", "T5", "T6", "T8"]

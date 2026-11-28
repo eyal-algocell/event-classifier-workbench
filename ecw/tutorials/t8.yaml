@@ -1,0 +1,81 @@
+# T8 (spec §13.2): resolve every validation warning on a messy file (D13).
+id: T8
+title: Messy data
+minutes: 6
+datasets: [D13]
+takeaway: >-
+  ECW checks a file before any analysis and says what it found and what it will do:
+  rows without a label are left out, missing and infinite values are left out of the
+  feature they are missing in, text in a numeric column counts as missing, a constant
+  column is not ranked, duplicates are kept. A placeholder such as −999 is not a
+  measurement: confirm it as missing, or it would be ranked as a real, very low value.
+steps:
+  - target: load-findings
+    instruction: >-
+      D13 is a deliberately messy copy of a clean file. ECW lists each problem it found,
+      how many rows it affects, and what it will do about it. Resolve them one by one.
+  - target: ack-V4
+    instruction: Rows without a label cannot be scored either way, so they are left out.
+    checkpoint:
+      question: How many rows are left out because they have no label?
+      answer: {path: findings.missing_label_rows}
+      hint: The first warning (V4) gives the number of rows.
+      read:
+        selector: "[data-testid=finding-V4]"
+        pattern: "(\\d+) rows have no label"
+  - target: ack-V4
+    instruction: Tick "I understand" to acknowledge it.
+    action: {type: click}
+  - target: ack-V5
+    instruction: >-
+      Missing values are left out only of the feature they are missing in; the handling
+      table below can fill them with the median or drop the rows instead. Acknowledge.
+    action: {type: click}
+  - target: ack-V6
+    instruction: Infinite values count as missing unless you choose to clip them. Acknowledge.
+    action: {type: click}
+  - target: sentinel-f_d15
+    instruction: >-
+      f_d15 has 120 rows at exactly −999: a placeholder, not a measurement. Confirm that
+      −999 means missing by ticking it in the handling table.
+    action: {type: click}
+    expect:
+      - {path: findings.placeholders_missing, equals: 1}
+    checkpoint:
+      question: After your confirmation, what is −999 in f_d15 treated as?
+      answer: {equals: missing}
+      hint: The box you ticked says it.
+      read:
+        selector: "[data-testid=handling-f_d15] label"
+        pattern: "as (\\w+)"
+  - target: ack-V7
+    instruction: Now acknowledge the placeholder warning.
+    action: {type: click}
+  - target: ack-V8
+    instruction: Text in a numeric column counts as missing. Acknowledge.
+    action: {type: click}
+  - target: ack-V9
+    instruction: >-
+      calib_const has the same value on almost every row: it cannot separate anything, so
+      it stays visible but is not ranked. Acknowledge.
+    action: {type: click}
+  - target: ack-V10
+    instruction: Exact duplicate rows are kept, and counted.
+    checkpoint:
+      question: How many rows repeat an earlier row exactly?
+      answer: {path: findings.duplicate_rows}
+      hint: The last warning (V10) gives the number.
+      read:
+        selector: "[data-testid=finding-V10]"
+        pattern: "(\\d+) rows repeat"
+  - target: ack-V10
+    instruction: Acknowledge it.
+    action: {type: click}
+    expect:
+      - {path: findings.unresolved, equals: 0}
+  - target: confirm-mapping
+    instruction: Every warning is resolved. Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: findings.unresolved, equals: 0}
+      - {path: screen, equals: profile}

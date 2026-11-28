@@ -209,8 +209,26 @@ def _view_split(a: Active) -> dict[str, Any]:
 def _view_findings(a: Active) -> dict[str, Any] | None:
     if a.table is None and a.read_error is None:
         return None
-    serious = (Severity.ERROR, Severity.WARNING)
-    return {"unresolved": sum(1 for f in a.findings() if f.severity in serious)}
+    findings = a.findings()
+    acked = {
+        (w["key"], w["about"])
+        for w in a.state.log["acknowledged_warnings"]
+        if w.get("step") == "load"
+    }
+    open_ = [
+        f
+        for f in findings
+        if f.severity == Severity.ERROR
+        or (f.severity == Severity.WARNING and (f.rule, ",".join(f.columns)) not in acked)
+    ]
+    rows = {f.rule: f.rows for f in findings}
+    sentinels = a.state.config["handling"].get("sentinel_is_missing") or {}
+    return {
+        "unresolved": len(open_),
+        "missing_label_rows": rows.get("V4", 0),
+        "duplicate_rows": rows.get("V10", 0),
+        "placeholders_missing": sum(1 for v in sentinels.values() if v),
+    }
 
 
 def build_view(a: Active, ui: Ui, roots: set[str] | None = None) -> dict[str, Any]:

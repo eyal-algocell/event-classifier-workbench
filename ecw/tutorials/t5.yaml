@@ -13,7 +13,7 @@ takeaway: >-
 steps:
   - target: load-findings
     instruction: Back to D17, the driving-signals file. First the checks.
-  - target: load-ack
+  - target: ack-V5
     instruction: Tick "I understand" to acknowledge the missing-values warning.
     action: {type: click}
   - target: confirm-mapping

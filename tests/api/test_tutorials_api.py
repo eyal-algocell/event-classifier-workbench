@@ -331,3 +331,33 @@ def test_view_models_and_comparison(tc: TestClient) -> None:
         "significant": not lo <= 0 <= hi,
         "gain_per_100": round(row["delta_tpr"] * 100),
     }
+
+
+def test_view_findings_count_unacknowledged_load_warnings(tc: TestClient) -> None:
+    """D13 (messy data): each warning is resolved once acknowledged on the Load screen;
+    the counts come from the findings ECW reports."""
+    tc.post("/api/tutorials/T1/start", json={"mode": "let_me"})
+    d = load_synthetic(tc, "D13")
+    warnings = [f for f in d["findings"] if f["severity"] == "warning"]
+    rows = {f["rule"]: f["rows"] for f in d["findings"]}
+    v = tc.get("/api/tutorials/view").json()["findings"]
+    assert v == {
+        "unresolved": len(warnings),
+        "missing_label_rows": rows["V4"],
+        "duplicate_rows": rows["V10"],
+        "placeholders_missing": 0,
+    }
+    rev = tc.get("/api/session").json()["revision"]
+    handling = {"sentinel_is_missing": {"f_d15": True}}
+    tc.put("/api/handling", json={"revision": rev, "handling": handling})
+    for f in warnings[:-1]:
+        rev = tc.get("/api/session").json()["revision"]
+        body = {"key": f["rule"], "about": ",".join(f["columns"]), "step": "load", "revision": rev}
+        assert tc.post("/api/warnings/ack", json=body).status_code == 200
+    v = tc.get("/api/tutorials/view").json()["findings"]
+    assert v["unresolved"] == 1 and v["placeholders_missing"] == 1
+    last = warnings[-1]
+    rev = tc.get("/api/session").json()["revision"]
+    tc.post("/api/warnings/ack", json={"key": last["rule"], "about": ",".join(last["columns"]),
+                                       "step": "load", "revision": rev})  # fmt: skip
+    assert tc.get("/api/tutorials/view").json()["findings"]["unresolved"] == 0

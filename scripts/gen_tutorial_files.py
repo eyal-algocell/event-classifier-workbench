@@ -29,6 +29,9 @@ STEP_TEMPLATE = "`step-${step.id}`"
 ROW_TEMPLATE = "p.rowTourId?.(r)"
 ROW_IDS = re.compile(r"rowTourId=\{(\([^)]*\) => `[^`]*`|[^{}]*)\}")
 FEATURE_ROW = "(r) => `feature-${r.feature}`"
+# Per-item ids on the Load screen: a finding's acknowledgement, by rule (V4..V10), and a
+# feature's placeholder ("sentinel") confirmation.
+PATTERNS = {"`ack-${f.rule}`": "ack-V*", "`sentinel-${r.feature}`": "sentinel-*"}
 
 
 def step_ids() -> list[str]:
@@ -44,6 +47,8 @@ def scan(files: list[Path], step_ids: list[str]) -> list[str]:
         for expr in COMPUTED.findall(text):
             if expr.strip() == STEP_TEMPLATE:
                 found.update(f"step-{s}" for s in step_ids)
+            elif expr.strip() in PATTERNS:
+                found.add(PATTERNS[expr.strip()])
             elif expr.strip() == ROW_TEMPLATE:
                 pass  # the patterns come from the tables that pass rowTourId
             else:

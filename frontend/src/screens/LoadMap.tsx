@@ -4,6 +4,7 @@ import type { DatasetResponse, Finding, Mapping } from "../api/types";
 import { bump, go } from "../app/actions";
 import { ErrorState, InlineProgress } from "../app/states";
 import { formatCount } from "../format/format";
+import type { SessionSummary } from "../api/types";
 import { refreshSession, serialCommit, store, useStore } from "../state/store";
 import { DropZone } from "./load/DropZone";
 
@@ -18,7 +19,14 @@ export function LoadMap() {
   const mode = useStore((s) => s.mode);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
-  const [acked, setAcked] = useState<Set<string>>(new Set());
+  // acknowledged warnings are logged with the session (so they survive a reload and the
+  // walkthrough can see them); the local set shows a tick at once
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const logged = useStore((s) => s.session?.acknowledged);
+  const acked = new Set([
+    ...ticked,
+    ...(logged ?? []).filter((w) => w.step === "load").map((w) => `${w.key}:${w.about}`),
+  ]);
   const [retry, setRetry] = useState<(() => void) | null>(null);
 
   if (!dataset) {
@@ -107,7 +115,13 @@ export function LoadMap() {
       {!unreadable && (
         <>
           <Findings findings={findings} mode={mode} acked={acked}
-            onAck={(k) => setAcked(new Set([...acked, k]))} counts={counts} label={m?.label ?? null} />
+            onAck={(f) => {
+              setTicked(new Set([...ticked, findingKey(f)]));
+              void serialCommit((revision) => store.api.post<SessionSummary>("/api/warnings/ack",
+                { key: f.rule, about: f.columns.join(","), step: "load", revision }))
+                .then((session) => store.set({ session }))
+                .catch(() => undefined);
+            }} counts={counts} label={m?.label ?? null} />
           {/* a change is built from the mapping on screen: no second edit until the first is in */}
           <fieldset className="plain-fieldset" disabled={Boolean(busy)} aria-busy={Boolean(busy)}>
             {m && <MappingTable mapping={m} counts={counts} onChange={(x) => void putMapping(x)} />}
@@ -136,7 +150,7 @@ export function LoadMap() {
 const findingKey = (f: Finding) => `${f.rule}:${f.columns.join(",")}`;
 
 function Findings({ findings, mode, acked, onAck, counts, label }: {
-  findings: Finding[]; mode: string; acked: Set<string>; onAck: (k: string) => void; counts: Record<string, number>; label: string | null;
+  findings: Finding[]; mode: string; acked: Set<string>; onAck: (f: Finding) => void; counts: Record<string, number>; label: string | null;
 }) {
   if (!findings.length) return <p className="note ok" data-testid="findings-none">No problems found in this file.</p>;
   return (
@@ -158,7 +172,8 @@ function Findings({ findings, mode, acked, onAck, counts, label }: {
               )}
               {f.severity === "warning" && mode === "guided" && (
                 <label className="row ack">
-                  <input type="checkbox" data-testid={`ack-${f.rule}`} data-tour-id="load-ack" checked={acked.has(k)} onChange={() => onAck(k)} />
+                  <input type="checkbox" data-testid={`ack-${f.rule}`} data-tour-id={`ack-${f.rule}`} checked={acked.has(k)}
+                    disabled={acked.has(k)} onChange={() => onAck(f)} />
                   I understand
                 </label>
               )}
@@ -269,7 +284,7 @@ function HandlingChoices({ summary, handling, onChange }: {
               <td>
                 {r.sentinel ? (
                   <label className="row">
-                    <input type="checkbox" data-testid={`sentinel-${r.feature}`} checked={r.sentinel.treated_as_missing}
+                    <input type="checkbox" data-testid={`sentinel-${r.feature}`} data-tour-id={`sentinel-${r.feature}`} checked={r.sentinel.treated_as_missing}
                       onChange={(e) => set("sentinel_is_missing", r.feature, e.target.checked)} />
                     treat {r.sentinel.value} as missing ({formatCount(r.sentinel.cells)} cells)
                   </label>

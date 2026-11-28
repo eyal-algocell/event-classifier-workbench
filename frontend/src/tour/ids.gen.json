@@ -1,4 +1,5 @@
 [
+  "ack-V*",
   "comparison",
   "config-name",
   "config-name-ok",
@@ -21,7 +22,6 @@
   "home-load",
   "home-walkthrough",
   "imbalance-note",
-  "load-ack",
   "load-findings",
   "mapping",
   "metric-cards",
@@ -33,6 +33,7 @@
   "ranking",
   "repeat-warning",
   "roc",
+  "sentinel-*",
   "split-bar",
   "split-checks",
   "stability",
