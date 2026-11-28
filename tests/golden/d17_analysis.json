@@ -1,0 +1,1614 @@
+{
+ "bootstrap.fixed.accuracy[0]": {
+  "kind": "rate",
+  "value": 0.8665624348551177
+ },
+ "bootstrap.fixed.accuracy[1]": {
+  "kind": "rate",
+  "value": 0.8849489264123411
+ },
+ "bootstrap.fixed.f1[0]": {
+  "kind": "rate",
+  "value": 0.6731420171249113
+ },
+ "bootstrap.fixed.f1[1]": {
+  "kind": "rate",
+  "value": 0.7094300309181342
+ },
+ "bootstrap.fixed.fbeta[0]": {
+  "kind": "relative",
+  "value": 0.6731420171249113
+ },
+ "bootstrap.fixed.fbeta[1]": {
+  "kind": "relative",
+  "value": 0.7094300309181342
+ },
+ "bootstrap.fixed.fnr[0]": {
+  "kind": "rate",
+  "value": 0.05968750000000001
+ },
+ "bootstrap.fixed.fnr[1]": {
+  "kind": "rate",
+  "value": 0.09861111111111111
+ },
+ "bootstrap.fixed.fpr[0]": {
+  "kind": "rate",
+  "value": 0.12261466764778023
+ },
+ "bootstrap.fixed.fpr[1]": {
+  "kind": "rate",
+  "value": 0.14447510424331617
+ },
+ "bootstrap.fixed.mcc[0]": {
+  "kind": "relative",
+  "value": 0.6294404560741989
+ },
+ "bootstrap.fixed.mcc[1]": {
+  "kind": "relative",
+  "value": 0.6729373216744651
+ },
+ "bootstrap.fixed.npv[0]": {
+  "kind": "rate",
+  "value": 0.9804786712636685
+ },
+ "bootstrap.fixed.npv[1]": {
+  "kind": "rate",
+  "value": 0.9880579620641151
+ },
+ "bootstrap.fixed.precision[0]": {
+  "kind": "rate",
+  "value": 0.5312728013516342
+ },
+ "bootstrap.fixed.precision[1]": {
+  "kind": "rate",
+  "value": 0.5729370910770973
+ },
+ "bootstrap.fixed.tnr[0]": {
+  "kind": "rate",
+  "value": 0.8555248957566838
+ },
+ "bootstrap.fixed.tnr[1]": {
+  "kind": "rate",
+  "value": 0.8773853323522197
+ },
+ "bootstrap.fixed.tpr[0]": {
+  "kind": "rate",
+  "value": 0.9013888888888889
+ },
+ "bootstrap.fixed.tpr[1]": {
+  "kind": "rate",
+  "value": 0.9403125
+ },
+ "bootstrap.stability.threshold_range[0]": {
+  "kind": "relative",
+  "value": 3.2447705
+ },
+ "bootstrap.stability.threshold_range[1]": {
+  "kind": "relative",
+  "value": 3.5254375
+ },
+ "bootstrap.stability.tpr_range[0]": {
+  "kind": "rate",
+  "value": 0.8791666666666667
+ },
+ "bootstrap.stability.tpr_range[1]": {
+  "kind": "rate",
+  "value": 0.9277777777777778
+ },
+ "comparison.lead_decel_mps2.auc": {
+  "kind": "rate",
+  "value": 0.9653829656862745
+ },
+ "comparison.lead_decel_mps2.auc_ci[0]": {
+  "kind": "rate",
+  "value": 0.9529917466095665
+ },
+ "comparison.lead_decel_mps2.auc_ci[1]": {
+  "kind": "rate",
+  "value": 0.9777741847629824
+ },
+ "comparison.lead_decel_mps2.pauc": {
+  "kind": "rate",
+  "value": 0.899187306501548
+ },
+ "comparison.lead_decel_mps2.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.9125
+ },
+ "comparison.m1 logistic.auc": {
+  "kind": "rate",
+  "value": 0.997735906862745
+ },
+ "comparison.m1 logistic.auc_ci[0]": {
+  "kind": "rate",
+  "value": 0.9961659492786277
+ },
+ "comparison.m1 logistic.auc_ci[1]": {
+  "kind": "rate",
+  "value": 0.9993058644468624
+ },
+ "comparison.m1 logistic.delta_tpr": {
+  "kind": "rate",
+  "value": 0.08333333333333337
+ },
+ "comparison.m1 logistic.delta_tpr_ci[0]": {
+  "kind": "rate",
+  "value": 0.054166666666666696
+ },
+ "comparison.m1 logistic.delta_tpr_ci[1]": {
+  "kind": "rate",
+  "value": 0.12916666666666665
+ },
+ "comparison.m1 logistic.pauc": {
+  "kind": "rate",
+  "value": 0.9887448400412797
+ },
+ "comparison.m1 logistic.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.9958333333333333
+ },
+ "logistic.auc": {
+  "kind": "rate",
+  "value": 0.9977359068627452
+ },
+ "logistic.coef[0]": {
+  "kind": "relative",
+  "value": 1.08828372974371
+ },
+ "logistic.coef[1]": {
+  "kind": "relative",
+  "value": 0.38122064684874263
+ },
+ "logistic.coef[2]": {
+  "kind": "relative",
+  "value": 0.08392346034398712
+ },
+ "logistic.coef[3]": {
+  "kind": "relative",
+  "value": -0.6591490364507153
+ },
+ "logistic.coef[4]": {
+  "kind": "relative",
+  "value": 2.0809140527230134
+ },
+ "logistic.fn": {
+  "kind": "relative",
+  "value": 4.0
+ },
+ "logistic.fp": {
+  "kind": "relative",
+  "value": 43.0
+ },
+ "logistic.intercept": {
+  "kind": "relative",
+  "value": -14.543524355908858
+ },
+ "logistic.threshold": {
+  "kind": "relative",
+  "value": -1.5510157640795392
+ },
+ "logistic.tn": {
+  "kind": "relative",
+  "value": 1317.0
+ },
+ "logistic.tp": {
+  "kind": "relative",
+  "value": 236.0
+ },
+ "ranking.ambient_temp_c.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5049487132352941
+ },
+ "ranking.ambient_temp_c.ks": {
+  "kind": "rate",
+  "value": 0.022058823529411797
+ },
+ "ranking.ambient_temp_c.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.ambient_temp_c.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004872794117647059
+ },
+ "ranking.ambient_temp_c.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49933049535603713
+ },
+ "ranking.ambient_temp_c.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10083333333333333
+ },
+ "ranking.ambient_temp_c.youden_j": {
+  "kind": "rate",
+  "value": 0.022058823529411797
+ },
+ "ranking.ambient_temp_c.youden_threshold": {
+  "kind": "relative",
+  "value": -0.095592
+ },
+ "ranking.bbox_height_px.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5137436859398754
+ },
+ "ranking.bbox_height_px.ks": {
+  "kind": "rate",
+  "value": 0.036721470256485755
+ },
+ "ranking.bbox_height_px.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.bbox_height_px.pauc.raw": {
+  "kind": "relative",
+  "value": 0.0057348585160119665
+ },
+ "ranking.bbox_height_px.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.503867676400063
+ },
+ "ranking.bbox_height_px.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10333333333333333
+ },
+ "ranking.bbox_height_px.youden_j": {
+  "kind": "rate",
+  "value": 0.036721470256485755
+ },
+ "ranking.bbox_height_px.youden_threshold": {
+  "kind": "relative",
+  "value": 0.13705
+ },
+ "ranking.bbox_width_px.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5126459988231833
+ },
+ "ranking.bbox_width_px.ks": {
+  "kind": "rate",
+  "value": 0.028824654310091236
+ },
+ "ranking.bbox_width_px.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.bbox_width_px.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004605643816808867
+ },
+ "ranking.bbox_width_px.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.4979244411410993
+ },
+ "ranking.bbox_width_px.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.09166666666666666
+ },
+ "ranking.bbox_width_px.youden_j": {
+  "kind": "rate",
+  "value": 0.028824654310091236
+ },
+ "ranking.bbox_width_px.youden_threshold": {
+  "kind": "relative",
+  "value": 0.011651
+ },
+ "ranking.brake_pressure_bar.auc_corrected": {
+  "kind": "rate",
+  "value": 0.8601227921443267
+ },
+ "ranking.brake_pressure_bar.ks": {
+  "kind": "rate",
+  "value": 0.5508027093403813
+ },
+ "ranking.brake_pressure_bar.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.brake_pressure_bar.pauc.raw": {
+  "kind": "relative",
+  "value": 0.04256529254072332
+ },
+ "ranking.brake_pressure_bar.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.697712066003807
+ },
+ "ranking.brake_pressure_bar.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.6063386155129274
+ },
+ "ranking.brake_pressure_bar.youden_j": {
+  "kind": "rate",
+  "value": 0.5508027093403813
+ },
+ "ranking.brake_pressure_bar.youden_threshold": {
+  "kind": "relative",
+  "value": 48.660849
+ },
+ "ranking.cabin_noise_db.auc_corrected": {
+  "kind": "rate",
+  "value": 0.509281852287774
+ },
+ "ranking.cabin_noise_db.ks": {
+  "kind": "rate",
+  "value": 0.02052989063802657
+ },
+ "ranking.cabin_noise_db.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.cabin_noise_db.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005611004855083125
+ },
+ "ranking.cabin_noise_db.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5032158150267533
+ },
+ "ranking.cabin_noise_db.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10666666666666667
+ },
+ "ranking.cabin_noise_db.youden_j": {
+  "kind": "rate",
+  "value": 0.02052989063802657
+ },
+ "ranking.cabin_noise_db.youden_threshold": {
+  "kind": "relative",
+  "value": 0.494127
+ },
+ "ranking.cam_exposure_ms.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5001352925310185
+ },
+ "ranking.cam_exposure_ms.ks": {
+  "kind": "rate",
+  "value": 0.017319160413908102
+ },
+ "ranking.cam_exposure_ms.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.cam_exposure_ms.pauc.raw": {
+  "kind": "relative",
+  "value": 0.00488531705164043
+ },
+ "ranking.cam_exposure_ms.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49939640553494963
+ },
+ "ranking.cam_exposure_ms.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.09
+ },
+ "ranking.cam_exposure_ms.youden_j": {
+  "kind": "rate",
+  "value": 0.015235888382129414
+ },
+ "ranking.cam_exposure_ms.youden_threshold": {
+  "kind": "relative",
+  "value": -0.2028085
+ },
+ "ranking.can_latency_ms.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5150795432244137
+ },
+ "ranking.can_latency_ms.ks": {
+  "kind": "rate",
+  "value": 0.04752747522323619
+ },
+ "ranking.can_latency_ms.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.can_latency_ms.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004861421842802473
+ },
+ "ranking.can_latency_ms.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49927064127790777
+ },
+ "ranking.can_latency_ms.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.1025
+ },
+ "ranking.can_latency_ms.youden_j": {
+  "kind": "rate",
+  "value": 0.04752747522323619
+ },
+ "ranking.can_latency_ms.youden_threshold": {
+  "kind": "relative",
+  "value": 0.1989475
+ },
+ "ranking.class_score_pct.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5156178447139801
+ },
+ "ranking.class_score_pct.ks": {
+  "kind": "rate",
+  "value": 0.033851830807879235
+ },
+ "ranking.class_score_pct.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.class_score_pct.pauc.raw": {
+  "kind": "relative",
+  "value": 0.006085116121122595
+ },
+ "ranking.class_score_pct.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5057111374795926
+ },
+ "ranking.class_score_pct.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.11268781302170283
+ },
+ "ranking.class_score_pct.youden_j": {
+  "kind": "rate",
+  "value": 0.033851830807879235
+ },
+ "ranking.class_score_pct.youden_threshold": {
+  "kind": "relative",
+  "value": 0.182933
+ },
+ "ranking.closing_speed_mps.auc_corrected": {
+  "kind": "rate",
+  "value": 0.9255243142450562
+ },
+ "ranking.closing_speed_mps.ks": {
+  "kind": "rate",
+  "value": 0.6931211050591295
+ },
+ "ranking.closing_speed_mps.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.closing_speed_mps.pauc.raw": {
+  "kind": "relative",
+  "value": 0.060691017714313754
+ },
+ "ranking.closing_speed_mps.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.7931106195490198
+ },
+ "ranking.closing_speed_mps.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.7775
+ },
+ "ranking.closing_speed_mps.youden_j": {
+  "kind": "rate",
+  "value": 0.6931211050591295
+ },
+ "ranking.closing_speed_mps.youden_threshold": {
+  "kind": "relative",
+  "value": 11.0311715
+ },
+ "ranking.cpu_load_pct.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5139663650186385
+ },
+ "ranking.cpu_load_pct.ks": {
+  "kind": "rate",
+  "value": 0.03355307043358835
+ },
+ "ranking.cpu_load_pct.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.cpu_load_pct.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005621394938198941
+ },
+ "ranking.cpu_load_pct.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5032704996747313
+ },
+ "ranking.cpu_load_pct.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10916666666666666
+ },
+ "ranking.cpu_load_pct.youden_j": {
+  "kind": "rate",
+  "value": 0.03355307043358835
+ },
+ "ranking.cpu_load_pct.youden_threshold": {
+  "kind": "relative",
+  "value": 0.8368465
+ },
+ "ranking.ego_speed_kph.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5054376906201509
+ },
+ "ranking.ego_speed_kph.ks": {
+  "kind": "rate",
+  "value": 0.022962165351644415
+ },
+ "ranking.ego_speed_kph.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.ego_speed_kph.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004569189254730129
+ },
+ "ranking.ego_speed_kph.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49773257502489543
+ },
+ "ranking.ego_speed_kph.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.09674728940783987
+ },
+ "ranking.ego_speed_kph.youden_j": {
+  "kind": "rate",
+  "value": 0.022962165351644415
+ },
+ "ranking.ego_speed_kph.youden_threshold": {
+  "kind": "relative",
+  "value": 0.310529
+ },
+ "ranking.fog_density_pct.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5128180607772692
+ },
+ "ranking.fog_density_pct.ks": {
+  "kind": "rate",
+  "value": 0.03552771750966055
+ },
+ "ranking.fog_density_pct.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.fog_density_pct.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004403556785988128
+ },
+ "ranking.fog_density_pct.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.4968608251894112
+ },
+ "ranking.fog_density_pct.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.0884070058381985
+ },
+ "ranking.fog_density_pct.youden_j": {
+  "kind": "rate",
+  "value": 0.03552771750966055
+ },
+ "ranking.fog_density_pct.youden_threshold": {
+  "kind": "relative",
+  "value": 1.019426
+ },
+ "ranking.frame_jitter_ms.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5030830267353447
+ },
+ "ranking.frame_jitter_ms.ks": {
+  "kind": "rate",
+  "value": 0.021272994849153792
+ },
+ "ranking.frame_jitter_ms.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.frame_jitter_ms.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004377912680892814
+ },
+ "ranking.frame_jitter_ms.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.4967258562152253
+ },
+ "ranking.frame_jitter_ms.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.0925
+ },
+ "ranking.frame_jitter_ms.youden_j": {
+  "kind": "rate",
+  "value": 0.021272994849153792
+ },
+ "ranking.frame_jitter_ms.youden_threshold": {
+  "kind": "relative",
+  "value": -1.159791
+ },
+ "ranking.gps_hdop_idx.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5080116172530122
+ },
+ "ranking.gps_hdop_idx.ks": {
+  "kind": "rate",
+  "value": 0.020950713795506393
+ },
+ "ranking.gps_hdop_idx.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.gps_hdop_idx.pauc.raw": {
+  "kind": "relative",
+  "value": 0.0059419090721351715
+ },
+ "ranking.gps_hdop_idx.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5049574161691325
+ },
+ "ranking.gps_hdop_idx.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.11759799833194329
+ },
+ "ranking.gps_hdop_idx.youden_j": {
+  "kind": "rate",
+  "value": 0.020950713795506393
+ },
+ "ranking.gps_hdop_idx.youden_threshold": {
+  "kind": "relative",
+  "value": -1.2045905000000001
+ },
+ "ranking.headway_var_s.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5035245610162841
+ },
+ "ranking.headway_var_s.ks": {
+  "kind": "rate",
+  "value": 0.022314596821659816
+ },
+ "ranking.headway_var_s.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.headway_var_s.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005226849126937414
+ },
+ "ranking.headway_var_s.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5011939427733548
+ },
+ "ranking.headway_var_s.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10833333333333334
+ },
+ "ranking.headway_var_s.youden_j": {
+  "kind": "rate",
+  "value": 0.022314596821659816
+ },
+ "ranking.headway_var_s.youden_threshold": {
+  "kind": "relative",
+  "value": 0.447085
+ },
+ "ranking.hood_vib_hz.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5103580010789074
+ },
+ "ranking.hood_vib_hz.ks": {
+  "kind": "rate",
+  "value": 0.02975883968417442
+ },
+ "ranking.hood_vib_hz.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.hood_vib_hz.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005412829189348242
+ },
+ "ranking.hood_vib_hz.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.502172785207096
+ },
+ "ranking.hood_vib_hz.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.11333333333333333
+ },
+ "ranking.hood_vib_hz.youden_j": {
+  "kind": "rate",
+  "value": 0.02975883968417442
+ },
+ "ranking.hood_vib_hz.youden_threshold": {
+  "kind": "relative",
+  "value": 0.45005649999999997
+ },
+ "ranking.illum_lux.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5005325879064293
+ },
+ "ranking.illum_lux.ks": {
+  "kind": "rate",
+  "value": 0.022153646216468093
+ },
+ "ranking.illum_lux.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.illum_lux.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005161750281987152
+ },
+ "ranking.illum_lux.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5008513172736165
+ },
+ "ranking.illum_lux.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.1075
+ },
+ "ranking.illum_lux.youden_j": {
+  "kind": "rate",
+  "value": 0.020524496101221146
+ },
+ "ranking.illum_lux.youden_threshold": {
+  "kind": "relative",
+  "value": -1.006718
+ },
+ "ranking.lane_curv_cam_1pkm.auc_corrected": {
+  "kind": "rate",
+  "value": 0.7680801840113403
+ },
+ "ranking.lane_curv_cam_1pkm.ks": {
+  "kind": "rate",
+  "value": 0.4005185011241838
+ },
+ "ranking.lane_curv_cam_1pkm.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.lane_curv_cam_1pkm.pauc.raw": {
+  "kind": "relative",
+  "value": 0.024998521617872697
+ },
+ "ranking.lane_curv_cam_1pkm.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.605255376936172
+ },
+ "ranking.lane_curv_cam_1pkm.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.396163469557965
+ },
+ "ranking.lane_curv_cam_1pkm.youden_j": {
+  "kind": "rate",
+  "value": 0.4005185011241838
+ },
+ "ranking.lane_curv_cam_1pkm.youden_threshold": {
+  "kind": "relative",
+  "value": 0.31938900000000003
+ },
+ "ranking.lane_curv_map_1pkm.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5008183757540091
+ },
+ "ranking.lane_curv_map_1pkm.ks": {
+  "kind": "rate",
+  "value": 0.018969520867049172
+ },
+ "ranking.lane_curv_map_1pkm.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.lane_curv_map_1pkm.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004501385415134129
+ },
+ "ranking.lane_curv_map_1pkm.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49737571271123227
+ },
+ "ranking.lane_curv_map_1pkm.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.09416666666666666
+ },
+ "ranking.lane_curv_map_1pkm.youden_j": {
+  "kind": "rate",
+  "value": 0.018969520867049172
+ },
+ "ranking.lane_curv_map_1pkm.youden_threshold": {
+  "kind": "relative",
+  "value": -0.392507
+ },
+ "ranking.lane_width_m.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5027385522877494
+ },
+ "ranking.lane_width_m.ks": {
+  "kind": "rate",
+  "value": 0.01604667973177798
+ },
+ "ranking.lane_width_m.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.lane_width_m.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005273476980785249
+ },
+ "ranking.lane_width_m.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5014393525304487
+ },
+ "ranking.lane_width_m.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.11018363939899833
+ },
+ "ranking.lane_width_m.youden_j": {
+  "kind": "rate",
+  "value": 0.01604667973177798
+ },
+ "ranking.lane_width_m.youden_threshold": {
+  "kind": "relative",
+  "value": -0.085764
+ },
+ "ranking.lateral_offset_m.auc_corrected": {
+  "kind": "rate",
+  "value": 0.7590988148056852
+ },
+ "ranking.lateral_offset_m.ks": {
+  "kind": "rate",
+  "value": 0.3937452292571353
+ },
+ "ranking.lateral_offset_m.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.lateral_offset_m.pauc.raw": {
+  "kind": "relative",
+  "value": 0.024397846011898348
+ },
+ "ranking.lateral_offset_m.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.6020939263784123
+ },
+ "ranking.lateral_offset_m.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.3919933277731443
+ },
+ "ranking.lateral_offset_m.youden_j": {
+  "kind": "rate",
+  "value": 0.3937452292571353
+ },
+ "ranking.lateral_offset_m.youden_threshold": {
+  "kind": "relative",
+  "value": 0.215919
+ },
+ "ranking.lead_decel_mps2.auc_corrected": {
+  "kind": "rate",
+  "value": 0.9612614650774964
+ },
+ "ranking.lead_decel_mps2.ks": {
+  "kind": "rate",
+  "value": 0.784283892485776
+ },
+ "ranking.lead_decel_mps2.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.lead_decel_mps2.pauc.raw": {
+  "kind": "relative",
+  "value": 0.07625473317637826
+ },
+ "ranking.lead_decel_mps2.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.8750249114546225
+ },
+ "ranking.lead_decel_mps2.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.88
+ },
+ "ranking.lead_decel_mps2.youden_j": {
+  "kind": "rate",
+  "value": 0.784283892485776
+ },
+ "ranking.lead_decel_mps2.youden_threshold": {
+  "kind": "relative",
+  "value": 3.312871
+ },
+ "ranking.lidar_pts_idx.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5001917934013992
+ },
+ "ranking.lidar_pts_idx.ks": {
+  "kind": "rate",
+  "value": 0.021441484121505927
+ },
+ "ranking.lidar_pts_idx.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.lidar_pts_idx.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004997141192696125
+ },
+ "ranking.lidar_pts_idx.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49998495364576906
+ },
+ "ranking.lidar_pts_idx.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.09424520433694746
+ },
+ "ranking.lidar_pts_idx.youden_j": {
+  "kind": "rate",
+  "value": 0.021441484121505927
+ },
+ "ranking.lidar_pts_idx.youden_threshold": {
+  "kind": "relative",
+  "value": -1.0948625
+ },
+ "ranking.map_age_s.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5033677054110749
+ },
+ "ranking.map_age_s.ks": {
+  "kind": "rate",
+  "value": 0.015907269002485847
+ },
+ "ranking.map_age_s.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.map_age_s.pauc.raw": {
+  "kind": "relative",
+  "value": 0.0056281087431641705
+ },
+ "ranking.map_age_s.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5033058354903377
+ },
+ "ranking.map_age_s.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.11009174311926606
+ },
+ "ranking.map_age_s.youden_j": {
+  "kind": "rate",
+  "value": 0.015907269002485847
+ },
+ "ranking.map_age_s.youden_threshold": {
+  "kind": "relative",
+  "value": -0.43447
+ },
+ "ranking.obj_height_m.auc_corrected": {
+  "kind": "rate",
+  "value": 0.7720272424108676
+ },
+ "ranking.obj_height_m.ks": {
+  "kind": "rate",
+  "value": 0.4085995046834388
+ },
+ "ranking.obj_height_m.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.obj_height_m.pauc.raw": {
+  "kind": "relative",
+  "value": 0.02571185817272326
+ },
+ "ranking.obj_height_m.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.6090097798564382
+ },
+ "ranking.obj_height_m.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.4091666666666667
+ },
+ "ranking.obj_height_m.youden_j": {
+  "kind": "rate",
+  "value": 0.4085995046834388
+ },
+ "ranking.obj_height_m.youden_threshold": {
+  "kind": "relative",
+  "value": 1.6686
+ },
+ "ranking.obj_height_radar_m.auc_corrected": {
+  "kind": "rate",
+  "value": 0.7690719087097969
+ },
+ "ranking.obj_height_radar_m.ks": {
+  "kind": "rate",
+  "value": 0.4153246420091307
+ },
+ "ranking.obj_height_radar_m.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.obj_height_radar_m.pauc.raw": {
+  "kind": "relative",
+  "value": 0.025511202921738193
+ },
+ "ranking.obj_height_radar_m.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.6079536995880958
+ },
+ "ranking.obj_height_radar_m.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.39532944120100083
+ },
+ "ranking.obj_height_radar_m.youden_j": {
+  "kind": "rate",
+  "value": 0.4153246420091307
+ },
+ "ranking.obj_height_radar_m.youden_threshold": {
+  "kind": "relative",
+  "value": 1.6793779999999998
+ },
+ "ranking.obj_track_age_s.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5084367642731018
+ },
+ "ranking.obj_track_age_s.ks": {
+  "kind": "rate",
+  "value": 0.028729154404551704
+ },
+ "ranking.obj_track_age_s.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.obj_track_age_s.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005661712772218953
+ },
+ "ranking.obj_track_age_s.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5034826988011524
+ },
+ "ranking.obj_track_age_s.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.11166666666666666
+ },
+ "ranking.obj_track_age_s.youden_j": {
+  "kind": "rate",
+  "value": 0.028729154404551704
+ },
+ "ranking.obj_track_age_s.youden_threshold": {
+  "kind": "relative",
+  "value": -0.4228175
+ },
+ "ranking.pitch_rate_dps.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5123729542197197
+ },
+ "ranking.pitch_rate_dps.ks": {
+  "kind": "rate",
+  "value": 0.03152843118996146
+ },
+ "ranking.pitch_rate_dps.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.pitch_rate_dps.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005872305571893417
+ },
+ "ranking.pitch_rate_dps.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5045910819573338
+ },
+ "ranking.pitch_rate_dps.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10842368640533778
+ },
+ "ranking.pitch_rate_dps.youden_j": {
+  "kind": "rate",
+  "value": 0.03152843118996146
+ },
+ "ranking.pitch_rate_dps.youden_threshold": {
+  "kind": "relative",
+  "value": 0.1857365
+ },
+ "ranking.radar_rcs_db.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5026343809168028
+ },
+ "ranking.radar_rcs_db.ks": {
+  "kind": "rate",
+  "value": 0.019654769203883357
+ },
+ "ranking.radar_rcs_db.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.radar_rcs_db.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005316304886208392
+ },
+ "ranking.radar_rcs_db.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5016647625589915
+ },
+ "ranking.radar_rcs_db.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10758965804837364
+ },
+ "ranking.radar_rcs_db.youden_j": {
+  "kind": "rate",
+  "value": 0.019654769203883357
+ },
+ "ranking.radar_rcs_db.youden_threshold": {
+  "kind": "relative",
+  "value": 1.1656755
+ },
+ "ranking.road_angle_deg.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5012267769607843
+ },
+ "ranking.road_angle_deg.ks": {
+  "kind": "rate",
+  "value": 0.29803921568627445
+ },
+ "ranking.road_angle_deg.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.road_angle_deg.pauc.raw": {
+  "kind": "relative",
+  "value": 0.0
+ },
+ "ranking.road_angle_deg.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.47368421052631576
+ },
+ "ranking.road_angle_deg.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.0
+ },
+ "ranking.road_angle_deg.youden_j": {
+  "kind": "rate",
+  "value": 0.29803921568627445
+ },
+ "ranking.road_angle_deg.youden_threshold": {
+  "kind": "relative",
+  "value": 0.8824585
+ },
+ "ranking.road_grip_pct.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5054644728146196
+ },
+ "ranking.road_grip_pct.ks": {
+  "kind": "rate",
+  "value": 0.03374725863749656
+ },
+ "ranking.road_grip_pct.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.road_grip_pct.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004178535200735398
+ },
+ "ranking.road_grip_pct.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.4956765010565021
+ },
+ "ranking.road_grip_pct.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.09022556390977443
+ },
+ "ranking.road_grip_pct.youden_j": {
+  "kind": "rate",
+  "value": 0.03374725863749656
+ },
+ "ranking.road_grip_pct.youden_threshold": {
+  "kind": "relative",
+  "value": 0.128387
+ },
+ "ranking.roll_rate_dps.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5101447516791685
+ },
+ "ranking.roll_rate_dps.ks": {
+  "kind": "rate",
+  "value": 0.028356375937637873
+ },
+ "ranking.roll_rate_dps.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.roll_rate_dps.pauc.raw": {
+  "kind": "relative",
+  "value": 0.0050039221454135415
+ },
+ "ranking.roll_rate_dps.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5000206428705976
+ },
+ "ranking.roll_rate_dps.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10833333333333334
+ },
+ "ranking.roll_rate_dps.youden_j": {
+  "kind": "rate",
+  "value": 0.028356375937637873
+ },
+ "ranking.roll_rate_dps.youden_threshold": {
+  "kind": "relative",
+  "value": 0.898331
+ },
+ "ranking.seat_load_n.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5032966082989994
+ },
+ "ranking.seat_load_n.ks": {
+  "kind": "rate",
+  "value": 0.01521483225426723
+ },
+ "ranking.seat_load_n.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.seat_load_n.pauc.raw": {
+  "kind": "relative",
+  "value": 0.0054017314106337075
+ },
+ "ranking.seat_load_n.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5021143758454406
+ },
+ "ranking.seat_load_n.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10166666666666667
+ },
+ "ranking.seat_load_n.youden_j": {
+  "kind": "rate",
+  "value": 0.01521483225426723
+ },
+ "ranking.seat_load_n.youden_threshold": {
+  "kind": "relative",
+  "value": -0.3563385
+ },
+ "ranking.steer_angle_deg.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5083431444689723
+ },
+ "ranking.steer_angle_deg.ks": {
+  "kind": "rate",
+  "value": 0.02050036791758647
+ },
+ "ranking.steer_angle_deg.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.steer_angle_deg.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005733872945793476
+ },
+ "ranking.steer_angle_deg.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5038624891883867
+ },
+ "ranking.steer_angle_deg.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.10833333333333334
+ },
+ "ranking.steer_angle_deg.youden_j": {
+  "kind": "rate",
+  "value": 0.02050036791758647
+ },
+ "ranking.steer_angle_deg.youden_threshold": {
+  "kind": "relative",
+  "value": -0.902715
+ },
+ "ranking.sun_elev_deg.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5087638020893417
+ },
+ "ranking.sun_elev_deg.ks": {
+  "kind": "rate",
+  "value": 0.026106339351853414
+ },
+ "ranking.sun_elev_deg.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.sun_elev_deg.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005666483890587655
+ },
+ "ranking.sun_elev_deg.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5035078099504613
+ },
+ "ranking.sun_elev_deg.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.1067556296914095
+ },
+ "ranking.sun_elev_deg.youden_j": {
+  "kind": "rate",
+  "value": 0.026106339351853414
+ },
+ "ranking.sun_elev_deg.youden_threshold": {
+  "kind": "relative",
+  "value": 0.179536
+ },
+ "ranking.throttle_pct.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5077098043542219
+ },
+ "ranking.throttle_pct.ks": {
+  "kind": "rate",
+  "value": 0.02709032068255368
+ },
+ "ranking.throttle_pct.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.throttle_pct.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005379425321172895
+ },
+ "ranking.throttle_pct.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5019969753745942
+ },
+ "ranking.throttle_pct.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.1075
+ },
+ "ranking.throttle_pct.youden_j": {
+  "kind": "rate",
+  "value": 0.02709032068255368
+ },
+ "ranking.throttle_pct.youden_threshold": {
+  "kind": "relative",
+  "value": -0.16246149999999998
+ },
+ "ranking.tire_press_bar.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5057263159342149
+ },
+ "ranking.tire_press_bar.ks": {
+  "kind": "rate",
+  "value": 0.02584306687544402
+ },
+ "ranking.tire_press_bar.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.tire_press_bar.pauc.raw": {
+  "kind": "relative",
+  "value": 0.005308413468444367
+ },
+ "ranking.tire_press_bar.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5016232287812862
+ },
+ "ranking.tire_press_bar.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.0993322203672788
+ },
+ "ranking.tire_press_bar.youden_j": {
+  "kind": "rate",
+  "value": 0.02584306687544402
+ },
+ "ranking.tire_press_bar.youden_threshold": {
+  "kind": "relative",
+  "value": 0.016863
+ },
+ "ranking.ttc_s.auc_corrected": {
+  "kind": "rate",
+  "value": 0.8099157220668335
+ },
+ "ranking.ttc_s.ks": {
+  "kind": "rate",
+  "value": 0.4664522302370087
+ },
+ "ranking.ttc_s.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.ttc_s.pauc.raw": {
+  "kind": "relative",
+  "value": 0.03099548554884931
+ },
+ "ranking.ttc_s.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.6368183449939437
+ },
+ "ranking.ttc_s.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.48
+ },
+ "ranking.ttc_s.youden_j": {
+  "kind": "rate",
+  "value": 0.4664522302370087
+ },
+ "ranking.ttc_s.youden_threshold": {
+  "kind": "relative",
+  "value": 3.5038915
+ },
+ "ranking.wiper_rate_hz.auc_corrected": {
+  "kind": "rate",
+  "value": 0.5008869345500933
+ },
+ "ranking.wiper_rate_hz.ks": {
+  "kind": "rate",
+  "value": 0.026228044352860413
+ },
+ "ranking.wiper_rate_hz.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.wiper_rate_hz.pauc.raw": {
+  "kind": "relative",
+  "value": 0.004312677853007556
+ },
+ "ranking.wiper_rate_hz.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.49638251501582925
+ },
+ "ranking.wiper_rate_hz.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.08833333333333333
+ },
+ "ranking.wiper_rate_hz.youden_j": {
+  "kind": "rate",
+  "value": 0.026228044352860413
+ },
+ "ranking.wiper_rate_hz.youden_threshold": {
+  "kind": "relative",
+  "value": 0.9733715000000001
+ },
+ "ranking.yaw_rate_dps.auc_corrected": {
+  "kind": "rate",
+  "value": 0.6203202580708468
+ },
+ "ranking.yaw_rate_dps.ks": {
+  "kind": "rate",
+  "value": 0.18428147384947507
+ },
+ "ranking.yaw_rate_dps.pauc.alpha": {
+  "kind": "relative",
+  "value": 0.1
+ },
+ "ranking.yaw_rate_dps.pauc.raw": {
+  "kind": "relative",
+  "value": 0.011136296732410952
+ },
+ "ranking.yaw_rate_dps.pauc.standardized": {
+  "kind": "relative",
+  "value": 0.5322962985916366
+ },
+ "ranking.yaw_rate_dps.tpr_at_target_fpr": {
+  "kind": "rate",
+  "value": 0.20416666666666666
+ },
+ "ranking.yaw_rate_dps.youden_j": {
+  "kind": "rate",
+  "value": 0.18428147384947507
+ },
+ "ranking.yaw_rate_dps.youden_threshold": {
+  "kind": "relative",
+  "value": 0.6275735
+ },
+ "threshold.target_fpr.accuracy": {
+  "kind": "rate",
+  "value": 0.9299649824912456
+ },
+ "threshold.target_fpr.balanced_accuracy": {
+  "kind": "rate",
+  "value": 0.7896539631155581
+ },
+ "threshold.target_fpr.f1": {
+  "kind": "rate",
+  "value": 0.7163120567375887
+ },
+ "threshold.target_fpr.fn": {
+  "kind": "relative",
+  "value": 493.0
+ },
+ "threshold.target_fpr.fnr": {
+  "kind": "rate",
+  "value": 0.41083333333333333
+ },
+ "threshold.target_fpr.fp": {
+  "kind": "relative",
+  "value": 67.0
+ },
+ "threshold.target_fpr.fpr": {
+  "kind": "rate",
+  "value": 0.009858740435550324
+ },
+ "threshold.target_fpr.mcc": {
+  "kind": "relative",
+  "value": 0.6997252668026728
+ },
+ "threshold.target_fpr.npv": {
+  "kind": "rate",
+  "value": 0.9317363611188036
+ },
+ "threshold.target_fpr.precision": {
+  "kind": "rate",
+  "value": 0.91343669250646
+ },
+ "threshold.target_fpr.prevalence": {
+  "kind": "rate",
+  "value": 0.1500750375187594
+ },
+ "threshold.target_fpr.threshold": {
+  "kind": "relative",
+  "value": 4.7874195
+ },
+ "threshold.target_fpr.tn": {
+  "kind": "relative",
+  "value": 6729.0
+ },
+ "threshold.target_fpr.tnr": {
+  "kind": "rate",
+  "value": 0.9901412595644496
+ },
+ "threshold.target_fpr.tp": {
+  "kind": "relative",
+  "value": 707.0
+ },
+ "threshold.target_fpr.tpr": {
+  "kind": "rate",
+  "value": 0.5891666666666666
+ },
+ "threshold.target_fpr.youden_j": {
+  "kind": "rate",
+  "value": 0.5793079262311163
+ },
+ "threshold.youden.accuracy": {
+  "kind": "rate",
+  "value": 0.8738119059529765
+ },
+ "threshold.youden.balanced_accuracy": {
+  "kind": "rate",
+  "value": 0.8921419462428879
+ },
+ "threshold.youden.f1": {
+  "kind": "rate",
+  "value": 0.6859632741985683
+ },
+ "threshold.youden.fn": {
+  "kind": "relative",
+  "value": 98.0
+ },
+ "threshold.youden.fnr": {
+  "kind": "rate",
+  "value": 0.08166666666666667
+ },
+ "threshold.youden.fp": {
+  "kind": "relative",
+  "value": 911.0
+ },
+ "threshold.youden.fpr": {
+  "kind": "rate",
+  "value": 0.13404944084755738
+ },
+ "threshold.youden.mcc": {
+  "kind": "relative",
+  "value": 0.6453706560838564
+ },
+ "threshold.youden.npv": {
+  "kind": "rate",
+  "value": 0.9836202573959552
+ },
+ "threshold.youden.precision": {
+  "kind": "rate",
+  "value": 0.5474416294088426
+ },
+ "threshold.youden.prevalence": {
+  "kind": "rate",
+  "value": 0.1500750375187594
+ },
+ "threshold.youden.threshold": {
+  "kind": "relative",
+  "value": 3.312871
+ },
+ "threshold.youden.tn": {
+  "kind": "relative",
+  "value": 5885.0
+ },
+ "threshold.youden.tnr": {
+  "kind": "rate",
+  "value": 0.8659505591524426
+ },
+ "threshold.youden.tp": {
+  "kind": "relative",
+  "value": 1102.0
+ },
+ "threshold.youden.tpr": {
+  "kind": "rate",
+  "value": 0.9183333333333333
+ },
+ "threshold.youden.youden_j": {
+  "kind": "rate",
+  "value": 0.784283892485776
+ }
+}

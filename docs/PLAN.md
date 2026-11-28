@@ -1448,7 +1448,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/perf/test_memory.py -q -m perf`
 - **Depends:** M10-T09
 
-### [ ] M12-T04 Determinism across runs and platforms
+### [x] M12-T04 Determinism across runs and platforms
 - **Spec:** REQ-15-11, REQ-14.1-03 (tolerance statement)
 - **Files:** `tests/unit/test_determinism_golden.py`, `tests/golden/d17_analysis.json`, `scripts/update_golden.py`
 - **Tests first:** the scripted D17 analysis run in two fresh processes gives bit-identical numbers (same platform); every number is within 1e-9 (absolute for rates, relative for coefficients and thresholds) of `tests/golden/d17_analysis.json`, which is written on Linux and checked on Windows and Linux in CI; the golden file is used only by this test (grep asserts no other test imports it, N57).
