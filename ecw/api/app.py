@@ -22,6 +22,7 @@ from ecw.api.routes import (
     dataset,
     models,
     profile,
+    report,
     sessions,
     single,
     split,
@@ -32,6 +33,7 @@ from ecw.api.session import SessionStore
 from ecw.api.tasks import TaskManager
 from ecw.api.workspace import Workspace
 from ecw.core.io import Limits
+from ecw.report.pdf import shutdown_renderers
 
 LOOPBACK = "127.0.0.1"
 PLACEHOLDER = """<!doctype html>
@@ -53,6 +55,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
         yield
         saver.stop()
         task_manager.shutdown()
+        shutdown_renderers()  # the PDF browser and its temp folder in ECW_HOME
 
     app = FastAPI(
         lifespan=lifespan,
@@ -77,6 +80,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(uncertainty.router)
     app.include_router(analysis.router)
     app.include_router(catalog.router)
+    app.include_router(report.router)
     app.state.tasks = task_manager
     errors.install(app, ws.store.home)
     if testing.enabled():

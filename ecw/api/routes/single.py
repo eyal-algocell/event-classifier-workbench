@@ -324,7 +324,7 @@ def threshold(body: ThresholdBody, request: Request) -> dict[str, Any]:
 def current_threshold(feature: str, request: Request) -> dict[str, Any]:
     a = active(request)
     saved = a.state.config["features"].get(feature)
-    if saved is None:
+    if saved is None or "criterion" not in saved:  # nothing, or only a band, committed
         body = ThresholdBody(feature=feature)
     elif saved["criterion"] == "manual":
         body = ThresholdBody(

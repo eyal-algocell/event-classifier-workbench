@@ -89,7 +89,8 @@ def main() -> None:
     for _ in range(60):
         tpr, fpr = (float(x) for x in rng.random(2))
         out["sentence"].append({"tpr": tpr, "fpr": fpr, "text": operating_point_sentence(tpr, fpr)})
-    OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    # LF on every OS: the freshness test compares bytes
+    OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {OUT}")
 
 

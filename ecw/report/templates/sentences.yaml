@@ -1,0 +1,34 @@
+# Finding sentences that open each report section (spec §11.3). Every sentence the
+# report prints is one of these templates with its {placeholders} filled; nothing else
+# writes text. Numbers are formatted by ecw.core.format, as on the screens (§10.3).
+summary:
+  evaluated: "Recommended: {rule}. On Test it catches {tpr} of true events at a false-alarm rate of {fpr}."
+  not_evaluated: "Recommended: {rule}. It has not been evaluated on Test yet; the numbers in this report come from {part}."
+data:
+  clean: "{file} has {rows} rows: {n_pos} true and {n_neg} false events ({prevalence} true)."
+  warnings: "{file} has {rows} rows: {n_pos} true and {n_neg} false events ({prevalence} true); {n_warnings} validation findings are listed below."
+split:
+  checks_pass: "The data was split {proportions} into Train, Validation and Test ({mode}, seed {seed}); every representativeness check passed."
+  checks_fail: "The data was split {proportions} into Train, Validation and Test ({mode}, seed {seed}); {n_failed} of {n_checks} representativeness checks failed."
+  no_split: "No split was confirmed, so every number in this report is in-sample, from all {rows} rows."
+screening:
+  best: "Feature `{feature}` separates the classes best (AUC {auc} {ci}); the next best is {gap} lower."
+  only: "Feature `{feature}` is the only usable feature (AUC {auc} {ci})."
+operating_point:
+  threshold: "With the rule {rule}, {tpr} of true events are caught at a false-alarm rate of {fpr} on {part}."
+  band: "With the band rule {rule}, {tpr} of true events are caught at a false-alarm rate of {fpr} on {part}."
+models:
+  better: "Model {model} catches more true events than the best single feature `{baseline}` at a false-alarm rate of {target_fpr} on Validation ({delta} more, 95% CI {ci})."
+  not_better: "No combined model catches clearly more true events than the best single feature `{baseline}` at a false-alarm rate of {target_fpr} on Validation."
+errors:
+  flagged: "On {part}, the rule makes {n_fp} false alarms and misses {n_fn} true events; {n_flagged} slices of `{feature}` are flagged."
+  flagged_one: "On {part}, the rule makes {n_fp} false alarms and misses {n_fn} true events; 1 slice of `{feature}` is flagged."
+  none_flagged: "On {part}, the rule makes {n_fp} false alarms and misses {n_fn} true events; no slice of `{feature}` stands out."
+test_log:
+  none: "Test has not been opened: no configuration was evaluated on Test."
+  once: "Test was opened once, for `{config}` (split v{version})."
+  repeated: "Test was opened {n} times, which biases the result; the last evaluation was `{config}` (split v{version})."
+glossary:
+  entries: "This report uses {n} metrics; each is defined here as in the metric catalog."
+reproducibility:
+  versions: "This report was produced by ECW {version} with seed {seed} from data with SHA-256 {sha_short}."

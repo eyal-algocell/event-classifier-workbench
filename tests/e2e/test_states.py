@@ -1,6 +1,6 @@
 """M9-T22: empty, loading and error states (REQ-10.4-05, REQ-10.4-02, REQ-15-12 UI).
 
-Six screens exist in M9; the Report screen and its states arrive with M10-T09.
+Six screens exist in M9; the Report screen and its states joined in M10-T09 (review M10).
 Loading and error states come from the real server, slowed or failed by test-only flags.
 """
 
@@ -56,6 +56,18 @@ def _on(step: str, split: bool = False) -> Callable[[Page, Server], None]:
     return prepare
 
 
+def _report(app: Page, server: Server) -> None:
+    """A session with an operating point, on the Report screen, its first preview shown."""
+    _session(app, server)
+    rows = server.api.get("/api/ranking").json()["rows"]
+    feature = next(r["feature"] for r in rows if not r.get("excluded"))
+    server.api.post(
+        "/api/threshold", json={"feature": feature, "commit": True, "revision": server.rev()}
+    ).raise_for_status()
+    app.get_by_test_id("step-report").click()
+    expect(app.get_by_test_id("report-preview-image").first).to_be_visible(timeout=120_000)
+
+
 SCREENS = [
     Screen("home", "/api/sessions", "[data-testid=brand]", "home-recent", _on("profile")),
     Screen("load", "/api/mapping", "[data-testid=role-f_d00]", "mapping-table", _on("load")),
@@ -64,6 +76,9 @@ SCREENS = [
     Screen("split", "/api/split", "[data-testid=step-split]", "split-checklist", _on("single")),
     Screen(
         "combine", "/api/ranking", "[data-testid=step-combine]", "comparison", _on("split", True)
+    ),
+    Screen(
+        "report", "/api/report", "[data-testid=report-preview]", "report-preview-image", _report
     ),
 ]
 IDS = [s.name for s in SCREENS]
@@ -114,7 +129,7 @@ def test_error_shows_message_action_and_retry(app: Page, server: Server, sc: Scr
     shot(app, "M9-T22", f"{sc.name}-error")
     server.flags()
     err.get_by_test_id("error-retry").click()
-    expect(app.get_by_test_id(sc.ready).first).to_be_visible(timeout=60_000)
+    expect(app.get_by_test_id(sc.ready).first).to_be_visible(timeout=120_000)
     expect(app.get_by_test_id("error-state")).to_have_count(0)
 
 
@@ -125,6 +140,7 @@ EMPTY = [
     ("single", "empty-action"),
     ("split", "empty-action"),
     ("combine", "empty-action"),
+    ("report", "empty-action"),
 ]
 
 

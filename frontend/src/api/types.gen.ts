@@ -67,6 +67,13 @@ export interface ModeBody {
   mode: "guided" | "expert";
 }
 
+export interface ReportBody {
+  format: "html" | "pdf" | "json" | "preview";
+  sections?: string[];
+  notes?: Record<string, string>;
+  author?: string;
+}
+
 export interface RevisionBody {
   revision: number;
 }
@@ -151,6 +158,7 @@ export const ROUTES = [
   "GET /api/profile/correlation",
   "GET /api/profile/feature/{name}",
   "GET /api/ranking",
+  "GET /api/report/file/{token}",
   "GET /api/session",
   "GET /api/sessions",
   "GET /api/slices",
@@ -166,6 +174,7 @@ export const ROUTES = [
   "POST /api/distribution",
   "POST /api/model/evaluate",
   "POST /api/model/fit",
+  "POST /api/report",
   "POST /api/roc",
   "POST /api/rule-search",
   "POST /api/selection/l1",

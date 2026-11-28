@@ -62,7 +62,7 @@ def _uncertainty_job(
     saved = a.state.config["features"].get(f)
     tb = (
         ThresholdBody(feature=f)
-        if saved is None
+        if saved is None or "criterion" not in saved  # nothing, or only a band, committed
         else ThresholdBody(
             feature=f,
             criterion=saved["criterion"],
@@ -148,23 +148,49 @@ def _uncertainty_job(
     return run
 
 
+def _key(a: Active, target: dict[str, str]) -> dict[str, Any]:
+    return {
+        **a.analysis_key(),
+        "target": target,
+        "features": a.state.config["features"],
+        "split": a.state.config["split"],
+        "seed": a.state.config["seed"],
+        "target_fpr": a.state.config["target_fpr"],
+    }
+
+
+def refined_uncertainty(a: Active, feature: str) -> dict[str, Any]:
+    """B = 2,000 intervals for ``feature`` (the report's), from the same cache that the
+    Refine task fills, so neither computes them twice."""
+    body = UncertaintyBody(target={"feature": feature}, refine=True)
+    job = _uncertainty_job(a, body, B_REFINED)
+    out: dict[str, Any] = a.state.cached(
+        "uncertainty_refined", _key(a, body.target), lambda: job(None, None)
+    )
+    return out
+
+
 @router.post("/uncertainty", response_model=None)
 def uncertainty(body: UncertaintyBody, request: Request) -> Any:
     a = workspace(request).require()
     if not body.refine:
         job = _uncertainty_job(a, body, B_INTERACTIVE)
-        key = {
-            **a.analysis_key(),
-            "target": body.target,
-            "features": a.state.config["features"],
-            "split": a.state.config["split"],
-            "seed": a.state.config["seed"],
-            "target_fpr": a.state.config["target_fpr"],
-        }
-        out: dict[str, Any] = a.state.cached("uncertainty", key, lambda: job(None, None))
+        out: dict[str, Any] = a.state.cached(
+            "uncertainty", _key(a, body.target), lambda: job(None, None)
+        )
         return out
-    job = _uncertainty_job(a, body, B_REFINED)
-    tid = tasks(request).submit("bootstrap", body.target.get("feature", ""), job)
+    refine = _uncertainty_job(a, body, B_REFINED)
+    key = _key(a, body.target)
+
+    def job_cached(
+        cancel: threading.Event | None, progress: Callable[[float], None] | None
+    ) -> dict[str, Any]:
+        result: dict[str, Any] = a.state.cached(
+            "uncertainty_refined", key, lambda: refine(cancel, progress)
+        )
+        return result
+
+    tid = tasks(request).submit("bootstrap", body.target.get("feature", ""), job_cached)
     return JSONResponse({"task_id": tid, "status": "queued"}, status_code=202)
 
 

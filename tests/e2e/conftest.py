@@ -18,6 +18,7 @@ import httpx
 import psutil
 import pytest
 from playwright.sync_api import Browser, Page, Playwright, expect, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "ecw" / "api" / "static"
@@ -240,7 +241,10 @@ def walk_to(page: Page, step: str) -> None:
             assert time.monotonic() < deadline, f"Next never left {here}"
             acknowledge_all(page)
             if nxt.is_enabled():
-                nxt.click()
+                try:  # a warning arriving between the check and the click disables Next
+                    nxt.click(timeout=2000)
+                except PlaywrightTimeout:
+                    pass  # the loop acknowledges it and tries again
             page.wait_for_timeout(100)
     raise AssertionError(f"could not reach step {step}")
 

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ecw-report.schema.json",
+  "title": "ECW JSON report",
+  "description": "The deployable classifier definition plus every number the report holds (spec section 11.1).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report",
+    "classifier",
+    "summary",
+    "sentences",
+    "caveats",
+    "test_log",
+    "settings",
+    "versions",
+    "numbers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "report": {
+      "type": "object",
+      "required": ["dataset", "date", "author", "ecw_version", "mode", "sections", "notes"],
+      "properties": {
+        "dataset": { "type": "string" },
+        "date": { "type": "string" },
+        "author": { "type": "string" },
+        "ecw_version": { "type": "string" },
+        "mode": { "enum": ["guided", "expert"] },
+        "sections": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "classifier": {
+      "type": "object",
+      "required": ["schema_version", "kind", "features", "model", "missing_policy", "ecw_version", "sha256"],
+      "properties": {
+        "kind": { "enum": ["linear", "rules", "threshold", "band"] },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["recommended", "headline", "verdict"],
+      "properties": {
+        "recommended": {
+          "type": "object",
+          "required": ["kind", "id", "rule"],
+          "properties": { "kind": { "enum": ["model", "feature"] } }
+        },
+        "headline": {
+          "type": "object",
+          "required": ["evaluated"],
+          "properties": { "evaluated": { "type": "boolean" } }
+        },
+        "verdict": { "type": ["string", "null"] }
+      }
+    },
+    "sentences": { "type": "object", "additionalProperties": { "type": "string" } },
+    "caveats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "section", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string" },
+          "section": { "type": "string" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "test_log": { "type": "array", "items": { "type": "object" } },
+    "settings": { "type": "object" },
+    "versions": {
+      "type": "object",
+      "required": ["ecw", "libraries"],
+      "properties": {
+        "ecw": { "type": "string" },
+        "libraries": { "type": "object", "additionalProperties": { "type": ["string", "null"] } }
+      }
+    },
+    "numbers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["section", "key", "value", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "section": { "type": "string" },
+          "key": { "type": "string" },
+          "value": { "type": ["number", "null"] },
+          "reason": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

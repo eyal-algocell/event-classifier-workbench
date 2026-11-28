@@ -1,0 +1,29 @@
+# Caveats (spec §11.3): generated from the session's warnings, never suppressed.
+# Order is priority: the first three that apply go on page 1.
+changed_since_test:
+  section: test_log
+  text: "The settings changed after `{config}` was evaluated on Test: the Test numbers on page 1 are for the rule as evaluated, not for the current configuration. Evaluate on Test again to report the current one."
+in_sample:
+  section: split
+  text: "No split was confirmed, so every number is in-sample and likely better than on new data."
+test_reused:
+  section: test_log
+  text: "Test was opened {n} times; repeated evaluations bias the Test result upward."
+small_counts_test:
+  section: test_log
+  text: "Few events back the Test numbers ({n_pos} true, {n_neg} false); the 95% interval for TPR is {ci}."
+small_counts:
+  section: operating_point
+  text: "Few events back these numbers ({n_pos} true, {n_neg} false on {part}); the 95% interval for TPR is {ci}."
+unstable_threshold:
+  section: operating_point
+  text: "The threshold is unstable: across bootstrap resamples the chosen threshold ranges from {low} to {high}."
+prevalence_mismatch:
+  section: operating_point
+  text: "True events are {data} of this data but expected at {deployment} in deployment, where precision would be {precision_deployment} instead of {precision_data}."
+flagged_slices:
+  section: errors
+  text: "The rule does clearly worse on {n} slices of `{feature}` than overall."
+  text_one: "The rule does clearly worse on 1 slice of `{feature}` than overall."
+more: "{n} more caveats are listed in {where}."
+more_one: "1 more caveat is listed in {where}."

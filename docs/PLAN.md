@@ -1250,7 +1250,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 
 ## M10 — Report (§11)
 
-### [ ] M10-T01 PDF renderer spike and interface
+### [x] M10-T01 PDF renderer spike and interface
 - **Spec:** REQ-3-06, REQ-11.1-02 (mechanics)
 - **Files:** `ecw/report/pdf.py`, `tests/report/test_pdf_renderer.py`
 - **Tests first:** `render_pdf(html: str, sections: list[SectionMark]) -> bytes` on a 3-section fixture: pages are A4 (595 × 842 pt ± 1); every page's extracted text contains `Page k of n` and the title of the section the page belongs to; text is selectable and charts are vector (no raster image objects for chart content, checked with pypdf); the renderer process makes no outbound connection (network guard log empty; Chromium launched with `--host-resolver-rules=MAP * ~NOTFOUND`, background networking and component updates disabled, every non-`data:`/`about:` request aborted and recorded); temp profile directory is inside the session folder and removed afterwards; if no renderer is available → `PdfUnavailable` with the install action; `PdfRenderer` is a protocol with `ChromiumRenderer` default and `WeasyPrintRenderer` selected when installed and configured.
@@ -1258,70 +1258,70 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/report/test_pdf_renderer.py -q`
 - **Depends:** M8-T16
 
-### [ ] M10-T02 Report data model
+### [x] M10-T02 Report data model
 - **Spec:** REQ-11-01, REQ-11.2-01..10 (content), REQ-14.7-01 (source of numbers)
 - **Files:** `ecw/report/data.py`, `tests/report/test_report_data.py`
 - **Tests first:** `build_report_data(session, options, clock) -> ReportData` contains, per section, exactly the items of §11.2: summary (verdict, recommended rule, headline Test metrics with CIs or "not evaluated on test", ≤ 3 caveats, dataset, date, author), data (file name, SHA-256, rows, class counts, mapped columns, V5–V8 choices and counts, warnings), split (mode, proportions, seed, per-part counts and prevalence, checklist), screening (top 10 rows, top 3 ROC curves), operating point (criterion + params, histograms, ROC, PR, matrix, metric table with CIs, stability), models (only if fitted), errors (FP/FN counts, 10 most confident errors, slices flagged first), test log (every entry), glossary (only metrics used), reproducibility (app version, library versions, seed, settings JSON, data hash); every numeric leaf carries the raw engine value and is the same object the API returns (no recomputation: the engine functions are spied and not called again when results are cached); bootstrap CIs are at B = 2,000.
 - **Done when:** `uv run pytest tests/report/test_report_data.py -q`
 - **Depends:** M8-T15, M7-T04
 
-### [ ] M10-T03 Finding sentences
+### [x] M10-T03 Finding sentences
 - **Spec:** REQ-11.3-01, REQ-11.3-02
 - **Files:** `ecw/report/sentences.py`, `ecw/report/templates/sentences.yaml`, `tests/report/test_sentences.py`
 - **Tests first:** one template per section; screening with AUC 0.91 [0.89, 0.93] and runner-up 0.87 → exactly ``Feature `ttc_s` separates the classes best (AUC 0.91 [0.89, 0.93]); the next best is 0.04 lower.``; each template has tests for its branches (single feature only, no split, no test evaluation, band rule, no model better than baseline); every placeholder is filled (no `{`/`}` left) for Hypothesis-generated `ReportData`; sentences are produced only by template substitution (the module imports no text-generation code and all output strings match a template regex).
 - **Done when:** `uv run pytest tests/report/test_sentences.py -q`
 - **Depends:** M10-T02
 
-### [ ] M10-T04 Caveats
+### [x] M10-T04 Caveats
 - **Spec:** REQ-11.3-05, REQ-14.7-02
 - **Files:** `ecw/report/caveats.py`, `tests/report/test_caveats.py`
 - **Tests first:** parametrized over the six warning types (small counts, in-sample result, repeated test evaluation, prevalence mismatch, unstable threshold, flagged slices): triggering it in a session yields a caveat with fixed wording on page 1; with more than three, the three highest-priority appear on page 1 followed by `2 more caveats are listed in section 5` and the rest appear in their sections — none is dropped; there is no option that removes a caveat (API schema has no such field); priority order: in-sample, repeated test evaluation, small counts, unstable threshold, prevalence mismatch, flagged slices.
 - **Done when:** `uv run pytest tests/report/test_caveats.py -q`
 - **Depends:** M10-T02
 
-### [ ] M10-T05 SVG charts
+### [x] M10-T05 SVG charts
 - **Spec:** REQ-11.3-03, REQ-10.3-01, REQ-10.3-02
 - **Files:** `ecw/report/svg.py`, `tests/report/test_svg.py`
 - **Tests first:** histogram-with-threshold, ROC (single, overlay, with band), PR, stability histogram, coefficient bars: each returns well-formed SVG (parsed with `xml.etree`) with a title that states the finding (from M10-T03), axis labels including units, a legend only when > 1 series, and a caption naming the data part; ROC/PR plot areas are square with 0–1 axes and a dashed chance line; class colors come from `tokens.css`; data points carry `data-tip` attributes; no `<image>`, no external `href`; output is byte-identical across runs.
 - **Done when:** `uv run pytest tests/report/test_svg.py -q`
 - **Depends:** M10-T03
 
-### [ ] M10-T06 HTML report
+### [x] M10-T06 HTML report
 - **Spec:** REQ-11.1-01, REQ-11.2-01..10 (layout), REQ-11.3-04, REQ-11.3-06, REQ-11.3-07, REQ-4-17 (report), REQ-7.4-03, REQ-14.7-04
 - **Files:** `ecw/report/html.py`, `ecw/report/templates/{report.html.j2,report.css,tooltip.js}`, `tests/report/test_html.py`
 - **Tests first:** output is one file with no `src`/`href` to anything but `data:` and `#` anchors (fonts, CSS, JS inlined); sections appear in the order of §11.2; page-1 block contains the verdict sentence, the highlighted rule, headline metrics with CIs, caveats, dataset, date, author; toggles can drop sections 4, 6, 7, 9 and a request to drop 1–3, 5, 8 or 10 is rejected; section 6 is absent when no model is fitted; author notes render in a block labeled `Author note` and are HTML-escaped; glossary lists exactly the metrics that appear in the body, with catalog texts; numbers are formatted by `ecw.core.format` in the session's mode; the test-log section lists every evaluation; opened in Playwright with all network requests blocked, every chart is visible and hovering a ROC point shows a tooltip (REQ-14.7-04); Jinja2 autoescape is on (a feature named `<script>` renders as text).
 - **Done when:** `uv run pytest tests/report/test_html.py -q`
 - **Depends:** M10-T04, M10-T05
 
-### [ ] M10-T07 PDF report
+### [x] M10-T07 PDF report
 - **Spec:** REQ-11.1-02, REQ-11.3-08, REQ-14.7-03
 - **Files:** `ecw/report/pdf.py`, `ecw/report/templates/print.css`, `tests/report/test_pdf.py`
 - **Tests first:** PDFs render for scripted D01, D05 and D17 analyses; the D17 standard analysis (target FPR 1% threshold, 60/20/20 split, logistic regression on the top 5 features, one test evaluation) has 6–10 pages; page numbers and section headers on every page; no figure is split across pages (each chart's bounding box lies on one page) and any table continuing onto a new page repeats its header row; fonts are embedded; the page-1 text contains the rule, the Test metrics and the caveats.
 - **Done when:** `uv run pytest tests/report/test_pdf.py -q`
 - **Depends:** M10-T01, M10-T06
 
-### [ ] M10-T08 JSON report
+### [x] M10-T08 JSON report
 - **Spec:** REQ-11.1-03
 - **Files:** `ecw/report/json_report.py`, `ecw/report/report.schema.json`, `tests/report/test_json_report.py`
 - **Tests first:** validates against the schema; `classifier` equals the M6-T17 export of the recommended configuration; `numbers` contains every numeric leaf of `ReportData` at full precision with its section and key; `test_log`, `caveats`, `settings`, `versions` present; no NaN/Infinity literals (null + reason instead).
 - **Done when:** `uv run pytest tests/report/test_json_report.py -q`
 - **Depends:** M10-T02, M6-T17
 
-### [ ] M10-T09 Report endpoint and screen
+### [x] M10-T09 Report endpoint and screen
 - **Spec:** REQ-3-13 (`POST /report`), REQ-10.2-07, REQ-10.1-01 (Generate report)
 - **Files:** `ecw/api/routes/report.py`, `frontend/src/screens/Report.tsx`, `tests/api/test_report_api.py`, `tests/e2e/test_report_screen.py`
 - **Tests first:** API — `POST /api/report {format, sections, notes}` returns HTML, PDF (as a task with progress) or JSON; with no threshold set → 409 with the action `Set an operating point first`. E2E — the Report screen shows a preview, toggles for sections 4, 6, 7, 9 (others shown as always included), a note field per section and Export HTML / PDF / JSON buttons that download files; "Generate report" in the top bar opens the screen; the empty state explains what is missing.
 - **Done when:** `uv run pytest tests/api/test_report_api.py tests/e2e/test_report_screen.py -q`
 - **Depends:** M10-T07, M10-T08, M9-T22
 
-### [ ] M10-T10 Report numbers equal engine output; snapshots
+### [x] M10-T10 Report numbers equal engine output; snapshots
 - **Spec:** REQ-14.7-01, REQ-14.1-07, REQ-11.3-04
 - **Files:** `tests/report/test_numbers_match.py`, `tests/report/test_snapshot.py`, `tests/report/snapshots/`
 - **Tests first:** every element with `data-num-key` in the HTML report (all numbers are emitted through one macro that adds it) has text equal to `format(engine value)` where the engine value is fetched from the API for the same session — for the D01, D05 and D17 scripted analyses; the same keys in the JSON report equal the raw API values exactly; text extracted from the PDF contains each formatted headline number; a body number without `data-num-key` fails the test (regex scan of text nodes for digits outside whitelisted elements); layout snapshot: the HTML structure (tag/class skeleton with numbers masked) equals the stored snapshot, updated only by an explicit `--snapshot-update` run that is noted in PROGRESS.
 - **Done when:** `uv run pytest tests/report/test_numbers_match.py tests/report/test_snapshot.py -q`
 - **Depends:** M10-T09
 
-### [ ] M10-T11 Report latency
+### [x] M10-T11 Report latency
 - **Spec:** REQ-15-06
 - **Files:** `tests/perf/test_report_perf.py`
 - **Tests first:** (`perf`) for the D17 analysis with cached results: HTML ≤ 5 s, PDF ≤ 20 s (best of 3).
