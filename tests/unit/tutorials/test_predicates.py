@@ -171,3 +171,15 @@ def test_contains_tests_list_membership() -> None:
     assert evaluate(P(path="models[0].negative_features", contains="f2"), view)
     assert not evaluate(P(path="models[3].warnings", contains="x"), view)  # missing list
     assert not evaluate(P(path="test_log.count", contains=1), VIEW)  # not a list
+
+
+def test_a_rate_typed_as_a_percentage_without_the_sign() -> None:
+    """Guided mode shows rates as 89.1%; a learner may type 89.1. Counts are not rates."""
+    tpr = Answer.model_validate({"path": "threshold.metrics.tpr", "tol": 0.005})
+    assert check_answer(tpr, "89.1", VIEW) is True
+    assert check_answer(tpr, "88", VIEW) is False
+    acc = Answer.model_validate({"equals": 0.99, "tol": 0.005})
+    assert check_answer(acc, "99", VIEW) is True
+    assert check_answer(acc, "0.99", VIEW) is True
+    count = Answer.model_validate({"equals": 2})
+    assert check_answer(count, "200", VIEW) is False  # a count is never a percentage

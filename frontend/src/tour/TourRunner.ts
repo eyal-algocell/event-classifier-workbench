@@ -5,7 +5,7 @@
  * the step's action first; "Let me do it" performs nothing and waits for the user.
  */
 import { go, loadActive } from "../app/actions";
-import { store as defaultStore, type Store } from "../state/store";
+import { setMode, store as defaultStore, type Mode, type Store } from "../state/store";
 import { runAction } from "./actions";
 import type { CheckResult, TourAction, TourMode, TourProgress, TourStep, TourState, Tutorial, TutorialList } from "./types";
 
@@ -22,10 +22,44 @@ export function currentStep(t: TourState): TourStep | null {
   return t.tutorial.steps[t.progress.step] ?? null;
 }
 
+const MODE_BEFORE = "ecw.mode-before-tour";
+
+/** Tutorials are written for guided mode (its acknowledgements, its linear steps): switch
+ * to it for the run and remember the user's own mode, also across a reload. */
+function enterGuided(s: Store): void {
+  try {
+    if (globalThis.localStorage?.getItem(MODE_BEFORE) === null) globalThis.localStorage?.setItem(MODE_BEFORE, s.get().mode);
+  } catch {
+    /* storage may be unavailable */
+  }
+  setMode("guided", s);
+}
+
+function restoreMode(s: Store): void {
+  try {
+    const before = globalThis.localStorage?.getItem(MODE_BEFORE);
+    globalThis.localStorage?.removeItem(MODE_BEFORE);
+    if (before === "guided" || before === "expert") setMode(before as Mode, s);
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+/** The run ended on the server (the user opened their own session or file): drop the
+ * overlay and give back the user's mode. Progress stays; Home offers to resume. */
+export function endTourLocally(s: Store = defaultStore): void {
+  if (s.get().tour) s.set({ tour: null });
+  restoreMode(s);
+}
+
 async function enter(run: Run, s: Store): Promise<void> {
-  s.set({ tour: { tutorial: run.tutorial, progress: run.progress, busy: false, feedback: null }, tourOffer: false, tourFinished: null });
-  await loadActive(s); // the sandbox session is now the active one
+  enterGuided(s);
+  s.set({ tourOffer: false, tourFinished: null });
+  await loadActive(s); // the sandbox session is now the active one (it takes the guided mode)
   go(run.progress.screen ?? "load", s);
+  // the overlay last: once it shows, the session and screen are in place (a click made
+  // after it appears is never overridden by the navigation above)
+  s.set({ tour: { tutorial: run.tutorial, progress: run.progress, busy: false, feedback: null } });
 }
 
 export async function startTour(id: string, mode: TourMode = "show_me", s: Store = defaultStore): Promise<void> {
@@ -40,6 +74,7 @@ export async function resumeTour(s: Store = defaultStore): Promise<void> {
 export async function pauseTour(s: Store = defaultStore): Promise<void> {
   s.set({ tour: null });
   await s.api.post("/api/tutorials/pause");
+  restoreMode(s);
   await loadActive(s);
   go("home", s);
 }
@@ -50,7 +85,8 @@ export async function initTour(s: Store = defaultStore): Promise<void> {
   const list = await s.api.get<TutorialList>("/api/tutorials");
   if (s.get().tour) return;
   const p = list.progress;
-  if (p && p.session_id && p.session_id === s.get().session?.session_id) {
+  const session = s.get().session;
+  if (p && p.session_id && session?.sandbox && p.session_id === session.session_id) {
     await resumeTour(s);
     return;
   }
@@ -89,7 +125,11 @@ export async function checkStep(s: Store = defaultStore, opts: { answer?: string
   const revealed = opts.showMe && step?.checkpoint && r.checkpoint?.answer !== undefined
     ? { question: step.checkpoint.question, answer: String(r.checkpoint.answer) } : null;
   if (r.completed) {
+    // the server is back in the user's own session: show it behind the takeaway
     s.set({ tour: null, tourFinished: { title: t.tutorial.title, takeaway: t.tutorial.takeaway } });
+    restoreMode(s);
+    await loadActive(s);
+    go("home", s);
     return true;
   }
   if (r.passed && r.progress) {

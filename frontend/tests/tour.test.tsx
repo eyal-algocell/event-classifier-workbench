@@ -130,6 +130,18 @@ describe("tour overlay", () => {
     expect(screen.getByTestId("tour-answer-submit")).toBeEnabled();
   });
 
+  it("Esc in the answer field belongs to the field, not the walkthrough", async () => {
+    const { sent, client } = scripted([]);
+    globalStore.api = client;
+    globalStore.set({ tour: tour(1) });
+    render(<><button data-tour-id="go">Go</button><TourOverlay /></>);
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId("tour-answer-input"), { key: "Escape" });
+    });
+    expect(sent.some((r) => r.url === "/api/tutorials/pause")).toBe(false);
+    expect(globalStore.get().tour).not.toBeNull();
+  });
+
   it("Esc pauses the walkthrough", async () => {
     const { sent, client } = scripted([]);
     globalStore.api = client;

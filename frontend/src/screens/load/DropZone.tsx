@@ -1,3 +1,4 @@
+import { endTourLocally } from "../../tour/TourRunner";
 import { useRef, useState } from "react";
 import { ApiError } from "../../api/client";
 import type { DatasetResponse } from "../../api/types";
@@ -7,6 +8,7 @@ import { store } from "../../state/store";
 
 export async function uploadFile(file: File): Promise<DatasetResponse> {
   const dataset = await store.api.upload<DatasetResponse>("/api/dataset", file, { name: file.name });
+  endTourLocally(); // the user's own file: the server has ended any walkthrough
   store.set({ dataset });
   await loadActive();
   store.set({ dataset });

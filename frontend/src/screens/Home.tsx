@@ -4,7 +4,7 @@ import { go, loadActive, openSynthetic } from "../app/actions";
 import { ErrorState, InlineProgress } from "../app/states";
 import { formatCount } from "../format/format";
 import { setMode, store, useStore } from "../state/store";
-import { resumeTour, startTour } from "../tour/TourRunner";
+import { endTourLocally, resumeTour, startTour } from "../tour/TourRunner";
 import type { TutorialList } from "../tour/types";
 import { useApi } from "../state/useApi";
 import { uploadFile } from "./load/DropZone";
@@ -44,6 +44,7 @@ export function Home() {
     setBusy("Opening session");
     try {
       const opened = await store.api.post<{ session: SessionSummary }>(`/api/sessions/${id}/open`);
+      endTourLocally(); // the user's own session: the server has ended any walkthrough
       setMode(opened.session.mode); // a saved session brings its own mode (spec §2)
       await loadActive();
       go("profile");

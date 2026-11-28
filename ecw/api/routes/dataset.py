@@ -101,6 +101,8 @@ async def upload(request: Request, name: str) -> dict[str, Any]:
             "Send the file as application/octet-stream.",
             "Use the Load screen to upload the file.",
         )
+    # a file from the user's disk is theirs: it never goes into a walkthrough's sandbox
+    ws.in_tutorial = False
     limit = ws.limits.max_bytes
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:

@@ -185,6 +185,12 @@ def refined_uncertainty(a: Active, feature: str) -> dict[str, Any]:
     return out
 
 
+def refined_if_done(a: Active, feature: str) -> dict[str, Any] | None:
+    """The B = 2,000 result, if Refine has finished for this state; never starts one."""
+    out: dict[str, Any] | None = a.state.peek("uncertainty_refined", _key(a, {"feature": feature}))
+    return out
+
+
 def interactive_uncertainty(a: Active, feature: str) -> dict[str, Any]:
     """B = 200 intervals for ``feature``, from the cache the screen's request fills."""
     body = UncertaintyBody(target={"feature": feature})

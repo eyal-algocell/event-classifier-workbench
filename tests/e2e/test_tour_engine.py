@@ -173,3 +173,30 @@ def test_accepting_the_offer_starts_a_walkthrough(fresh: tuple[Server, Page]) ->
     page.get_by_test_id("tour-offer-start").click()
     expect(page.get_by_test_id("tour-card")).to_be_visible()
     assert server.api.get("/api/tutorials").json()["first_launch"] is False
+
+
+def test_the_walkthrough_runs_guided_and_gives_the_mode_back(app: Page, server: Server) -> None:
+    """Tutorials are written for guided mode (its acknowledgements); the user's mode returns."""
+    app.get_by_test_id("toggle-expert").check()
+    _start(app)
+    expect(app.get_by_test_id("toggle-expert")).not_to_be_checked()
+    app.keyboard.press("Escape")
+    expect(app.get_by_test_id("screen-home")).to_be_visible()
+    expect(app.get_by_test_id("toggle-expert")).to_be_checked()
+
+
+def test_opening_your_own_session_ends_the_walkthrough(app: Page, server: Server) -> None:
+    mine = server.api.post("/api/dataset/synthetic", json={"id": "D07"}).json()["session_id"]
+    app.reload()
+    app.get_by_test_id("brand").click()
+    _start(app)
+    app.keyboard.press("Escape")
+    expect(app.get_by_test_id("screen-home")).to_be_visible()
+    app.get_by_test_id("home-resume").click()
+    _at(app, 1)
+    app.get_by_test_id("brand").click()  # Home, with the overlay still up
+    app.get_by_test_id(f"recent-{mine}").click()
+    expect(app.get_by_test_id("tour-card")).to_have_count(0)
+    assert server.api.get("/api/session").json()["session_id"] == mine
+    load = server.api.post("/api/dataset/synthetic", json={"id": "D02"}).json()["session_id"]
+    assert not load.startswith("sbx-")  # nothing of the user's goes into the sandbox

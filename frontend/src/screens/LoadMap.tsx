@@ -120,7 +120,11 @@ export function LoadMap() {
               void serialCommit((revision) => store.api.post<SessionSummary>("/api/warnings/ack",
                 { key: f.rule, about: f.columns.join(","), step: "load", revision }))
                 .then((session) => store.set({ session }))
-                .catch(() => undefined);
+                .catch((e: unknown) => {
+                  // not logged: untick, and say why, so it can be ticked again
+                  setTicked((t) => new Set([...t].filter((x) => x !== findingKey(f))));
+                  if (e instanceof ApiError) setError(e);
+                });
             }} counts={counts} label={m?.label ?? null} />
           {/* a change is built from the mapping on screen: no second edit until the first is in */}
           <fieldset className="plain-fieldset" disabled={Boolean(busy)} aria-busy={Boolean(busy)}>

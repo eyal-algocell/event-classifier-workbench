@@ -149,7 +149,7 @@ function TourCard() {
             {fb.revealed.question} <strong>{fb.revealed.answer}</strong>
           </p>
         )}
-        <p id="tour-instruction" data-testid="tour-instruction">{step.instruction}</p>
+        <p id="tour-instruction" data-testid="tour-instruction" aria-live="polite">{step.instruction}</p>
         {!box && <p className="muted" data-testid="tour-target-missing">The highlighted part is not on this screen yet.</p>}
         {step.checkpoint && (
           <form className="stack tour-checkpoint" onSubmit={submit}>
@@ -219,7 +219,11 @@ export function TourOverlay() {
   useEffect(() => {
     if (!running) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") void pauseTour().catch(() => undefined);
+      if (e.key !== "Escape") return;
+      // Esc in a field or list belongs to that control (clear, close the list)
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.closest("input, textarea, select") || t.isContentEditable)) return;
+      void pauseTour().catch(() => undefined);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

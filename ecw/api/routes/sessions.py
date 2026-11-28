@@ -32,6 +32,7 @@ def session_summary(a: Active) -> dict[str, Any]:
         "has_mapping": cfg["mapping"] is not None,
         "n_models": len(cfg["models"]),
         "acknowledged": a.state.log["acknowledged_warnings"],
+        "sandbox": a.sandbox,  # a walkthrough's practice session (spec §13.1)
     }
 
 
@@ -84,6 +85,7 @@ def list_sessions(request: Request) -> dict[str, Any]:
 @router.post("/sessions/{session_id}/open")
 def open_session(session_id: str, request: Request) -> dict[str, Any]:
     ws = workspace(request)
+    ws.in_tutorial = False  # the user's own session: the walkthrough stops (resumable)
     try:
         a = ws.open_existing(session_id)
     except KeyError as e:

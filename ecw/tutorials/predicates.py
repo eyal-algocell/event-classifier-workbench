@@ -176,9 +176,13 @@ def check_answer(answer: Answer, text: str, view: dict[str, Any]) -> bool:
         got = _read_number(text)
         if got is None:
             return False
+        candidates = [got]
+        # a rate (a float in [0, 1]) typed as the percentage the screen shows, without "%"
+        if isinstance(expected, float) and 0.0 <= expected <= 1.0 and 1.0 < got <= 100.0:
+            candidates.append(got / 100)
         if answer.tol is not None:
-            return bool(abs(got - expected) <= answer.tol)
-        return math.isclose(got, expected, rel_tol=1e-9, abs_tol=1e-12)
+            return any(abs(g - expected) <= answer.tol for g in candidates)
+        return any(math.isclose(g, expected, rel_tol=1e-9, abs_tol=1e-12) for g in candidates)
     if isinstance(expected, bool):
         return text.strip().casefold() == str(expected).casefold()
     return text.strip().casefold() == str(expected).strip().casefold()

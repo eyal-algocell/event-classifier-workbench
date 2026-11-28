@@ -40,6 +40,12 @@ class Prefs:
                 stored = {}
             return {**copy.deepcopy(DEFAULTS), **{k: stored[k] for k in DEFAULTS if k in stored}}
 
+    def modify(self, change: Any) -> dict[str, Any]:
+        """Apply ``change(prefs) -> dict of changes`` atomically (read and write under one
+        lock: sync routes run in a thread pool)."""
+        with self._lock:
+            return self.update(**change(self.load()))
+
     def update(self, **changes: Any) -> dict[str, Any]:
         unknown = set(changes) - set(DEFAULTS)
         if unknown:

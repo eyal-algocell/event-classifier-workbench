@@ -21,6 +21,7 @@ export interface CheckBody {
   step: number;
   answer?: null | string;
   mode?: "show_me" | "let_me" | null;
+  show_me?: boolean;
   ui?: Ui;
 }
 

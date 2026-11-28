@@ -165,7 +165,9 @@ class Workspace:
     def __init__(self, store: SessionStore, limits: Limits) -> None:
         self.store = store
         # tutorials run in sessions of their own, never listed with the user's (§13.1)
-        self.sandbox_store = SessionStore(store.home, clock=store.clock, folder="sandbox")
+        self.sandbox_store = SessionStore(
+            store.home, clock=store.clock, folder="sandbox", id_prefix="sbx-"
+        )
         self.limits = limits
         self.active: Active | None = None
         self.dirty = False

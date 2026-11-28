@@ -62,8 +62,9 @@ def tc(home: Path, tdir: Path) -> Iterator[TestClient]:
 
 
 def _best(c: TestClient) -> str:
-    feature: str = c.get("/api/ranking").json()["rows"][0]["feature"]
-    return feature
+    """D02's best feature by its generator's truth (ecw/synth/data/D02.truth.json: f_d30
+    has the largest true AUC, 0.983), not by the ranking under test."""
+    return "f_d30"
 
 
 def test_list_shows_tutorials_core_minutes_and_completion(tc: TestClient) -> None:
@@ -361,3 +362,122 @@ def test_view_findings_count_unacknowledged_load_warnings(tc: TestClient) -> Non
     tc.post("/api/warnings/ack", json={"key": last["rule"], "about": ",".join(last["columns"]),
                                        "step": "load", "revision": rev})  # fmt: skip
     assert tc.get("/api/tutorials/view").json()["findings"]["unresolved"] == 0
+
+
+# --- review fixes (M11 independent review) -------------------------------------------
+
+MINE = b"x,label\n" + b"".join(f"{i},{i % 2}\n".encode() for i in range(40))
+
+
+def _upload(c: TestClient) -> Any:
+    return c.post(
+        "/api/dataset",
+        params={"name": "mine.csv"},
+        content=MINE,
+        headers={"content-type": "application/octet-stream"},
+    )
+
+
+def test_opening_a_recent_session_ends_the_run(tc: TestClient, home: Path) -> None:
+    """The user's own session and files never go into the sandbox, even mid-walkthrough."""
+    mine = load_synthetic(tc, "D07")["session_id"]
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    assert tc.post(f"/api/sessions/{mine}/open").status_code == 200
+    r = _upload(tc)
+    assert r.status_code == 200, r.text
+    new = r.json()["session_id"]
+    assert (home / "sessions" / new).is_dir() and not (home / "sandbox" / new).exists()
+    ids = {s["id"] for s in tc.get("/api/sessions").json()["sessions"]}
+    assert {mine, new} <= ids
+    progress = tc.get("/api/tutorials").json()["progress"]
+    assert progress is not None and progress["session_id"] not in (mine, new)  # resumable
+    assert tc.post("/api/tutorials/check", json={"step": 0}).status_code == 409
+
+
+def test_uploading_a_file_mid_walkthrough_keeps_it_the_users(tc: TestClient, home: Path) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    r = _upload(tc)
+    new = r.json()["session_id"]
+    assert (home / "sessions" / new).is_dir()
+    assert new in {s["id"] for s in tc.get("/api/sessions").json()["sessions"]}
+
+
+def test_sandbox_and_user_ids_never_clash(tc: TestClient) -> None:
+    mine = load_synthetic(tc, "D02")["session_id"]  # the same bytes as T1's sandbox
+    sid = tc.post("/api/tutorials/T1/start", json={"mode": "show_me"}).json()["session"][
+        "session_id"
+    ]
+    assert sid != mine and sid.startswith("sbx-")
+    s = tc.get("/api/session").json()
+    assert s["session_id"] == sid and s["sandbox"] is True
+
+
+def test_finishing_returns_to_the_users_session(tc: TestClient) -> None:
+    mine = load_synthetic(tc, "D07")["session_id"]
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    tc.post("/api/tutorials/check", json={"step": 0})
+    tc.post("/api/tutorials/check", json={"step": 1, "show_me": True})
+    rev = tc.get("/api/session").json()["revision"]
+    body = {"feature": "f_d30", "criterion": "target_fpr", "params": {"alpha": 0.1},
+            "commit": True, "revision": rev}  # fmt: skip
+    tc.post("/api/threshold", json=body)
+    r = tc.post("/api/tutorials/check", json={"step": 2, "ui": {"feature": "f_d30"}}).json()
+    assert r["completed"] is True and r["session"]["session_id"] == mine
+    assert tc.get("/api/session").json()["session_id"] == mine
+
+
+def test_the_walkthrough_runs_in_guided_mode(tc: TestClient) -> None:
+    load_synthetic(tc, "D07")
+    tc.put("/api/session/mode", json={"mode": "expert"})
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    assert tc.get("/api/session").json()["mode"] == "guided"
+
+
+def test_stability_view_follows_refine(tc: TestClient) -> None:
+    """After Refine, the panel shows B = 2,000; the checkpoint must read the same."""
+    import time
+
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    f = _best(tc)
+    task = tc.post("/api/uncertainty", json={"target": {"feature": f}, "refine": True}).json()
+    for _ in range(600):
+        t = tc.get(f"/api/tasks/{task['task_id']}").json()
+        if t["status"] in ("done", "failed"):
+            break
+        time.sleep(0.2)
+    assert t["status"] == "done", t
+    st = t["result"]["stability"]
+    v = tc.get("/api/tutorials/view", params={"feature": f}).json()["stability"]
+    assert (v["low"], v["high"]) == tuple(st["threshold_range"])
+
+
+def test_a_failed_start_leaves_no_run(tc: TestClient, tdir: Path) -> None:
+    data = _tutorial("T3", ["D99"], _steps())  # no such dataset
+    (tdir / "t3.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    r = tc.post("/api/tutorials/T3/start", json={"mode": "show_me"})
+    assert r.status_code >= 400
+    assert tc.get("/api/tutorials").json()["progress"] is None
+    load_synthetic(tc, "D07")  # an ordinary load goes to the user's sessions again
+    assert len(tc.get("/api/sessions").json()["sessions"]) == 1
+
+
+def test_an_extra_tutorial_cannot_replace_a_shipped_one(
+    home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    extra = tmp_path / "extra"
+    extra.mkdir()
+    (extra / "t1.yaml").write_text(yaml.safe_dump(_tutorial("T1", ["D02"], _steps())),
+                                   encoding="utf-8")  # fmt: skip
+    monkeypatch.setenv("ECW_TUTORIALS_EXTRA", str(extra))
+    monkeypatch.setenv("ECW_TEST_MODE", "1")
+    with TestClient(create_app(), base_url=BASE, client=("127.0.0.1", 50000)) as c:
+        r = c.get("/api/tutorials")
+    assert r.status_code == 500 and r.json()["error"]["code"] == "tutorial_invalid"
+
+
+def test_starting_again_clears_old_practice_sessions(tc: TestClient, home: Path) -> None:
+    tc.post("/api/tutorials/T1/start", json={"mode": "show_me"})
+    load_synthetic(tc, "D04")  # a second stage's session
+    tc.post("/api/tutorials/T2/start", json={"mode": "show_me"})
+    left = [p.name for p in (home / "sandbox").iterdir() if p.is_dir()]
+    assert left == [tc.get("/api/session").json()["session_id"]]

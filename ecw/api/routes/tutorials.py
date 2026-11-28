@@ -23,7 +23,7 @@ from ecw.api.routes.dataset import open_synthetic
 from ecw.api.routes.models import models_payload
 from ecw.api.routes.sessions import session_summary
 from ecw.api.routes.single import operating_point, ranking_rows
-from ecw.api.routes.uncertainty import interactive_uncertainty
+from ecw.api.routes.uncertainty import interactive_uncertainty, refined_if_done
 from ecw.api.workspace import Active, Workspace
 from ecw.core.validate import Severity, pr_promoted
 from ecw.tutorials.loader import CORE_IDS, Tutorial, TutorialError, load_all
@@ -52,7 +52,10 @@ def _tutorials(request: Request) -> dict[str, Tutorial]:
     try:
         found = load_all(directory)
         if extra is not None:
-            found.update(load_all(extra))
+            for tid, t in load_all(extra).items():
+                if tid in found:  # a fixture may add a tutorial, never replace one
+                    raise TutorialError(f"{tid} (extra)", None, "the id of a shipped tutorial")
+                found[tid] = t
         return found
     except TutorialError as e:
         raise ApiError(
@@ -137,11 +140,12 @@ def _view_threshold(a: Active, feature: str | None) -> dict[str, Any] | None:
 
 
 def _view_stability(a: Active, feature: str | None) -> dict[str, Any] | None:
-    """The stability panel's verdict and 95% threshold range (B = 200, as on screen)."""
+    """The stability panel's verdict and 95% threshold range: the refined (B = 2,000)
+    result once Refine has run, as the panel then shows, else B = 200."""
     if feature is None:
         return None
     try:
-        st = interactive_uncertainty(a, feature)["stability"]
+        st = (refined_if_done(a, feature) or interactive_uncertainty(a, feature))["stability"]
     except (ApiError, KeyError):
         return None
     low, high = st["threshold_range"]
@@ -317,10 +321,25 @@ def start(tid: str, body: StartBody, request: Request) -> dict[str, Any]:
     t = _tutorial(request, tid)
     ws, prefs = workspace(request), _prefs(request)
     _enter(ws, prefs)
+    # a new run: the practice sessions of earlier runs are not needed any more
+    if ws.active is not None and ws.active.sandbox:
+        ws.active = None
+    for old in ws.sandbox_store.ids():
+        ws.sandbox_store.delete(old)
     prefs.update(
         progress={"id": t.id, "step": 0, "mode": body.mode, "session_id": None, "screen": "load"}
     )
-    a = open_synthetic(ws, t.datasets[0])  # records the sandbox session in progress
+    try:
+        a = open_synthetic(ws, t.datasets[0])  # records the sandbox session in progress
+    except Exception as e:  # no half-started run: back to where the user was
+        prefs.update(progress=None)
+        _leave(ws, prefs)
+        raise ApiError(
+            500,
+            "start_failed",
+            f"The walkthrough {t.id} could not start: {e}.",
+            "Check the tutorial file's datasets, then start it again from Home.",
+        ) from e
     return _run(request, t, a)
 
 
@@ -347,10 +366,8 @@ def resume(request: Request) -> dict[str, Any]:
     return _run(request, t, a)
 
 
-@router.post("/tutorials/pause")
-def pause(request: Request) -> dict[str, Any]:
-    """Leave the walkthrough (Esc): progress is kept; the user's own session comes back."""
-    ws, prefs = workspace(request), _prefs(request)
+def _leave(ws: Workspace, prefs: Prefs) -> None:
+    """Out of the sandbox: the user's own session comes back (or none)."""
     ws.in_tutorial = False
     back = prefs.load()["return_to"]
     ws.active = None
@@ -359,6 +376,13 @@ def pause(request: Request) -> dict[str, Any]:
             ws.open_existing(back)
         except KeyError:
             prefs.update(return_to=None)
+
+
+@router.post("/tutorials/pause")
+def pause(request: Request) -> dict[str, Any]:
+    """Leave the walkthrough (Esc): progress is kept; the user's own session comes back."""
+    ws, prefs = workspace(request), _prefs(request)
+    _leave(ws, prefs)
     return {
         "progress": prefs.load()["progress"],
         "session": None if ws.active is None else session_summary(ws.active),
@@ -407,28 +431,41 @@ def check(body: CheckBody, request: Request) -> dict[str, Any]:
         correct = body.answer is not None and check_answer(cp.answer, body.answer, v)
         checkpoint = {"correct": correct, "hint": None if correct else cp.hint}
     passed = all(r["ok"] for r in results) and (checkpoint is None or checkpoint["correct"])
-    completed = False
-    if body.mode is not None:
-        progress["mode"] = body.mode
-    if body.ui.screen is not None:
-        progress["screen"] = body.ui.screen  # resume returns to this screen
-    if passed:
-        progress["step"] += 1
-        if progress["step"] >= len(t.steps):
-            completed = True
-            done = prefs.load()["completed"]
-            prefs.update(completed=done if t.id in done else [*done, t.id], progress=None)
-            ws.in_tutorial = False
-            progress = None
-    if progress is not None:
-        prefs.update(progress=progress)
-    return {
+    outcome: dict[str, Any] = {"completed": False, "progress": progress}
+
+    def advance(p: dict[str, Any]) -> dict[str, Any]:
+        """Under the prefs lock: two checks of the same step cannot both advance it."""
+        cur = p["progress"]
+        if cur is None or cur["id"] != t.id or cur["step"] != body.step:
+            outcome["progress"] = cur
+            return {}
+        cur = {**cur}
+        if body.mode is not None:
+            cur["mode"] = body.mode
+        if body.ui.screen is not None:
+            cur["screen"] = body.ui.screen  # resume returns to this screen
+        if passed:
+            cur["step"] += 1
+            if cur["step"] >= len(t.steps):
+                outcome["completed"], outcome["progress"] = True, None
+                done = p["completed"]
+                return {"completed": done if t.id in done else [*done, t.id], "progress": None}
+        outcome["progress"] = cur
+        return {"progress": cur}
+
+    prefs.modify(advance)
+    out: dict[str, Any] = {
         "passed": passed,
         "expect": results,
         "checkpoint": checkpoint,
-        "progress": progress,
-        "completed": completed,
+        "progress": outcome["progress"],
+        "completed": outcome["completed"],
     }
+    if outcome["completed"]:
+        # finished: back to the user's own session, as after a pause
+        _leave(ws, prefs)
+        out["session"] = None if ws.active is None else session_summary(ws.active)
+    return out
 
 
 class OfferBody(BaseModel):
