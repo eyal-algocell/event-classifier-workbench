@@ -1,0 +1,16 @@
+[
+  "criterion",
+  "distribution",
+  "expert-toggle",
+  "home-load",
+  "ranking",
+  "stability",
+  "step-combine",
+  "step-load",
+  "step-profile",
+  "step-report",
+  "step-single",
+  "step-split",
+  "test-gate",
+  "threshold-line"
+]

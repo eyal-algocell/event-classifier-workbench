@@ -1,0 +1,471 @@
+{
+  "$defs": {
+    "Answer": {
+      "additionalProperties": false,
+      "description": "How a checkpoint answer is checked: against the live value at ``path``, or against\na fixed ``equals``; ``tol`` allows a numeric answer to be off by that much.",
+      "properties": {
+        "equals": {
+          "default": null,
+          "title": "Equals"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        }
+      },
+      "title": "Answer",
+      "type": "object"
+    },
+    "Checkpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "$ref": "#/$defs/Answer"
+        },
+        "hint": {
+          "minLength": 1,
+          "title": "Hint",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "answer",
+        "hint"
+      ],
+      "title": "Checkpoint",
+      "type": "object"
+    },
+    "Click": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "click",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Click",
+      "type": "object"
+    },
+    "DragThresholdTo": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "drag_threshold_to",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "title": "DragThresholdTo",
+      "type": "object"
+    },
+    "LoadDataset": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "pattern": "^D\\d{2}$",
+          "title": "Dataset",
+          "type": "string"
+        },
+        "type": {
+          "const": "load_dataset",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "dataset"
+      ],
+      "title": "LoadDataset",
+      "type": "object"
+    },
+    "Navigate": {
+      "additionalProperties": false,
+      "properties": {
+        "screen": {
+          "enum": [
+            "home",
+            "load",
+            "profile",
+            "single",
+            "split",
+            "combine",
+            "report"
+          ],
+          "title": "Screen",
+          "type": "string"
+        },
+        "type": {
+          "const": "navigate",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "screen"
+      ],
+      "title": "Navigate",
+      "type": "object"
+    },
+    "Predicate": {
+      "additionalProperties": false,
+      "description": "One check on the tutorial view of the session: ``path`` and exactly one operator.",
+      "properties": {
+        "approx": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approx"
+        },
+        "equals": {
+          "default": null,
+          "title": "Equals"
+        },
+        "exists": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exists"
+        },
+        "gte": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gte"
+        },
+        "in": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In"
+        },
+        "lte": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lte"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "tol": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tol"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "Predicate",
+      "type": "object"
+    },
+    "PressKeys": {
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Keys",
+          "type": "array"
+        },
+        "type": {
+          "const": "press_keys",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "keys"
+      ],
+      "title": "PressKeys",
+      "type": "object"
+    },
+    "Select": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "select",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "title": "Select",
+      "type": "object"
+    },
+    "SetValue": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "set_value",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "title": "SetValue",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "click": "#/$defs/Click",
+                  "drag_threshold_to": "#/$defs/DragThresholdTo",
+                  "load_dataset": "#/$defs/LoadDataset",
+                  "navigate": "#/$defs/Navigate",
+                  "press_keys": "#/$defs/PressKeys",
+                  "select": "#/$defs/Select",
+                  "set_value": "#/$defs/SetValue",
+                  "upload_shipped": "#/$defs/UploadShipped"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Click"
+                },
+                {
+                  "$ref": "#/$defs/SetValue"
+                },
+                {
+                  "$ref": "#/$defs/Select"
+                },
+                {
+                  "$ref": "#/$defs/DragThresholdTo"
+                },
+                {
+                  "$ref": "#/$defs/PressKeys"
+                },
+                {
+                  "$ref": "#/$defs/Navigate"
+                },
+                {
+                  "$ref": "#/$defs/LoadDataset"
+                },
+                {
+                  "$ref": "#/$defs/UploadShipped"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action"
+        },
+        "checkpoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Checkpoint"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expect": {
+          "items": {
+            "$ref": "#/$defs/Predicate"
+          },
+          "title": "Expect",
+          "type": "array"
+        },
+        "instruction": {
+          "minLength": 1,
+          "title": "Instruction",
+          "type": "string"
+        },
+        "target": {
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target",
+        "instruction"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "UploadShipped": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "type": {
+          "const": "upload_shipped",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "file"
+      ],
+      "title": "UploadShipped",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "datasets": {
+      "items": {
+        "pattern": "^D\\d{2}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Datasets",
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "minutes": {
+      "exclusiveMinimum": 0,
+      "title": "Minutes",
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "minItems": 1,
+      "title": "Steps",
+      "type": "array"
+    },
+    "takeaway": {
+      "minLength": 1,
+      "title": "Takeaway",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "minutes",
+    "datasets",
+    "takeaway",
+    "steps"
+  ],
+  "title": "Tutorial",
+  "type": "object"
+}

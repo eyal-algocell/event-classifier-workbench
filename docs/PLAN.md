@@ -1332,7 +1332,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 
 ## M11 — Walkthrough and tutorials (§13)
 
-### [ ] M11-T01 Tutorial schema and loader
+### [x] M11-T01 Tutorial schema and loader
 - **Spec:** REQ-13.1-05
 - **Files:** `ecw/tutorials/{schema.json,loader.py}`, `tests/unit/tutorials/test_schema.py`
 - **Tests first:** a tutorial file has `id`, `title`, `minutes`, `datasets`, `takeaway`, `steps[]`; a step has `target` (a `data-tour-id`), `instruction`, optional `action` (`click`, `set_value`, `select`, `drag_threshold_to`, `press_keys`, `navigate`, `load_dataset`, `upload_shipped`), optional `expect` (predicates), optional `checkpoint` (`question`, `answer` predicate, `hint`); invalid files fail with the file, step index and reason; every `target` in every shipped tutorial exists in the frontend's generated list of `data-tour-id`s (`frontend/src/tour/ids.gen.json`); v2 ids (`T7`, `T9`) are rejected by the loader's version filter; editing a YAML instruction changes the served content with no code change.
