@@ -1,4 +1,5 @@
 import { Router } from "../screens/Router";
+import { TourOverlay } from "../tour/TourOverlay";
 import { useStore } from "../state/store";
 import { Drawer } from "./Drawer";
 import { LeftRail } from "./LeftRail";
@@ -25,6 +26,7 @@ export function Shell() {
       </main>
       <Drawer />
       <StatusStrip />
+      <TourOverlay />
     </div>
   );
 }

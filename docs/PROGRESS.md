@@ -705,3 +705,88 @@ $ uv run nox -s statistical
 $ uv run nox -s perf
 11 passed in 55.78s   (the ingest budget test passed this run)
 ```
+
+## M11 — Walkthrough and tutorials (2026-11-28)
+
+**Built.** The walkthrough of spec §13: seven tutorials (T1–T6, T8) as YAML content, an overlay that runs them on the real screens, and a user guide generated from the catalog and the tutorials.
+- **Tutorial files** (`ecw/tutorials/`):
+  - The shape is defined by pydantic models, and `schema.json` is generated from them.
+  - Errors name the file, the step (counted from 1) and the reason.
+  - T7 and T9 are refused as v2 (N01).
+  - Every target is checked against `frontend/src/tour/ids.gen.json`. `scripts/gen_tutorial_files.py` scans that list from the source; it expands the stepper template and lists patterns for per-item ids (`feature-*`, `ack-V*`, `sentinel-*`).
+  - A checkpoint's `read` (selector plus pattern) records where the screen shows its answer.
+- **Predicates** (N52):
+  - Paths use names and integer indices, checked against a declared view schema when a file loads.
+  - Operators: `equals`, `approx`, `in`, `contains`, `exists`, `gte`, `lte`.
+  - Answers are read as displayed (`89.1%`, `1,000`, or `89.1` for a rate). There is no `eval`, which an AST test checks.
+- **API** (`/api/tutorials`):
+  - list, content, view, start, resume, pause, check, and the first-launch offer.
+  - A run uses sandbox sessions under `<ECW_HOME>/sandbox`, with `sbx-` ids, never listed with the user's own.
+  - Progress (tutorial, step, mode, sandbox session, screen) lives in `prefs.json` and survives a restart.
+  - The server decides when a step passes. The view is built from the same route functions the screens call: ranking, operating point, Validation metrics, stability (refined once Refine has run), the Test log, models, the comparison, and Load findings.
+  - Opening one of the user's sessions or uploading a file ends a run. Finishing or pausing returns to the user's session.
+- **Overlay** (`frontend/src/tour/`):
+  - One element is highlighted and the rest dimmed; pointer events pass through, so "Let me do it" works on the real screen.
+  - The card is placed next to the target, inside the viewport.
+  - "Show me" dispatches the step's action through the element's own event path (click, native value setter, keys, pointer drag on the threshold or a band edge), waits for a disabled target, and checks again until the screen has caught up.
+  - A wrong answer gets the hint and another try.
+  - Esc pauses (but not inside a field), and Home offers Resume.
+  - The run is in guided mode, and the user's mode returns afterwards.
+  - The first launch offers the walkthrough once.
+- **Load screen:** acknowledgements are now logged with the session (`/api/warnings/ack`, step `load`). They survive a reload, and T8 can check them.
+- **User guide:** `ecw docs` writes `docs/USER_GUIDE.md` from `metrics.yaml` and the tutorials; `--check` exits 1 when the file is stale.
+
+**Tests.**
+- `tests/unit/tutorials`: 92 tests (schema, predicates, generated files, the shipped set is exactly T1–T6 and T8).
+- `tests/api/test_tutorials_api.py`: 31 tests. Expected checkpoint answers come from the datasets' truth files (D02's best feature, f_d30), not from the routes under test.
+- `tests/unit/test_user_guide.py`: 5 tests.
+- Vitest `frontend/tests/tour.test.tsx`: 8 tests.
+- E2E:
+  - `test_tour_engine.py`: 8 tests (highlight and dimming, both modes, hint, Esc and Resume, keyboard and axe, first launch, mode restore, leaving via your own session).
+  - `test_tutorials.py`: 7 tutorials × 2 modes, plus the fixture tutorial × 2. The runner performs actions with real mouse and keyboard input and reads each checkpoint answer from the page.
+  - `test_t2_keyboard.py`: all of T2 by keyboard; a page listener fails the test on any pointer or mouse-down event.
+- Screenshots: `tests/e2e/screenshots/M11-T04` (step 1, checkpoint, hint, first-launch offer). I reviewed them.
+- **Caveat:** several pieces were written together with their tests rather than RED-first: the runner logic (`TourRunner.ts`) and the tutorial-view additions for Validation, Test log, stability and per-1,000 counts. The rest was RED-first; the RED runs are noted in the commits.
+
+**Independent review.** A reviewer that did not write the code read the M11 diff. It reported 12 findings. I fixed all 12 in `ff30bff`, with tests:
+- **Blocker:** opening a recent session mid-run left the run active, so the user's next file went into the sandbox and replaced the run's session. Fixed on the server and in the frontend.
+- **Blocker:** sandbox and user sessions of the same file got the same id. Sandbox ids now start with `sbx-`.
+- Finishing a tutorial left the user in the sandbox.
+- In expert mode, the acknowledgement boxes were missing, so T8 could not finish.
+- "99" for "99%" was marked wrong.
+- The stability checkpoint ignored Refine.
+- Minor: a failed acknowledgement stayed ticked; Esc in a field paused the run; a race when advancing a step; a failed start left a run behind; API test answers came from the code under test; a test-mode tutorial could replace a shipped one; practice sessions were never cleaned up.
+- A race found while testing the fixes: a click right after Resume could be overridden by Resume's navigation. The overlay now appears only once the session and screen are in place.
+
+**Open issues.**
+- Load acknowledgements now mark the Load step "done, with warnings" in the rail, as other steps already do, so a few M9 screenshots change.
+- Tutorials in guided mode press Next between screens, as a learner must; T5 and T6 are long for that reason.
+- In full-page screenshots the dimming stops at the viewport height (an artefact of the capture method).
+- **Intermittent fast-suite hang** (coverage on, xdist): three of about seven coverage runs today stopped near 98% with one worker spinning. It occurred on the bands branch before M11 code existed. A diagnostic run with `-o faulthandler_timeout=240` passed, but logged a Windows access violation in one worker right after `tests/api/test_report_api.py::test_html_report` (the worker carried on), so the report/Chromium path is the lead. Every verification session now runs under `timeout`, so a hang fails instead of stalling. Not yet fixed.
+- **Responsive screenshots:** with the height-settling capture, the M9-T24 single-feature screenshots now include the stability panel (300–400 px taller). The content is unchanged.
+- **Carried from M10:** tiny CI bounds print at full length; Firefox is not covered.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+lint exit=0 (39 s)   types exit=0 (17 s)
+$ uv run nox -s fast          # under `timeout 900`
+first run: timed out at 900 s (one xdist worker stopped at ~98%; see Open issues)
+rerun:     1532 passed, 1 skipped in 189.03s (0:03:09)
+           ecw.core coverage: line 97.2% (min 90%), branch 91.0% (min 80%)
+$ uv run nox -s frontend
+ Test Files  8 passed (8)
+      Tests  51 passed (51)
+11 passed in 0.10s
+$ uv run nox -s report
+88 passed in 330.53s (0:05:30)
+$ uv run nox -s e2e
+174 passed in 2862.71s (0:47:42)
+$ uv run nox -s statistical
+43 passed in 363.66s (0:06:03)
+$ uv run nox -s perf
+11 passed in 69.73s (0:01:09)
+$ uv run python scripts/check_traceability.py
+traceability: 376 rows, 0 problems
+```

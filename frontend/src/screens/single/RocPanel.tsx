@@ -119,7 +119,7 @@ export function RocPanel({ roc, threshold, optimal, uncertainty, main }: {
   };
   const showOptimal = optimal && threshold && optimal.index !== threshold.index ? opOf(optimal) : null;
   return (
-    <div className={`panel ${main ? "main-curve" : "secondary-curve"}`} data-testid="roc-panel" data-main={main}>
+    <div className={`panel ${main ? "main-curve" : "secondary-curve"}`} data-testid="roc-panel" data-tour-id="roc" data-main={main}>
       <div className="row">
         <h2>ROC curve</h2>
         <span className="badge" data-testid="roc-auc">
@@ -154,7 +154,7 @@ export function PrPanel({ roc, threshold, main }: { roc: RocResult; threshold: T
       })()
     : null;
   return (
-    <div className={`panel ${main ? "main-curve" : "secondary-curve"}`} data-testid="pr-panel" data-main={main}>
+    <div className={`panel ${main ? "main-curve" : "secondary-curve"}`} data-testid="pr-panel" data-tour-id="pr" data-main={main}>
       <div className="row">
         <h2>Precision–recall curve</h2>
         <span className="badge" data-testid="pr-ap">AP {formatSig3(roc.ap)} <InfoIcon metric="average_precision" label="Average precision" /></span>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from ecw import __version__
 from ecw.api import errors, testing
 from ecw.api.autosave import Autosaver
+from ecw.api.prefs import Prefs
 from ecw.api.routes import (
     analysis,
     catalog,
@@ -26,6 +28,7 @@ from ecw.api.routes import (
     sessions,
     single,
     split,
+    tutorials,
     uncertainty,
 )
 from ecw.api.security import SecurityMiddleware
@@ -44,9 +47,15 @@ PLACEHOLDER = """<!doctype html>
 DEFAULT_PORT = 8765
 
 
-def create_app(*, limits: Limits | None = None) -> FastAPI:
+def create_app(*, limits: Limits | None = None, tutorials_dir: Path | None = None) -> FastAPI:
+    """``tutorials_dir`` replaces the shipped tutorials (unit tests). A server started with
+    ``ECW_TEST_MODE=1`` also serves the tutorials in ``ECW_TUTORIALS_EXTRA`` (E2E
+    fixtures); a normal server never does."""
     task_manager = TaskManager()
     ws = Workspace(SessionStore(), limits or Limits())
+    extra = os.environ.get("ECW_TUTORIALS_EXTRA") if testing.enabled() else None
+    prefs = Prefs(ws.store.home)
+    tutorials.install(ws, prefs)
     saver = Autosaver(ws)
 
     @asynccontextmanager
@@ -71,6 +80,9 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
         return {"status": "ok", "version": __version__}
 
     app.state.workspace = ws
+    app.state.prefs = prefs
+    app.state.tutorials_dir = tutorials_dir
+    app.state.tutorials_extra = Path(extra) if extra else None
     app.include_router(dataset.router)
     app.include_router(profile.router)
     app.include_router(single.router)
@@ -81,6 +93,7 @@ def create_app(*, limits: Limits | None = None) -> FastAPI:
     app.include_router(analysis.router)
     app.include_router(catalog.router)
     app.include_router(report.router)
+    app.include_router(tutorials.router)
     app.state.tasks = task_manager
     errors.install(app, ws.store.home)
     if testing.enabled():

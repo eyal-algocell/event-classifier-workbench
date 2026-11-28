@@ -63,6 +63,8 @@ export interface SessionSummary {
   has_mapping: boolean;
   n_models: number;
   acknowledged: AcknowledgedWarning[];
+  /** A walkthrough's practice session (spec §13.1). */
+  sandbox?: boolean;
   /** Present on GET /api/session only. */
   config?: Record<string, unknown>;
 }

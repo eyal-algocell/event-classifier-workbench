@@ -153,8 +153,17 @@ class SessionState:
         return self.revision
 
     # -- derived results -----------------------------------------------------------
+    @staticmethod
+    def _hash(name: str, key: dict[str, Any]) -> str:
+        return hashlib.sha256(f"{name}\x00{canonical(key)}".encode()).hexdigest()
+
+    def peek(self, name: str, key: dict[str, Any]) -> Any:
+        """A cached result, or None; never computes."""
+        with self._lock:
+            return self._cache.get(self._hash(name, key))
+
     def cached(self, name: str, key: dict[str, Any], compute: Callable[[], Any]) -> Any:
-        h = hashlib.sha256(f"{name}\x00{canonical(key)}".encode()).hexdigest()
+        h = self._hash(name, key)
         with self._lock:
             if h in self._cache:
                 self._cache.move_to_end(h)

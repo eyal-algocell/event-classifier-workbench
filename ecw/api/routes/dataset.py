@@ -101,12 +101,14 @@ async def upload(request: Request, name: str) -> dict[str, Any]:
             "Send the file as application/octet-stream.",
             "Use the Load screen to upload the file.",
         )
+    # a file from the user's disk is theirs: it never goes into a walkthrough's sandbox
+    ws.in_tutorial = False
     limit = ws.limits.max_bytes
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
         raise _too_big(limit, int(declared))
-    ws.store.incoming.mkdir(parents=True, exist_ok=True)
-    tmp = ws.store.incoming / f"upload-{os.getpid()}-{id(request)}.part"
+    ws.new_session_store.incoming.mkdir(parents=True, exist_ok=True)
+    tmp = ws.new_session_store.incoming / f"upload-{os.getpid()}-{id(request)}.part"
     digest, size = hashlib.sha256(), 0
     try:
         with open(tmp, "wb") as f:
@@ -116,7 +118,9 @@ async def upload(request: Request, name: str) -> dict[str, Any]:
                     raise _too_big(limit, None)
                 digest.update(chunk)
                 f.write(chunk)
-        ref = await run_in_threadpool(ws.store.create_from_file, name, tmp, digest.hexdigest())
+        ref = await run_in_threadpool(
+            ws.new_session_store.create_from_file, name, tmp, digest.hexdigest()
+        )
     finally:
         if tmp.exists():
             tmp.unlink()
@@ -157,8 +161,7 @@ class SyntheticBody(BaseModel):
 
 @router.post("/dataset/synthetic")
 def synthetic(body: SyntheticBody, request: Request) -> dict[str, Any]:
-    from ecw.synth import DEFAULT_SEED, generate, registered_ids
-    from ecw.synth.export import csv_bytes
+    from ecw.synth import registered_ids
 
     ids = list(registered_ids())
     if body.id not in ids:
@@ -168,10 +171,18 @@ def synthetic(body: SyntheticBody, request: Request) -> dict[str, Any]:
             f"There is no synthetic dataset {body.id!r}.",
             f"Choose one of: {', '.join(ids)}.",
         )
-    ws = _ws(request)
-    ds = generate(body.id, seed=DEFAULT_SEED)
-    ref = ws.store.create(f"{body.id}.csv", csv_bytes(ds), dataset_name=body.id)
-    return dataset_response(ws.open_new(ref.id))
+    return dataset_response(open_synthetic(_ws(request), body.id))
+
+
+def open_synthetic(ws: Workspace, dataset_id: str) -> Active:
+    """A new session (a sandbox one during a tutorial) holding a synthetic dataset."""
+    from ecw.synth import DEFAULT_SEED, generate
+    from ecw.synth.export import csv_bytes
+
+    ds = generate(dataset_id, seed=DEFAULT_SEED)
+    data = csv_bytes(ds)
+    ref = ws.new_session_store.create(f"{dataset_id}.csv", data, dataset_name=dataset_id)
+    return ws.open_new(ref.id)
 
 
 class MappingBody(BaseModel):

@@ -76,9 +76,19 @@ class SessionRef:
 
 
 class SessionStore:
-    def __init__(self, home: Path | None = None, *, clock: Callable[[], dt.datetime] = _now):
+    def __init__(
+        self,
+        home: Path | None = None,
+        *,
+        clock: Callable[[], dt.datetime] = _now,
+        folder: str = "sessions",
+        id_prefix: str = "",
+    ):
         self.home = home or ecw_home()
-        self.root = self.home / "sessions"
+        # "sessions" for the user's own; "sandbox" for tutorials (spec §13.1), whose ids
+        # carry a prefix so the same file never gives both kinds the same id
+        self.root = self.home / folder
+        self.id_prefix = id_prefix
         self.clock = clock
 
     def _folder(self, sid: str) -> Path:
@@ -109,10 +119,11 @@ class SessionStore:
     ) -> SessionRef:
         """Make a session from a file already written inside ECW_HOME (moved, not copied)."""
         self.root.mkdir(parents=True, exist_ok=True)
-        sid, n = digest[:12], 1
+        base = f"{self.id_prefix}{digest[:12]}"
+        sid, n = base, 1
         while (self.root / sid).exists():
             n += 1
-            sid = f"{digest[:12]}-{n}"
+            sid = f"{base}-{n}"
         folder = self.root / sid
         (folder / "input").mkdir(parents=True)
         # Windows paths are limited to 260 characters: keep the stored name short enough
@@ -191,6 +202,15 @@ class SessionStore:
         if notice:
             d["_notice"] = notice
         return d
+
+    def delete(self, sid: str) -> None:
+        """Remove a session folder (sandbox clean-up; never called on the user's own)."""
+        shutil.rmtree(self._folder(sid), ignore_errors=True)
+
+    def ids(self) -> list[str]:
+        if not self.root.is_dir():
+            return []
+        return [p.name for p in self.root.iterdir() if (p / "session.json").is_file()]
 
     def update(self, sid: str, **fields: Any) -> dict[str, Any]:
         doc = self.load(sid)

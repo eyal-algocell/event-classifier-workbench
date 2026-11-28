@@ -1332,91 +1332,91 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 
 ## M11 — Walkthrough and tutorials (§13)
 
-### [ ] M11-T01 Tutorial schema and loader
+### [x] M11-T01 Tutorial schema and loader
 - **Spec:** REQ-13.1-05
 - **Files:** `ecw/tutorials/{schema.json,loader.py}`, `tests/unit/tutorials/test_schema.py`
 - **Tests first:** a tutorial file has `id`, `title`, `minutes`, `datasets`, `takeaway`, `steps[]`; a step has `target` (a `data-tour-id`), `instruction`, optional `action` (`click`, `set_value`, `select`, `drag_threshold_to`, `press_keys`, `navigate`, `load_dataset`, `upload_shipped`), optional `expect` (predicates), optional `checkpoint` (`question`, `answer` predicate, `hint`); invalid files fail with the file, step index and reason; every `target` in every shipped tutorial exists in the frontend's generated list of `data-tour-id`s (`frontend/src/tour/ids.gen.json`); v2 ids (`T7`, `T9`) are rejected by the loader's version filter; editing a YAML instruction changes the served content with no code change.
 - **Done when:** `uv run pytest tests/unit/tutorials/test_schema.py -q`
 - **Depends:** M9-T23
 
-### [ ] M11-T02 State predicates
+### [x] M11-T02 State predicates
 - **Spec:** REQ-13.1-04 (checking)
 - **Files:** `ecw/tutorials/predicates.py`, `tests/unit/tutorials/test_predicates.py`
 - **Tests first:** `path` resolves against a read-only tutorial view of the session (`ranking[0].feature`, `threshold.criterion`, `threshold.metrics.fpr`, `split.confirmed`, `test_log.count`, `models[-1].family`, `findings.unresolved`); operators `equals`, `approx` (with `tol`), `in`, `exists`, `gte`, `lte`; `answer: {path: "ranking[0].feature"}` compares the user's answer with the live value; unknown paths raise at load time, not at run time; no use of `eval`/`exec` (AST scan of the module).
 - **Done when:** `uv run pytest tests/unit/tutorials/test_predicates.py -q`
 - **Depends:** M11-T01
 
-### [ ] M11-T03 Sandbox sessions, progress, first launch
+### [x] M11-T03 Sandbox sessions, progress, first launch
 - **Spec:** REQ-13.1-01, REQ-13.1-02, REQ-13.2-01
 - **Files:** `ecw/api/routes/tutorials.py`, `ecw/api/prefs.py`, `tests/api/test_tutorials_api.py`
 - **Tests first:** `POST /api/tutorials/{id}/start` creates a session under `<ECW_HOME>/sandbox/` that does not appear in `GET /api/sessions`; progress (tutorial, step index, mode) is saved after every step and `resume` returns to the same step and state after a server restart; `GET /api/tutorials` lists T1–T6 and T8 with `core: true` for T1–T5, minutes, completion state; completing the last step marks the tutorial complete in `prefs.json`; `first_launch` is true until the walkthrough offer is accepted or dismissed.
 - **Done when:** `uv run pytest tests/api/test_tutorials_api.py -q`
 - **Depends:** M11-T02, M8-T17
 
-### [ ] M11-T04 Overlay engine
+### [x] M11-T04 Overlay engine
 - **Spec:** REQ-13.1-03, REQ-13.1-04
 - **Files:** `frontend/src/tour/{TourOverlay,TourRunner,actions}.ts(x)`, `frontend/tests/tour.test.tsx`, `tests/e2e/test_tour_engine.py`
 - **Tests first:** Vitest — the runner advances only when a step's `expect` predicates pass (checked by the API); "Show me" dispatches the step's action through the same UI event path a user would trigger; "Let me do it" performs no action and waits. E2E on a 4-step fixture tutorial: the target element is highlighted and the rest dimmed, the instruction is next to it and stays inside the viewport; a wrong checkpoint answer shows the hint and allows another try (not blocked); a right answer advances; Esc pauses and "Resume walkthrough" on Home returns to the step; the overlay is keyboard-operable and passes axe; first launch offers the walkthrough.
 - **Done when:** `npm --prefix frontend test -- tour && uv run pytest tests/e2e/test_tour_engine.py -q`
 - **Depends:** M11-T03
 
-### [ ] M11-T05 Tutorial runner for E2E
+### [x] M11-T05 Tutorial runner for E2E
 - **Spec:** REQ-13.1-05 (run as tests), REQ-14.6-01
 - **Files:** `tests/e2e/tutorial_runner.py`, `tests/e2e/test_tutorials.py`
 - **Tests first:** `run_tutorial(page, id, mode)` — Show-me mode clicks "Show me" on every step; Let-me-do-it mode performs each step's `action` with real Playwright input (mouse, keyboard) and answers each checkpoint with the value read from the page text (not from the API); both assert every `expect` passes and the tutorial is marked complete; parametrized over the shipped tutorials × 2 modes; the fixture tutorial from M11-T04 passes in both modes.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k fixture`
 - **Depends:** M11-T04
 
-### [ ] M11-T06 T1 Your first ROC curve (D02)
+### [x] M11-T06 T1 Your first ROC curve (D02)
 - **Spec:** T1
 - **Files:** `ecw/tutorials/t1.yaml`
 - **Tests first:** passes the runner in both modes; steps cover load, map columns, read the profile, open the top feature; checkpoints: "Which feature has the highest AUC?" (answer from `ranking[0].feature`), "What share of true events does this threshold catch?" (TPR, `approx` 0.005); takeaway text covers TPR, FPR, AUC and class overlap; `minutes: 8`.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T1`
 - **Depends:** M11-T05
 
-### [ ] M11-T07 T2 Choosing a threshold (D17)
+### [x] M11-T07 T2 Choosing a threshold (D17)
 - **Spec:** T2, REQ-14.6-07
 - **Files:** `ecw/tutorials/t2.yaml`, `tests/e2e/test_t2_keyboard.py`
 - **Tests first:** passes the runner in both modes; steps: Youden, then target FPR = 1%, drag the slider, read the confusion matrix; checkpoints: FPR under each criterion, number of false alarms per 1,000 false events; `test_t2_keyboard_only` — the whole T2 flow completed with keyboard input only (no mouse events dispatched; asserted by a page-level listener that fails on `pointerdown`).
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py tests/e2e/test_t2_keyboard.py -q -k "T2 or keyboard"`
 - **Depends:** M11-T05
 
-### [ ] M11-T08 T3 Rare events (D05)
+### [x] M11-T08 T3 Rare events (D05)
 - **Spec:** T3, S17 (UI half)
 - **Files:** `ecw/tutorials/t3.yaml`
 - **Tests first:** passes the runner in both modes; steps: compare accuracy with the PR curve, set deployment prevalence; expects: PR panel promoted, accuracy-trap note visible, both precisions shown after setting prevalence; checkpoint: "What accuracy does 'always false' reach?" (99%).
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T3`
 - **Depends:** M11-T05
 
-### [ ] M11-T09 T4 Direction and bands (D03, D04)
+### [x] M11-T09 T4 Direction and bands (D03, D04)
 - **Spec:** T4
 - **Files:** `ecw/tutorials/t4.yaml`
 - **Tests first:** passes the runner in both modes; stage 1 (D03): direction badge reads "lower is positive"; stage 2 (D04): switch to band (inside), expect a band whose edges are within the truth tolerance of ±0.860; checkpoint: single-threshold AUC of `road_angle` is about 0.5.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T4`
 - **Depends:** M11-T05
 
-### [ ] M11-T10 T5 Honest evaluation (D17, D16)
+### [x] M11-T10 T5 Honest evaluation (D17, D16)
 - **Spec:** T5
 - **Files:** `ecw/tutorials/t5.yaml`
 - **Tests first:** passes the runner in both modes; stage 1 (D17): split with the bar, read the checks, evaluate on test once (expects `test_log.count == 1`), see the repeated-evaluation warning text without triggering it; stage 2 (D16): stability panel reads "Unstable"; checkpoints: Test TPR vs Validation TPR, the 95% threshold range.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T5`
 - **Depends:** M11-T05
 
-### [ ] M11-T11 T6 Combining features (D06, D07, D08)
+### [x] M11-T11 T6 Combining features (D06, D07, D08)
 - **Spec:** T6
 - **Files:** `ecw/tutorials/t6.yaml`
 - **Tests first:** passes the runner in both modes; D06: fit logistic regression, read the comparison panel (verdict reports a gain), inspect coefficients in original units; D07: the feature with AUC ≈ 0.5 gets a negative weight; D08: verdict is "no significant gain" and the collinearity warning shows; checkpoints read the Δ and the verdict.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T6`
 - **Depends:** M11-T05
 
-### [ ] M11-T12 T8 Messy data (D13)
+### [x] M11-T12 T8 Messy data (D13)
 - **Spec:** T8
 - **Files:** `ecw/tutorials/t8.yaml`
 - **Tests first:** passes the runner in both modes; the user resolves every validation warning (expects `findings.unresolved == 0`); checkpoints: number of rows dropped for missing labels (2), number of duplicate rows (15), what the −999 value is treated as after confirmation.
 - **Done when:** `uv run pytest tests/e2e/test_tutorials.py -q -k T8`
 - **Depends:** M11-T05
 
-### [ ] M11-T13 User guide generation
+### [x] M11-T13 User guide generation
 - **Spec:** REQ-15-15 (user guide)
 - **Files:** `ecw/docs_gen.py`, `ecw/cli.py` (`ecw docs`), `docs/USER_GUIDE.md`, `tests/unit/test_user_guide.py`
 - **Tests first:** the generated guide contains one section per catalog metric with its six fields and one per shipped tutorial with its steps and takeaway; regenerating gives a file identical to the committed `docs/USER_GUIDE.md` (stale guide fails the test); no hand-written metric definitions appear outside the generated blocks.

@@ -55,6 +55,15 @@ export async function loadActive(s: Store = store): Promise<void> {
   }
 }
 
+/** Load a synthetic dataset as a new session and open it on the Load screen (Home, and a
+ * walkthrough's "Show me"; during a walkthrough the server keeps it in the sandbox). */
+export async function openSynthetic(id: string, s: Store = store): Promise<void> {
+  const dataset = await s.api.post<DatasetResponse>("/api/dataset/synthetic", { id });
+  s.set({ dataset });
+  await loadActive(s);
+  go("load", s);
+}
+
 /** Undo/redo queue behind other commits; each records its revision before the next is
  * sent, so a held Ctrl+Z steps back one change per press and never goes out stale. */
 async function step(op: "undo" | "redo", s: Store): Promise<void> {

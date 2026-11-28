@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
-import type { DatasetResponse, SessionSummary } from "../api/types";
-import { go, loadActive } from "../app/actions";
+import type { SessionSummary } from "../api/types";
+import { go, loadActive, openSynthetic } from "../app/actions";
 import { ErrorState, InlineProgress } from "../app/states";
 import { formatCount } from "../format/format";
-import { setMode, store } from "../state/store";
+import { setMode, store, useStore } from "../state/store";
+import { endTourLocally, resumeTour, startTour } from "../tour/TourRunner";
+import type { TutorialList } from "../tour/types";
 import { useApi } from "../state/useApi";
 import { uploadFile } from "./load/DropZone";
 
@@ -23,17 +25,17 @@ interface Synthetic {
 export function Home() {
   const recent = useApi("sessions", () => store.api.get<{ sessions: Recent[] }>("/api/sessions"), []);
   const synth = useApi("synthetic-list", () => store.api.get<{ datasets: Synthetic[] }>("/api/synthetic"), []);
+  const tour = useStore((s) => s.tour);
+  const tutorials = useApi("tutorials", () => store.api.get<TutorialList>("/api/tutorials"), [tour === null]);
   const [showSynth, setShowSynth] = useState(false);
+  const [showTours, setShowTours] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const openSynthetic = async (id: string) => {
+  const loadSynthetic = async (id: string) => {
     setBusy(`Loading ${id}`);
     try {
-      const dataset = await store.api.post<DatasetResponse>("/api/dataset/synthetic", { id });
-      store.set({ dataset });
-      await loadActive();
-      go("load");
+      await openSynthetic(id);
     } finally {
       setBusy(null);
     }
@@ -42,9 +44,18 @@ export function Home() {
     setBusy("Opening session");
     try {
       const opened = await store.api.post<{ session: SessionSummary }>(`/api/sessions/${id}/open`);
+      endTourLocally(); // the user's own session: the server has ended any walkthrough
       setMode(opened.session.mode); // a saved session brings its own mode (spec §2)
       await loadActive();
       go("profile");
+    } finally {
+      setBusy(null);
+    }
+  };
+  const run = async (label: string, act: () => Promise<void>) => {
+    setBusy(label);
+    try {
+      await act();
     } finally {
       setBusy(null);
     }
@@ -75,18 +86,44 @@ export function Home() {
         <button type="button" data-testid="home-synthetic" aria-expanded={showSynth} onClick={() => setShowSynth(!showSynth)}>
           Try a synthetic dataset
         </button>
-        <button type="button" data-testid="home-walkthrough" disabled title="The walkthrough arrives with the tutorials.">
+        {tutorials.data?.progress ? (
+          <button type="button" data-testid="home-resume" onClick={() => void run("Resuming the walkthrough", () => resumeTour())}>
+            Resume walkthrough
+          </button>
+        ) : null}
+        <button type="button" data-testid="home-walkthrough" data-tour-id="home-walkthrough" aria-expanded={showTours}
+          onClick={() => setShowTours(!showTours)}>
           Start walkthrough
         </button>
         {busy && <InlineProgress label={busy} />}
       </div>
+      {showTours && (
+        <div className="panel" data-testid="tutorial-list">
+          <h2>Walkthrough</h2>
+          <p className="muted">Practice on synthetic data in a separate session; your own sessions are not touched. Tutorials marked core make up the main path.</p>
+          <ul className="plain-list">
+            {(tutorials.data?.tutorials ?? []).map((t) => (
+              <li key={t.id} className="row">
+                <button type="button" className="link" data-testid={`tutorial-${t.id}`}
+                  onClick={() => void run(`Starting ${t.title}`, () => startTour(t.id))}>
+                  {t.id} — {t.title}
+                </button>
+                <span className="muted">{t.minutes} min</span>
+                {t.core && <span className="badge">core</span>}
+                {t.completed && <span className="badge ok" data-testid={`tutorial-done-${t.id}`}>✓ done</span>}
+              </li>
+            ))}
+          </ul>
+          {tutorials.error && <ErrorState error={tutorials.error} onRetry={tutorials.reload} />}
+        </div>
+      )}
       {showSynth && (
         <div className="panel" data-testid="synthetic-list">
           <h2>Synthetic datasets</h2>
           <ul className="plain-list">
             {(synth.data?.datasets ?? []).map((d) => (
               <li key={d.id}>
-                <button type="button" className="link" data-testid={`synthetic-${d.id}`} onClick={() => void openSynthetic(d.id)}>
+                <button type="button" className="link" data-testid={`synthetic-${d.id}`} onClick={() => void loadSynthetic(d.id)}>
                   {d.id} — {d.name.replace(/_/g, " ")}
                 </button>{" "}
                 <span className="muted">{d.demonstrates}</span>

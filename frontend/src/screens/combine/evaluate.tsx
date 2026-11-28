@@ -47,7 +47,7 @@ export function ComparisonPanel({ comparison }: { comparison: Comparison }) {
   const mode = useStore((s) => s.mode);
   const rows = comparison.rows;
   return (
-    <div className="panel stack" data-testid="comparison">
+    <div className="panel stack" data-testid="comparison" data-tour-id="comparison">
       <div className="row">
         <h2>Comparison</h2>
         <span className="badge">{comparison.part}</span>
@@ -155,21 +155,21 @@ export function TestGate({ models, feature }: { models: ModelSummary[]; feature:
             {feature && <option value={`feature:${feature}`}>Single feature: {feature}</option>}
           </select>
         </label>
-        <button type="button" className={count ? "" : "primary"} data-testid="evaluate-test" disabled={!target || busy}
+        <button type="button" className={count ? "" : "primary"} data-testid="evaluate-test" data-tour-id="evaluate-test" disabled={!target || busy}
           onClick={() => setAsking(true)}>
           Evaluate on test{count ? ` (${count})` : ""}
         </button>
       </div>
       {(warning || count > 0) && (
-        <p className="note warn" data-testid="repeat-warning">
+        <p className="note warn" data-testid="repeat-warning" data-tour-id="repeat-warning">
           {warning ?? "Repeated test evaluations bias the result. Use validation to compare options."}
         </p>
       )}
       {asking && (
         <div className="row" data-testid="config-name-form">
           <label htmlFor="config-name">Name this configuration</label>
-          <input id="config-name" type="text" data-testid="config-name" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
-          <button type="button" className="primary" data-testid="config-name-ok" disabled={!name.trim() || busy} onClick={() => void evaluate()}>
+          <input id="config-name" type="text" data-testid="config-name" data-tour-id="config-name" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
+          <button type="button" className="primary" data-testid="config-name-ok" data-tour-id="config-name-ok" disabled={!name.trim() || busy} onClick={() => void evaluate()}>
             Evaluate
           </button>
           <button type="button" onClick={() => setAsking(false)}>Cancel</button>
@@ -178,7 +178,7 @@ export function TestGate({ models, feature }: { models: ModelSummary[]; feature:
       )}
       {error && <ErrorState error={{ code: error.code, message: error.message, action: error.action }} />}
       {entries.length > 0 && (
-        <table data-testid="test-log">
+        <table data-testid="test-log" data-tour-id="test-log">
           <caption className="visually-hidden">Test evaluations</caption>
           <thead><tr><th>#</th><th>Configuration</th><th>Split</th><th className="num">TPR</th><th className="num">FPR</th><th className="num">AUC</th><th>When</th></tr></thead>
           <tbody>

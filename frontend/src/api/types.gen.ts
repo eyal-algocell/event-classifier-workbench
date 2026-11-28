@@ -17,6 +17,14 @@ export interface BandBody {
   revision?: null | number;
 }
 
+export interface CheckBody {
+  step: number;
+  answer?: null | string;
+  mode?: "show_me" | "let_me" | null;
+  show_me?: boolean;
+  ui?: Ui;
+}
+
 export interface ClearBandBody {
   feature: string;
   revision: number;
@@ -70,6 +78,10 @@ export interface MappingBody {
 
 export interface ModeBody {
   mode: "guided" | "expert";
+}
+
+export interface OfferBody {
+  accepted: boolean;
 }
 
 export interface ReportBody {
@@ -127,6 +139,10 @@ export interface SplitBody {
   revision?: null | number;
 }
 
+export interface StartBody {
+  mode?: "show_me" | "let_me";
+}
+
 export interface SyntheticBody {
   id: string;
 }
@@ -140,6 +156,11 @@ export interface ThresholdBody {
   direction_mode?: "auto" | "upper" | "lower";
   commit?: boolean;
   revision?: null | number;
+}
+
+export interface Ui {
+  screen?: null | string;
+  feature?: null | string;
 }
 
 export interface UncertaintyBody {
@@ -172,6 +193,9 @@ export const ROUTES = [
   "GET /api/tasks/{task_id}",
   "GET /api/test-log",
   "GET /api/threshold",
+  "GET /api/tutorials",
+  "GET /api/tutorials/view",
+  "GET /api/tutorials/{tid}",
   "GET /api/two-feature",
   "POST /api/band",
   "POST /api/band/clear",
@@ -192,6 +216,11 @@ export const ROUTES = [
   "POST /api/sessions/{session_id}/open",
   "POST /api/split",
   "POST /api/threshold",
+  "POST /api/tutorials/check",
+  "POST /api/tutorials/offer",
+  "POST /api/tutorials/pause",
+  "POST /api/tutorials/resume",
+  "POST /api/tutorials/{tid}/start",
   "POST /api/two-feature/manual",
   "POST /api/uncertainty",
   "POST /api/warnings/ack",

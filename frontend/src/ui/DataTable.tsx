@@ -22,6 +22,8 @@ export interface DataTableProps<R> {
   onSelect?: (r: R) => void;
   onOpen?: (r: R) => void;
   rowClass?: (r: R) => string;
+  /** A walkthrough id per row (spec §13.1), e.g. `feature-<name>`. */
+  rowTourId?: (r: R) => string;
   testId?: string;
   caption: string;
 }
@@ -105,7 +107,7 @@ export function DataTable<R>(p: DataTableProps<R>) {
             const key = p.rowKey(r);
             return (
               <tr key={key} data-key={key} tabIndex={i === (selectedIndex >= 0 ? selectedIndex : 0) ? 0 : -1}
-                aria-selected={p.selected === key} className={p.rowClass?.(r) ?? ""}
+                aria-selected={p.selected === key} className={p.rowClass?.(r) ?? ""} data-tour-id={p.rowTourId?.(r)}
                 onClick={() => p.onSelect?.(r)} onDoubleClick={() => p.onOpen?.(r)} onKeyDown={(e) => onKey(e, i, r)}>
                 {p.columns.map((c) => <td key={c.key} className={c.numeric ? "num" : ""}>{c.render(r)}</td>)}
               </tr>

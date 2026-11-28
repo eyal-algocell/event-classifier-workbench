@@ -102,17 +102,23 @@ def roc(body: RocBody, request: Request) -> dict[str, Any]:
     return out
 
 
-@router.get("/ranking")
-def ranking(request: Request, pairwise: int | None = None) -> dict[str, Any]:
-    a = active(request)
-    ds, label = a.train_dataset(a.dataset())  # Train only once a split exists
+def ranking_rows(a: Active) -> tuple[Dataset, list[dict[str, Any]], str]:
+    """Train rows once a split exists (else all data), the ranked rows and that label."""
+    ds, label = a.train_dataset(a.dataset())
     excluded = excluded_from_ranking(a.report())
     target = a.state.config["target_fpr"]
-    rows = a.state.cached(
+    rows: list[dict[str, Any]] = a.state.cached(
         "ranking",
         {**a.analysis_key(), "target_fpr": target},
         lambda: rank_features(ds, excluded=excluded, target_fpr=target),
     )
+    return ds, rows, label
+
+
+@router.get("/ranking")
+def ranking(request: Request, pairwise: int | None = None) -> dict[str, Any]:
+    a = active(request)
+    ds, rows, label = ranking_rows(a)
     out: dict[str, Any] = {"rows": jsonable(rows), "part": label}
     if pairwise:
         k = max(2, min(int(pairwise), 10))

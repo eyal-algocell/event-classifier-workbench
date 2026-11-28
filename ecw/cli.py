@@ -21,7 +21,26 @@ def build_parser() -> argparse.ArgumentParser:
     serve = sub.add_parser("serve", help="start ECW on this computer (127.0.0.1 only)")
     serve.add_argument("--port", type=int, default=8765, help="port; 0 picks a free one")
     serve.add_argument("--no-browser", action="store_true", help="do not open a browser")
+    docs = sub.add_parser("docs", help="write the user guide from the catalog and tutorials")
+    docs.add_argument("--out", type=Path, default=Path("docs") / "USER_GUIDE.md")
+    docs.add_argument("--check", action="store_true", help="exit 1 if the file is out of date")
     return parser
+
+
+def _docs(args: argparse.Namespace) -> int:
+    from ecw.docs_gen import generate_guide
+
+    text = generate_guide()
+    if args.check:
+        current = args.out.read_text(encoding="utf-8") if args.out.is_file() else None
+        if current != text:
+            print(f"{args.out} is out of date: run `ecw docs`")
+            return 1
+        return 0
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {args.out}")
+    return 0
 
 
 def _synth(args: argparse.Namespace) -> int:
@@ -41,6 +60,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "synth":
         return _synth(args)
+    if args.command == "docs":
+        return _docs(args)
     if args.command == "serve":
         from ecw.api.server import serve_main
 

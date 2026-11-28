@@ -32,6 +32,7 @@ def session_summary(a: Active) -> dict[str, Any]:
         "has_mapping": cfg["mapping"] is not None,
         "n_models": len(cfg["models"]),
         "acknowledged": a.state.log["acknowledged_warnings"],
+        "sandbox": a.sandbox,  # a walkthrough's practice session (spec §13.1)
     }
 
 
@@ -84,6 +85,7 @@ def list_sessions(request: Request) -> dict[str, Any]:
 @router.post("/sessions/{session_id}/open")
 def open_session(session_id: str, request: Request) -> dict[str, Any]:
     ws = workspace(request)
+    ws.in_tutorial = False  # the user's own session: the walkthrough stops (resumable)
     try:
         a = ws.open_existing(session_id)
     except KeyError as e:
@@ -108,7 +110,7 @@ def save_session(request: Request) -> dict[str, Any]:
     ws.persist(a)
     if ws.save_error:
         raise ApiError(507, "save_failed", ws.save_error["message"], ws.save_error["action"])
-    return {"path": str(ws.store.root / a.id / "session.json"), "revision": a.state.revision}
+    return {"path": str(ws.store_for(a).root / a.id / "session.json"), "revision": a.state.revision}
 
 
 class RevisionBody(BaseModel):

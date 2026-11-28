@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "ecw" / "api" / "static"
 SCREENSHOTS = Path(__file__).parent / "screenshots"
 SYNTH = ROOT / "ecw" / "synth" / "data"
+# fixture tutorials served next to the shipped ones (test mode only)
+TUTORIAL_FIXTURES = ROOT / "tests" / "fixtures" / "tutorials"
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -68,8 +70,19 @@ class Server:
         return int(self.api.get("/api/session").json()["revision"])
 
 
-def start_server(home: Path) -> Server:
-    env = {**os.environ, "ECW_HOME": str(home), "ECW_TEST_MODE": "1", "PYTHONUNBUFFERED": "1"}
+def start_server(home: Path, *, first_launch: bool = False) -> Server:
+    """``first_launch=False`` answers the walkthrough offer beforehand, so it does not
+    cover the screen in tests that are not about it."""
+    if not first_launch:
+        home.mkdir(parents=True, exist_ok=True)
+        (home / "prefs.json").write_text('{"first_launch_done": true}', encoding="utf-8")
+    env = {
+        **os.environ,
+        "ECW_HOME": str(home),
+        "ECW_TEST_MODE": "1",
+        "ECW_TUTORIALS_EXTRA": str(TUTORIAL_FIXTURES),
+        "PYTHONUNBUFFERED": "1",
+    }
     proc = subprocess.Popen(
         [sys.executable, "-m", "ecw", "serve", "--no-browser", "--port", "0"],
         cwd=ROOT,

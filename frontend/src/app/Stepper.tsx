@@ -108,7 +108,7 @@ export function StepFooter() {
       {mode === "guided" && settling && !blocked && !requirement && (
         <span className="muted" data-testid="next-settling">Checking for warnings…</span>
       )}
-      <button type="button" className="primary" data-testid="btn-next"
+      <button type="button" className="primary" data-testid="btn-next" data-tour-id="next"
         disabled={blocked || requirement !== null || (mode === "guided" && settling)}
         onClick={() => {
           markCompleted(screen);

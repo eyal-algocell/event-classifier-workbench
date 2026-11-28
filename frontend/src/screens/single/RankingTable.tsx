@@ -50,6 +50,7 @@ export function RankingTable({ ranking, onOpen, refreshing = false }: { ranking:
         onSelect={(r) => !r.excluded && onOpen(r.feature)}
         onOpen={(r) => !r.excluded && onOpen(r.feature)}
         rowClass={(r) => (r.excluded ? "greyed" : "")}
+        rowTourId={(r) => `feature-${r.feature}`}
         columns={[
           { key: "feature", label: "Feature", sort: (r) => r.feature,
             render: (r) => (

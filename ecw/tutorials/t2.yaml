@@ -1,0 +1,84 @@
+# T2 (spec §13.2): compare Youden with a target FPR of 1%, drag the threshold, read the
+# confusion matrix.
+id: T2
+title: Choosing a threshold
+minutes: 10
+datasets: [D17]
+takeaway: >-
+  Every threshold trades missed true events against false alarms; none is right in
+  general. The criterion says what you care about: Youden J weighs both kinds of mistake
+  equally, a target false-alarm rate caps the false alarms you can live with. Choose the
+  criterion from the cost of each mistake, then read the result in events: how many false
+  alarms per 1,000 false events, how many true events caught per 100.
+steps:
+  - target: load-findings
+    instruction: >-
+      D17 mixes driving signals: 8,000 events, 15% of them true. ECW checked the file
+      before anything else and lists what it found: here, missing values in one column,
+      and how they will be handled.
+  - target: ack-V5
+    instruction: Tick "I understand" to acknowledge the warning.
+    action: {type: click}
+  - target: confirm-mapping
+    instruction: The mapping is right as ECW inferred it. Confirm it.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: criterion
+    instruction: >-
+      ECW placed the threshold with the Balanced criterion (Youden J): it maximises
+      TPR − FPR, so a missed true event and a false alarm count as equally bad.
+    expect:
+      - {path: threshold.criterion, equals: youden}
+  - target: metric-cards
+    instruction: Read what that balance costs in false alarms.
+    checkpoint:
+      question: What false positive rate (FPR) does the Balanced threshold give?
+      answer: {path: threshold.metrics.fpr, tol: 0.001}
+      hint: The false positive rate is on the FPR card, as a percentage.
+      read: {selector: "[data-testid=card-fpr-value]"}
+  - target: criterion-select
+    instruction: >-
+      Suppose a false alarm is expensive: at most 1 in 100 false events may be flagged.
+      Choose the Target false-alarm rate criterion.
+    action: {type: select, value: target_fpr}
+  - target: criterion-param
+    instruction: Set the maximum false positive rate to 0.01 (1%).
+    action: {type: set_value, value: "0.01"}
+  - target: criterion-apply
+    instruction: Apply the criterion.
+    action: {type: click}
+    expect:
+      - {path: threshold.criterion, equals: target_fpr}
+      - {path: threshold.metrics.fpr, lte: 0.01}
+  - target: metric-cards
+    instruction: The threshold moved right, so fewer events are called true.
+    checkpoint:
+      question: What false positive rate does the threshold give now?
+      answer: {path: threshold.metrics.fpr, tol: 0.001}
+      hint: Read the FPR card again; it should be at most 1%.
+      read: {selector: "[data-testid=card-fpr-value]"}
+  - target: distribution
+    instruction: >-
+      You can also place the threshold by hand. Drag the line to about 4, between the two
+      thresholds you have seen: more false alarms than the 1% target, fewer missed events.
+    action: {type: drag_threshold_to, value: 4.0}
+    expect:
+      - {path: threshold.criterion, equals: manual}
+      - {path: threshold.value, approx: 4.0, tol: 0.3}
+  - target: confusion
+    instruction: >-
+      The confusion matrix counts the four outcomes at this threshold, and the sentence
+      below it puts them in events.
+    checkpoint:
+      question: Out of 1,000 false events, how many does this threshold flag as true?
+      answer: {path: threshold.false_alarms_per_1000}
+      hint: The sentence under the matrix says it, per 1,000 false events.
+      read:
+        selector: "[data-testid=confusion-matrix]"
+        pattern: "out of 1,000 false events, ([\\d,]+) (?:is|are) flagged"

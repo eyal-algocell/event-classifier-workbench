@@ -85,7 +85,7 @@ export function Profile() {
         <h1 id="profile-title">Profile</h1>
         <span className="badge" data-testid="data-part">{profile.data.data_part}</span>
       </div>
-      <div className="cards" data-testid="summary-bar">
+      <div className="cards" data-testid="summary-bar" data-tour-id="profile-summary">
         <div className="card"><div className="muted">Rows</div><div className="value" data-testid="sum-rows">{formatCount(summary.rows)}</div></div>
         <div className="card"><div className="muted">Features</div><div className="value" data-testid="sum-features">{formatCount(summary.features)}</div></div>
         <div className="card"><div className="muted">True : false</div><div className="value" data-testid="sum-ratio">{summary.ratio}</div></div>
@@ -150,7 +150,7 @@ function FeatureDistribution({ feature }: { feature: string }) {
   if (!d.data) return <div className="panel"><InlineProgress label="Loading the distribution" /></div>;
   const dist = d.data;
   return (
-    <div className="panel" data-testid="profile-distribution">
+    <div className="panel" data-testid="profile-distribution" data-tour-id="profile-distribution">
       <div className="row">
         <h2>{feature}</h2>
         <label className="switch">

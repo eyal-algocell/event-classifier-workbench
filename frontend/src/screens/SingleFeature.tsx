@@ -82,7 +82,7 @@ export function SingleFeature() {
       {feature && roc.data && (
         <>
           {promoted && (
-            <p className="note" data-testid="imbalance-note">
+            <p className="note" data-testid="imbalance-note" data-tour-id="imbalance-note">
               True events are rare here, so the precision–recall curve leads: it shows how many alarms are real,
               which the ROC curve hides when false events vastly outnumber true ones.
             </p>

@@ -273,21 +273,21 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | D17 | 12.2 | adas_like_mix | v1 | M1-T10 | S5 | unit/synth/test_d17_d18.py::test_feature_mix_matches_spec | passing |
 | D18 | 12.2 | large_perf | v1 | M1-T10, M1-T12 | — | unit/synth/test_d17_d18.py::test_d18_same_model_larger | passing |
 | REQ-13-01 | 13 | A new engineer completes T1–T5 in about 45 minutes | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#core-path-time | manual |
-| REQ-13.1-01 | 13.1 | Offered on first launch and from Home; always resumable | v1 | M11-T03, M11-T04 | — | api/test_tutorials_api.py::test_resume_after_restart | planned |
-| REQ-13.1-02 | 13.1 | Runs in a sandbox session separate from the user's sessions | v1 | M11-T03 | — | api/test_tutorials_api.py::test_sandbox_not_listed | planned |
-| REQ-13.1-03 | 13.1 | Each step highlights one element; Show me and Let me do it modes | v1 | M11-T04 | — | e2e/test_tour_engine.py::test_highlight_and_modes | planned |
-| REQ-13.1-04 | 13.1 | Checkpoint answers checked against session state; a wrong answer gets a hint, not a block | v1 | M11-T02, M11-T04 | — | e2e/test_tour_engine.py::test_wrong_answer_gets_hint | planned |
-| REQ-13.1-05 | 13.1 | Tutorial content in YAML, editable without code changes, run as end-to-end tests | v1 | M11-T01, M11-T05 | — | unit/tutorials/test_schema.py::test_shipped_tutorials_valid | planned |
-| T1 | 13.2 | Your first ROC curve (D02) | v1 | M11-T06 | §14.6 | e2e/test_tutorials.py::test_tutorial[T1-show_me] | planned |
-| T2 | 13.2 | Choosing a threshold (D17) | v1 | M11-T07 | §14.6 | e2e/test_tutorials.py::test_tutorial[T2-show_me] | planned |
-| T3 | 13.2 | Rare events (D05) | v1 | M11-T08 | §14.6 | e2e/test_tutorials.py::test_tutorial[T3-show_me] | planned |
-| T4 | 13.2 | Direction and bands (D03, D04) | v1 | M11-T09 | §14.6 | e2e/test_tutorials.py::test_tutorial[T4-show_me] | planned |
-| T5 | 13.2 | Honest evaluation (D17, D16) | v1 | M11-T10 | §14.6 | e2e/test_tutorials.py::test_tutorial[T5-show_me] | planned |
-| T6 | 13.2 | Combining features (D06, D07, D08) | v1 | M11-T11 | §14.6 | e2e/test_tutorials.py::test_tutorial[T6-show_me] | planned |
+| REQ-13.1-01 | 13.1 | Offered on first launch and from Home; always resumable | v1 | M11-T03, M11-T04 | — | api/test_tutorials_api.py::test_resume_after_restart | passing |
+| REQ-13.1-02 | 13.1 | Runs in a sandbox session separate from the user's sessions | v1 | M11-T03 | — | api/test_tutorials_api.py::test_sandbox_not_listed | passing |
+| REQ-13.1-03 | 13.1 | Each step highlights one element; Show me and Let me do it modes | v1 | M11-T04 | — | e2e/test_tour_engine.py::test_highlight_and_modes | passing |
+| REQ-13.1-04 | 13.1 | Checkpoint answers checked against session state; a wrong answer gets a hint, not a block | v1 | M11-T02, M11-T04 | — | e2e/test_tour_engine.py::test_wrong_answer_gets_hint | passing |
+| REQ-13.1-05 | 13.1 | Tutorial content in YAML, editable without code changes, run as end-to-end tests | v1 | M11-T01, M11-T05 | — | unit/tutorials/test_schema.py::test_shipped_tutorials_valid | passing |
+| T1 | 13.2 | Your first ROC curve (D02) | v1 | M11-T06 | §14.6 | e2e/test_tutorials.py::test_tutorial[T1-show_me] | passing |
+| T2 | 13.2 | Choosing a threshold (D17) | v1 | M11-T07 | §14.6 | e2e/test_tutorials.py::test_tutorial[T2-show_me] | passing |
+| T3 | 13.2 | Rare events (D05) | v1 | M11-T08 | §14.6 | e2e/test_tutorials.py::test_tutorial[T3-show_me] | passing |
+| T4 | 13.2 | Direction and bands (D03, D04) | v1 | M11-T09 | §14.6 | e2e/test_tutorials.py::test_tutorial[T4-show_me] | passing |
+| T5 | 13.2 | Honest evaluation (D17, D16) | v1 | M11-T10 | §14.6 | e2e/test_tutorials.py::test_tutorial[T5-show_me] | passing |
+| T6 | 13.2 | Combining features (D06, D07, D08) | v1 | M11-T11 | §14.6 | e2e/test_tutorials.py::test_tutorial[T6-show_me] | passing |
 | T7 | 13.2 | Rules and nonlinear models (D09, D10) | v2 | — | — | — | deferred |
-| T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | planned |
+| T8 | 13.2 | Messy data (D13) | v1 | M11-T12 | §14.6 | e2e/test_tutorials.py::test_tutorial[T8-show_me] | passing |
 | T9 | 13.2 | Leakage and slices (D14, D15) | v2 | — | — | — | deferred |
-| REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | in progress |
+| REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | passing |
 | REQ-14.1-01 | 14.1 | Unit level: every commit; 100% pass; engine line ≥ 90%, branch ≥ 80% | v1 | M0-T03, M0-T07 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | in progress |
 | REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
@@ -337,7 +337,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | S14 | 14.4 | D12: AUC within 3 SE of the PMF value; diagonal segments present | v1 | M4-T12 | S14 | statistical/test_s04_s17.py::test_s14_ties | passing |
 | S15 | 14.4 | D14: grouped bootstrap CI ≥ 1.5× row bootstrap; leakage warning | v2 | — | S15 | — | deferred |
 | S16 | 14.4 | D15: night slice flagged in ≥ 95%; per-slice AUCs within 3 SE | v2 | — | S16 | — | deferred |
-| S17 | 14.4 | D05: PR promoted; accuracy-trap note; AP within 3 SE of truth | v1 | M4-T12, M11-T08 | S17 | statistical/test_s04_s17.py::test_s17_imbalance | in progress |
+| S17 | 14.4 | D05: PR promoted; accuracy-trap note; AP within 3 SE of truth | v1 | M4-T12, M11-T08 | S17 | statistical/test_s04_s17.py::test_s17_imbalance | passing |
 | E1 | 14.5 | D13 → exactly the warnings and row counts in its truth file | v1 | M2-T15 | E1 | unit/validate/test_d13_exact.py::test_d13_findings_equal_truth | passing |
 | E2 | 14.5 | One-class label → error V2/V3, no analysis offered | v1 | M2-T06 | E2 | unit/validate/test_errors.py::test_e2_one_class | passing |
 | E3 | 14.5 | Three-valued label → V2 listing values and counts | v1 | M2-T06 | E3 | unit/validate/test_errors.py::test_v2_three_values_lists_counts | passing |
@@ -352,13 +352,13 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | E12 | 14.5 | 50 MB file accepted under the limit, or a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_50mb_accepted | passing |
 | E13 | 14.5 | Target FPR unreachable → message plus nearest achievable point | v1 | M3-T14 | E13 | unit/criteria/test_targets.py::test_e13_unreachable_fpr | passing |
 | E14 | 14.5 | Rounding to 1 significant digit → metric change shown; export uses rounded values | v1 | M6-T16 | E14 | unit/models/test_rounding.py::test_e14_one_digit | passing |
-| REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | planned |
+| REQ-14.6-01 | 14.6 | Each tutorial runs in Show-me and Let-me-do-it modes; checkpoints pass (v1: T1–T6, T8) | v1 | M11-T05, M11-T06, M11-T07, M11-T08, M11-T09, M11-T10, M11-T11, M11-T12 | — | e2e/test_tutorials.py::test_tutorial | passing |
 | REQ-14.6-02 | 14.6 | Full D17 path to HTML/PDF/JSON export; exported numbers match the API | v1 | M12-T05 | — | e2e/test_full_path.py::test_full_d17_path | planned |
 | REQ-14.6-03 | 14.6 | Linked-state: all views update within 100 ms of a slider move | v1 | M9-T25 | — | e2e/test_linked_state.py::test_all_views_update_within_100ms | passing |
 | REQ-14.6-04 | 14.6 | Expert toggle: state preserved across ten random toggles | v1 | M9-T20 | — | e2e/test_modes.py::test_expert_toggle_preserves_state | passing |
 | REQ-14.6-05 | 14.6 | Undo/redo of 20 random actions returns to the identical state | v1 | M9-T21 | — | e2e/test_undo_save.py::test_undo_redo_20_random_actions | passing |
 | REQ-14.6-06 | 14.6 | Save, restart, reload: identical results | v1 | M8-T13, M9-T21 | — | e2e/test_undo_save.py::test_save_restart_reload | passing |
-| REQ-14.6-07 | 14.6 | Keyboard-only run of the T2 flow | v1 | M11-T07 | — | e2e/test_t2_keyboard.py::test_t2_keyboard_only | planned |
+| REQ-14.6-07 | 14.6 | Keyboard-only run of the T2 flow | v1 | M11-T07 | — | e2e/test_t2_keyboard.py::test_t2_keyboard_only | passing |
 | REQ-14.7-01 | 14.7 | Every report number checked against engine output for the same session | v1 | M10-T02, M10-T10 | — | report/test_numbers_match.py::test_html_numbers_equal_engine | passing |
 | REQ-14.7-02 | 14.7 | Each warning type appears as a caveat on page 1 | v1 | M10-T04 | — | report/test_caveats.py::test_each_warning_type_on_page1 | passing |
 | REQ-14.7-03 | 14.7 | PDF renders for D01, D05, D17; D17 is 6–10 pages; no split figure or headerless table continuation | v1 | M10-T07 | — | report/test_pdf.py::test_d17_page_count | passing |
@@ -381,7 +381,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-12 | 15 | No unhandled exception reaches the UI; every error has a message and a suggested action | v1 | M8-T14, M9-T22 | — | api/test_error_envelope.py::test_non_2xx_bodies_use_the_envelope | passing |
 | REQ-15-13 | 15 | Autosave every 30 s and on every committed change | v1 | M8-T13 | — | api/test_persistence.py::test_timer_saves_dirty_sessions_every_30s | passing |
 | REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
-| REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | planned |
+| REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | in progress |
 | REQ-15-16 | 15 | Semantic versioning; session files carry the app version and are migrated forward | v1 | M0-T01, M8-T02, M12-T08 | — | api/test_session_store.py::test_v0_session_is_migrated_and_saved | in progress |
 | REQ-BRIEF-01 | brief §4.2 | Traceability matrix stays consistent with the plan and the test tree | v1 | M0-T08 | — | unit/test_traceability.py::test_real_documents_are_consistent | passing |
 

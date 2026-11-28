@@ -1,0 +1,70 @@
+# T3 (spec §13.2, S17 UI half): compare accuracy with the PR curve, set the deployment
+# prevalence.
+id: T3
+title: Rare events
+minutes: 8
+datasets: [D05]
+takeaway: >-
+  When true events are rare, accuracy misleads: a rule that never fires is right almost
+  every time and catches nothing. Read precision instead: the share of alarms that are
+  real, which the precision–recall curve shows for every threshold. Precision depends on
+  how common true events are, so state the prevalence you expect in deployment and read
+  the precision you would see there.
+steps:
+  - target: confirm-mapping
+    instruction: >-
+      D05 has 10,000 events and only 100 of them are true: 1 in 100. Confirm the mapping.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: profile}
+  - target: next
+    instruction: Go on to the single-feature screen with Next.
+    action: {type: click}
+    expect:
+      - {path: screen, equals: single}
+  - target: imbalance-note
+    instruction: >-
+      True events are rare, so ECW leads with the precision–recall curve instead of the
+      ROC curve, and says why.
+    expect:
+      - {path: threshold.pr_promoted, equals: true}
+  - target: metric-cards
+    instruction: >-
+      Look at the accuracy card and the warnings on the right. Accuracy counts every
+      correct call, and with 99 false events in 100, calling everything false is
+      "correct" 99 times out of 100.
+    expect:
+      - {path: threshold.accuracy_trap, equals: true}
+    checkpoint:
+      question: What accuracy does always saying "false" reach?
+      answer: {equals: 0.99, tol: 0.005}
+      hint: The warning about accuracy on the right gives the figure.
+      read:
+        selector: "[data-testid=drawer-warning-accuracy_trap]"
+        pattern: "scores ([\\d.]+%)"
+  - target: pr
+    instruction: >-
+      Precision is the share of alarms that are real. The curve shows it for every
+      threshold: at the dot, most alarms are false, even though most true events are caught.
+  - target: deployment-prevalence
+    instruction: >-
+      Precision depends on how common true events are. Suppose that in deployment only
+      0.5% of events are true. Enter 0.5 (percent).
+    action: {type: set_value, value: "0.5"}
+  - target: deployment-apply
+    instruction: Set the deployment prevalence.
+    action: {type: click}
+    expect:
+      - {path: prevalence, approx: 0.005, tol: 0.00001}
+      - {path: threshold.metrics.precision_deployment, exists: true}
+  - target: metric-cards
+    instruction: >-
+      The precision card now shows two values: on this data, and at the deployment
+      prevalence. Rarer true events mean a smaller share of real alarms.
+    checkpoint:
+      question: What precision would you see in deployment?
+      answer: {path: threshold.metrics.precision_deployment, tol: 0.001}
+      hint: It is the second line on the precision card.
+      read:
+        selector: "[data-testid=card-precision-deployment]"
+        pattern: "prevalence: ([\\d.]+%)"
