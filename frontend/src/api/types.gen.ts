@@ -17,6 +17,11 @@ export interface BandBody {
   revision?: null | number;
 }
 
+export interface ClearBandBody {
+  feature: string;
+  revision: number;
+}
+
 export interface DistributionBody {
   feature: string;
   part?: null | string;
@@ -154,6 +159,7 @@ export const ROUTES = [
   "GET /api/model/{model_id}/export",
   "GET /api/model/{model_id}/rounding",
   "GET /api/models",
+  "GET /api/operating-point",
   "GET /api/profile",
   "GET /api/profile/correlation",
   "GET /api/profile/feature/{name}",
@@ -168,6 +174,7 @@ export const ROUTES = [
   "GET /api/threshold",
   "GET /api/two-feature",
   "POST /api/band",
+  "POST /api/band/clear",
   "POST /api/dataset",
   "POST /api/dataset/sheet",
   "POST /api/dataset/synthetic",

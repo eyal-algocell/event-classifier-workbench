@@ -113,9 +113,13 @@ def stop_server(s: Server) -> None:
     except psutil.NoSuchProcess:
         pass
     s.proc.kill()
-    s.proc.wait(timeout=10)
-    if s.proc.stdout is not None:
-        s.proc.stdout.close()
+    try:
+        # a loaded machine can take well over 10 s to reap a killed server; giving up
+        # early leaked the process and its pipe, whose ResourceWarnings failed later tests
+        s.proc.wait(timeout=60)
+    finally:
+        if s.proc.stdout is not None:
+            s.proc.stdout.close()
 
 
 @pytest.fixture()

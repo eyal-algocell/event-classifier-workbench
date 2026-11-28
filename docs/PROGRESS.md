@@ -629,3 +629,79 @@ $ uv run pytest tests/e2e/test_split_screen.py -q -m e2e   # after the walk_to f
 $ uv run python scripts/check_traceability.py
 traceability: 376 rows, 0 problems
 ```
+
+
+## Bands — a committed band is the operating point (2026-11-28)
+
+**Ruling.** The user ruled "Yes, wire bands in" on the M10 open issue (DECISIONS "Bands"). Since M6, a committed band was stored, but every downstream consumer used the threshold rule. Now a committed band is the feature's operating point everywhere. REQ-5.1-10.
+
+**Changes.**
+- **API:**
+  - `GET /api/operating-point` returns the committed band or the threshold. `GET /api/threshold` still returns the threshold form.
+  - `POST /api/band/clear` is an undoable commit, and returns 409 `no_band` when there is nothing to clear.
+  - A threshold commit replaces the whole feature entry, so a stored `band` key always means the band is active.
+  - Results carry a `point` string, `threshold:…` or `band:…`.
+- **Consumers:** Test evaluation and saved configs, errors, uncertainty, and the report all use the band rule. Uncertainty takes fixed CIs at the band prediction, and stability uses the Youden band.
+- **Report:**
+  - The histogram draws both band edges.
+  - The classifier JSON says `kind: band` and `criterion: manual`.
+  - The stability section is titled "Band stability".
+  - The threshold-curve CI band is not drawn for a band point.
+- **Single-feature screen:**
+  - A reopened session shows the committed band in the band form.
+  - Switching to Threshold clears the band first, then loads the threshold, and Ctrl+Z restores the band.
+  - In band form, the criterion picker shows a note instead of Apply.
+  - Bootstrap intervals are matched to the operating point.
+- **Fix to a bug already in main:** clicking the open feature's ranking row cleared its result, and nothing reloaded it.
+
+**Tests.**
+- `tests/api/test_band_operating_point.py` (10 tests). Expected values are rebuilt from the stored upload with `ecw.core.split` and `BandRule` only.
+- `tests/report/test_svg.py::test_histogram_draws_both_band_edges`.
+- `tests/e2e/test_band_operating_point.py` (3 tests).
+- RED was confirmed in a temporary worktree of main, where the 7 tests that did not depend on the new routes failed. The worktree was then removed.
+- Screenshots: `tests/e2e/screenshots/BANDS/` was reviewed. The two `M9-T09/distribution-*` screenshots changed; I reviewed them.
+
+**Independent review.** It reported 8 findings:
+- Fixed:
+  - the picker's Apply replaced the band;
+  - `toThreshold` raced a queued band commit;
+  - there were no intervals in band form;
+  - the report stability title was wrong;
+  - the accuracy-trap warning was missing for bands;
+  - a stale band showed after switching features.
+- Partly addressed: test gaps, with new tests.
+- Changed in the report only: the band point was drawn with the threshold curve's CI band. The report no longer draws it; the screen ROC panel is unchanged (open issue below).
+
+**Open issues.**
+- In band form, the confusion-matrix sentence still says "At this threshold". This wording predates the band work.
+- The screen's ROC panel still places the band's point on the threshold curve.
+- Tiny CI bounds and Firefox are as in M10. The ingest perf test (`test_infer_and_validate_200k_by_40`) passed in this run, so its M9 failure looks load-dependent; the budget is unchanged.
+- One coverage-instrumented `fast` run hung: a single xdist worker spun for 85 minutes. It did not happen again: the verbose rerun took 2:11 and the gated rerun took 3:07. Each verification session now runs under `timeout`.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+lint exit=0 (27 s)   All checks passed!
+types exit=0 (26 s)
+$ uv run nox -s fast
+1404 passed, 1 skipped in 187.07s (0:03:07)
+ecw.core coverage: line 97.2% (min 90%), branch 91.0% (min 80%)
+$ uv run nox -s frontend
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+11 passed in 0.07s
+$ uv run nox -s report
+88 passed in 260.50s (0:04:20)
+$ uv run nox -s e2e
+3 failed, 145 passed, 5 errors in 3382.33s (0:56:22)
+  5 errors: teardown of the server fixture; proc.wait(timeout=10) after kill timed out under load
+  3 failed: the leaked processes' ResourceWarnings, raised in the next tests
+$ # fix: stop_server waits up to 60 s and always closes the pipe (tests/e2e/conftest.py)
+$ uv run pytest -q -m e2e tests/e2e/test_errors_slices.py tests/e2e/test_home.py tests/e2e/test_report_screen.py tests/e2e/test_layout.py tests/e2e/test_modes.py tests/e2e/test_undo_save.py tests/e2e/test_band_operating_point.py
+27 passed in 302.44s (0:05:02)
+$ uv run nox -s statistical
+43 passed in 348.57s (0:05:48)
+$ uv run nox -s perf
+11 passed in 55.78s   (the ingest budget test passed this run)
+```

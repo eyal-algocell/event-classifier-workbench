@@ -16,7 +16,14 @@ from pydantic import BaseModel
 from ecw.api.deps import feature_index, workspace
 from ecw.api.errors import ApiError
 from ecw.api.jsonable import jsonable
-from ecw.api.routes.single import ThresholdBody, counts_payload, pack, threshold_result
+from ecw.api.routes.single import (
+    band_rule,
+    committed_band,
+    committed_threshold_body,
+    counts_payload,
+    pack,
+    threshold_result,
+)
 from ecw.api.workspace import Active
 from ecw.core.compare import Entry, compare
 from ecw.core.criteria import CRITERIA, CriterionSpec
@@ -30,7 +37,7 @@ from ecw.core.models.tree import fit_tree_rules
 from ecw.core.preprocess import Preprocessor, out_of_domain
 from ecw.core.roc import auc, confusion_curve
 from ecw.core.rule_model import RuleModel
-from ecw.core.rules import ThresholdRule
+from ecw.core.rules import BandRule, ThresholdRule
 from ecw.core.selection import check_limit, forward_stepwise, l1_path
 from ecw.core.split import SplitResult
 from ecw.core.twofeature import manual_line, manual_rule
@@ -479,23 +486,21 @@ def export(model_id: str, request: Request, format: str = "json") -> Any:
     return d
 
 
-def feature_rule(a: Active, f: str) -> tuple[ThresholdRule, dict[str, Any]]:
-    """The feature's current threshold rule and the configuration logged for it."""
-    saved = a.state.config["features"].get(f)
-    tb = (
-        ThresholdBody(feature=f)
-        if saved is None or "criterion" not in saved  # nothing, or only a band, committed
-        else ThresholdBody(
-            feature=f,
-            criterion=saved["criterion"],
-            params=saved["params"],
-            index=saved.get("index"),
-            direction_mode=saved["direction_mode"],
-        )
-    )
-    chosen = threshold_result(a, tb)
-    rule = ThresholdRule(chosen["direction"], float(chosen["threshold"]))
-    return rule, {"feature": f, "rule": chosen["rule"], "threshold": chosen["threshold"]}
+def feature_rule(a: Active, f: str) -> tuple[ThresholdRule | BandRule, dict[str, Any]]:
+    """The feature's operating point (its committed band, else its threshold rule) and the
+    configuration logged for it."""
+    band = committed_band(a, f)
+    if band is not None:
+        mode, lo, hi = band["mode"], float(band["a"]), float(band["b"])
+        rule = band_rule(a, f, mode, lo, hi)
+        return rule, {
+            "feature": f,
+            "rule": rule.text(f),
+            "band": {"mode": mode, "a": lo, "b": hi},
+        }
+    chosen = threshold_result(a, committed_threshold_body(a, f))
+    t_rule = ThresholdRule(chosen["direction"], float(chosen["threshold"]))
+    return t_rule, {"feature": f, "rule": chosen["rule"], "threshold": chosen["threshold"]}
 
 
 @dataclass(frozen=True)

@@ -174,6 +174,7 @@ def _charts(data: ReportData, sentences: dict[str, str], used: set[str]) -> dict
                 neg=d["neg_counts"],
                 feature=op["feature"],
                 threshold=_float(t.get("threshold")) if t.get("form") != "band" else None,
+                band=(_float(t["a"]), _float(t["b"])) if t.get("form") == "band" else None,
                 title=sentences.get("operating_point", ""),
                 part=d.get("part", t["part"]),
             )
@@ -185,7 +186,10 @@ def _charts(data: ReportData, sentences: dict[str, str], used: set[str]) -> dict
             svg.roc(
                 [(op["feature"], _unpack(roc["roc"]["fpr"]), _unpack(roc["roc"]["tpr"]))],
                 point=(fpr, tpr),
-                band=(band["grid"], band["lower"], band["upper"]),
+                # the interval belongs to the threshold curve; a band's point is off it
+                band=None
+                if t.get("form") == "band"
+                else (band["grid"], band["lower"], band["upper"]),
                 title=f"ROC of {op['feature']}: AUC {format_sig3(roc['auc'])}",
                 part=t["part"],
             )

@@ -139,3 +139,33 @@ def test_operating_point_has_crosshair() -> None:
     point = [e for e in root.iter(f"{NS}circle") if e.get("class") == "op-point"]
     assert len(point) == 1
     assert [e for e in root.iter(f"{NS}line") if e.get("class") == "crosshair"]
+
+
+def test_histogram_draws_both_band_edges() -> None:
+    """A band operating point shows its two edges; an edge outside the bins is not drawn."""
+    root = _parse(
+        svg.histogram(
+            edges=[0, 1, 2, 3, 4],
+            pos=[1, 5, 20, 9],
+            neg=[12, 30, 6, 2],
+            band=(1.25, 2.75),
+            feature="ttc_s",
+            title="t",
+            part="Train",
+        )
+    )
+    lines = [e for e in root.iter(f"{NS}line") if e.get("class") == "band-edge"]
+    assert sorted(e.get("data-tip") or "" for e in lines) == ["band edge 1.25", "band edge 2.75"]
+    assert not [e for e in root.iter(f"{NS}line") if e.get("class") == "threshold"]
+    root = _parse(
+        svg.histogram(
+            edges=[0, 1, 2, 3, 4],
+            pos=[1, 5, 20, 9],
+            neg=[12, 30, 6, 2],
+            band=(-5.0, 2.0),
+            feature="ttc_s",
+            title="t",
+            part="Train",
+        )
+    )
+    assert len([e for e in root.iter(f"{NS}line") if e.get("class") == "band-edge"]) == 1

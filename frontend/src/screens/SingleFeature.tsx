@@ -22,7 +22,9 @@ export function SingleFeature() {
   const ranking = useRanking(mode === "expert");
   const roc = useRoc(feature);
   const committedRevision = session?.revision;
-  const unc = useUncertainty(form === "threshold" ? feature : null, committedRevision);
+  // intervals at the operating point (committed band or threshold); the stability panel
+  // below is shown for the threshold form only
+  const unc = useUncertainty(feature, committedRevision);
   const [refined, setRefined] = useState<Uncertainty | null>(null);
   const [crit, setCrit] = useState<{ criterion: string; params: Record<string, number> } | null>(null);
 
@@ -57,10 +59,10 @@ export function SingleFeature() {
   }
   if (ranking.error) return <ErrorState error={ranking.error} onRetry={ranking.reload} />;
   if (!ranking.data) return <InlineProgress label="Ranking the features" />;
-  // a refined (B = 2,000) result holds only for the threshold it was computed at
-  // kept across a commit's refresh (the band holds), never across features
+  // a refined (B = 2,000) result holds only for the operating point it was computed at
+  // kept across a commit's refresh (the ROC band holds), never across features
   const base = unc.data && unc.data.feature === feature ? unc.data : null;
-  const uncertainty = refined && refined.feature === feature && base && !unc.refreshing && String(refined.threshold) === String(base.threshold)
+  const uncertainty = refined && refined.feature === feature && base && !unc.refreshing && refined.point === base.point
     ? refined : base;
   const promoted = Boolean(roc.data?.pr_promoted);
   const t = threshold && threshold.feature === feature ? threshold : null;
@@ -68,11 +70,13 @@ export function SingleFeature() {
     <section className="stack" data-testid="screen-single" aria-labelledby="single-title">
       <h1 id="single-title">Single feature{feature ? `: ${feature}` : ""}</h1>
       <RankingTable ranking={ranking.data} refreshing={ranking.refreshing} onOpen={(f) => {
+        // the open feature again: nothing changes, and nothing would reload a cleared result
+        if (f === feature) return;
         setRefined(null);
         setCrit(null);
         store.set({ feature: f, threshold: null });
       }} />
-      {feature && <CriterionPicker key={feature} feature={feature} current={t}
+      {feature && <CriterionPicker key={feature} feature={feature} current={t} band={form === "band"}
         onApplied={(criterion, params) => setCrit({ criterion, params })} />}
       {roc.error && <ErrorState error={roc.error} onRetry={roc.reload} />}
       {feature && roc.data && (
@@ -109,7 +113,7 @@ export function SingleFeature() {
           {t && (
             <div className="chart-grid">
               <ConfusionMatrix t={t} />
-              <MetricCards t={t} boot={form === "threshold" && uncertainty && String(uncertainty.threshold) === String(t.threshold)
+              <MetricCards t={t} boot={uncertainty && t.point !== undefined && uncertainty.point === t.point
                 ? uncertainty.fixed : null} />
               {form === "threshold" && (
                 <StabilityPanel feature={feature} base={uncertainty ?? null} refreshing={unc.refreshing} onRefined={setRefined} paucAlpha={roc.data.pauc.alpha} />

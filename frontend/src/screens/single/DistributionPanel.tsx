@@ -5,7 +5,7 @@ import { unpack } from "../../charts/packed";
 import { formatCount, formatThreshold } from "../../format/format";
 import { serialCommit, setThreshold, store, useStore } from "../../state/store";
 import { Histogram, type Distribution } from "../Profile";
-import { useDistribution } from "./data";
+import { loadThreshold, useDistribution } from "./data";
 import { endIndex, orderBand, pixelToValue, snapIndex, stepIndex } from "./geometry";
 
 export const BAND_NOTE =
@@ -37,7 +37,9 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
   const threshold = useStore((s) => s.threshold);
   const form = useStore((s) => s.form);
   const dist = useDistribution(feature);
-  const [band, setBand] = useState<BandResult | null>(null);
+  const [bandState, setBand] = useState<BandResult | null>(null);
+  // another feature's band is never drawn while this feature's band is on its way
+  const band = bandState && bandState.feature === feature ? bandState : null;
   const [bandMode, setBandMode] = useState<"inside" | "outside">("inside");
   const rare = Math.min(roc.grid.P, roc.grid.N) / Math.max(1, roc.grid.P + roc.grid.N) < 0.1;
   const [share, setShare] = useState<boolean | null>(null);
@@ -45,21 +47,25 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
   const lastSent = useRef<number | null>(null);
   const keyDown = useRef(false);
 
-  // After undo, redo or any other session change, show the band the session now holds;
-  // with none saved, go back to the threshold form (spec §10.4: no view keeps a stale value).
+  // After undo, redo, opening a session or any other session change, show the operating
+  // point the session now holds: a committed band is the feature's operating point, so it
+  // opens the band form; with none saved, the threshold form (spec §10.4: no stale value).
   const epoch = useStore((s) => s.epoch);
   useEffect(() => {
-    if (store.get().form !== "band" || !feature) return;
+    if (!feature) return;
     let live = true;
     void (async () => {
       const s = await store.api.get<{ config?: { features?: Record<string, { band?: { mode: "inside" | "outside"; a: number; b: number } }> } }>("/api/session");
       const saved = s.config?.features?.[feature]?.band;
       if (!live) return;
       if (!saved) {
-        setBand(null);
-        store.set({ form: "threshold" });
+        if (store.get().form === "band") {
+          setBand(null);
+          store.set({ form: "threshold" });
+        }
         return;
       }
+      store.set({ form: "band" });
       setBandMode(saved.mode);
       const r = await store.latest("band", () => store.api.post<BandResult>("/api/band", { feature, mode: saved.mode, a: saved.a, b: saved.b }));
       if (live && r) {
@@ -126,6 +132,26 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
     }
   };
 
+  // Back to the threshold form: a committed band stops being the operating point (an
+  // undoable commit), and the committed threshold returns.
+  const toThreshold = async () => {
+    if (!feature) return;
+    // clear first: switching the form starts a load of the operating point, which must
+    // not still find the band (it would switch the form straight back)
+    // the check runs inside the commit queue, after any band commit still queued
+    const done = await serialCommit(async (revision) => {
+      const s = await store.api.get<{ config?: { features?: Record<string, { band?: unknown }> } }>("/api/session");
+      if (!s.config?.features?.[feature]?.band) return null;
+      return store.api.post<ThresholdResult>("/api/band/clear", { feature, revision });
+    });
+    if (done) {
+      store.set((st) => ({ session: st.session ? { ...st.session, revision: done.revision, can_undo: true } : st.session }));
+    }
+    setBand(null);
+    store.set({ form: "threshold" });
+    await loadThreshold(feature);
+  };
+
   const counts = form === "band" ? band?.confusion.counts : threshold?.confusion.counts;
   return (
     <div className="panel" data-testid="distribution-panel" data-tour-id="distribution">
@@ -135,7 +161,7 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
         <div className="row" role="radiogroup" aria-label="Rule form">
           <label className="switch">
             <input type="radio" name="form" data-testid="form-threshold" checked={form === "threshold"}
-              onChange={() => store.set({ form: "threshold" })} /> Threshold
+              onChange={() => void toThreshold().catch(() => undefined)} /> Threshold
           </label>
           <label className="switch">
             <input type="radio" name="form" data-testid="form-band" checked={form === "band"}

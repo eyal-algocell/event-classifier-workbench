@@ -125,7 +125,9 @@
 <td class="n">{% if m.ci %}{{ h.ci("operating_point.threshold.metrics." ~ i ~ ".ci", kind) }}{% elif op.uncertainty.fixed.get(m.key) %}{{ h.ci("operating_point.uncertainty.fixed." ~ m.key ~ ".ci", kind) }}{% else %}—{% endif %}</td>
 <td class="muted">{% if m.ci %}Wilson{% elif op.uncertainty.fixed.get(m.key) %}bootstrap, B = {{ h.num("operating_point.uncertainty.B", "count") }}{% endif %}</td></tr>{% endfor %}
 </tbody></table>
-<h3>Threshold stability</h3>
+{% if op.threshold.form == "band" %}<h3>Band stability</h3>
+<p>For the band that maximises Youden J on each resample: the committed band was placed by hand.</p>
+{% else %}<h3>Threshold stability</h3>{% endif %}
 <p class="message">{{ op.uncertainty.stability.text }}</p>
 <figure>{{ h.charts.stability }}</figure>
 {{ close(h.note, h.caveats) }}

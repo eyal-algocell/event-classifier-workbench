@@ -79,7 +79,11 @@ def classifier(request: Request, data: ReportData) -> dict[str, Any]:
     return export_definition(
         rule,
         features=[feature],
-        criterion={"name": saved.get("criterion", "youden"), "params": saved.get("params", {})},
+        criterion=(
+            {"name": "manual", "params": {}}  # a band is placed by hand
+            if "band" in saved
+            else {"name": saved.get("criterion", "youden"), "params": saved.get("params", {})}
+        ),
         split_version=a.state.config["split"]["active_version"],
         seed=a.state.config["seed"],
         data_sha256=a.doc["dataset"]["sha256"],

@@ -290,6 +290,7 @@ def threshold_result(a: Active, body: ThresholdBody) -> dict[str, Any]:
         warns.append(trap)
     out["warnings"] = jsonable(warns)
     out["form"] = "threshold"
+    out["point"] = f"threshold:{direction}:{t!r}"
     out["deployment"] = deployment(a, tp, fp, fn, tn)
     return out
 
@@ -320,27 +321,54 @@ def threshold(body: ThresholdBody, request: Request) -> dict[str, Any]:
     return out
 
 
-@router.get("/threshold")
-def current_threshold(feature: str, request: Request) -> dict[str, Any]:
-    a = active(request)
+def committed_threshold_body(a: Active, feature: str) -> ThresholdBody:
+    """The feature's committed threshold, or the default criterion when only a band (or
+    nothing) was committed."""
     saved = a.state.config["features"].get(feature)
-    if saved is None or "criterion" not in saved:  # nothing, or only a band, committed
-        body = ThresholdBody(feature=feature)
-    elif saved["criterion"] == "manual":
-        body = ThresholdBody(
+    if saved is None or "criterion" not in saved:
+        return ThresholdBody(feature=feature)
+    if saved["criterion"] == "manual":
+        return ThresholdBody(
             feature=feature,
             criterion="manual",
             index=saved["index"],
             direction_mode=saved["direction_mode"],
         )
-    else:
-        body = ThresholdBody(
-            feature=feature,
-            criterion=saved["criterion"],
-            params=saved["params"],
-            direction_mode=saved["direction_mode"],
-        )
-    return threshold_result(a, body)
+    return ThresholdBody(
+        feature=feature,
+        criterion=saved["criterion"],
+        params=saved["params"],
+        direction_mode=saved["direction_mode"],
+    )
+
+
+def committed_band(a: Active, feature: str) -> dict[str, Any] | None:
+    """The committed band, which is the feature's operating point when present (a threshold
+    commit replaces the whole entry, so a stored band is always the newer choice)."""
+    saved = a.state.config["features"].get(feature) or {}
+    band: dict[str, Any] | None = saved.get("band")
+    return band
+
+
+@router.get("/threshold")
+def current_threshold(feature: str, request: Request) -> dict[str, Any]:
+    a = active(request)
+    return threshold_result(a, committed_threshold_body(a, feature))
+
+
+def operating_point(a: Active, feature: str) -> dict[str, Any]:
+    """The feature's operating point: its committed band, else its threshold."""
+    band = committed_band(a, feature)
+    if band is not None:
+        return band_result(a, feature, band["mode"], float(band["a"]), float(band["b"]))
+    return threshold_result(a, committed_threshold_body(a, feature))
+
+
+@router.get("/operating-point")
+def current_operating_point(feature: str, request: Request) -> dict[str, Any]:
+    a = active(request)
+    feature_index(a.dataset(), feature)
+    return operating_point(a, feature)
 
 
 def deployment(a: Active, tp: int, fp: int, fn: int, tn: int) -> dict[str, Any] | None:
@@ -399,33 +427,41 @@ class BandBody(BaseModel):
     revision: int | None = None
 
 
-@router.post("/band")
-def band(body: BandBody, request: Request) -> dict[str, Any]:
-    ws = workspace(request)
-    a = ws.require()
+def band_rule(a: Active, feature: str, mode: str, lo: float, hi: float) -> BandRule:
+    """The band rule, with edge neighbours from the analysis part (for printing)."""
     ds = a.dataset()
-    j = feature_index(ds, body.feature)
+    j = feature_index(ds, feature)
+    rows, _ = part_rows(a, ds, None)
+    x = ds.X[rows, j]
+    return BandRule.from_data(mode, lo, hi, x[~np.isnan(x)])  # type: ignore[arg-type]
+
+
+def band_result(a: Active, feature: str, mode: str, lo: float, hi: float) -> dict[str, Any]:
+    """Counts, metrics and warnings of a band on the analysis part, plus its Validation
+    metrics once a split is confirmed (spec §5.1: bands are confirmed on validation data)."""
+    ds = a.dataset()
+    j = feature_index(ds, feature)
     rows, label = part_rows(a, ds, None)
     x, y = ds.X[rows, j], ds.y[rows]
     keep = ~np.isnan(x)
     x, y = x[keep], y[keep]
-    if not (np.isfinite(body.a) and np.isfinite(body.b)):
-        raise ApiError(422, "invalid_band", "Band edges must be numbers.", "Drag both edges.")
-    lo, hi = snap_band(x, body.a, body.b)
-    rule = BandRule.from_data(body.mode, lo, hi, x)
+    rule = band_rule(a, feature, mode, lo, hi)
     pred = rule.predict(x)
     tp = int((pred & (y == 1)).sum())
     fp = int((pred & (y != 1)).sum())
     P, N = int((y == 1).sum()), int((y != 1).sum())
     fn, tn = P - tp, N - fp
     out: dict[str, Any] = {
-        "feature": body.feature,
+        "feature": feature,
         "form": "band",
-        "mode": body.mode,
+        "criterion": "band",
+        "mode": mode,
         "part": label,
         "a": lo,
         "b": hi,
-        "rule": rule.text(body.feature),
+        "threshold": None,
+        "rule": rule.text(feature),
+        "point": f"band:{mode}:{lo!r}:{hi!r}",
         "sentence": operating_point_sentence(
             tp / P if P else float("nan"), fp / N if N else float("nan")
         ),
@@ -434,6 +470,41 @@ def band(body: BandBody, request: Request) -> dict[str, Any]:
         "note": BAND_NOTE,
         "revision": a.state.revision,
     }
+    parts = {label: out["metrics"]}
+    split = a.split_result(ds)
+    if split is not None:
+        vm = split.mask(1)
+        xv, yv = ds.X[vm, j], ds.y[vm]
+        vpred = rule.predict(xv)
+        vtp = int((vpred & (yv == 1)).sum())
+        vfp = int((vpred & (yv != 1)).sum())
+        vP, vN = int((yv == 1).sum()), int((yv != 1).sum())
+        parts["Validation"] = counts_payload(vtp, vfp, vP - vtp, vN - vfp)["metrics"]
+    out["parts"] = parts
+    warns = [] if split is not None else [in_sample()]
+    sc = small_counts(n_pos=P, n_neg=N, tpr_ci=metric_cis(tp, fp, fn, tn)["tpr"])
+    if sc is not None:
+        warns.append(sc)
+    trap = accuracy_trap(P / (P + N)) if P + N else None
+    if trap is not None:
+        warns.append(trap)
+    out["warnings"] = jsonable(warns)
+    return out
+
+
+@router.post("/band")
+def band(body: BandBody, request: Request) -> dict[str, Any]:
+    ws = workspace(request)
+    a = ws.require()
+    ds = a.dataset()
+    j = feature_index(ds, body.feature)
+    rows, _ = part_rows(a, ds, None)
+    x = ds.X[rows, j]
+    x = x[~np.isnan(x)]
+    if not (np.isfinite(body.a) and np.isfinite(body.b)):
+        raise ApiError(422, "invalid_band", "Band edges must be numbers.", "Drag both edges.")
+    lo, hi = snap_band(x, body.a, body.b)
+    out = band_result(a, body.feature, body.mode, lo, hi)
     if body.commit:
         if body.revision is None:
             raise ApiError(
@@ -449,6 +520,36 @@ def band(body: BandBody, request: Request) -> dict[str, Any]:
         a.state.commit({"features": features}, revision=body.revision)
         ws.persist(a)
         out["revision"] = a.state.revision
+    return out
+
+
+class ClearBandBody(BaseModel):
+    feature: str
+    revision: int
+
+
+@router.post("/band/clear")
+def clear_band(body: ClearBandBody, request: Request) -> dict[str, Any]:
+    """Drop the committed band, so the feature's threshold is its operating point again
+    (an undoable commit)."""
+    ws = workspace(request)
+    a = ws.require()
+    feature_index(a.dataset(), body.feature)
+    features = a.state.config["features"]
+    entry = dict(features.get(body.feature) or {})
+    if "band" not in entry:
+        raise ApiError(
+            409, "no_band", f"No band is committed for {body.feature}.", "Nothing to clear."
+        )
+    del entry["band"]
+    if entry:
+        features[body.feature] = entry
+    else:
+        del features[body.feature]
+    a.state.commit({"features": features}, revision=body.revision)
+    ws.persist(a)
+    out = operating_point(a, body.feature)
+    out["revision"] = a.state.revision
     return out
 
 
