@@ -1,4 +1,5 @@
-# Every merge to main: commit checks plus end-to-end, report and security levels (spec §14.1).
+# Every merge to main: commit checks plus end-to-end, report and security levels (spec §14.1),
+# a clean install from the built wheel, and the end-to-end suite with no network at all.
 name: merge
 on:
   pull_request:
@@ -13,7 +14,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      # Browser install step arrives with the pinned playwright dependency in M9-T01.
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
@@ -24,4 +24,37 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: uv sync --locked
+      # the browsers of the pinned playwright (Chromium for E2E and PDF, Firefox for the full path)
+      - run: uv run playwright install --with-deps chromium firefox
       - run: uv run nox -s lint types fast frontend e2e report security
+      # wheel -> fresh venv -> offline install from a wheelhouse -> T1-T5 on the install
+      - run: uv run nox -s clean_install
+
+  offline:
+    # REQ-14.1-09, REQ-15-10: the end-to-end suite inside a container whose only network
+    # is loopback. Dependencies are installed while it is still connected; then it is
+    # disconnected from every network and the suite runs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.11"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci && npm --prefix frontend run build
+      - name: Start the test container (Playwright 1.63.0, browsers included)
+        run: >-
+          docker run -d --name ecw -v "$PWD":/w -w /w
+          -e UV_PROJECT_ENVIRONMENT=/opt/venv
+          mcr.microsoft.com/playwright/python:v1.63.0-noble sleep infinity
+      - name: Install dependencies (network still on)
+        run: docker exec ecw bash -lc "pip install --break-system-packages uv==0.9.* && uv sync --locked"
+      - name: Disconnect the container from every network
+        run: |
+          for n in $(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' ecw); do
+            docker network disconnect "$n" ecw
+          done
+          docker exec ecw bash -lc "python3 -c \"import socket; socket.create_connection(('1.1.1.1', 53), 3)\"" && exit 1 || true
+      - name: End-to-end suite offline
+        run: docker exec -e UV_OFFLINE=1 ecw bash -lc "uv run nox -s e2e"

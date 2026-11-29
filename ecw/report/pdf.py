@@ -214,6 +214,15 @@ def _browser(executable: Path | None) -> _Browser:
     return b
 
 
+# Every request any renderer blocked in this process (each report has its own renderer;
+# the security tests read the whole record through a test-mode route).
+_BLOCKED: list[str] = []
+
+
+def blocked_requests() -> list[str]:
+    return list(_BLOCKED)
+
+
 def shutdown_renderers() -> None:
     """Close every browser and remove its temp folder (server shutdown, tests, exit)."""
     with _BROWSERS_LOCK:
@@ -264,6 +273,7 @@ class ChromiumRenderer:
                     route.continue_()
                 else:
                     self.blocked.append(url)
+                    _BLOCKED.append(url)
                     route.abort()
 
             ctx = b.browser.new_context(offline=True, service_workers="block")
@@ -320,6 +330,7 @@ class WeasyPrintRenderer:
             if url.startswith("data:"):
                 return dict(weasyprint.default_url_fetcher(url))
             self.blocked.append(url)
+            _BLOCKED.append(url)
             raise ValueError(f"blocked: {url}")
 
         def print_pdf(doc: str, margins: dict[str, str]) -> bytes:

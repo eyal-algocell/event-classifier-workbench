@@ -157,3 +157,15 @@ describe("autosave indicator, non-commit report", () => {
     expect(s.get().save.status).toBe("saved"); // this write reached the disk
   });
 });
+
+describe("session change", () => {
+  it("a new session never inherits the previous dataset's feature, even after no session", async () => {
+    const { refreshSession } = await import("../src/state/store");
+    const summary = { session_id: "s2", mode: "guided", revision: 0 };
+    const fetchImpl = () => Promise.resolve(json(200, summary));
+    const s = createStore(createClient(fetchImpl), { ...initialState(), session: null, feature: "f_d30" });
+    await refreshSession(s);
+    expect(s.get().session?.session_id).toBe("s2");
+    expect(s.get().feature).toBeNull();
+  });
+});

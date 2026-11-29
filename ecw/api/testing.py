@@ -11,7 +11,7 @@ import os
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 from ecw.api.errors import envelope
@@ -29,6 +29,40 @@ class Flags(BaseModel):
 
 def install(app: FastAPI) -> None:
     state: dict[str, Any] = {"flags": Flags()}
+
+    @app.get("/api/_test/security")
+    def security_record() -> dict[str, Any]:
+        """What this server tried to reach: the network guard's blocked attempts and the
+        PDF renderer's blocked requests (both must stay empty)."""
+        from ecw import _netguard
+        from ecw.report.pdf import blocked_requests
+
+        return {"netguard": _netguard.attempts(), "pdf_blocked": blocked_requests()}
+
+    @app.post("/api/_test/outbound")
+    def try_outbound() -> dict[str, Any]:
+        """Deliberately try to reach another host (TEST-NET-3, never routed), so the
+        security suite can show the guard catches and logs it."""
+        import socket
+
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(1.0)
+        try:
+            s.connect(("203.0.113.7", 80))
+        except Exception as e:  # the guard raises before any packet; anything else too
+            return {"blocked": True, "error": type(e).__name__}
+        finally:
+            s.close()
+        return {"blocked": False}
+
+    @app.get("/api/_test/csp-probe", response_class=HTMLResponse)
+    def csp_probe() -> str:
+        """A page that tries to load an image from another host: the app's CSP must block
+        it and the browser must report it (the CSP check can fail)."""
+        return (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>probe</title>'
+            '</head><body><img alt="" src="http://example.com/x.png"></body></html>'
+        )
 
     @app.post("/api/_test/flags")
     def set_flags(flags: Flags) -> dict[str, Any]:

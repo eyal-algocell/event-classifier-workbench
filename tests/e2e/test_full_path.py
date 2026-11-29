@@ -83,7 +83,11 @@ def _download(page: Page, testid: str, out: Path) -> Path:
 
 
 def test_full_d17_path(full: Page, server: Server, tmp_path: Path) -> None:
-    page = full
+    run_full_path(full, server, tmp_path)
+
+
+def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
+    """The whole path and its checks (also run under the network guard, M12-T06)."""
     assert server.api.get("/api/session").status_code == 409  # nothing loaded yet
     _axe(page, "home")
     page.get_by_test_id("home-synthetic").click()

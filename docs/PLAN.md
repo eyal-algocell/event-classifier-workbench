@@ -1462,7 +1462,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `nox -s e2e`
 - **Depends:** M10-T10, M11-T10
 
-### [ ] M12-T06 Security suite
+### [x] M12-T06 Security suite
 - **Spec:** REQ-3-10, REQ-3-12, REQ-14.1-09, REQ-15-10
 - **Files:** `tests/security/test_no_outbound.py`, `tests/security/test_csp_e2e.py`, `noxfile.py` (`security`), `.github/workflows/merge.yml`
 - **Tests first:** the full-path E2E and all tutorials run with `ECW_NETGUARD=1` on the server and a Playwright listener on every browser request: the server's guard log is empty, every browser request URL has host `127.0.0.1`, and the PDF renderer's aborted-request list is empty; a deliberately injected `<img src="http://example.com/x.png">` (test-only route) is blocked by CSP and reported in the console — proving the check can fail; a CI job on Linux repeats `nox -s e2e` inside a container started with `--network none` (loopback only) and passes; no code path references an update or telemetry URL (static scan of the wheel for `http(s)://` outside the allowlist).
