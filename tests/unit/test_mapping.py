@@ -122,3 +122,31 @@ def test_d02_shipped_inference() -> None:
     m = infer_mapping(read_table(path))
     assert m.label == "label" and m.positive == "1"
     assert m.features == ("f_d00", "f_d05", "f_d10", "f_d15", "f_d20", "f_d30")
+
+
+def _distinct_reference(cells: list[str], limit: int = 3) -> set[str]:
+    """The definition, written out: the first `limit` distinct trimmed, case-folded,
+    non-missing values in file order."""
+    out: list[str] = []
+    for c in cells:
+        v = str(c).strip().casefold()
+        if v in ("", "nan", "null") or v in out:
+            continue
+        out.append(v)
+        if len(out) == limit:
+            break
+    return set(out)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_distinct_matches_its_definition(seed: int) -> None:
+    import random
+
+    import pandas as pd
+
+    from ecw.core.mapping import _distinct
+
+    rnd = random.Random(seed)
+    pool = ["Yes", " yes", "NO", "no ", "", "nan", "NULL", " 1", "1", "0", "maybe", "Maybe "]
+    cells = [rnd.choice(pool) for _ in range(rnd.randint(0, 40))]
+    assert _distinct(pd.Series(cells, dtype=object)) == _distinct_reference(cells)

@@ -7,6 +7,7 @@ Train ∪ Validation (N29).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -15,6 +16,7 @@ from numpy.typing import NDArray
 
 from ecw.core.criteria import ConfusionPoints, CriterionSpec, choose
 from ecw.core.deploy import LinearModel, to_deployable
+from ecw.core.models import LinearFit
 from ecw.core.models.diagnostics import collinearity, separation_warning
 from ecw.core.models.lda import fit_lda
 from ecw.core.models.logistic import fit_logistic
@@ -30,6 +32,44 @@ NOT_CONVERGED = Warning(
     "Try stronger regularization (a smaller C).",
     "model",
 )
+
+
+# A linear family: preprocessed (standardized) Train features, labels, its settings and
+# the seed -> coefficients and intercept in that space. ``_fit`` converts the result to the
+# deployable original-unit form, so every family scores, exports and rounds alike.
+LinearFamily = Callable[[NDArray[np.float64], NDArray[np.int8], dict[str, Any], int], LinearFit]
+LINEAR_FAMILIES: dict[str, LinearFamily] = {}
+
+
+def register_family(name: str) -> Callable[[LinearFamily], LinearFamily]:
+    """Register a linear model family under ``name`` (docs/DEVELOPER_GUIDE.md)."""
+
+    def deco(fn: LinearFamily) -> LinearFamily:
+        LINEAR_FAMILIES[name] = fn
+        return fn
+
+    return deco
+
+
+@register_family("logistic")
+def _logistic(
+    Z: NDArray[np.float64], y: NDArray[np.int8], settings: dict[str, Any], seed: int
+) -> LinearFit:
+    return fit_logistic(
+        Z,
+        y,
+        C=settings["C"],
+        l1_ratio=settings.get("l1_ratio", 0.0),
+        class_weight=settings.get("class_weight"),
+        seed=seed,
+    )
+
+
+@register_family("lda")
+def _lda(
+    Z: NDArray[np.float64], y: NDArray[np.int8], settings: dict[str, Any], seed: int
+) -> LinearFit:
+    return fit_lda(Z, y, shrinkage=settings.get("shrinkage", "auto"))
 
 
 @dataclass(frozen=True)
@@ -57,19 +97,9 @@ def _fit(
 ) -> tuple[LinearModel, tuple[Warning, ...]]:
     pre = Preprocessor.fit(X, names, **pre_opts)
     Z = pre.transform(X)
-    if family == "logistic":
-        fit = fit_logistic(
-            Z,
-            y,
-            C=settings["C"],
-            l1_ratio=settings.get("l1_ratio", 0.0),
-            class_weight=settings.get("class_weight"),
-            seed=seed,
-        )
-    elif family == "lda":
-        fit = fit_lda(Z, y, shrinkage=settings.get("shrinkage", "auto"))
-    else:
+    if family not in LINEAR_FAMILIES:
         raise ValueError(f"unknown linear family {family!r}")
+    fit = LINEAR_FAMILIES[family](Z, y, settings, seed)
     found: list[Warning] = []
     if family == "logistic":
         sep = separation_warning(Z, y)

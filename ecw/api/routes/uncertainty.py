@@ -23,7 +23,14 @@ from ecw.api.routes.single import (
 )
 from ecw.api.tasks import TaskManager
 from ecw.api.workspace import Active
-from ecw.core.bootstrap import B_INTERACTIVE, BootResult, curve_cis, fixed_threshold_cis, roc_band
+from ecw.core.bootstrap import (
+    B_INTERACTIVE,
+    BootResult,
+    Cancelled,
+    curve_cis,
+    fixed_threshold_cis,
+    roc_band,
+)
 from ecw.core.criteria import CRITERIA, CriterionSpec
 from ecw.core.rules import ThresholdRule
 from ecw.core.rulesearch import search_pairs
@@ -191,12 +198,38 @@ def refined_if_done(a: Active, feature: str) -> dict[str, Any] | None:
     return out
 
 
-def interactive_uncertainty(a: Active, feature: str) -> dict[str, Any]:
+class Supersede:
+    """The newest interactive request per (session, feature) wins: registering a key sets
+    the cancel event of the request it replaces (REQ-15-01: at 100,000 rows a B = 200
+    computation takes seconds, and a slider commits several times a second)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._live: dict[tuple[str, str], threading.Event] = {}
+
+    def register(self, key: tuple[str, str]) -> threading.Event:
+        ev = threading.Event()
+        with self._lock:
+            old = self._live.get(key)
+            if old is not None:
+                old.set()
+            self._live[key] = ev
+        return ev
+
+    def release(self, key: tuple[str, str], ev: threading.Event) -> None:
+        with self._lock:
+            if self._live.get(key) is ev:
+                del self._live[key]
+
+
+def interactive_uncertainty(
+    a: Active, feature: str, cancel: threading.Event | None = None
+) -> dict[str, Any]:
     """B = 200 intervals for ``feature``, from the cache the screen's request fills."""
     body = UncertaintyBody(target={"feature": feature})
     job = _uncertainty_job(a, body, B_INTERACTIVE)
     out: dict[str, Any] = a.state.cached(
-        "uncertainty", _key(a, body.target), lambda: job(None, None)
+        "uncertainty", _key(a, body.target), lambda: job(cancel, None)
     )
     return out
 
@@ -207,7 +240,20 @@ def uncertainty(body: UncertaintyBody, request: Request) -> Any:
     if not body.refine:
         if "feature" not in body.target:
             _uncertainty_job(a, body, B_INTERACTIVE)  # raises the invalid_target error
-        return interactive_uncertainty(a, body.target["feature"])
+        live: Supersede = request.app.state.uncertainty_live
+        live_key = (a.id, body.target["feature"])
+        ev = live.register(live_key)
+        try:
+            return interactive_uncertainty(a, body.target["feature"], ev)
+        except Cancelled as e:
+            raise ApiError(
+                409,
+                "superseded",
+                "A newer request for these intervals replaced this one.",
+                "Nothing to do: the screen shows the newer result.",
+            ) from e
+        finally:
+            live.release(live_key, ev)
     refine = _uncertainty_job(a, body, B_REFINED)
     key = _key(a, body.target)
 

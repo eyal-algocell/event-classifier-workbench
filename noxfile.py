@@ -82,13 +82,44 @@ def report(session: nox.Session) -> None:
 def security(session: nox.Session) -> None:
     """Network capture during end-to-end runs; zero outbound connections (REQ-14.1-09).
 
-    The guard and static-asset unit checks already run in ``fast``. This level is the
-    end-to-end capture, which arrives with tests/security/test_no_outbound.py (M12-T06);
-    until then the session reports skipped rather than success.
+    The unit checks (guard, static assets, URL scan) and the end-to-end capture run in
+    separate processes: Playwright's sync API keeps an event loop running in the main
+    thread, which the guard's ``asyncio.run`` tests cannot share.
     """
-    if not Path("tests/security/test_no_outbound.py").is_file():
-        session.skip("end-to-end network capture not implemented yet (M12-T06)")
-    _run_suite(session, ["tests/security"])
+    _run_suite(session, ["tests/security"], "-m", "not e2e")
+    _run_suite(session, ["tests/security"], "-m", "e2e")
+
+
+@nox.session
+def clean_install(session: nox.Session) -> None:
+    """The release wheel in a fresh venv, dependencies from a local wheelhouse only
+    (REQ-3-01, REQ-15-09): build the app and the wheel, fill .wheelhouse/ (the only step
+    that needs the network), then install with --no-index and run the install's tests."""
+    import glob
+    import os
+    import tempfile
+
+    session.run("npm", "--prefix", "frontend", "ci", external=True)
+    session.run("npm", "--prefix", "frontend", "run", "build", external=True)
+    dist = Path(tempfile.mkdtemp(prefix="ecw-dist-"))
+    session.run("uv", "build", "--wheel", "--out-dir", str(dist), external=True)
+    wheel = glob.glob(str(dist / "ecw-*.whl"))[0]
+    house = Path(".wheelhouse")
+    reqs = dist / "runtime-requirements.txt"
+    session.run(
+        "uv", "export", "--no-dev", "--no-hashes", "--no-emit-project", "--format",
+        "requirements-txt", "-q", "-o", str(reqs), external=True,
+    )  # fmt: skip
+    session.run(
+        "uvx", "--from", "pip==25.3", "pip", "download", "-r", str(reqs), "-d", str(house),
+        "--only-binary=:all:", "-q", external=True,
+    )  # fmt: skip
+    env = {"ECW_WHEEL": wheel, "ECW_WHEELHOUSE": str(house.resolve())}
+    os.environ.update(env)
+    session.run(
+        "pytest", "tests/e2e/test_clean_install.py", "tests/security/test_no_remote_urls.py",
+        "-q", env=env,
+    )  # fmt: skip
 
 
 @nox.session
@@ -99,8 +130,22 @@ def statistical(session: nox.Session) -> None:
 
 @nox.session
 def perf(session: nox.Session) -> None:
-    """Performance budgets (spec §15)."""
-    _run_suite(session, ["tests/perf"], "-m", "perf")
+    """Performance budgets (spec §15). Each run is saved (``.benchmarks/``, kept between
+    nightly runs by the CI cache) and written to ``perf-results.json`` (the artifact);
+    once a previous run exists, a slowdown of more than 25% fails (REQ-14.1-08)."""
+    storage = Path(".benchmarks")
+    previous = storage.is_dir() and any(storage.rglob("*.json"))
+    compare = ["--benchmark-compare", "--benchmark-compare-fail=min:25%"] if previous else []
+    _run_suite(
+        session,
+        ["tests/perf"],
+        "-m",
+        "perf",
+        "--benchmark-autosave",
+        f"--benchmark-storage=file://{storage.resolve().as_posix()}",
+        "--benchmark-json=perf-results.json",
+        *compare,
+    )
 
 
 @nox.session

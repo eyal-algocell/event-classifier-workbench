@@ -7,6 +7,7 @@ the next free one; an explicitly requested port does not.
 
 from __future__ import annotations
 
+import os
 import socket
 import threading
 import time
@@ -48,6 +49,15 @@ def _run(sock: socket.socket, url: str, on_started: Callable[[], None]) -> None:
 
 
 def serve_main(port: int = DEFAULT_PORT, *, open_browser: bool = True) -> int:
+    if os.environ.get("ECW_NETGUARD") == "1":
+        # every non-loopback connect, send or lookup in this process is refused and
+        # logged to <ECW_HOME>/netguard.log (spec §3, §14.1; the security suite)
+        from ecw import _netguard
+        from ecw.api.session import ecw_home
+
+        home = ecw_home()
+        home.mkdir(parents=True, exist_ok=True)
+        _netguard.install(log_path=home / "netguard.log")
     sock = pick_socket(port, fall_through=port == DEFAULT_PORT)
     url = f"http://{LOOPBACK}:{sock.getsockname()[1]}"
     print(f"ECW is running at {url}  (Ctrl+C to stop)", flush=True)

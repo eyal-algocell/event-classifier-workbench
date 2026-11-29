@@ -214,6 +214,15 @@ def _browser(executable: Path | None) -> _Browser:
     return b
 
 
+# Every request any renderer blocked in this process (each report has its own renderer;
+# the security tests read the whole record through a test-mode route).
+_BLOCKED: list[str] = []
+
+
+def blocked_requests() -> list[str]:
+    return list(_BLOCKED)
+
+
 def shutdown_renderers() -> None:
     """Close every browser and remove its temp folder (server shutdown, tests, exit)."""
     with _BROWSERS_LOCK:
@@ -264,6 +273,7 @@ class ChromiumRenderer:
                     route.continue_()
                 else:
                     self.blocked.append(url)
+                    _BLOCKED.append(url)
                     route.abort()
 
             ctx = b.browser.new_context(offline=True, service_workers="block")
@@ -320,6 +330,7 @@ class WeasyPrintRenderer:
             if url.startswith("data:"):
                 return dict(weasyprint.default_url_fetcher(url))
             self.blocked.append(url)
+            _BLOCKED.append(url)
             raise ValueError(f"blocked: {url}")
 
         def print_pdf(doc: str, margins: dict[str, str]) -> bytes:
@@ -462,6 +473,22 @@ def render_report_pdf(data: Any, *, workdir: Path, renderer: PdfRenderer | None 
 
 PREVIEW_WIDTH = 900
 PREVIEW_SLICE = 1400
+CAPTURE_ATTEMPTS = 3
+
+
+def _capture(page: Page, clip: dict[str, int], *, wait: float = 0.1) -> bytes:
+    """One preview slice. Headless Chromium now and then answers a screenshot with
+    "Unable to capture screenshot"; that one error is asked again, any other surfaces."""
+    from playwright.sync_api import Error as PlaywrightError
+
+    for attempt in range(1, CAPTURE_ATTEMPTS + 1):
+        try:
+            return page.screenshot(clip=cast("FloatRect", clip), full_page=True, type="png")
+        except PlaywrightError as e:
+            if "Unable to capture screenshot" not in e.message or attempt == CAPTURE_ATTEMPTS:
+                raise
+            time.sleep(wait * attempt)
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 def render_preview(
@@ -484,7 +511,7 @@ def render_preview(
                 "width": PREVIEW_WIDTH,
                 "height": min(PREVIEW_SLICE, height - top),
             }
-            slices.append(page.screenshot(clip=cast("FloatRect", clip), full_page=True, type="png"))
+            slices.append(_capture(page, clip))
         return slices
 
     with r.session() as run:

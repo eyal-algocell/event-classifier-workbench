@@ -20,3 +20,6 @@ ecw/api/static/
 .benchmarks/
 coverage.json
 *.tsbuildinfo
+perf-results.json
+perf-traces/
+.wheelhouse/

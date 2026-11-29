@@ -200,8 +200,11 @@ export async function refreshSession(s: Store = store): Promise<SessionSummary |
     if (session.session_id !== prev?.session_id && session.mode !== s.get().mode) {
       void s.api.put("/api/session/mode", { mode: s.get().mode }).catch(() => undefined);
     }
-    if (prev && session.session_id !== prev.session_id) {
-      // another session: nothing of the previous analysis may stay on screen
+    const st0 = s.get();
+    const leftovers = st0.feature !== null || st0.threshold !== null || st0.model !== null;
+    if (prev ? session.session_id !== prev.session_id : leftovers) {
+      // another session (also after a spell with none, e.g. a finished walkthrough):
+      // nothing of the previous analysis may stay on screen
       s.set((st) => ({ feature: null, threshold: null, thresholdRequest: null, form: "threshold", model: null, part: null, epoch: st.epoch + 1 }));
     }
     s.set({ session });

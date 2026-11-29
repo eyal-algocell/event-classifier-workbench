@@ -1427,77 +1427,77 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 
 ## M12 — Performance, cross-platform, release (§14, §15)
 
-### [ ] M12-T01 Engine performance budgets
+### [x] M12-T01 Engine performance budgets
 - **Spec:** REQ-15-02, REQ-15-03, REQ-15-04, REQ-15-05, REQ-14.1-08
 - **Files:** `tests/perf/test_budgets.py`, `tests/perf/conftest.py`
 - **Tests first:** (`perf`, pytest-benchmark, best of 5, on the CI runner class recorded in DECISIONS) at 10,000 rows × 40 features: ranking ≤ 1 s; logistic regression fit ≤ 2 s; rule search over all pairs ≤ 30 s; bootstrap B = 200 ≤ 2 s and B = 2,000 ≤ 20 s. Benchmarks are saved as JSON artifacts and compared with the previous nightly (regression > 25% fails).
 - **Done when:** `nox -s perf`
 - **Depends:** M6-T24, M4-T13
 
-### [ ] M12-T02 Slider latency in the browser
+### [x] M12-T02 Slider latency in the browser
 - **Spec:** REQ-15-01, REQ-14.1-08 (traces)
 - **Files:** `tests/perf/test_slider_trace.py`
 - **Tests first:** (`perf`, `e2e`) Playwright trace of 50 slider moves: input → last DOM update ≤ 100 ms at 10,000 rows and ≤ 300 ms at 100,000 rows (D18 generated on demand), 95th percentile; the trace file is kept as an artifact.
 - **Done when:** `uv run pytest tests/perf/test_slider_trace.py -q -m perf`
 - **Depends:** M9-T25
 
-### [ ] M12-T03 Memory at 100,000 rows
+### [x] M12-T03 Memory at 100,000 rows
 - **Spec:** REQ-15-08
 - **Files:** `tests/perf/test_memory.py`
 - **Tests first:** (`perf`) a server subprocess runs the scripted analysis on D18 (load, profile, ranking, threshold, split, LR, bootstrap B = 2,000, report data); peak RSS sampled with `psutil` every 50 ms stays ≤ 2 GB.
 - **Done when:** `uv run pytest tests/perf/test_memory.py -q -m perf`
 - **Depends:** M10-T09
 
-### [ ] M12-T04 Determinism across runs and platforms
+### [x] M12-T04 Determinism across runs and platforms
 - **Spec:** REQ-15-11, REQ-14.1-03 (tolerance statement)
 - **Files:** `tests/unit/test_determinism_golden.py`, `tests/golden/d17_analysis.json`, `scripts/update_golden.py`
 - **Tests first:** the scripted D17 analysis run in two fresh processes gives bit-identical numbers (same platform); every number is within 1e-9 (absolute for rates, relative for coefficients and thresholds) of `tests/golden/d17_analysis.json`, which is written on Linux and checked on Windows and Linux in CI; the golden file is used only by this test (grep asserts no other test imports it, N57).
 - **Done when:** `uv run pytest tests/unit/test_determinism_golden.py -q` on both OSes
 - **Depends:** M8-T15
 
-### [ ] M12-T05 Full D17 path, cross-browser
+### [x] M12-T05 Full D17 path, cross-browser
 - **Spec:** REQ-14.6-02, REQ-14.1-06, REQ-15-09 (browsers)
 - **Files:** `tests/e2e/test_full_path.py`, `tests/e2e/conftest.py`
 - **Tests first:** parametrized over Chromium and Firefox: load D17 → map → profile → threshold at FPR 1% → split → logistic regression → evaluate on test → export HTML, PDF and JSON; every number in the exported JSON equals the API response for the session; headline numbers in the HTML and PDF equal the formatted API values; zero serious axe violations along the way; the run completes in guided mode without leaving the stepper.
 - **Done when:** `nox -s e2e`
 - **Depends:** M10-T10, M11-T10
 
-### [ ] M12-T06 Security suite
+### [x] M12-T06 Security suite
 - **Spec:** REQ-3-10, REQ-3-12, REQ-14.1-09, REQ-15-10
 - **Files:** `tests/security/test_no_outbound.py`, `tests/security/test_csp_e2e.py`, `noxfile.py` (`security`), `.github/workflows/merge.yml`
 - **Tests first:** the full-path E2E and all tutorials run with `ECW_NETGUARD=1` on the server and a Playwright listener on every browser request: the server's guard log is empty, every browser request URL has host `127.0.0.1`, and the PDF renderer's aborted-request list is empty; a deliberately injected `<img src="http://example.com/x.png">` (test-only route) is blocked by CSP and reported in the console — proving the check can fail; a CI job on Linux repeats `nox -s e2e` inside a container started with `--network none` (loopback only) and passes; no code path references an update or telemetry URL (static scan of the wheel for `http(s)://` outside the allowlist).
 - **Done when:** `nox -s security`
 - **Depends:** M12-T05
 
-### [ ] M12-T07 Clean install on Linux and Windows
+### [x] M12-T07 Clean install on Linux and Windows
 - **Spec:** REQ-3-01, REQ-15-09, REQ-15-10
 - **Files:** `tests/e2e/test_clean_install.py`, `.github/workflows/merge.yml`
 - **Tests first:** build the wheel; create a fresh venv; `pip install` the wheel (dependencies from a local wheelhouse, `--no-index`); with the network guard on, `ecw serve --no-browser` starts, `/api/health` answers, the static app loads, and the D17 walkthrough T1–T5 completes in Show-me mode against that install; the wheel contains the built frontend, fonts, `metrics.yaml`, tutorials and shipped datasets and no `node_modules`, tests or source maps; runs on `ubuntu-latest` and `windows-latest`.
 - **Done when:** `nox -s clean_install` on both OSes
 - **Depends:** M12-T06, M11-T12
 
-### [ ] M12-T08 Versioning and migration
+### [x] M12-T08 Versioning and migration
 - **Spec:** REQ-15-16
 - **Files:** `ecw/api/migrations.py`, `tests/api/test_migrations.py`, `tests/fixtures/sessions/v1/`
 - **Tests first:** a v1.0.0 session fixture (created at the end of M11 and committed) loads in the current build with identical results; the migration registry has one function per schema step and a test that fails when `SCHEMA_VERSION` is bumped without a migration and a fixture; `ecw.__version__`, `pyproject` and the report's reproducibility section agree.
 - **Done when:** `uv run pytest tests/api/test_migrations.py -q`
 - **Depends:** M8-T02
 
-### [ ] M12-T09 README and developer guide
+### [x] M12-T09 README and developer guide
 - **Spec:** REQ-15-15 (developer guide), prompt §6
 - **Files:** `README.md`, `docs/DEVELOPER_GUIDE.md`, `tests/unit/test_dev_guide_examples.py`
 - **Tests first:** the developer guide's three worked examples — add a criterion, add a metric, add a model family — are extracted from the Markdown code blocks and executed by the test: the example criterion registers and is chosen by `choose`, the example metric passes the catalog consistency test, the example model family fits and exports; README commands for install, run and test are executed in the clean-install job (`ecw --version`, `ecw serve --no-browser`, `nox -s fast`).
 - **Done when:** `uv run pytest tests/unit/test_dev_guide_examples.py -q`
 - **Depends:** M12-T07
 
-### [ ] M12-T10 Release checklist and manual checks
+### [x] M12-T10 Release checklist and manual checks
 - **Spec:** REQ-14.8-01..04, REQ-14.1-10, REQ-13-01, REQ-15-09 (Edge, Chrome, macOS)
 - **Files:** `docs/RELEASE_CHECKLIST.md`
 - **Tests first:** none automated. The checklist states, for each manual requirement, the procedure, the pass criterion and a sign-off line: five new engineers complete T1–T5 unaided (median time recorded; target about 45 minutes); ≥ 4 of 5 produce a D17 report with a target-FPR threshold in < 30 minutes; SUS ≥ 75 (questionnaire attached); ≥ 4 of 5 explain TPR, FPR and precision correctly after T1–T3 (rubric attached); smoke run on Edge and Chrome, latest two versions; macOS best-effort smoke; screenshot review of every screen state signed off.
 - **Done when:** `docs/RELEASE_CHECKLIST.md` exists and `scripts/check_traceability.py` finds a checklist anchor for every `manual` row
 - **Depends:** M12-T07
 
-### [ ] M12-T11 Nightly suite and final review
+### [x] M12-T11 Nightly suite and final review
 - **Spec:** REQ-14.1-02 (nightly), REQ-14.1-04, prompt §6
 - **Files:** `.github/workflows/nightly.yml`, `docs/PROGRESS.md`, `docs/TRACEABILITY.md`
 - **Tests first:** `nox -s nightly` runs Hypothesis with 5,000 examples, all `statistical` tests (S1–S14, S17) and all `perf` tests, and passes; `scripts/check_traceability.py --release` reports every v1 row `passing` or `manual`; an independent reviewer subagent is given the full spec, the matrix and the repository and its findings are either fixed or recorded with a reason in PROGRESS.

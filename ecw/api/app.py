@@ -80,6 +80,7 @@ def create_app(*, limits: Limits | None = None, tutorials_dir: Path | None = Non
         return {"status": "ok", "version": __version__}
 
     app.state.workspace = ws
+    app.state.uncertainty_live = uncertainty.Supersede()
     app.state.prefs = prefs
     app.state.tutorials_dir = tutorials_dir
     app.state.tutorials_extra = Path(extra) if extra else None

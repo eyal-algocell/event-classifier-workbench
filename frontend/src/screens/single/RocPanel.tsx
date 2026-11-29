@@ -1,10 +1,10 @@
 import { scaleLinear } from "d3-scale";
 import { area as d3area } from "d3-shape";
-import { useState, type PointerEvent } from "react";
+import { memo, useMemo, useState, type PointerEvent } from "react";
+import { line as d3line } from "d3-shape";
 import type { RocResult, ThresholdResult } from "../../api/types";
 import { AxisBottom, AxisLeft } from "../../charts/Axis";
 import { Frame } from "../../charts/Frame";
-import { Line } from "../../charts/marks";
 import { unpack } from "../../charts/packed";
 import { Tooltip, type TipState } from "../../charts/Tooltip";
 import { InfoIcon } from "../../drawer/InfoIcon";
@@ -29,15 +29,28 @@ function Crosshair({ px, py, height }: { px: number; py: number; height: number 
   );
 }
 
+/** The curve itself: up to one point per threshold (100,000 at the largest supported
+ * size). It depends only on the data and the plot size, never on the threshold, so a
+ * slider move must not rebuild it (spec §15, REQ-15-01). */
+const CurvePath = memo(function CurvePath({ xs, ys, width, height, testId }: {
+  xs: number[]; ys: number[]; width: number; height: number; testId: string;
+}) {
+  const d = useMemo(() => {
+    const pts = xs.map((v, i) => [v * width, height - (ys[i] ?? 0) * height] as [number, number]);
+    return d3line()(pts) ?? "";
+  }, [xs, ys, width, height]);
+  return <path className="accent-line" d={d} data-testid={testId} />;
+});
+
 function SquareCurve({ title, testId, xLabel, yLabel, p, chance, band, columns }: {
   title: string; testId: string; xLabel: string; yLabel: string; p: PointsProps;
   chance: "diagonal" | { y: number }; band?: Uncertainty["roc_band"] | null; columns: [string, string];
 }) {
   const [tip, setTip] = useState<TipState | null>(null);
-  const table = {
+  const table = useMemo(() => ({
     columns: [columns[0], columns[1], "threshold"],
     rows: p.xs.map((v, i) => [String(v), String(p.ys[i] ?? NaN), String(p.thresholds[i] ?? NaN)]),
-  };
+  }), [columns, p.xs, p.ys, p.thresholds]);
   return (
     <>
       <Frame title={title} square testId={testId} maxSize={460} table={table}>
@@ -82,7 +95,7 @@ function SquareCurve({ title, testId, xLabel, yLabel, p, chance, band, columns }
                 <line className="chance" data-testid="chance-line" x1={x(0)} y1={y(chance.y)} x2={x(1)} y2={y(chance.y)} />
               )}
               {bandPath && <path className="band" d={bandPath} data-testid="roc-band" />}
-              <Line xs={p.xs} ys={p.ys} x={x} y={y} className="accent-line" testId={`${testId}-curve`} />
+              <CurvePath xs={p.xs} ys={p.ys} width={width} height={height} testId={`${testId}-curve`} />
               {p.optimal && (
                 <circle className="opt-point" data-testid="optimal-point" cx={x(p.optimal.x)} cy={y(p.optimal.y)} r={7} />
               )}
@@ -104,14 +117,18 @@ function SquareCurve({ title, testId, xLabel, yLabel, p, chance, band, columns }
   );
 }
 
+const ROC_COLUMNS: [string, string] = ["FPR", "TPR"];
+const PR_COLUMNS: [string, string] = ["recall", "precision"];
+
 export function RocPanel({ roc, threshold, optimal, uncertainty, main }: {
   roc: RocResult; threshold: ThresholdResult | null; optimal: ThresholdResult | null;
   uncertainty: Uncertainty | null; main: boolean;
 }) {
   const mode = useStore((s) => s.mode);
-  const fpr = unpack(roc.roc.fpr);
-  const tpr = unpack(roc.roc.tpr);
-  const th = unpack(roc.grid.thresholds);
+  const { fpr, tpr, th } = useMemo(
+    () => ({ fpr: unpack(roc.roc.fpr), tpr: unpack(roc.roc.tpr), th: unpack(roc.grid.thresholds) }),
+    [roc],
+  );
   const opOf = (t: ThresholdResult | null) => {
     if (!t) return null;
     const c = t.confusion.counts;
@@ -129,7 +146,7 @@ export function RocPanel({ roc, threshold, optimal, uncertainty, main }: {
         <span className="badge">pAUC (FPR ≤ {formatRate(roc.pauc.alpha, mode)}) {formatSig3(roc.pauc.standardized)} <InfoIcon metric="partial_auc" label="pAUC" /></span>
       </div>
       <SquareCurve title="ROC: TPR against FPR" testId="roc"
-        xLabel="False positive rate (FPR)" yLabel="True positive rate (TPR)" columns={["FPR", "TPR"]}
+        xLabel="False positive rate (FPR)" yLabel="True positive rate (TPR)" columns={ROC_COLUMNS}
         p={{ xs: fpr, ys: tpr, thresholds: th, op: opOf(threshold), optimal: showOptimal }}
         chance="diagonal" band={uncertainty?.roc_band ?? null} />
       <p className="muted chart-legend">
@@ -142,9 +159,11 @@ export function RocPanel({ roc, threshold, optimal, uncertainty, main }: {
 }
 
 export function PrPanel({ roc, threshold, main }: { roc: RocResult; threshold: ThresholdResult | null; main: boolean }) {
-  const recall = unpack(roc.pr.recall);
-  const precision = unpack(roc.pr.precision);
-  const th = [Infinity, ...unpack(roc.grid.thresholds).slice(1)];
+  const { recall, precision, th } = useMemo(() => ({
+    recall: unpack(roc.pr.recall),
+    precision: unpack(roc.pr.precision),
+    th: [Infinity, ...unpack(roc.grid.thresholds).slice(1)],
+  }), [roc]);
   const prevalence = roc.grid.P / (roc.grid.P + roc.grid.N);
   const op = threshold
     ? (() => {
@@ -160,7 +179,7 @@ export function PrPanel({ roc, threshold, main }: { roc: RocResult; threshold: T
         <span className="badge" data-testid="pr-ap">AP {formatSig3(roc.ap)} <InfoIcon metric="average_precision" label="Average precision" /></span>
       </div>
       <SquareCurve title="Precision against recall" testId="pr" xLabel="Recall (TPR)" yLabel="Precision"
-        columns={["recall", "precision"]} p={{ xs: recall, ys: precision, thresholds: th, op, optimal: null }}
+        columns={PR_COLUMNS} p={{ xs: recall, ys: precision, thresholds: th, op, optimal: null }}
         chance={{ y: prevalence }} />
       <p className="muted chart-legend">Dashed line: precision of calling every event true ({formatRate(prevalence, "guided")}).</p>
     </div>

@@ -70,9 +70,17 @@ class Server:
         return int(self.api.get("/api/session").json()["revision"])
 
 
-def start_server(home: Path, *, first_launch: bool = False) -> Server:
+def start_server(
+    home: Path,
+    *,
+    first_launch: bool = False,
+    python: str | None = None,
+    cwd: Path = ROOT,
+    extra_env: dict[str, str] | None = None,
+) -> Server:
     """``first_launch=False`` answers the walkthrough offer beforehand, so it does not
-    cover the screen in tests that are not about it."""
+    cover the screen in tests that are not about it. ``python`` runs another install of
+    ECW (the clean-install test), from ``cwd``."""
     if not first_launch:
         home.mkdir(parents=True, exist_ok=True)
         (home / "prefs.json").write_text('{"first_launch_done": true}', encoding="utf-8")
@@ -82,10 +90,11 @@ def start_server(home: Path, *, first_launch: bool = False) -> Server:
         "ECW_TEST_MODE": "1",
         "ECW_TUTORIALS_EXTRA": str(TUTORIAL_FIXTURES),
         "PYTHONUNBUFFERED": "1",
+        **(extra_env or {}),
     }
     proc = subprocess.Popen(
-        [sys.executable, "-m", "ecw", "serve", "--no-browser", "--port", "0"],
-        cwd=ROOT,
+        [python or sys.executable, "-m", "ecw", "serve", "--no-browser", "--port", "0"],
+        cwd=cwd,
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

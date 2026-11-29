@@ -1,0 +1,71 @@
+{
+ "results": {
+  "feature": "f1",
+  "models": [
+   {
+    "coef": [
+     2.6871684244129503,
+     -2.0363994386886506
+    ],
+    "intercept": -1.3575673873548326,
+    "threshold": 0.16028474163255954,
+    "validation": {
+     "fn": 108,
+     "fp": 83,
+     "tn": 417,
+     "tp": 392
+    }
+   }
+  ],
+  "operating_point": {
+   "counts": {
+    "fn": 912,
+    "fp": 148,
+    "tn": 1352,
+    "tp": 588
+   },
+   "criterion": "target_fpr",
+   "threshold": 1.292579,
+   "validation": {
+    "accuracy": 0.649,
+    "balanced_accuracy": 0.649,
+    "f1": 0.5275908479138627,
+    "fnr": 0.608,
+    "fpr": 0.094,
+    "mcc": 0.3474043017875893,
+    "npv": 0.5984147952443857,
+    "precision": 0.8065843621399177,
+    "prevalence": 0.5,
+    "tnr": 0.906,
+    "tpr": 0.392,
+    "youden_j": 0.29800000000000004
+   }
+  },
+  "ranking": [
+   {
+    "auc_corrected": 0.7730986666666666,
+    "feature": "f1",
+    "ks": 0.40266666666666673
+   },
+   {
+    "auc_corrected": 0.5088226666666666,
+    "feature": "f2",
+    "ks": 0.03266666666666673
+   }
+  ],
+  "test_log": [
+   {
+    "config_name": "fixture",
+    "counts": {
+     "fn": 115,
+     "fp": 79,
+     "tn": 421,
+     "tp": 385
+    },
+    "split_version": 1
+   }
+  ],
+  "verdict": "The 2-feature model catches 23 more true events per 100 at the same false-alarm rate (95% CI: 13 to 31)."
+ },
+ "session_id": "1bc554aa70cc"
+}

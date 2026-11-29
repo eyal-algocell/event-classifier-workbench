@@ -15,7 +15,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 300
     steps:
-      # Browser install step arrives with the pinned playwright dependency in M9-T01.
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
@@ -26,4 +25,18 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: uv sync --locked
+      # the slider-latency and memory budgets drive the built app in Chromium
+      - run: uv run playwright install --with-deps chromium
+      - run: npm --prefix frontend ci && npm --prefix frontend run build
+      # the previous nightly's benchmarks: perf fails on a slowdown of more than 25%
+      - uses: actions/cache@v4
+        with:
+          path: .benchmarks
+          key: benchmarks-${{ matrix.os }}-${{ github.run_id }}
+          restore-keys: benchmarks-${{ matrix.os }}-
       - run: uv run nox -s nightly statistical perf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-results-${{ matrix.os }}
+          path: perf-results.json

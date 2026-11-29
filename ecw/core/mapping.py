@@ -57,7 +57,26 @@ Parsed = tuple[NDArray[np.float64], NDArray[np.bool_], NDArray[np.bool_]]
 
 
 def parse_numeric(cells: pd.Series) -> Parsed:
-    """Parse string cells: (values with NaN where not a number, missing mask, non-numeric mask)."""
+    """Parse string cells: (values with NaN where not a number, missing mask, non-numeric mask).
+
+    Fast path: most cells of a numeric column are plain numbers, which the parser reads
+    as they are. Only the cells it cannot read (blanks, tokens, stray spaces, text) take
+    the careful path below; a cell that parses raw is a plain number either way."""
+    raw = cells.astype(str)
+    direct = pd.to_numeric(raw, errors="coerce").to_numpy(dtype=np.float64)
+    hard = np.isnan(direct)
+    if not hard.any():
+        return direct, np.zeros(len(direct), dtype=bool), np.zeros(len(direct), dtype=bool)
+    if hard.all():
+        return _parse_careful(raw)
+    values, missing, bad = direct.copy(), np.zeros(len(direct), bool), np.zeros(len(direct), bool)
+    v, m, b = _parse_careful(raw[hard])
+    values[hard], missing[hard], bad[hard] = v, m, b
+    return values, missing, bad
+
+
+def _parse_careful(cells: pd.Series) -> Parsed:
+    """Trim, then missing tokens, infinity tokens, else a number or non-numeric."""
     stripped = cells.astype(str).str.strip()
     lowered = stripped.str.lower()
     missing = lowered.isin(MISSING_TOKENS).to_numpy()
@@ -91,14 +110,19 @@ class ColumnType:
 
 
 def _distinct(cells: pd.Series, limit: int = 3) -> set[str]:
-    folded = cells.astype(str).str.strip().str.casefold()
-    folded = folded[~folded.isin(MISSING_TOKENS)]
-    out: set[str] = set()
-    for v in folded.unique():
-        out.add(str(v))
+    """The first ``limit`` distinct trimmed, case-folded, non-missing values in file order.
+
+    Only the raw distinct strings are normalised, one at a time, until enough are found:
+    a numeric column of 200,000 rows needs a handful, not 200,000 strips (spec §15)."""
+    out: list[str] = []
+    for raw in pd.unique(cells.astype(str).to_numpy()):
+        v = str(raw).strip().casefold()
+        if v in MISSING_TOKENS or v in out:
+            continue
+        out.append(v)
         if len(out) >= limit:
             break
-    return out
+    return set(out)
 
 
 def type_column(

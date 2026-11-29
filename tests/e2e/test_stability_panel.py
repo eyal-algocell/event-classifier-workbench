@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+import time
+
 from playwright.sync_api import Page, expect
 
 from tests.e2e.conftest import Server, open_single, shot
 
 
 def _unc(server: Server, f: str) -> dict:  # type: ignore[type-arg]
-    return server.api.post("/api/uncertainty", json={"target": {"feature": f}}).json()
+    """The API's intervals for f. The screen asks for the same intervals at the same time,
+    and the newest request wins (409 superseded), so ask again as the frontend does."""
+    for attempt in range(10):
+        r = server.api.post("/api/uncertainty", json={"target": {"feature": f}})
+        if r.status_code == 409 and r.json()["error"]["code"] == "superseded":
+            time.sleep(0.2 * (attempt + 1))
+            continue
+        assert r.status_code == 200, r.text
+        return r.json()  # type: ignore[no-any-return]
+    raise AssertionError("uncertainty request kept being superseded")
 
 
 def test_panel_matches_api(app: Page, server: Server) -> None:

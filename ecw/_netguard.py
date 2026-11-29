@@ -131,6 +131,11 @@ def install(log_path: Path | None = None) -> None:
         set_log_path(log_path)
 
 
+def installed() -> bool:
+    """Whether the guard is active in this process."""
+    return _installed
+
+
 def set_log_path(path: Path | None) -> None:
     """Append blocked attempts to ``path`` (``None`` stops file logging)."""
     global _log_path

@@ -790,3 +790,97 @@ $ uv run nox -s perf
 $ uv run python scripts/check_traceability.py
 traceability: 376 rows, 0 problems
 ```
+
+## M12 — Performance, cross-platform, release (2026-11-29)
+
+**Built.** The checks and fixes of spec §14 and §15 that make v1 releasable.
+- **Engine budgets (T01):** pytest-benchmark, best of 5, at 10,000 rows × 40 features (D17). Measured against the budgets:
+  - ranking 0.18 s (budget 1 s);
+  - logistic regression with C tuning on all 40 features 0.45 s (budget 2 s);
+  - rule search over all 780 pairs 2.9 s (budget 30 s);
+  - bootstrap panel, including fixed-threshold intervals: B = 200 0.32 s (budget 2 s), B = 2,000 3.3 s (budget 20 s).
+  - `nox -s perf` saves each run and fails on a slowdown over 25%.
+  - Ingestion: mapping inference no longer trims every cell twice. 200k × 40 now takes 8.2 s (budget 15 s).
+- **Slider latency (T02):** 50 browser slider moves, timed from input to the last of the six linked views, with a Playwright trace per size. p95 is 46–58 ms at 10,000 rows and 65 ms at 100,000 rows.
+  - Two fixes the test found:
+    - The ROC, PR and distribution panels are memoised on the curve.
+    - A newer interactive bootstrap now cancels the one it replaces (409 `superseded`). The frontend retries a superseded request up to three times.
+- **Memory (T03):** the whole path on D18 (100,000 rows), with B = 2,000 and the report, peaks at 0.90 GB (budget 2 GB).
+- **Determinism (T04):** two fresh processes give bit-identical JSON. All 403 numbers of the scripted D17 analysis are within 1e-9 of `tests/golden/d17_analysis.json`.
+- **Full D17 path (T05):** guided mode in Chromium and Firefox, moving on only with each step's Next button, through to the HTML, PDF and JSON export.
+  - Every printed number equals the API's value formatted by the screen rules.
+  - Every one of the JSON's ~144k numbers equals the API's value.
+  - The PDF headline values match.
+  - axe reports no serious violation on any screen.
+- **Security (T06):**
+  - `ECW_NETGUARD=1` refuses and logs every non-loopback connect, send and lookup in the server process.
+  - The full path and every tutorial run under it with a browser-context request listener. The result: an empty guard log, every request to 127.0.0.1, and nothing blocked by the PDF renderer.
+  - A deliberate attempt shows the guard catches it.
+  - The source and the wheel contain no remote URL.
+  - CI has an offline job.
+- **Clean install (T07):** the wheel is built and installed into a fresh venv offline (`--no-index`). T1–T5 then run against the installed package.
+- **Versioning (T08):** a frozen schema-v1 session fixture opens with the same results. Every schema step needs a migration and a fixture.
+- **Docs (T09, T10):** README, developer guide, and `docs/RELEASE_CHECKLIST.md`. The checklist gives a procedure, pass criterion and sign-off for each manual requirement. `check_traceability` requires each manual row's anchor to exist in the checklist.
+- **Nightly (T11):** `nightly.yml` runs the whole suite, including the browser budgets.
+
+**Tests.**
+- New: `tests/perf` (19), `tests/security` (49, split into an e2e and a non-e2e process because Playwright's event loop and the guard's `asyncio.run` tests can't share one), `tests/e2e/test_full_path.py` (× 2 browsers), `tests/e2e/test_clean_install.py` (10 via `nox -s clean_install`), `tests/unit/test_determinism_golden.py`, the session-migration tests, and Vitest `useApi.test.tsx` (3).
+- Expected values come from outside the code under test: budgets from the spec, the golden file, the fixture's recorded results, and the public API mirror for the export.
+
+**Independent review.** A reviewer that did not write the code read the M12 diff. It reported 7 defects, all fixed in `f0cfc36`:
+- The outbound filter passed hosts such as `data.example.com`. It now decides on the scheme and compares the host exactly, listens on the whole browser context, and has a self-test showing it can fail.
+- The wheel URL scan passed when no wheel existed. It now skips honestly, and also scans `.svg`/`.mjs`/`.cjs`/`.webmanifest` files, `ws(s)://` addresses and quoted protocol-relative addresses.
+- The full-path test checked only a subset of the export. Now every JSON number must match the API, and printed numbers must be present.
+- The logistic budget measured too few features, and the bootstrap panel lacked the fixed-threshold intervals.
+- The slider p95 used the wrong rank.
+- The supersede route test depended on a sleep. The frontend also showed `superseded` as an error instead of retrying.
+- The session-fixture script could overwrite the frozen fixture. `/api/_test/outbound` attempted a connection even without the guard installed.
+
+While verifying the fixes, the stability e2e test failed once: its direct `/api/uncertainty` call raced the screen's identical request and got 409 `superseded`. The test helper now retries the way the frontend does (3/3 clean reruns).
+
+The e2e rerun then failed twice in the Report preview: the server's headless Chromium answered a slice screenshot with "Unable to capture screenshot". It recurred in 1 of 3 reruns of the report tests, so users would hit it too. `render_preview` now asks again for that one error, up to 3 attempts (`tests/report/test_preview_capture.py`, RED first); any other error still surfaces as before.
+
+**Open issues.**
+- **Undefined numbers in the JSON export:** a value that is undefined (printed "—", None in the API, e.g. a slice TPR with no positives) is omitted from the JSON `numbers` list rather than written as null. Changing it would change the export format, so it is left for the user's decision; the full-path test accepts absent or null.
+- **Manual release items** (`docs/RELEASE_CHECKLIST.md`) are not done: the usability sessions, SUS, the comprehension rubric, the Chrome/Edge/macOS smoke tests and the screenshot sign-off.
+- **Clean install** has run locally only on Windows; Linux runs in CI. `nox -s fast` is not repeated inside `clean_install` (the same CI job runs `fast`).
+- The golden file was written on Windows (DECISIONS); Linux equality is checked by CI.
+- The v1 session fixture was frozen during M12, not at the end of M11, and before the T02/T03 engine changes; it still opens with identical results.
+- The example metric in the developer guide is not run through the catalog consistency test.
+- `ecw/api/testing.py` ships in the wheel; its routes exist only when `ECW_TEST_MODE` is set.
+- An editable install can report stale version metadata until reinstalled.
+- The 10,000-row slider p95 is sensitive to machine load; the margin is about 2×.
+- **Intermittent hang with Windows access violations (carried from M11, now also seen outside xdist).** After the preview fix, `fast` timed out at 900 s and `report` timed out at 5400 s; the report run stopped around `test_pdf.py`/`test_pdf_renderer.py`. Both logs show "Windows fatal exception: access violation" in worker threads. An immediate rerun of each passed (the `fast` rerun still logged one access violation and carried on). The lead is still the in-process Chromium/PDF renderer path on Windows. Every session runs under `timeout`, so a hang fails rather than stalls. Not fixed; it needs its own investigation (Linux CI has not shown it).
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+All checks passed!   types: successful
+$ uv run nox -s fast          # under `timeout 900`
+first run after the preview fix: timed out at 900 s (access violation; see Open issues)
+rerun: 1593 passed, 2 skipped in 237.41s (0:03:57)
+ecw.core coverage: line 97.2% (min 90%), branch 91.1% (min 80%)
+$ uv run nox -s frontend    # before the preview fix (no frontend change since)
+ Test Files  9 passed (9)
+      Tests  55 passed (55)
+11 passed in 0.09s
+$ uv run nox -s report
+first run after the preview fix: timed out at 5400 s (stopped in the PDF tests; see Open issues)
+rerun: 91 passed in 254.74s (0:04:14)
+$ uv run nox -s e2e
+176 passed, 7 skipped in 2414.22s (0:40:14)      # Chromium + Firefox full path; 7 skips: clean_install's tests
+$ uv run nox -s security
+42 passed, 2 skipped, 5 deselected in 17.07s      # -m "not e2e" (skips: wheel scan without a wheel; no sendmsg on Windows)
+5 passed, 44 deselected in 113.85s (0:01:53)       # -m e2e
+$ uv run nox -s clean_install
+10 passed in 137.64s (0:02:17)
+$ uv run nox -s statistical  # before the preview fix (pdf.py is not on its path)
+43 passed in 425.38s (0:07:05)
+$ uv run nox -s perf
+19 passed in 364.29s (0:06:04)
+$ uv run nox -s nightly       # before the final review fixes
+1594 passed, 1 skipped, 10 deselected in 1230.75s (0:20:30)
+$ uv run python scripts/check_traceability.py --release
+traceability: 376 rows, 0 problems
+```

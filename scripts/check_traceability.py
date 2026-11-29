@@ -99,7 +99,11 @@ def check(
     *,
     require_all_tasks: bool = True,
     release: bool = False,
+    checklist: str | None = None,
 ) -> list[str]:
+    """``checklist``: the text of docs/RELEASE_CHECKLIST.md; when given, every manual
+    row's anchor must be one of its ``<a id="...">`` anchors."""
+    anchors = set(re.findall(r'<a id="([^"]+)"', checklist)) if checklist is not None else None
     done = parse_plan_tasks(plan)
     rows = parse_matrix(matrix)
     errors: list[str] = []
@@ -122,6 +126,10 @@ def check(
         if r.status == "manual":
             if not r.test.startswith("manual: RELEASE_CHECKLIST.md#"):
                 errors.append(f"{r.req}: manual row must reference RELEASE_CHECKLIST.md#anchor")
+            elif anchors is not None:
+                anchor = r.test.split("#", 1)[1].strip()
+                if anchor not in anchors:
+                    errors.append(f"{r.req}: RELEASE_CHECKLIST.md has no anchor {anchor!r}")
         elif "::" not in r.test:
             errors.append(f"{r.req}: v1 requirement has no test")
         if r.status in ("planned", "in progress", "passing"):
@@ -169,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.update:
         matrix = update_statuses(plan, matrix)
         MATRIX_PATH.write_text(matrix, encoding="utf-8", newline="\n")
-    errors = check(plan, matrix, TESTS_ROOT, release=args.release)
+    checklist_path = MATRIX_PATH.parent / "RELEASE_CHECKLIST.md"
+    checklist = checklist_path.read_text(encoding="utf-8") if checklist_path.is_file() else ""
+    errors = check(plan, matrix, TESTS_ROOT, release=args.release, checklist=checklist)
     for e in errors:
         print(e)
     print(f"traceability: {len(parse_matrix(matrix))} rows, {len(errors)} problems")
