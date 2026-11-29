@@ -14,10 +14,19 @@ import re
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "ecw"
-TEXT = {".py", ".js", ".html", ".css", ".yaml", ".yml", ".json", ".j2", ".txt", ".md"}
-URL = re.compile(r"https?://[A-Za-z0-9.\-]+(?::\d+)?[^\s\"'`<>)]*")
+TEXT = {
+    ".py", ".js", ".mjs", ".cjs", ".html", ".css", ".svg", ".webmanifest", ".yaml", ".yml",
+    ".json", ".j2", ".txt", ".md",
+}  # fmt: skip
+URL = re.compile(r"(?:https?|wss?)://[A-Za-z0-9.\-]+(?::\d+)?[^\s\"'`<>)]*")
+# protocol-relative addresses inside a quoted string or url(...): "//cdn.example.com/x"
+PROTOCOL_RELATIVE = re.compile(
+    r"(?<=[\"'`(])//[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+\.[A-Za-z]{2,}[^\s\"'`<>)]*"
+)
 
 ALLOWED = (
     re.compile(
@@ -38,7 +47,12 @@ def _allowed(path: str, url: str) -> bool:
 
 
 def _scan(files: dict[str, str]) -> list[tuple[str, str]]:
-    return [(p, u) for p, text in files.items() for u in URL.findall(text) if not _allowed(p, u)]
+    return [
+        (p, u)
+        for p, text in files.items()
+        for u in URL.findall(text) + PROTOCOL_RELATIVE.findall(text)
+        if not _allowed(p, u)
+    ]
 
 
 def test_package_sources_reference_no_remote_url() -> None:
@@ -59,7 +73,7 @@ def test_built_wheel_references_no_remote_url() -> None:
     """When the clean-install job has built the wheel, scan exactly what ships."""
     wheel = os.environ.get("ECW_WHEEL")
     if not wheel:
-        return  # the package scan above covers the same files before the build
+        pytest.skip("no built wheel (run by nox -s clean_install)")
     with zipfile.ZipFile(wheel) as z:
         files = {
             n: z.read(n).decode("utf-8", errors="replace")
@@ -73,3 +87,15 @@ def test_built_wheel_references_no_remote_url() -> None:
 def test_the_scan_can_fail() -> None:
     found = _scan({"ecw/x.py": "fetch('https://updates.example.org/check?v=1')"})
     assert [u for _, u in found] == ["https://updates.example.org/check?v=1"]
+    found = _scan(
+        {
+            "ecw/api/static/assets/a.js": 'new WebSocket("wss://t.example.net/live");'
+            'fetch("//cdn.example.com/lib.js") // a comment, not an address',
+            "ecw/api/static/icon.svg": '<image href="https://img.example.com/a.png"/>',
+        }
+    )
+    assert sorted(u for _, u in found) == [
+        "//cdn.example.com/lib.js",
+        "https://img.example.com/a.png",
+        "wss://t.example.net/live",
+    ]

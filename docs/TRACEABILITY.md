@@ -289,9 +289,9 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | T9 | 13.2 | Leakage and slices (D14, D15) | v2 | — | — | — | deferred |
 | REQ-13.2-01 | 13.2 | T1–T5 core, others optional; completing a tutorial marks it on Home | v1 | M11-T03, M9-T05 | — | api/test_tutorials_api.py::test_completion_marked | passing |
 | REQ-14.1-01 | 14.1 | Unit level: every commit; 100% pass; engine line ≥ 90%, branch ≥ 80% | v1 | M0-T03, M0-T07 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
-| REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | in progress |
-| REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
-| REQ-14.1-04 | 14.1 | Statistical level: nightly, all §14.4 tolerances met | v1 | M0-T07, M12-T11 | S1–S17 | unit/test_ci_config.py::test_workflows_cover_every_level | in progress |
+| REQ-14.1-02 | 14.1 | Property level: Hypothesis, 200 examples per commit, 5,000 nightly | v1 | M0-T03, M12-T11 | — | unit/test_harness.py::test_hypothesis_profiles | passing |
+| REQ-14.1-03 | 14.1 | Reference level: exact match within stated tolerance, every commit | v1 | M0-T07, M12-T04 | R1–R9 | reference/test_metrics_sklearn.py::test_vs_sklearn | passing |
+| REQ-14.1-04 | 14.1 | Statistical level: nightly, all §14.4 tolerances met | v1 | M0-T07, M12-T11 | S1–S17 | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-06 | 14.1 | E2E level: Playwright Chromium and Firefox; zero serious axe-core violations | v1 | M9-T23, M12-T05 | — | e2e/test_a11y.py::test_axe_zero_serious | passing |
 | REQ-14.1-07 | 14.1 | Report level: numbers equal engine output; layout snapshot unchanged or approved | v1 | M10-T10 | — | report/test_snapshot.py::test_layout_snapshot | passing |

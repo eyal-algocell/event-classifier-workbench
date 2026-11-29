@@ -1497,7 +1497,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `docs/RELEASE_CHECKLIST.md` exists and `scripts/check_traceability.py` finds a checklist anchor for every `manual` row
 - **Depends:** M12-T07
 
-### [ ] M12-T11 Nightly suite and final review
+### [x] M12-T11 Nightly suite and final review
 - **Spec:** REQ-14.1-02 (nightly), REQ-14.1-04, prompt §6
 - **Files:** `.github/workflows/nightly.yml`, `docs/PROGRESS.md`, `docs/TRACEABILITY.md`
 - **Tests first:** `nox -s nightly` runs Hypothesis with 5,000 examples, all `statistical` tests (S1–S14, S17) and all `perf` tests, and passes; `scripts/check_traceability.py --release` reports every v1 row `passing` or `manual`; an independent reviewer subagent is given the full spec, the matrix and the repository and its findings are either fixed or recorded with a reason in PROGRESS.

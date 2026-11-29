@@ -8,7 +8,6 @@ own requests. The screen already ignores a superseded answer, so the server stop
 from __future__ import annotations
 
 import threading
-import time
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -28,22 +27,24 @@ def test_registering_again_cancels_the_previous_request() -> None:
     assert second.is_set() and not third.is_set()
 
 
+class _NewerArrivesAtOnce(Supersede):
+    """A newer request for the same key registers the moment this one does (the race
+    the slider produces), without depending on thread timing."""
+
+    def register(self, key: tuple[str, str]) -> threading.Event:
+        ev = super().register(key)
+        super().register(key)  # the newer request: cancels `ev`
+        return ev
+
+
 def test_a_superseded_request_stops_with_409(client: TestClient) -> None:
     load_synthetic(client, "D17")
     f = client.get("/api/ranking").json()["rows"][0]["feature"]
-    results: dict[str, Any] = {}
-
-    def first() -> None:
-        results["first"] = client.post("/api/uncertainty", json={"target": {"feature": f}})
-
-    t = threading.Thread(target=first)
-    t.start()
-    time.sleep(0.15)  # the first is computing (B = 200 at 8,000 rows takes longer)
-    rev = client.get("/api/session").json()["revision"]
-    client.post("/api/threshold", json={"feature": f, "criterion": "manual", "index": 40,
-                                        "commit": True, "revision": rev})  # fmt: skip
-    second = client.post("/api/uncertainty", json={"target": {"feature": f}})
-    t.join(timeout=60)
-    assert second.status_code == 200
-    r = results["first"]
+    app: Any = client.app
+    app.state.uncertainty_live = _NewerArrivesAtOnce()
+    r = client.post("/api/uncertainty", json={"target": {"feature": f}})
     assert r.status_code == 409 and r.json()["error"]["code"] == "superseded", r.text
+    # a cancelled computation is not cached: the next request computes and answers
+    app.state.uncertainty_live = Supersede()
+    ok = client.post("/api/uncertainty", json={"target": {"feature": f}})
+    assert ok.status_code == 200, ok.text

@@ -9,6 +9,7 @@ trace of each run is kept in perf-traces/ (the nightly uploads it).
 
 from __future__ import annotations
 
+import math
 import statistics
 from pathlib import Path
 
@@ -72,7 +73,7 @@ def test_slider_latency(
     finally:
         app.context.tracing.stop(path=str(trace))
     lags.sort()
-    p95 = lags[int(0.95 * (len(lags) - 1))]
+    p95 = lags[math.ceil(0.95 * len(lags)) - 1]  # nearest-rank 95th percentile
     median = statistics.median(lags)
     print(f"slider at {n:,} rows: median {median:.1f} ms, p95 {p95:.1f} ms; trace {trace}")
     assert trace.is_file()

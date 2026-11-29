@@ -69,6 +69,12 @@ def main() -> int:
     from ecw.api.app import create_app
     from ecw.api.migrations import CURRENT_SCHEMA
 
+    out = FIXTURES / f"v{CURRENT_SCHEMA}"
+    if out.exists() and "--force" not in sys.argv[1:]:
+        # the fixture freezes an earlier build's results: rewriting it from the current
+        # code would make the migration test compare the code with itself
+        print(f"{out} exists; it guards results of an earlier build. Use --force to replace.")
+        return 1
     with tempfile.TemporaryDirectory() as home:
         os.environ["ECW_HOME"] = home
         with TestClient(
@@ -97,7 +103,6 @@ def main() -> int:
                                                    "revision": rev()}))  # fmt: skip
             ok(c.post("/api/session/save"))
             expected = results(c)
-        out = FIXTURES / f"v{CURRENT_SCHEMA}"
         if out.exists():
             shutil.rmtree(out)
         shutil.copytree(

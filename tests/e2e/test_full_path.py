@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -82,6 +83,45 @@ def _download(page: Page, testid: str, out: Path) -> Path:
     return path
 
 
+def _full_mirror(api: Any, feature: str) -> dict[str, Any]:
+    """The report test's mirror plus what the JSON carries beyond the printed numbers
+    (curves, split checks, data findings, settings), all from public API calls."""
+    m = _mirror(api, feature)
+    session = api.get("/api/session").json()
+    config = session["config"]
+    log = api.get("/api/test-log").json()["entries"]
+    if log:
+        last = log[-1]
+        m["summary"]["headline"].update(
+            auc=last["results"].get("auc"), split_version=last["split_version"], n=last["n"]
+        )
+    m["data"]["warnings"] = api.get("/api/dataset").json()["findings"]
+    cfg = config["split"]["config"]
+    if cfg:
+        preview = api.post(
+            "/api/split",
+            json={
+                "mode": cfg["mode"],
+                "proportions": [cfg["train"], cfg["validation"], cfg["test"]],
+                "seed": cfg["seed"],
+                "k": cfg["k"],
+                "preview": True,
+            },
+        ).json()
+        m["split"].update(
+            version=config["split"]["active_version"],
+            proportions=[cfg["train"], cfg["validation"], cfg["test"]],
+            seed=cfg["seed"],
+            checks=preview["checks"],
+        )
+    op = m["operating_point"]
+    op["params"] = (config["features"].get(feature) or {}).get("params", {})
+    op["roc"] = api.post("/api/roc", json={"feature": feature}).json()
+    op["distribution"] = api.post("/api/distribution", json={"feature": feature}).json()
+    m["reproducibility"] = {"seed": config["seed"], "settings": config}
+    return m
+
+
 def test_full_d17_path(full: Page, server: Server, tmp_path: Path) -> None:
     run_full_path(full, server, tmp_path)
 
@@ -141,7 +181,7 @@ def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
     assert server.api.get("/api/session").json()["mode"] == "guided"  # never left guided
 
     # every number the HTML prints equals the API's value, formatted by the screen rules
-    mirror = _mirror(server.api, feature)
+    mirror = _full_mirror(server.api, feature)
     p = _Nums()
     p.feed(html)
     assert len(p.tagged) > 50
@@ -150,15 +190,35 @@ def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
     assert not wrong, wrong[:10]
     # the JSON carries the API's raw values exactly
     numbers = {n["key"]: n["value"] for n in doc["numbers"]}
+    # every defined number the HTML prints is in the JSON; an undefined one (printed "—",
+    # None in the API) is absent or null (see PROGRESS M12: undefined values in the export)
     for key, fmt, _ in p.tagged:
         value = _at(mirror, key)
-        if fmt.startswith("ci-"):
-            assert [numbers.get(f"{key}.0"), numbers.get(f"{key}.1")] == list(value), key
-        else:
-            assert numbers.get(key) == value, key
+        parts = (
+            [(f"{key}.0", value[0]), (f"{key}.1", value[1])]
+            if fmt.startswith("ci-")
+            else [(key, value)]
+        )
+        for k, v in parts:
+            if v is None:
+                assert numbers.get(k) is None, k
+            else:
+                assert k in numbers, k
+    # and every number in the JSON, printed or not, is the API's value
+    unresolved, differ = [], []
+    for key, value in numbers.items():
+        try:
+            expected = _at(mirror, key)
+        except (KeyError, IndexError, TypeError):
+            unresolved.append(key)
+            continue
+        if value != expected:
+            differ.append((key, value, expected))
+    assert not differ, differ[:10]
+    assert not unresolved, unresolved[:20]
     # the PDF's headline numbers are the formatted API values
     text = " ".join(" ".join(pg.extract_text() for pg in PdfReader(io.BytesIO(pdf)).pages).split())
     headline = [(k, shown) for k, _f, shown in p.tagged if k.startswith("summary.headline.")]
     assert headline
-    for key, shown in headline:
-        assert shown in text, (key, shown)
+    for key, shown in headline:  # a whole token: "0.9" must not match inside "0.95"
+        assert re.search(rf"(?<![\d.]){re.escape(shown)}(?![\d])", text), (key, shown)

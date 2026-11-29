@@ -5,9 +5,9 @@ size). The perf session saves each run as a JSON artifact and compares it with t
 previous saved run: a slowdown of more than 25% fails (noxfile `perf`).
 
 Budgets: ranking ≤ 1 s; logistic regression fit (with C tuned on Validation, as the app
-fits) ≤ 2 s; rule search over all pairs ≤ 30 s; bootstrap B = 200 ≤ 2 s and B = 2,000
-≤ 20 s (the stability panel's full computation: curve intervals, threshold stability and
-the ROC band).
+fits, on all 40 features) ≤ 2 s; rule search over all pairs ≤ 30 s; bootstrap B = 200
+≤ 2 s and B = 2,000 ≤ 20 s (the stability panel's full computation: the fixed-threshold
+intervals, curve intervals, threshold stability and the ROC band).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from ecw.core.bootstrap import curve_cis, roc_band
+from ecw.core.bootstrap import curve_cis, fixed_threshold_cis, roc_band
 from ecw.core.criteria import CriterionSpec
 from ecw.core.dataset import HandlingChoices, prepare
 from ecw.core.io import RawTable, SourceInfo
@@ -57,14 +57,15 @@ def _cases(
     rng = np.random.default_rng(SEED)
     part = rng.permutation(len(y))
     tr, va = part[: int(0.6 * len(y))], part[int(0.6 * len(y)) : int(0.8 * len(y))]
-    top5 = [r["feature"] for r in rank_features(ds)[:5]]
-    cols = [names.index(f) for f in top5]
-    x1 = X[:, names.index(top5[0])]
+    best = rank_features(ds)[0]["feature"]
+    x1 = X[:, names.index(best)]
     keep = ~np.isnan(x1)
     xb, yb = x1[keep], y[keep]
+    pred = xb >= np.median(xb)  # a fixed operating point for the count-metric intervals
 
     def panel(B: int) -> Callable[[], object]:
         def run() -> None:
+            fixed_threshold_cis(pred, yb, B=B, seed=1)
             curve_cis(xb, yb, "upper", B=B, seed=1, target_fpr=0.1)
             threshold_stability(xb, yb, "upper", CriterionSpec("youden"), B=B, seed=1)
             roc_band(xb, yb, "upper", B=B, seed=1)
@@ -73,14 +74,14 @@ def _cases(
 
     return {
         "ranking": (lambda: rank_features(ds), 1.0),
-        "logistic": (
+        "logistic_40": (
             lambda: fit_and_freeze(
                 "logistic",
-                X[tr][:, cols],
+                X[tr],
                 y[tr],
-                X[va][:, cols],
+                X[va],
                 y[va],
-                top5,
+                names,
                 CriterionSpec("youden"),
                 seed=SEED,
             ),  # fmt: skip
@@ -96,7 +97,7 @@ def _cases(
 
 
 @pytest.mark.parametrize(
-    "case", ["ranking", "logistic", "rule_search", "bootstrap_200", "bootstrap_2000"]
+    "case", ["ranking", "logistic_40", "rule_search", "bootstrap_200", "bootstrap_2000"]
 )
 def test_engine_budgets(benchmark: Any, d17: Any, case: str) -> None:
     fn, budget = _cases(d17)[case]

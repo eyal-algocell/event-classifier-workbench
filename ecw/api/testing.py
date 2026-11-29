@@ -42,8 +42,14 @@ def install(app: FastAPI) -> None:
     @app.post("/api/_test/outbound")
     def try_outbound() -> dict[str, Any]:
         """Deliberately try to reach another host (TEST-NET-3, never routed), so the
-        security suite can show the guard catches and logs it."""
+        security suite can show the guard catches and logs it. Refused unless the guard
+        is installed, so even test mode never sends a packet."""
         import socket
+
+        from ecw import _netguard
+
+        if not _netguard.installed():
+            return {"blocked": False, "error": "netguard not installed; nothing attempted"}
 
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(1.0)

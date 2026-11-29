@@ -10,9 +10,9 @@ catches and logs it, so an empty log means something.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Browser, Page
@@ -39,39 +39,55 @@ def watched(browser: Browser, guarded: Server) -> Iterator[tuple[Page, list[str]
     context = browser.new_context(viewport={"width": 1600, "height": 1000}, accept_downloads=True)
     page = context.new_page()
     page.set_default_timeout(30_000)
-    hosts: list[str] = []
-    page.on("request", lambda r: hosts.append(re.sub(r"^\w+://([^/:]+).*$", r"\1", r.url)))
+    urls: list[str] = []
+    # the whole context: popups and workers too, not just this page
+    context.on("request", lambda r: urls.append(r.url))
     page.goto(guarded.url)
     page.wait_for_selector("[data-testid=shell]")
-    yield page, hosts
+    yield page, urls
     context.close()
 
 
-def _clean(server: Server, hosts: list[str]) -> None:
+LOCAL_SCHEMES = ("data", "blob")
+
+
+def off_machine(urls: list[str]) -> list[str]:
+    """Every request URL that is not inline data and not to the loopback server itself."""
+    out = []
+    for u in urls:
+        parts = urlsplit(u)
+        if parts.scheme in LOCAL_SCHEMES:
+            continue
+        if parts.hostname != "127.0.0.1":
+            out.append(u)
+    return sorted(set(out))
+
+
+def _clean(server: Server, urls: list[str]) -> None:
     record = server.api.get("/api/_test/security").json()
     assert record == {"netguard": [], "pdf_blocked": []}
     log = server.home / "netguard.log"
     assert not log.exists() or log.read_text(encoding="utf-8") == ""
-    others = sorted({h for h in hosts if h not in ("127.0.0.1",) and not h.startswith("data")})
-    assert not others, others
-    assert hosts  # the listener saw the app's own requests
+    others = off_machine(urls)
+    assert not others, others[:10]
+    assert urls  # the listener saw the app's own requests
 
 
 def test_full_path_makes_no_outbound_request(
     watched: tuple[Page, list[str]], guarded: Server, tmp_path: Path
 ) -> None:
-    page, hosts = watched
+    page, urls = watched
     run_full_path(page, guarded, tmp_path)
-    _clean(guarded, hosts)
+    _clean(guarded, urls)
 
 
 def test_every_tutorial_makes_no_outbound_request(
     watched: tuple[Page, list[str]], guarded: Server
 ) -> None:
-    page, hosts = watched
+    page, urls = watched
     for tid in sorted(load_all(), key=lambda t: (len(t), t)):
         run_tutorial(page, guarded, tid, "show_me")
-    _clean(guarded, hosts)
+    _clean(guarded, urls)
 
 
 def test_the_guard_catches_a_deliberate_attempt(guarded: Server) -> None:
@@ -81,3 +97,16 @@ def test_the_guard_catches_a_deliberate_attempt(guarded: Server) -> None:
     record = guarded.api.get("/api/_test/security").json()["netguard"]
     assert any("203.0.113.7" in line for line in record)
     assert "203.0.113.7" in (guarded.home / "netguard.log").read_text(encoding="utf-8")
+
+
+def test_off_machine_filter_can_fail() -> None:
+    urls = [
+        "http://127.0.0.1:8123/api/health",
+        "data:image/png;base64,AAAA",
+        "blob:http://127.0.0.1:8123/1234",
+        "http://data.example.com/x",
+        "https://datadoghq.com/intake",
+        "http://localhost.evil.test/",
+        "ws://10.0.0.5/socket",
+    ]
+    assert off_machine(urls) == sorted(urls[3:])

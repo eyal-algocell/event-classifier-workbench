@@ -11,6 +11,9 @@ export interface Loaded<T> {
   reload: () => void;
 }
 
+/** Retries of a request another client superseded before its error is shown. */
+const SUPERSEDED_RETRIES = 3;
+
 function depsKey(deps: unknown[]): string {
   try {
     return JSON.stringify(deps);
@@ -42,22 +45,33 @@ export function useApi<T>(
   useEffect(() => {
     if (!run) return;
     let live = true;
-    store
-      .latest(kind, run)
-      .then((r) => {
-        if (live && r !== undefined) {
-          setHeld({ key, epoch, data: r });
-          setFailed(null);
-        }
-      })
-      .catch((e: unknown) => {
-        if (!live) return;
-        const error = e instanceof ApiError ? { code: e.code, message: e.message, action: e.action }
-          : { code: "network", message: "The ECW server did not answer.", action: "Check that ecw serve is still running, then retry." };
-        setFailed({ key, error });
-      });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = (n: number) => {
+      store
+        .latest(kind, run)
+        .then((r) => {
+          if (live && r !== undefined) {
+            setHeld({ key, epoch, data: r });
+            setFailed(null);
+          }
+        })
+        .catch((e: unknown) => {
+          if (!live) return;
+          // still the newest request here, yet superseded: another tab or client asked for
+          // the same intervals. Ask again shortly (its answer is then usually cached).
+          if (e instanceof ApiError && e.code === "superseded" && n < SUPERSEDED_RETRIES) {
+            timer = setTimeout(() => attempt(n + 1), 150 * (n + 1));
+            return;
+          }
+          const error = e instanceof ApiError ? { code: e.code, message: e.message, action: e.action }
+            : { code: "network", message: "The ECW server did not answer.", action: "Check that ecw serve is still running, then retry." };
+          setFailed({ key, error });
+        });
+    };
+    attempt(0);
     return () => {
       live = false;
+      if (timer !== undefined) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps are the caller's
   }, [epoch, tick, ...deps]);
