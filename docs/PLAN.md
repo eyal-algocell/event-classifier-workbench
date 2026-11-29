@@ -1455,7 +1455,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/unit/test_determinism_golden.py -q` on both OSes
 - **Depends:** M8-T15
 
-### [ ] M12-T05 Full D17 path, cross-browser
+### [x] M12-T05 Full D17 path, cross-browser
 - **Spec:** REQ-14.6-02, REQ-14.1-06, REQ-15-09 (browsers)
 - **Files:** `tests/e2e/test_full_path.py`, `tests/e2e/conftest.py`
 - **Tests first:** parametrized over Chromium and Firefox: load D17 → map → profile → threshold at FPR 1% → split → logistic regression → evaluate on test → export HTML, PDF and JSON; every number in the exported JSON equals the API response for the session; headline numbers in the HTML and PDF equal the formatted API values; zero serious axe violations along the way; the run completes in guided mode without leaving the stepper.
