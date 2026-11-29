@@ -473,6 +473,22 @@ def render_report_pdf(data: Any, *, workdir: Path, renderer: PdfRenderer | None 
 
 PREVIEW_WIDTH = 900
 PREVIEW_SLICE = 1400
+CAPTURE_ATTEMPTS = 3
+
+
+def _capture(page: Page, clip: dict[str, int], *, wait: float = 0.1) -> bytes:
+    """One preview slice. Headless Chromium now and then answers a screenshot with
+    "Unable to capture screenshot"; that one error is asked again, any other surfaces."""
+    from playwright.sync_api import Error as PlaywrightError
+
+    for attempt in range(1, CAPTURE_ATTEMPTS + 1):
+        try:
+            return page.screenshot(clip=cast("FloatRect", clip), full_page=True, type="png")
+        except PlaywrightError as e:
+            if "Unable to capture screenshot" not in e.message or attempt == CAPTURE_ATTEMPTS:
+                raise
+            time.sleep(wait * attempt)
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 def render_preview(
@@ -495,7 +511,7 @@ def render_preview(
                 "width": PREVIEW_WIDTH,
                 "height": min(PREVIEW_SLICE, height - top),
             }
-            slices.append(page.screenshot(clip=cast("FloatRect", clip), full_page=True, type="png"))
+            slices.append(_capture(page, clip))
         return slices
 
     with r.session() as run:
