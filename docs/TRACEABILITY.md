@@ -381,7 +381,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-12 | 15 | No unhandled exception reaches the UI; every error has a message and a suggested action | v1 | M8-T14, M9-T22 | — | api/test_error_envelope.py::test_non_2xx_bodies_use_the_envelope | passing |
 | REQ-15-13 | 15 | Autosave every 30 s and on every committed change | v1 | M8-T13 | — | api/test_persistence.py::test_timer_saves_dirty_sessions_every_30s | passing |
 | REQ-15-14 | 15 | Engine has no UI dependencies; content in data files; mypy strict; TypeScript strict | v1 | M0-T02, M0-T04, M0-T09 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
-| REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | in progress |
+| REQ-15-15 | 15 | User guide generated from catalog and tutorials; developer guide for adding a criterion, metric or model family | v1 | M11-T13, M12-T09 | — | unit/test_user_guide.py::test_guide_is_current | passing |
 | REQ-15-16 | 15 | Semantic versioning; session files carry the app version and are migrated forward | v1 | M0-T01, M8-T02, M12-T08 | — | api/test_session_store.py::test_v0_session_is_migrated_and_saved | passing |
 | REQ-BRIEF-01 | brief §4.2 | Traceability matrix stays consistent with the plan and the test tree | v1 | M0-T08 | — | unit/test_traceability.py::test_real_documents_are_consistent | passing |
 

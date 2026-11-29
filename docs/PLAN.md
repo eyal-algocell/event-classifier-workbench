@@ -1483,7 +1483,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/api/test_migrations.py -q`
 - **Depends:** M8-T02
 
-### [ ] M12-T09 README and developer guide
+### [x] M12-T09 README and developer guide
 - **Spec:** REQ-15-15 (developer guide), prompt §6
 - **Files:** `README.md`, `docs/DEVELOPER_GUIDE.md`, `tests/unit/test_dev_guide_examples.py`
 - **Tests first:** the developer guide's three worked examples — add a criterion, add a metric, add a model family — are extracted from the Markdown code blocks and executed by the test: the example criterion registers and is chosen by `choose`, the example metric passes the catalog consistency test, the example model family fits and exports; README commands for install, run and test are executed in the clean-install job (`ecw --version`, `ecw serve --no-browser`, `nox -s fast`).
