@@ -1476,7 +1476,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `nox -s clean_install` on both OSes
 - **Depends:** M12-T06, M11-T12
 
-### [ ] M12-T08 Versioning and migration
+### [x] M12-T08 Versioning and migration
 - **Spec:** REQ-15-16
 - **Files:** `ecw/api/migrations.py`, `tests/api/test_migrations.py`, `tests/fixtures/sessions/v1/`
 - **Tests first:** a v1.0.0 session fixture (created at the end of M11 and committed) loads in the current build with identical results; the migration registry has one function per schema step and a test that fails when `SCHEMA_VERSION` is bumped without a migration and a fixture; `ecw.__version__`, `pyproject` and the report's reproducibility section agree.

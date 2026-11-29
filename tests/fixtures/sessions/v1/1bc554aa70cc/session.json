@@ -1,0 +1,237 @@
+{
+ "app_version": "0.1.0",
+ "config": {
+  "deployment_prevalence": null,
+  "features": {
+   "f1": {
+    "criterion": "target_fpr",
+    "direction_mode": "auto",
+    "index": 736,
+    "params": {
+     "alpha": 0.1
+    }
+   }
+  },
+  "handling": {},
+  "mapping": {
+   "label": "label",
+   "label_values": [
+    "0",
+    "1"
+   ],
+   "needs_confirmation": false,
+   "negative": "0",
+   "notes": [
+    [
+     "binary_column",
+     "Column has exactly two values.",
+     "label=0|1"
+    ]
+   ],
+   "positive": "1",
+   "roles": {
+    "f1": "feature",
+    "f2": "feature",
+    "label": "label"
+   }
+  },
+  "models": [
+   {
+    "criterion": null,
+    "family": "logistic",
+    "features": [
+     "f1",
+     "f2"
+    ],
+    "id": "m1",
+    "name": null,
+    "settings": {}
+   }
+  ],
+  "seed": 20261120,
+  "split": {
+   "active_version": 1,
+   "config": {
+    "k": null,
+    "mode": "stratified",
+    "seed": 20261120,
+    "test": 20,
+    "train": 60,
+    "validation": 20
+   }
+  },
+  "target_fpr": null,
+  "ui_mode": "guided"
+ },
+ "created": "2026-11-29T00:23:45.481494+00:00",
+ "dataset": {
+  "name": "D07",
+  "original_name": "D07.csv",
+  "rows": 5000,
+  "sha256": "1bc554aa70cc2fd1e75a28ffa1a642acfc90c34a76e7fa2b108e2c8e8e6ecf03",
+  "sheet": null
+ },
+ "id": "1bc554aa70cc",
+ "log": {
+  "acknowledged_warnings": [],
+  "split_versions": [
+   {
+    "config": {
+     "k": null,
+     "mode": "stratified",
+     "seed": 20261120,
+     "test": 20,
+     "train": 60,
+     "validation": 20
+    },
+    "number": 1,
+    "replaces": null
+   }
+  ],
+  "test_evaluations": [
+   {
+    "config": {
+     "context": {
+      "data": "710b1ba2ab91b068b5042aa1ed1a24137d03c41c0e5176f94281cf685442934d",
+      "seed": 20261120,
+      "split": {
+       "k": null,
+       "mode": "stratified",
+       "seed": 20261120,
+       "test": 20,
+       "train": 60,
+       "validation": 20
+      }
+     },
+     "model": {
+      "criterion": null,
+      "family": "logistic",
+      "features": [
+       "f1",
+       "f2"
+      ],
+      "id": "m1",
+      "name": null,
+      "settings": {}
+     }
+    },
+    "config_name": "fixture",
+    "n": 1,
+    "results": {
+     "auc": 0.888592,
+     "confusion": {
+      "counts": {
+       "fn": 115,
+       "fp": 79,
+       "tn": 421,
+       "tp": 385
+      },
+      "row_pct": {
+       "fn": 0.23,
+       "fp": 0.158,
+       "tn": 0.842,
+       "tp": 0.77
+      }
+     },
+     "metrics": [
+      {
+       "ci": [
+        0.7311377813252322,
+        0.8047450748255296
+       ],
+       "key": "tpr",
+       "value": 0.77
+      },
+      {
+       "ci": [
+        0.1286526978644355,
+        0.19256235101126623
+       ],
+       "key": "fpr",
+       "value": 0.158
+      },
+      {
+       "ci": [
+        0.8074376489887337,
+        0.8713473021355645
+       ],
+       "key": "tnr",
+       "value": 0.842
+      },
+      {
+       "ci": [
+        0.1952549251744704,
+        0.26886221867476784
+       ],
+       "key": "fnr",
+       "value": 0.23
+      },
+      {
+       "ci": [
+        0.7928679814427473,
+        0.8611997464823193
+       ],
+       "key": "precision",
+       "value": 0.8297413793103449
+      },
+      {
+       "ci": [
+        0.7487280058964991,
+        0.8181050800033307
+       ],
+       "key": "npv",
+       "value": 0.7854477611940298
+      },
+      {
+       "ci": [
+        0.7803394533741679,
+        0.8293185704326724
+       ],
+       "key": "accuracy",
+       "value": 0.806
+      },
+      {
+       "ci": null,
+       "key": "balanced_accuracy",
+       "value": 0.806
+      },
+      {
+       "ci": null,
+       "key": "f1",
+       "value": 0.7987551867219918
+      },
+      {
+       "ci": null,
+       "key": "mcc",
+       "value": 0.6135924983151907
+      },
+      {
+       "ci": null,
+       "key": "youden_j",
+       "value": 0.612
+      },
+      {
+       "ci": null,
+       "key": "prevalence",
+       "value": 0.5
+      }
+     ],
+     "target": {
+      "model": "m1"
+     }
+    },
+    "split_version": 1,
+    "timestamp": "2026-11-29T00:23:45.784109+00:00"
+   }
+  ]
+ },
+ "redo": [],
+ "revision": 5,
+ "schema_version": 1,
+ "undo": [
+  "{\"deployment_prevalence\":null,\"features\":{},\"handling\":{},\"mapping\":{\"label\":\"label\",\"label_values\":[\"0\",\"1\"],\"needs_confirmation\":false,\"negative\":\"0\",\"notes\":[[\"binary_column\",\"Column has exactly two values.\",\"label=0|1\"]],\"positive\":\"1\",\"roles\":{\"f1\":\"feature\",\"f2\":\"feature\",\"label\":\"label\"}},\"models\":[],\"seed\":20261120,\"split\":{\"active_version\":null,\"config\":null},\"target_fpr\":null,\"ui_mode\":\"guided\"}",
+  "{\"deployment_prevalence\":null,\"features\":{},\"handling\":{},\"mapping\":{\"label\":\"label\",\"label_values\":[\"0\",\"1\"],\"needs_confirmation\":false,\"negative\":\"0\",\"notes\":[[\"binary_column\",\"Column has exactly two values.\",\"label=0|1\"]],\"positive\":\"1\",\"roles\":{\"f1\":\"feature\",\"f2\":\"feature\",\"label\":\"label\"}},\"models\":[],\"seed\":20261120,\"split\":{\"active_version\":1,\"config\":{\"k\":null,\"mode\":\"stratified\",\"seed\":20261120,\"test\":20,\"train\":60,\"validation\":20}},\"target_fpr\":null,\"ui_mode\":\"guided\"}",
+  "{\"deployment_prevalence\":null,\"features\":{\"f1\":{\"criterion\":\"target_fpr\",\"direction_mode\":\"auto\",\"index\":736,\"params\":{\"alpha\":0.1}}},\"handling\":{},\"mapping\":{\"label\":\"label\",\"label_values\":[\"0\",\"1\"],\"needs_confirmation\":false,\"negative\":\"0\",\"notes\":[[\"binary_column\",\"Column has exactly two values.\",\"label=0|1\"]],\"positive\":\"1\",\"roles\":{\"f1\":\"feature\",\"f2\":\"feature\",\"label\":\"label\"}},\"models\":[],\"seed\":20261120,\"split\":{\"active_version\":1,\"config\":{\"k\":null,\"mode\":\"stratified\",\"seed\":20261120,\"test\":20,\"train\":60,\"validation\":20}},\"target_fpr\":null,\"ui_mode\":\"guided\"}"
+ ],
+ "updated": "2026-11-29T00:23:45.790882+00:00"
+}
