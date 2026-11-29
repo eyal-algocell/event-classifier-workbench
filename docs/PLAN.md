@@ -1490,7 +1490,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `uv run pytest tests/unit/test_dev_guide_examples.py -q`
 - **Depends:** M12-T07
 
-### [ ] M12-T10 Release checklist and manual checks
+### [x] M12-T10 Release checklist and manual checks
 - **Spec:** REQ-14.8-01..04, REQ-14.1-10, REQ-13-01, REQ-15-09 (Edge, Chrome, macOS)
 - **Files:** `docs/RELEASE_CHECKLIST.md`
 - **Tests first:** none automated. The checklist states, for each manual requirement, the procedure, the pass criterion and a sign-off line: five new engineers complete T1–T5 unaided (median time recorded; target about 45 minutes); ≥ 4 of 5 produce a D17 report with a target-FPR threshold in < 30 minutes; SUS ≥ 75 (questionnaire attached); ≥ 4 of 5 explain TPR, FPR and precision correctly after T1–T3 (rubric attached); smoke run on Edge and Chrome, latest two versions; macOS best-effort smoke; screenshot review of every screen state signed off.

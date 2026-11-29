@@ -166,3 +166,23 @@ def test_status_must_match_plan(tests_root: Path, tasks: str, status: str) -> No
     text = matrix(f"| REQ-1-01 | 1 | X | v1 | {tasks} | — | unit/test_a.py::test_one | {status} |")
     errors = check(PLAN, text, tests_root, require_all_tasks=False)
     assert any("REQ-1-01" in e and "status" in e for e in errors), errors
+
+
+def test_manual_anchor_must_exist_in_the_checklist(tests_root: Path) -> None:
+    """M12-T10: every manual row's anchor is a section of docs/RELEASE_CHECKLIST.md."""
+    text = matrix(
+        "| REQ-1-01 | 1 | X | v1 | M0-T01 | — | manual: RELEASE_CHECKLIST.md#sus | manual |",
+        "| REQ-1-02 | 1 | Y | v1 | M0-T01 | — | manual: RELEASE_CHECKLIST.md#gone | manual |",
+    )
+    checklist = '## SUS\n<a id="sus"></a>\nProcedure...\n'
+    errors = check(PLAN, text, tests_root, require_all_tasks=False, checklist=checklist)
+    assert errors == ["REQ-1-02: RELEASE_CHECKLIST.md has no anchor 'gone'"]
+    missing = check(PLAN, text, tests_root, require_all_tasks=False, checklist="")
+    assert len(missing) == 2
+
+
+def test_real_checklist_has_every_manual_anchor() -> None:
+    plan = (ROOT / "docs" / "PLAN.md").read_text(encoding="utf-8")
+    mat = (ROOT / "docs" / "TRACEABILITY.md").read_text(encoding="utf-8")
+    checklist = (ROOT / "docs" / "RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
+    assert check(plan, mat, ROOT / "tests", checklist=checklist) == []
