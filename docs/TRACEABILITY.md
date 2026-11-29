@@ -16,7 +16,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-2-06 | 2 | Guided: logistic regression and depth-2 tree with defaults; expert: all families and settings | v1 | M9-T15 | — | e2e/test_combine_setup.py::test_families_by_mode | passing |
 | REQ-2-07 | 2 | Guided: point estimates + CI band; expert adds DeLong tests, bootstrap settings, pAUC range | v1 | M9-T13, M9-T20 | — | e2e/test_stability_panel.py::test_expert_statistics_controls | passing |
 | REQ-2-08 | 2 | Guided: warnings block until acknowledged; expert: non-blocking badges | v1 | M9-T20, M9-T06 | — | e2e/test_modes.py::test_warnings_block_in_guided | passing |
-| REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | in progress |
+| REQ-3-01 | 3 | One installable package, started with `ecw serve`, opens the browser at 127.0.0.1 | v1 | M8-T16, M12-T07 | — | api/test_cli_serve.py::test_serve_subprocess_binds_loopback_only | passing |
 | REQ-3-02 | 3 | Docker image as alternative packaging | v2 | — (N07) | — | — | deferred |
 | REQ-3-03 | 3 | Backend: Python 3.11+, FastAPI | v1 | M0-T01, M8-T01 | — | unit/test_package.py::test_requires_python_311 | passing |
 | REQ-3-04 | 3 | Engine `ecw.core` is pure Python with no web dependencies | v1 | M0-T04 | — | unit/test_import_boundaries.py::test_core_has_no_web_imports | passing |
@@ -375,8 +375,8 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-15-06 | 15 | Report: HTML ≤ 5 s, PDF ≤ 20 s | v1 | M10-T11 | — | perf/test_report_perf.py::test_report_budgets | passing |
 | REQ-15-07 | 15 | Up to 200 MB or 1,000,000 rows × 500 columns accepted; above that a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_size_over_200mb_refused | passing |
 | REQ-15-08 | 15 | ≤ 2 GB RAM at 100,000 rows | v1 | M12-T03 | — | perf/test_memory.py::test_peak_rss | passing |
-| REQ-15-09 | 15 | Linux and Windows 10/11 (macOS best effort); Chrome, Edge, Firefox latest two versions | v1 | M0-T07, M12-T05, M12-T07, M12-T10 | — | e2e/test_clean_install.py::test_clean_install_and_walkthrough | in progress |
-| REQ-15-10 | 15 | Fully functional with no network; zero outbound requests | v1 | M0-T05, M12-T06, M12-T07 | — | security/test_no_outbound.py::test_full_path_makes_no_outbound_request | in progress |
+| REQ-15-09 | 15 | Linux and Windows 10/11 (macOS best effort); Chrome, Edge, Firefox latest two versions | v1 | M0-T07, M12-T05, M12-T07, M12-T10 | — | e2e/test_clean_install.py::test_core_walkthrough_on_the_install | passing |
+| REQ-15-10 | 15 | Fully functional with no network; zero outbound requests | v1 | M0-T05, M12-T06, M12-T07 | — | security/test_no_outbound.py::test_full_path_makes_no_outbound_request | passing |
 | REQ-15-11 | 15 | Same input, settings, seed → bit-identical on one platform; ≤ 1e-9 across platforms | v1 | M0-T06, M8-T15, M12-T04 | P11 | unit/test_determinism_golden.py::test_cross_platform_golden | passing |
 | REQ-15-12 | 15 | No unhandled exception reaches the UI; every error has a message and a suggested action | v1 | M8-T14, M9-T22 | — | api/test_error_envelope.py::test_non_2xx_bodies_use_the_envelope | passing |
 | REQ-15-13 | 15 | Autosave every 30 s and on every committed change | v1 | M8-T13 | — | api/test_persistence.py::test_timer_saves_dirty_sessions_every_30s | passing |

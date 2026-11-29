@@ -1469,7 +1469,7 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `nox -s security`
 - **Depends:** M12-T05
 
-### [ ] M12-T07 Clean install on Linux and Windows
+### [x] M12-T07 Clean install on Linux and Windows
 - **Spec:** REQ-3-01, REQ-15-09, REQ-15-10
 - **Files:** `tests/e2e/test_clean_install.py`, `.github/workflows/merge.yml`
 - **Tests first:** build the wheel; create a fresh venv; `pip install` the wheel (dependencies from a local wheelhouse, `--no-index`); with the network guard on, `ecw serve --no-browser` starts, `/api/health` answers, the static app loads, and the D17 walkthrough T1–T5 completes in Show-me mode against that install; the wheel contains the built frontend, fonts, `metrics.yaml`, tutorials and shipped datasets and no `node_modules`, tests or source maps; runs on `ubuntu-latest` and `windows-latest`.
