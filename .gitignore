@@ -21,3 +21,4 @@ ecw/api/static/
 coverage.json
 *.tsbuildinfo
 perf-results.json
+perf-traces/

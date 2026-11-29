@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { RocResult, ThresholdResult } from "../../api/types";
 import { ErrorState, InlineProgress } from "../../app/states";
 import { unpack } from "../../charts/packed";
@@ -43,7 +43,7 @@ export function DistributionPanel({ roc }: { roc: RocResult }) {
   const [bandMode, setBandMode] = useState<"inside" | "outside">("inside");
   const rare = Math.min(roc.grid.P, roc.grid.N) / Math.max(1, roc.grid.P + roc.grid.N) < 0.1;
   const [share, setShare] = useState<boolean | null>(null);
-  const thresholds = unpack(roc.grid.thresholds);
+  const thresholds = useMemo(() => unpack(roc.grid.thresholds), [roc]);
   const lastSent = useRef<number | null>(null);
   const keyDown = useRef(false);
 

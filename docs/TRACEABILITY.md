@@ -295,7 +295,7 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.1-05 | 14.1 | API integration level: FastAPI test client, every commit | v1 | M0-T07, M8-T01 | — | unit/test_ci_config.py::test_workflows_cover_every_level | passing |
 | REQ-14.1-06 | 14.1 | E2E level: Playwright Chromium and Firefox; zero serious axe-core violations | v1 | M9-T23, M12-T05 | — | e2e/test_a11y.py::test_axe_zero_serious | in progress |
 | REQ-14.1-07 | 14.1 | Report level: numbers equal engine output; layout snapshot unchanged or approved | v1 | M10-T10 | — | report/test_snapshot.py::test_layout_snapshot | passing |
-| REQ-14.1-08 | 14.1 | Performance level: pytest-benchmark and Playwright traces, nightly | v1 | M12-T01, M12-T02 | — | perf/test_budgets.py::test_engine_budgets | in progress |
+| REQ-14.1-08 | 14.1 | Performance level: pytest-benchmark and Playwright traces, nightly | v1 | M12-T01, M12-T02 | — | perf/test_budgets.py::test_engine_budgets | passing |
 | REQ-14.1-09 | 14.1 | Security level: network capture during E2E, zero outbound connections | v1 | M0-T05, M12-T06 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-14.1-10 | 14.1 | Usability level: moderated sessions before each release | v1 | M12-T10 | §14.8 | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
 | R1 | 14.2 | AUC vs `roc_auc_score` on shipped datasets and 1,000 random, 1e-12 (v1: D01–D13, D16–D18) | v1 | M3-T03 | R1 | reference/test_auc.py::test_auc_vs_sklearn | passing |
@@ -367,14 +367,14 @@ One row per requirement in spec §2–§15. IDs are `REQ-<section>-<n>` in the o
 | REQ-14.8-02 | 14.8 | ≥ 4 of 5 produce a D17 report with a target-FPR threshold in under 30 minutes | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#usability-sessions | manual |
 | REQ-14.8-03 | 14.8 | System Usability Scale ≥ 75 | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#sus | manual |
 | REQ-14.8-04 | 14.8 | ≥ 4 of 5 explain TPR, FPR and precision correctly after T1–T3 | v1 | M12-T10 | — | manual: RELEASE_CHECKLIST.md#comprehension-rubric | manual |
-| REQ-15-01 | 15 | Slider update ≤ 100 ms at 10,000 rows, ≤ 300 ms at 100,000 | v1 | M8-T07, M9-T25, M12-T02 | — | perf/test_slider_trace.py::test_slider_latency | in progress |
+| REQ-15-01 | 15 | Slider update ≤ 100 ms at 10,000 rows, ≤ 300 ms at 100,000 | v1 | M8-T07, M9-T25, M12-T02 | — | perf/test_slider_trace.py::test_slider_latency | passing |
 | REQ-15-02 | 15 | Ranking of 40 features ≤ 1 s at 10,000 rows | v1 | M3-T23, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | passing |
 | REQ-15-03 | 15 | Logistic regression fit ≤ 2 s | v1 | M6-T04, M12-T01 | — | perf/test_budgets.py::test_engine_budgets | passing |
 | REQ-15-04 | 15 | Rule search over all pairs ≤ 30 s with progress | v1 | M6-T24, M8-T10, M12-T01 | — | perf/test_models_smoke.py::test_rule_search_all_pairs | passing |
 | REQ-15-05 | 15 | Bootstrap B = 200 ≤ 2 s; B = 2,000 ≤ 20 s at 10,000 rows; cancellable | v1 | M4-T13, M8-T10, M12-T01 | — | perf/test_bootstrap_smoke.py::test_bootstrap_budgets | passing |
 | REQ-15-06 | 15 | Report: HTML ≤ 5 s, PDF ≤ 20 s | v1 | M10-T11 | — | perf/test_report_perf.py::test_report_budgets | passing |
 | REQ-15-07 | 15 | Up to 200 MB or 1,000,000 rows × 500 columns accepted; above that a clear refusal | v1 | M2-T03 | E12 | unit/io/test_limits.py::test_size_over_200mb_refused | passing |
-| REQ-15-08 | 15 | ≤ 2 GB RAM at 100,000 rows | v1 | M12-T03 | — | perf/test_memory.py::test_peak_rss | planned |
+| REQ-15-08 | 15 | ≤ 2 GB RAM at 100,000 rows | v1 | M12-T03 | — | perf/test_memory.py::test_peak_rss | passing |
 | REQ-15-09 | 15 | Linux and Windows 10/11 (macOS best effort); Chrome, Edge, Firefox latest two versions | v1 | M0-T07, M12-T05, M12-T07, M12-T10 | — | e2e/test_clean_install.py::test_clean_install_and_walkthrough | in progress |
 | REQ-15-10 | 15 | Fully functional with no network; zero outbound requests | v1 | M0-T05, M12-T06, M12-T07 | — | security/test_no_outbound.py::test_full_path_has_no_outbound | in progress |
 | REQ-15-11 | 15 | Same input, settings, seed → bit-identical on one platform; ≤ 1e-9 across platforms | v1 | M0-T06, M8-T15, M12-T04 | P11 | unit/test_determinism_golden.py::test_cross_platform_golden | passing |

@@ -1434,14 +1434,14 @@ Unit tests: Vitest + Testing Library (`frontend/tests`). E2E: pytest-playwright 
 - **Done when:** `nox -s perf`
 - **Depends:** M6-T24, M4-T13
 
-### [ ] M12-T02 Slider latency in the browser
+### [x] M12-T02 Slider latency in the browser
 - **Spec:** REQ-15-01, REQ-14.1-08 (traces)
 - **Files:** `tests/perf/test_slider_trace.py`
 - **Tests first:** (`perf`, `e2e`) Playwright trace of 50 slider moves: input → last DOM update ≤ 100 ms at 10,000 rows and ≤ 300 ms at 100,000 rows (D18 generated on demand), 95th percentile; the trace file is kept as an artifact.
 - **Done when:** `uv run pytest tests/perf/test_slider_trace.py -q -m perf`
 - **Depends:** M9-T25
 
-### [ ] M12-T03 Memory at 100,000 rows
+### [x] M12-T03 Memory at 100,000 rows
 - **Spec:** REQ-15-08
 - **Files:** `tests/perf/test_memory.py`
 - **Tests first:** (`perf`) a server subprocess runs the scripted analysis on D18 (load, profile, ranking, threshold, split, LR, bootstrap B = 2,000, report data); peak RSS sampled with `psutil` every 50 ms stays ≤ 2 GB.
