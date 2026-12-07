@@ -95,9 +95,11 @@ class _Helpers:
     def __init__(self, data: ReportData) -> None:
         self.data = data
         self.metrics: set[str] = set()
+        self.printed: dict[str, str] = {}  # every number key the body prints, with its format
         self.catalog = _catalog()
 
     def num(self, key: str, kind: str = "rate") -> Markup:
+        self.printed[key] = kind
         text = format_value(resolve(self.data.sections, key), kind, self.data.mode)
         return _trusted(
             f'<span class="num" data-num-key="{escape(key)}" data-num-format="{kind}">'
@@ -105,6 +107,7 @@ class _Helpers:
         )
 
     def ci(self, key: str, kind: str = "rate") -> Markup:
+        self.printed[key] = f"ci-{kind}"
         text = format_interval(resolve(self.data.sections, key), kind, self.data.mode)
         return _trusted(
             f'<span class="num ci" data-num-key="{escape(key)}" data-num-format="ci-{kind}" '
@@ -267,6 +270,17 @@ def _handling_groups(handling: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def render_html(data: ReportData, extra_css: str = "") -> str:
     """The report as one HTML document. ``extra_css`` is added for printing (PDF)."""
+    return _render(data, extra_css)[0]
+
+
+def printed_numbers(data: ReportData) -> dict[str, str]:
+    """Every number key the HTML report prints, with its format (``ci-`` for an interval);
+    the JSON report lists the ones that are undefined. Renders the report (which also sets
+    the glossary section to the metrics the body names)."""
+    return _render(data)[1]
+
+
+def _render(data: ReportData, extra_css: str = "") -> tuple[str, dict[str, str]]:
     caveats = build_caveats(data)
     data.sections["summary"]["caveats"] = [c.to_json() for c in caveats]  # type: ignore[index]
     shown, more = page1(caveats, data.options.sections_off)
@@ -321,7 +335,7 @@ def render_html(data: ReportData, extra_css: str = "") -> str:
         parts["glossary"] = render("glossary")
     body = "\n".join(parts[k] for k in included)
     summary = data.sections["summary"] or {}
-    return (
+    doc = (
         _env()
         .get_template("report.html.j2")
         .render(
@@ -337,3 +351,4 @@ def render_html(data: ReportData, extra_css: str = "") -> str:
             body=_trusted(body),
         )
     )
+    return doc, helpers.printed
