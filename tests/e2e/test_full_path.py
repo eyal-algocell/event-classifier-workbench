@@ -195,8 +195,9 @@ def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
     reasons = {n["key"]: n["reason"] for n in doc["numbers"]}
     for key, fmt, _ in p.tagged:
         value = _at(mirror, key)
+        ends = [None, None] if value is None else value  # no interval at all: both null
         parts = (
-            [(f"{key}.0", value[0]), (f"{key}.1", value[1])]
+            [(f"{key}.0", ends[0]), (f"{key}.1", ends[1])]
             if fmt.startswith("ci-")
             else [(key, value)]
         )
@@ -210,7 +211,14 @@ def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
         try:
             expected = _at(mirror, key)
         except (KeyError, IndexError, TypeError):
-            unresolved.append(key)
+            # one end of an interval the API gives as a whole None: undefined, so null
+            parent, _, end = key.rpartition(".")
+            try:
+                whole_none = end in ("0", "1") and _at(mirror, parent) is None
+            except (KeyError, IndexError, TypeError):
+                whole_none = False
+            if not (whole_none and value is None):
+                unresolved.append(key)
             continue
         if value != expected:
             differ.append((key, value, expected))

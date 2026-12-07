@@ -111,6 +111,8 @@ def _at(tree: Any, key: str) -> Any:
 def _format(value: Any, fmt: str, mode: str) -> str:
     """The screens' rules (§10.3), applied here independently of the report code."""
     if fmt.startswith("ci-"):
+        if value is None:  # no interval at all: printed as one dash
+            return "—"
         lo, hi = (float("nan") if v is None else float(v) for v in value)
         return format_ci(lo, hi, mode if fmt == "ci-rate" else "expert")  # type: ignore[arg-type]
     if value is None:
@@ -144,6 +146,7 @@ class _Nums(HTMLParser):
         "author-note",
         "message",
         "metric",
+        "na",  # a value that does not apply (e.g. the comparison's own baseline row), not a number
     }
 
     def __init__(self) -> None:
@@ -176,7 +179,8 @@ class _Nums(HTMLParser):
         if self._num is not None:
             self._text += data
             return
-        if not re.search(r"\d", data):
+        # digits, or the dash the report prints for an undefined number: both must be tagged
+        if not re.search(r"[\d—]", data):
             return
         for tag, classes, _, _ in self.stack:
             if tag in self.SKIP_TAGS or classes & self.SKIP_CLASSES:
@@ -227,7 +231,8 @@ def test_html_numbers_equal_engine(client: TestClient, tmp_path: Path, dataset: 
     for key, fmt, _ in p.tagged:
         value = _at(mirror, key)
         if fmt.startswith("ci-"):
-            assert [numbers[f"{key}.0"], numbers[f"{key}.1"]] == list(value), key
+            ends = [None, None] if value is None else list(value)  # no interval: both null
+            assert [numbers[f"{key}.0"], numbers[f"{key}.1"]] == ends, key
         else:
             assert key in numbers and numbers[key] == value, key
 

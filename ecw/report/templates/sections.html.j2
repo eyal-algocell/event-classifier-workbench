@@ -94,9 +94,9 @@
 {{ open("screening", h.title, h.sentence) }}
 <table><thead><tr><th>Feature</th><th>Direction</th><th class="n">{{ h.metric("auc", "AUC") }} [95% CI]</th><th class="n">{{ h.metric("partial_auc", "pAUC") }}</th><th class="n">{{ h.metric("tpr", "TPR") }} at target {{ h.metric("fpr", "FPR") }}</th></tr></thead><tbody>
 {% for r in sc.rows %}{% set i = loop.index0 %}<tr><td class="label">{{ r.feature }}{% if r.excluded %} <span class="muted">(excluded)</span>{% endif %}</td><td>{{ "higher is true" if r.direction == "upper" else "lower is true" }}</td>
-<td class="n">{% if r.auc_corrected is not none %}{{ h.num("screening.rows." ~ i ~ ".auc_corrected", "sig3") }} {{ h.ci("screening.rows." ~ i ~ ".auc_ci", "sig3") }}{% else %}—{% endif %}</td>
-<td class="n">{% if r.pauc %}{{ h.num("screening.rows." ~ i ~ ".pauc.standardized", "sig3") }}{% else %}—{% endif %}</td>
-<td class="n">{% if r.tpr_at_target_fpr is not none %}{{ h.num("screening.rows." ~ i ~ ".tpr_at_target_fpr", "rate") }}{% else %}—{% endif %}</td></tr>{% endfor %}
+<td class="n">{{ h.num("screening.rows." ~ i ~ ".auc_corrected", "sig3") }}{% if r.auc_corrected is not none %} {{ h.ci("screening.rows." ~ i ~ ".auc_ci", "sig3") }}{% endif %}</td>
+<td class="n">{% if r.pauc %}{{ h.num("screening.rows." ~ i ~ ".pauc.standardized", "sig3") }}{% else %}{{ h.num("screening.rows." ~ i ~ ".pauc", "sig3") }}{% endif %}</td>
+<td class="n">{{ h.num("screening.rows." ~ i ~ ".tpr_at_target_fpr", "rate") }}</td></tr>{% endfor %}
 </tbody></table>
 <figure>{{ h.charts.screening_roc }}</figure>
 {{ close(h.note, h.caveats) }}
@@ -122,7 +122,7 @@
 <table><thead><tr><th>Metric</th><th class="n">Value</th><th class="n">95% interval</th><th>Interval</th></tr></thead><tbody>
 {% for m in op.threshold.metrics %}{% set i = loop.index0 %}{% set kind = "sig3" if m.key == "mcc" else "rate" %}
 <tr><td>{{ h.metric(m.key) }}</td><td class="n">{{ h.num("operating_point.threshold.metrics." ~ i ~ ".value", kind) }}</td>
-<td class="n">{% if m.ci %}{{ h.ci("operating_point.threshold.metrics." ~ i ~ ".ci", kind) }}{% elif op.uncertainty.fixed.get(m.key) %}{{ h.ci("operating_point.uncertainty.fixed." ~ m.key ~ ".ci", kind) }}{% else %}—{% endif %}</td>
+<td class="n">{% if m.ci %}{{ h.ci("operating_point.threshold.metrics." ~ i ~ ".ci", kind) }}{% elif op.uncertainty.fixed.get(m.key) %}{{ h.ci("operating_point.uncertainty.fixed." ~ m.key ~ ".ci", kind) }}{% else %}{{ h.ci("operating_point.threshold.metrics." ~ i ~ ".ci", kind) }}{% endif %}</td>
 <td class="muted">{% if m.ci %}Wilson{% elif op.uncertainty.fixed.get(m.key) %}bootstrap, B = {{ h.num("operating_point.uncertainty.B", "count") }}{% endif %}</td></tr>{% endfor %}
 </tbody></table>
 {% if op.threshold.form == "band" %}<h3>Band stability</h3>
@@ -141,8 +141,8 @@
 <td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".auc", "sig3") }} {{ h.ci("models.comparison.rows." ~ i ~ ".auc_ci", "sig3") }}</td>
 <td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".pauc", "sig3") }}</td>
 <td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".tpr_at_target_fpr", "rate") }}</td>
-<td class="n">{% if r.delta_tpr is defined and r.delta_tpr is not none %}{{ h.num("models.comparison.rows." ~ i ~ ".delta_tpr", "rate") }} {{ h.ci("models.comparison.rows." ~ i ~ ".delta_tpr_ci", "rate") }}{% else %}—{% endif %}</td>
-<td class="n">{% if r.p_auc is not none %}{{ h.num("models.comparison.rows." ~ i ~ ".p_auc", "p") }}{% else %}—{% endif %}</td></tr>{% endfor %}
+<td class="n">{% if r.delta_tpr is not defined %}<span class="na">—</span>{% elif r.delta_tpr is none %}{{ h.num("models.comparison.rows." ~ i ~ ".delta_tpr", "rate") }}{% else %}{{ h.num("models.comparison.rows." ~ i ~ ".delta_tpr", "rate") }} {{ h.ci("models.comparison.rows." ~ i ~ ".delta_tpr_ci", "rate") }}{% endif %}</td>
+<td class="n">{{ h.num("models.comparison.rows." ~ i ~ ".p_auc", "p") }}</td></tr>{% endfor %}
 </tbody></table>
 <figure>{{ h.charts.models_roc }}</figure>
 {% endif %}
@@ -170,8 +170,8 @@
 <h3>The {{ er.most_confident | length }} most confident errors</h3>
 <table><thead><tr><th class="n">Row</th><th>Label</th><th>Called</th><th class="n">Score</th><th class="n">Margin</th></tr></thead><tbody>
 {% for r in er.most_confident %}{% set i = loop.index0 %}<tr><td class="n id">{{ r.row_id }}</td><td>{{ "true" if r.label == 1 else "false" }}</td><td>{{ "true" if r.prediction else "false" }}</td>
-<td class="n">{% if r.score is not none %}{{ h.num("errors.most_confident." ~ i ~ ".score", "sig3") }}{% else %}—{% endif %}</td>
-<td class="n">{% if r.margin is not none %}{{ h.num("errors.most_confident." ~ i ~ ".margin", "sig3") }}{% else %}—{% endif %}</td></tr>{% endfor %}
+<td class="n">{{ h.num("errors.most_confident." ~ i ~ ".score", "sig3") }}</td>
+<td class="n">{{ h.num("errors.most_confident." ~ i ~ ".margin", "sig3") }}</td></tr>{% endfor %}
 </tbody></table>
 <h3>Slices of {{ er.slices.feature }} (flagged first)</h3>
 <table><thead><tr><th>Slice</th><th class="n">Rows</th><th class="n">{{ h.metric("tpr", "TPR") }} [95% CI]</th><th class="n">{{ h.metric("fpr", "FPR") }} [95% CI]</th><th>Flag</th></tr></thead><tbody>

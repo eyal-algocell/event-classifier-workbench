@@ -917,3 +917,39 @@ $ uv run nox -s security
 $ uv run python scripts/check_traceability.py --release
 traceability: 376 rows, 0 problems
 ```
+
+## Public repository and independent review (2026-12-08)
+
+**Built.**
+- The repository is public at github.com/eyal-algocell/event-classifier-workbench under the MIT license.
+- README rewritten for a first-time user, and `CONTRIBUTING.md` added. The README quick start was tested end to end on a fresh clone.
+
+**Independent review** of everything since the M12 merge (the JSON-export change and the public-repo docs). A reviewer that did not write the code reported 7 findings:
+1. **The old `v.prof` profiler dump is still in git history.** It contains local paths with the Windows username. It is no longer tracked, but removing it from history needs a rewrite of the public history. Left for the user's decision.
+2. **The new undefined-number test took its expected keys from the same tags it was checking.** Fixed: the independent HTML parser in `test_numbers_match.py` now also fails on a bare "—" outside a tagged number. It went RED on all three scenarios with 5 untagged dashes each.
+3. **The report printed undefined numbers as a literal "—" without tagging them,** so they were missing from the JSON. The report reviewer found one cell; the new check found eight: corrected AUC, pAUC, TPR at target FPR, a metric's interval, delta TPR, comparison p-value, error score and margin. Fixed: they print through the number tags (an interval that is None as a whole prints one "—" and is listed as `.0`/`.1` null). The comparison's own baseline row has no delta TPR by design; that cell is marked `na` (not applicable) and is not a number. The layout snapshot changed accordingly (reviewed: 5 cells, nothing else).
+4. **`render_json` now always renders the HTML.** Measured: 0.04 s of the 0.79 s D17 export. No change.
+5. **CONTRIBUTING overstated what CI runs on a pull request.** Fixed: statistical and perf run nightly.
+6. **The README implied an offline wheel install without the dependencies.** Fixed: it now describes downloading a wheelhouse, and Chromium's one-time download.
+7. **The `pyproject.toml` classifier lists Python 3.12 while CI tests 3.11.** Kept: every local verification run uses CPython 3.12.14, so both versions are exercised.
+
+**Open issues.**
+- The clean-install T5 walkthrough failed once: "Show me" was outside the viewport. It passed on the rerun.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+All checks passed!   Success: no issues found in 110 source files
+$ uv run nox -s fast
+1593 passed, 2 skipped in 180.84s (0:03:00)
+ecw.core coverage: line 97.2% (min 90%), branch 91.1% (min 80%)
+$ uv run nox -s report
+93 passed in 157.45s (0:02:37)
+$ uv run pytest tests/e2e/test_full_path.py tests/e2e/test_report_screen.py -m e2e
+4 passed in 61.12s (0:01:01)
+$ uv run nox -s security        # docs change, before the review fixes
+42 passed, 2 skipped, 5 deselected; 5 passed, 44 deselected
+$ uv run nox -s clean_install   # docs change, before the review fixes
+first run: 1 failed (T5 "Show me" outside the viewport), 9 passed; rerun: 10 passed
+```
