@@ -123,6 +123,7 @@ ECW installs and runs offline: the clean-install test installs the wheel with
 | PDF export says the renderer is missing | `uv run playwright install chromium`. Or set `ECW_PDF_RENDERER=weasyprint` with WeasyPrint installed. |
 | `address already in use` | Another program uses port 8765: `uv run ecw serve --port 0`. |
 | `python` is not found, or is the wrong version | Use `uv run ...`; uv provides the right Python. |
+| Windows: `uv sync` fails with "The system cannot find the path specified" | A dependency's file path is over Windows' 260-character limit. Clone into a short folder (e.g. `C:\src`), or [enable long paths](https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation#enable-long-paths-in-windows-10-version-1607-and-later). |
 
 ## Development
 
