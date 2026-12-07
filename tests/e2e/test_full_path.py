@@ -190,8 +190,9 @@ def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
     assert not wrong, wrong[:10]
     # the JSON carries the API's raw values exactly
     numbers = {n["key"]: n["value"] for n in doc["numbers"]}
-    # every defined number the HTML prints is in the JSON; an undefined one (printed "—",
-    # None in the API) is absent or null (see PROGRESS M12: undefined values in the export)
+    # every number the HTML prints is in the JSON; an undefined one (printed "—", None in
+    # the API) is null with the reason "undefined"
+    reasons = {n["key"]: n["reason"] for n in doc["numbers"]}
     for key, fmt, _ in p.tagged:
         value = _at(mirror, key)
         parts = (
@@ -200,10 +201,9 @@ def run_full_path(page: Page, server: Server, tmp_path: Path) -> None:
             else [(key, value)]
         )
         for k, v in parts:
+            assert k in numbers, k
             if v is None:
-                assert numbers.get(k) is None, k
-            else:
-                assert k in numbers, k
+                assert numbers[k] is None and reasons[k] == "undefined", k
     # and every number in the JSON, printed or not, is the API's value
     unresolved, differ = [], []
     for key, value in numbers.items():

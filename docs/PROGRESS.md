@@ -841,7 +841,7 @@ While verifying the fixes, the stability e2e test failed once: its direct `/api/
 The e2e rerun then failed twice in the Report preview: the server's headless Chromium answered a slice screenshot with "Unable to capture screenshot". It recurred in 1 of 3 reruns of the report tests, so users would hit it too. `render_preview` now asks again for that one error, up to 3 attempts (`tests/report/test_preview_capture.py`, RED first); any other error still surfaces as before.
 
 **Open issues.**
-- **Undefined numbers in the JSON export:** a value that is undefined (printed "—", None in the API, e.g. a slice TPR with no positives) is omitted from the JSON `numbers` list rather than written as null. Changing it would change the export format, so it is left for the user's decision; the full-path test accepts absent or null.
+- **Undefined numbers in the JSON export:** a value that is undefined (printed "—", None in the API, e.g. a slice TPR with no positives) is omitted from the JSON `numbers` list rather than written as null. Changing it would change the export format, so it is left for the user's decision; the full-path test accepts absent or null. **Resolved 2026-12-07** (the user chose null; see below).
 - **Manual release items** (`docs/RELEASE_CHECKLIST.md`) are not done: the usability sessions, SUS, the comprehension rubric, the Chrome/Edge/macOS smoke tests and the screenshot sign-off.
 - **Clean install** has run locally only on Windows; Linux runs in CI. `nox -s fast` is not repeated inside `clean_install` (the same CI job runs `fast`).
 - The golden file was written on Windows (DECISIONS); Linux equality is checked by CI.
@@ -881,6 +881,39 @@ $ uv run nox -s perf
 19 passed in 364.29s (0:06:04)
 $ uv run nox -s nightly       # before the final review fixes
 1594 passed, 1 skipped, 10 deselected in 1230.75s (0:20:30)
+$ uv run python scripts/check_traceability.py --release
+traceability: 376 rows, 0 problems
+```
+
+## Post-M12 — undefined numbers in the JSON export (2026-12-07)
+
+**Built.** The user's ruling on the M12 open issue: the JSON report now lists every number the HTML report prints, including undefined ones.
+- A printed number that is None in the report data (shown "—", e.g. a slice's TPR with no true events) is written to `numbers` as `value: null, reason: "undefined"`. For an interval, each undefined end (`.0`, `.1`) is listed.
+- Which keys are numbers comes from the HTML renderer, which now records every key it prints (`printed_numbers` in `ecw/report/html.py`). A None that is not a printed number (an empty label, a missing badge, a sentinel) is not listed.
+- `schema_version` stays 1: the schema already allowed a null value with a reason (non-finite values), so the change only adds entries. Recorded in DECISIONS.
+
+**Tests.**
+- `tests/report/test_json_report.py`: written RED first.
+  - `test_undefined_numbers_are_null_with_a_reason` (unit).
+  - `test_every_printed_undefined_number_is_in_the_export` (D17; the expected keys come from parsing the rendered HTML).
+  - `test_schema_and_numbers` now expects exactly the numeric leaves plus the printed undefined keys.
+- `tests/report/test_numbers_match.py` and `tests/e2e/test_full_path.py`: every printed key must now be present in the JSON. An undefined one must be null with the reason "undefined"; before, an absent key was accepted.
+
+**Verification output.**
+
+```
+$ uv run nox -s lint types
+All checks passed!   types: successful (110 source files)
+$ uv run nox -s fast          # under `timeout 900`
+1593 passed, 2 skipped in 146.09s (0:02:26)
+ecw.core coverage: line 97.2% (min 90%), branch 91.1% (min 80%)
+$ uv run nox -s report
+93 passed in 153.07s (0:02:33)
+$ uv run pytest tests/e2e/test_full_path.py tests/e2e/test_report_screen.py -m e2e
+4 passed in 67.32s (0:01:07)      # full D17 path in Chromium and Firefox, report screen
+$ uv run nox -s security
+42 passed, 2 skipped, 5 deselected in 4.32s
+5 passed, 44 deselected in 68.38s (0:01:08)
 $ uv run python scripts/check_traceability.py --release
 traceability: 376 rows, 0 problems
 ```

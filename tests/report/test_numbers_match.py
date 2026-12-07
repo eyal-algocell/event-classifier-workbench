@@ -220,15 +220,16 @@ def test_html_numbers_equal_engine(client: TestClient, tmp_path: Path, dataset: 
         want = mirror["operating_point"]["threshold"]["rule"]
     assert htmlmod.unescape(box.group(1)) == want
 
-    # the JSON report: the same keys carry the API's raw values exactly
+    # the JSON report: the same keys carry the API's raw values exactly; every printed key is
+    # there, an undefined one ("—", None in the API) as null
     doc = json.loads(render_json(data, request))
     numbers = {n["key"]: n["value"] for n in doc["numbers"]}
     for key, fmt, _ in p.tagged:
         value = _at(mirror, key)
         if fmt.startswith("ci-"):
-            assert [numbers.get(f"{key}.0"), numbers.get(f"{key}.1")] == list(value), key
+            assert [numbers[f"{key}.0"], numbers[f"{key}.1"]] == list(value), key
         else:
-            assert numbers.get(key) == value, key
+            assert key in numbers and numbers[key] == value, key
 
     # the PDF: each formatted headline number is in its text
     pdf = PdfReader(io.BytesIO(render_report_pdf(data, workdir=tmp_path)))

@@ -11,8 +11,10 @@ import jsonschema
 from fastapi.testclient import TestClient
 
 from ecw.report.data import ReportData, ReportOptions, build_report_data
+from ecw.report.html import render_html
 from ecw.report.json_report import SCHEMA, numeric_leaves, render_json
 from tests.report.scenarios import request_for, standard
+from tests.report.test_numbers_match import _at, _Nums
 
 CLOCK = dt.datetime(2026, 11, 27, 9, 30, tzinfo=dt.UTC)
 
@@ -46,7 +48,7 @@ def test_schema_and_numbers(client: TestClient) -> None:
     for section in data.included():
         _walk(data.sections[section], section, want)
     got = {n["key"]: n for n in doc["numbers"]}
-    assert set(got) == set(want)
+    assert set(got) == set(want) | set(_undefined_printed(data))
     for key, v in want.items():
         n = got[key]
         assert n["section"] == key.split(".")[0]
@@ -84,3 +86,49 @@ def test_non_finite_numbers_become_null_with_a_reason() -> None:
     assert by_key["a.y.2"]["reason"] == "infinite"
     assert by_key["a.w"] == {"section": "a", "key": "a.w", "value": 0.5, "reason": None}
     assert "a.z" not in by_key
+
+
+def _undefined_printed(data: ReportData) -> list[str]:
+    """Number keys the HTML report prints as "—" (None in the report data), found by
+    parsing the rendered HTML: an interval's two ends are listed separately."""
+    p = _Nums()
+    p.feed(render_html(data))
+    out = []
+    for key, fmt, _ in p.tagged:
+        value = _at(data.sections, key)
+        if fmt.startswith("ci-"):
+            ends = [None, None] if value is None else value
+            out += [f"{key}.{i}" for i, v in enumerate(ends) if v is None]
+        elif value is None:
+            out.append(key)
+    return out
+
+
+def test_undefined_numbers_are_null_with_a_reason() -> None:
+    sections = {
+        "a": {"p": None, "ci": None, "ci2": [0.1, None], "label": None, "w": 0.5},
+    }
+    printed = {"a.p": "rate", "a.ci": "ci-rate", "a.ci2": "ci-rate", "a.w": "rate"}
+    by_key = {n["key"]: n for n in numeric_leaves(sections, ["a"], printed)}
+    undefined = {"section": "a", "value": None, "reason": "undefined"}
+    for key in ("a.p", "a.ci.0", "a.ci.1", "a.ci2.1"):
+        assert by_key[key] == {**undefined, "key": key}
+    assert by_key["a.ci2.0"]["value"] == 0.1
+    assert by_key["a.w"] == {"section": "a", "key": "a.w", "value": 0.5, "reason": None}
+    assert "a.label" not in by_key  # a None the report does not print as a number
+
+
+def test_every_printed_undefined_number_is_in_the_export(client: TestClient) -> None:
+    standard(client, "D17")
+    request = request_for(client)
+    data = build_report_data(request, ReportOptions(), lambda: CLOCK)
+    doc = json.loads(render_json(data, request))
+    jsonschema.validate(doc, json.loads(SCHEMA.read_text(encoding="utf-8")))
+    got = {n["key"]: n for n in doc["numbers"]}
+    undefined = _undefined_printed(data)
+    assert any(k.startswith("errors.slices.") for k in undefined)  # D17 has such a slice
+    for key in undefined:
+        assert got[key]["value"] is None and got[key]["reason"] == "undefined", key
+    # Nones that are not printed numbers stay out
+    assert "summary.author" not in got
+    assert not [k for k in got if k.endswith((".sentinel", ".badge", ".message"))]
