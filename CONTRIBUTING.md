@@ -30,8 +30,9 @@ These come from the [developer guide](docs/DEVELOPER_GUIDE.md), which explains e
 uv run nox -s lint types fast frontend
 ```
 
-Add `report`, `e2e` or `security` when you touch those areas. CI runs everything on every
-pull request, on Linux and Windows.
+Add `report`, `e2e` or `security` when you touch those areas. On every pull request, CI
+runs lint, types, fast, frontend, report, e2e and security, plus a clean install from
+the built wheel, on Linux and Windows. The `statistical` and `perf` levels run nightly.
 
 ## Reporting a problem
 

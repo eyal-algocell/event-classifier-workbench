@@ -112,8 +112,12 @@ python -m venv .venv
 .venv/bin/ecw serve
 ```
 
-ECW installs and runs offline: the clean-install test installs the wheel with
-`pip --no-index` from a local folder.
+`pip install` fetches ECW's pinned dependencies from PyPI. For a machine with no internet
+access, download them once on a connected machine of the same OS and Python version
+(`pip download ecw-<version>-py3-none-any.whl -d wheelhouse`), copy the `wheelhouse`
+folder over, and install with `pip install --no-index --find-links wheelhouse ecw`.
+`playwright install chromium` also needs the internet once (copy its browser folder, or
+use `ECW_PDF_RENDERER=weasyprint`). Once installed, ECW runs fully offline.
 
 ## Troubleshooting
 

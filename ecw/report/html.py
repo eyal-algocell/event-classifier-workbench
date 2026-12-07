@@ -82,6 +82,8 @@ def format_value(value: Any, kind: str, mode: str) -> str:
 
 
 def format_interval(value: Any, kind: str, mode: str) -> str:
+    if value is None:  # no interval at all (undefined): one dash
+        return "—"
     lo, hi = value
     nan = float("nan")
     lo = nan if lo is None else float(lo)
