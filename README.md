@@ -1,59 +1,166 @@
 # ECW — Event Classifier Workbench
 
-ECW helps an engineer find the threshold, band or small model that best separates true
-from false events in a table of measurements, and defend that choice: ROC and
-precision–recall curves, criteria for choosing a threshold, honest Train / Validation /
-Test evaluation, uncertainty from the bootstrap, and a report in HTML, PDF and JSON.
+[![CI](https://github.com/eyal-algocell/event-classifier-workbench/actions/workflows/merge.yml/badge.svg)](https://github.com/eyal-algocell/event-classifier-workbench/actions/workflows/merge.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-**Your data never leaves the computer.** ECW runs a local server bound to 127.0.0.1 only,
-loads no CDN assets, sends no telemetry and makes no outbound requests; tests enforce this.
+ECW helps you find the threshold, band or small model that best separates **true** from
+**false** events in a table of measurements, and then defend that choice. You give it a
+CSV or Excel file with one row per event, a label column and numeric feature columns. ECW
+then gives you:
 
-## Install
+- the features ranked by how well each one separates the classes (AUC with confidence intervals, partial AUC, KS);
+- ROC and precision–recall curves, and a threshold you choose by a stated criterion, e.g. "false-alarm rate at most 1%", "balanced (Youden J)", or a band you place by hand;
+- an honest Train / Validation / Test split, where Test is opened once, at the end, and every opening is logged;
+- bootstrap uncertainty: confidence intervals for every metric, and how stable the threshold is;
+- small combined models (logistic regression, LDA, a shallow decision tree, a two-feature rule search) compared fairly with the best single feature;
+- a report in HTML, PDF and JSON, plus a deployable JSON definition of the classifier and a Python snippet that evaluates it.
 
-From a release wheel (Python 3.11 or later):
+**Your data never leaves your computer.** ECW is a local web app:
+- the server binds to 127.0.0.1 only;
+- the interface loads nothing from the internet;
+- there is no telemetry and there are no outbound requests.
+
+Automated tests enforce all of this.
+
+![The single-feature screen: ranking, distribution, ROC and PR curves, confusion matrix, metrics with intervals, threshold stability](docs/images/single-feature.png)
+
+## Quick start (from source, about 5 minutes)
+
+You need:
+
+| Tool | Version | Get it |
+| --- | --- | --- |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | any recent | manages Python and the dependencies; it downloads Python 3.11+ if you don't have it |
+| [Node.js](https://nodejs.org/) | 20.11 or later | builds the web interface (needed once) |
+| git | any | to clone |
+
+Then, on Linux, macOS or Windows (PowerShell or a POSIX shell):
+
+```
+git clone https://github.com/eyal-algocell/event-classifier-workbench.git
+cd event-classifier-workbench
+uv sync                                    # Python dependencies into .venv
+npm --prefix frontend ci                   # web-interface dependencies
+npm --prefix frontend run build            # builds the interface into ecw/api/static
+uv run playwright install chromium         # the PDF report's renderer (once)
+uv run ecw serve                           # opens http://127.0.0.1:8765
+```
+
+On the first launch ECW offers a **walkthrough** on built-in practice data, about 45
+minutes for the core path. Take it: it shows each screen on real numbers, and you can
+pause and resume it from Home.
+
+To try ECW on a practice file without the walkthrough, choose **Home → Try a synthetic
+dataset → D17**, or write the file to disk and load it like your own:
+
+```
+uv run ecw synth D17 --out data            # data/D17.csv and its truth file
+```
+
+## Using it on your own data
+
+Prepare a `.csv`, `.tsv`, `.xlsx` or `.xls` file:
+- one header row and one event per row;
+- **one label column** with exactly two values, e.g. `1`/`0`, `true`/`false`, `yes`/`no`;
+- one or more **numeric feature columns**;
+- optionally, a group ID column (e.g. a drive or clip ID), so related events stay on the same side of the split.
+
+Then:
+1. **Load and map:** open the file from Home. ECW guesses each column's role, and you confirm. It also checks the file (missing values, constant columns, sentinel values like `-999`, a rare class, highly correlated features) and tells you what it found.
+2. **Profile:** class balance and each feature's distribution.
+3. **Single feature:** pick a feature and choose a threshold or band by a stated criterion. Every number has an ⓘ explaining what it means with your data.
+4. **Split:** confirm Train / Validation / Test (stratified, random, or grouped by the group column).
+5. **Combine:** fit a model or search two-feature rules, compared with the best single feature on Validation. Then evaluate your final choice on Test, once.
+6. **Report:** export HTML, PDF or JSON, and the classifier definition.
+
+Guided mode walks these steps in order and asks you to acknowledge each warning. Expert
+mode (top bar) lets you move freely and shows more statistics. Sessions save
+automatically under `~/.ecw/` (set `ECW_HOME` to move it). Undo and redo cover every
+step.
+
+The [user guide](docs/USER_GUIDE.md) has the full walkthrough and a page per metric.
+
+![The report screen with the HTML report preview](docs/images/report.png)
+
+## Commands
+
+```
+uv run ecw serve                   # start and open the browser (127.0.0.1:8765)
+uv run ecw serve --port 0          # pick a free port
+uv run ecw serve --no-browser      # start the server only
+uv run ecw synth D02 --out data    # practice datasets: D01–D13, D16, D17, D18
+uv run ecw docs                    # regenerate docs/USER_GUIDE.md
+uv run ecw --version
+```
+
+## Installing without a checkout
+
+To give ECW to someone without Node or a clone, build a wheel once. It contains the
+built interface:
+
+```
+uv build --wheel                   # after `npm --prefix frontend run build`; writes dist/ecw-<version>-py3-none-any.whl
+```
+
+The other person then installs it into any Python 3.11+ environment:
 
 ```
 python -m venv .venv
-.venv/bin/pip install ecw-<version>-py3-none-any.whl     # Windows: .venv\Scripts\pip
-ecw --version
+.venv/bin/pip install ecw-<version>-py3-none-any.whl   # Windows: .venv\Scripts\pip install ...
+.venv/bin/python -m playwright install chromium        # for PDF reports
+.venv/bin/ecw serve
 ```
 
-From a checkout, with [uv](https://docs.astral.sh/uv/):
+ECW installs and runs offline: the clean-install test installs the wheel with
+`pip --no-index` from a local folder.
+
+## Troubleshooting
+
+| You see | Do this |
+| --- | --- |
+| "ECW is running, but the interface has not been built" | Run `npm --prefix frontend ci` and `npm --prefix frontend run build`, then restart `ecw serve`. |
+| PDF export says the renderer is missing | `uv run playwright install chromium`. Or set `ECW_PDF_RENDERER=weasyprint` with WeasyPrint installed. |
+| `address already in use` | Another program uses port 8765: `uv run ecw serve --port 0`. |
+| `python` is not found, or is the wrong version | Use `uv run ...`; uv provides the right Python. |
+
+## Development
 
 ```
-uv sync
-npm --prefix frontend ci && uv run nox -s frontend   # builds the web app into ecw/api/static
+uv run nox -s lint types fast      # lint, type checks, unit/property/reference/API/security tests (minutes)
+uv run nox -s frontend             # frontend lint, Vitest, production build
+uv run nox -s report e2e           # report tests; Playwright end-to-end in Chromium and Firefox (about 45 min)
+uv run nox -s statistical perf     # statistical calibration and performance budgets (slow; nightly in CI)
+uv run nox -s security clean_install
 ```
 
-The PDF report uses Playwright's Chromium; install it once with
-`uv run playwright install chromium` (or `python -m playwright install chromium`).
+For the end-to-end tests, also run `uv run playwright install chromium firefox`. Read
+the [developer guide](docs/DEVELOPER_GUIDE.md) before changing code. It covers the
+layout, the testing rules (explicit seeds, the engine is never mocked, expected values
+come from outside the code under test, tolerances are never loosened), and worked
+examples of adding a threshold criterion, a metric and a model family. Contributions
+are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Run
+## Project status
 
-```
-ecw serve                 # opens http://127.0.0.1:8765 in your browser
-ecw serve --no-browser    # start the server only
-ecw synth D17 --out data  # write a synthetic practice dataset
-ecw docs                  # regenerate docs/USER_GUIDE.md
-```
-
-On the first launch ECW offers a walkthrough on practice data (about 45 minutes for the
-core path); it can be resumed from Home at any time.
-
-## Test
-
-```
-uv run nox -s lint types fast   # every commit
-uv run nox -s frontend e2e      # the web app and end-to-end tests
-uv run nox -s statistical perf nightly   # slower levels, run nightly in CI
-```
+Version 1 is feature-complete. Every automated level passes, from unit to end-to-end,
+statistical, performance, security and clean install; see [progress](docs/PROGRESS.md).
+Still open:
+- the manual release checks: usability sessions, SUS score, browser smoke tests ([release checklist](docs/RELEASE_CHECKLIST.md));
+- an intermittent test-suite hang seen only on Windows, recorded in [progress](docs/PROGRESS.md).
 
 ## Documentation
 
-- [User guide](docs/USER_GUIDE.md): the walkthrough and every metric, generated from the
-  catalog and the tutorials.
-- [Developer guide](docs/DEVELOPER_GUIDE.md): layout, testing rules, and how to add a
-  criterion, a metric or a model family.
-- [Specification](docs/SPEC.md), [plan](docs/PLAN.md),
-  [traceability](docs/TRACEABILITY.md), [decisions](docs/DECISIONS.md),
-  [progress](docs/PROGRESS.md).
+| Document | What it is |
+| --- | --- |
+| [User guide](docs/USER_GUIDE.md) | The walkthrough and every metric, generated from the metric catalog and the tutorials |
+| [Developer guide](docs/DEVELOPER_GUIDE.md) | Code layout, testing rules, how to extend |
+| [Specification](docs/SPEC.md) | What ECW must do, and why |
+| [Spec notes](docs/SPEC_NOTES.md) and [decisions](docs/DECISIONS.md) | Rulings on ambiguous points, dependencies, calibrated tolerances |
+| [Plan](docs/PLAN.md) and [traceability](docs/TRACEABILITY.md) | Milestones and tasks; every requirement mapped to its test |
+| [Progress](docs/PROGRESS.md) | What each milestone built, its review, open issues and verification output |
+| [Release checklist](docs/RELEASE_CHECKLIST.md) | The manual checks before a release |
+
+## License
+
+[MIT](LICENSE).

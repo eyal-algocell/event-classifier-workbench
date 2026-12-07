@@ -8,7 +8,18 @@ dynamic = ["version"]
 description = "Event Classifier Workbench: local, offline ROC/threshold analysis for labeled events"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Proprietary" }
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["roc", "threshold", "classification", "bootstrap", "offline"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
 dependencies = [
     "pyyaml==6.0.3",
     "scikit-learn==1.9.1",
@@ -23,6 +34,11 @@ dependencies = [
     "jinja2==3.1.6",
     "pypdf==7.2.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/eyal-algocell/event-classifier-workbench"
+Documentation = "https://github.com/eyal-algocell/event-classifier-workbench/blob/main/docs/USER_GUIDE.md"
+Issues = "https://github.com/eyal-algocell/event-classifier-workbench/issues"
 
 [project.scripts]
 ecw = "ecw.cli:main"
