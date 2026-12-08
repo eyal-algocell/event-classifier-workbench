@@ -953,3 +953,20 @@ $ uv run nox -s security        # docs change, before the review fixes
 $ uv run nox -s clean_install   # docs change, before the review fixes
 first run: 1 failed (T5 "Show me" outside the viewport), 9 passed; rerun: 10 passed
 ```
+
+## Agent client and agent skills (2026-12-08, post-v1, user request)
+
+ECW can now be driven from code by people and AI coding agents, without the web app.
+- `ecw/agent.py`: `Client` (in-process server on a free 127.0.0.1 port, or attach to `ecw serve`; refuses any non-loopback URL), background tasks waited for, `revision: "auto"`, `upload`, `download_report`. `ecw api METHOD PATH` on the command line keeps the session between calls (`<ECW_HOME>/agent.json`). Tests: `tests/api/test_agent_client.py`.
+- A probe of every route through the client found a pre-existing 500: the report crashed for tree and rule models (`m.formula` under StrictUndefined). Fixed in `sections.html.j2`, test first (`test_report_renders_with_non_linear_models`).
+- Skills: `.claude/skills/ecw-analysis` (workflow from code, methodology guardrails, API reference recorded from real calls) and `ecw-develop` (testing rules, commands, extending). Mirrored to `.agent/skills` for Antigravity by `scripts/sync_skills.py`; `tests/unit/test_skills_mirror.py` fails if the trees differ.
+- Skill evaluation (skill-creator, 3 cases, with and without the skill): 13/13 assertions pass in both configurations; the skill cut tool calls and tokens (full path: 16 vs 23 calls, 101k vs 123k tokens). The with-skill run found that `download_report("html")` failed on text answers: fixed, test first. Both runs needed a committed single-feature operating point before the report; the skill now says so.
+
+Verification:
+```
+lint/types: success
+fast: 1601 passed, 2 skipped (no sendmsg on Windows; no built wheel) — ecw.core coverage line 97.2%, branch 91.1%
+report: 94 passed
+security: first run 1 failed, 4 passed (e2e part; failure not captured); two reruns: 42 passed, 2 skipped / 5 passed — recorded as intermittent, alongside the open Windows hang
+tests/api/test_agent_client.py + tests/unit/test_skills_mirror.py: 8 passed
+```

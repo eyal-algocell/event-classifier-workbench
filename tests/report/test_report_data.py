@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from html import escape as html_escape
 from typing import Any
 
 import pytest
@@ -15,6 +16,7 @@ from fastapi.testclient import TestClient
 
 from ecw import __version__
 from ecw.report.data import SECTION_KEYS, ReportOptions, build_report_data
+from ecw.report.html import render_html
 from tests.report.scenarios import request_for, standard
 
 CLOCK = dt.datetime(2026, 11, 27, 9, 30, tzinfo=dt.UTC)
@@ -190,3 +192,22 @@ def test_libraries_and_hash(client: TestClient) -> None:
     rp = _build(client).sections["reproducibility"]
     assert {"numpy", "scipy", "pandas", "scikit-learn", "fastapi"} <= set(rp["libraries"])
     assert rp["sha256"] == _build(client).sections["data"]["sha256"]
+
+
+def test_report_renders_with_non_linear_models(client: TestClient) -> None:
+    """A decision tree (and a rule) has no formula: the report shows its rule instead of
+    crashing (found by driving the API end to end with the agent client)."""
+    a = standard(client, "D07", n_model_features=2)
+    ranked = [r["feature"] for r in client.get("/api/ranking").json()["rows"]]
+    rev = client.get("/api/session").json()["revision"]
+    tree = client.post(
+        "/api/model/fit",
+        json={"family": "tree", "features": ranked[:2], "revision": rev},
+    )
+    assert tree.status_code == 200, tree.text
+    request = request_for(client)
+    data = build_report_data(request, ReportOptions(), lambda: CLOCK)
+    html = render_html(data)
+    rule = next(m for m in data.sections["models"]["models"] if m["family"] == "tree")["rule"]
+    assert html_escape(rule) in html
+    assert a.model in html

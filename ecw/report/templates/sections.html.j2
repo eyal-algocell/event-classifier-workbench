@@ -148,7 +148,7 @@
 {% endif %}
 {% for m in md.models %}{% set i = loop.index0 %}
 <h3>{{ m.id }} · {{ m.family }}{% if m.name and m.name != m.id %} · {{ m.name }}{% endif %}</h3>
-{% if m.formula %}<p><code>{{ m.formula }}</code></p>
+{% if m.formula is defined and m.formula %}<p><code>{{ m.formula }}</code></p>
 <table><thead><tr><th>Term</th><th class="n">Coefficient</th></tr></thead><tbody>
 {% for t in m.terms %}<tr><td class="label">{{ t.label }}</td><td class="n">{{ h.num("models.models." ~ i ~ ".terms." ~ loop.index0 ~ ".coef", "sig3") }}</td></tr>{% endfor %}
 <tr><td>intercept</td><td class="n">{{ h.num("models.models." ~ i ~ ".intercept", "sig3") }}</td></tr>

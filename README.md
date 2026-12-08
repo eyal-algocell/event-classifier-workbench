@@ -83,6 +83,45 @@ The [user guide](docs/USER_GUIDE.md) has the full walkthrough and a page per met
 
 ![The report screen with the HTML report preview](docs/images/report.png)
 
+## Using ECW from code or an AI coding agent
+
+Everything the interface does is also available without a browser, through the same
+local API, so a script or an AI coding agent (Claude Code, Antigravity) can run a whole
+analysis. It still runs only on 127.0.0.1.
+
+```
+uv run ecw api POST /api/dataset/synthetic --json '{"id": "D17"}'
+uv run ecw api GET /api/ranking
+uv run ecw api POST /api/report --json '{"format": "pdf"}' --out out/report.pdf
+```
+
+```python
+from ecw.agent import Client
+
+with Client() as ecw:  # starts ECW in this process on a free 127.0.0.1 port
+    ecw.post("/api/dataset/synthetic", json={"id": "D17"})
+    best = ecw.get("/api/ranking")["rows"][0]["feature"]
+    ecw.post(
+        "/api/threshold",
+        json={
+            "feature": best,
+            "criterion": "target_fpr",
+            "params": {"alpha": 0.01},
+            "commit": True,
+            "revision": "auto",
+        },
+    )
+    ecw.download_report("pdf", "out/report.pdf")
+```
+
+The repository ships two agent skills, in `.claude/skills/` for Claude Code and
+`.agent/skills/` for Antigravity; open the repository in either tool and they load
+automatically:
+- **ecw-analysis**: the analysis workflow from code, with the methodology rules (Test
+  opened once, warnings passed on, numbers quoted with intervals) and a reference for
+  every API route;
+- **ecw-develop**: changing ECW itself: testing rules, commands, how to extend it.
+
 ## Commands
 
 ```
@@ -91,6 +130,7 @@ uv run ecw serve --port 0          # pick a free port
 uv run ecw serve --no-browser      # start the server only
 uv run ecw synth D02 --out data    # practice datasets: D01–D13, D16, D17, D18
 uv run ecw docs                    # regenerate docs/USER_GUIDE.md
+uv run ecw api GET /api/session    # call the API from the terminal (see above)
 uv run ecw --version
 ```
 

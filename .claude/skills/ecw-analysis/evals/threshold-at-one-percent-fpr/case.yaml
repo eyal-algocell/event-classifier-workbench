@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: threshold-at-one-percent-fpr
+expected_outcome: |
+  Loads D02 through the ECW API (ecw api or ecw.agent.Client), names the top-ranked feature (it matches D02's truth file best_feature), commits a target_fpr threshold with alpha 0.01, and reports the rule, the TPR, a confidence interval for it, and the data part the numbers come from (all data before a split, flagged as in-sample).
