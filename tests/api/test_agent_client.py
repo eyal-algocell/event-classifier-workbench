@@ -105,3 +105,99 @@ def test_the_client_refuses_a_non_loopback_url() -> None:
     for url in ("http://10.0.0.5:8765", "https://127.0.0.1:8765", "file:///etc/passwd"):
         with pytest.raises(ValueError):
             Client(url)
+
+
+def test_the_client_never_uses_a_proxy(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A configured HTTP proxy (env or the Windows registry) must not see any request:
+    data would leave the machine through it (spec §3)."""
+    import socket
+
+    trap = socket.socket()
+    trap.bind(("127.0.0.1", 0))
+    trap.listen(1)
+    trap.settimeout(0.5)
+    proxy = f"http://127.0.0.1:{trap.getsockname()[1]}"
+    for var in ("HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.setenv(var, proxy)
+    for var in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(var, raising=False)
+    import urllib.request
+
+    monkeypatch.setattr(urllib.request, "_opener", None)  # urlopen caches proxies on first use
+    try:
+        with Client(timeout=5) as c:  # through the trap, this call would time out
+            assert c.get("/api/health")["status"] == "ok"
+        with pytest.raises(TimeoutError):
+            trap.accept()[0].close()
+    finally:
+        trap.close()
+
+
+def test_the_client_refuses_lookalike_hosts() -> None:
+    for url in ("http://127.0.0.1@evil.example:80", "http://localhost.evil.example:8765"):
+        with pytest.raises(ValueError):
+            Client(url)
+
+
+def test_cli_chooses_a_sheet_of_a_workbook(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    for i, title in enumerate(("A", "B")):
+        ws = wb.active if i == 0 else wb.create_sheet()
+        ws.title = title
+        ws.append(["label", "x"])
+        for r in range(40):
+            ws.append([r % 2, r + (5 if r % 2 else 0)])
+    book = tmp_path / "two.xlsx"
+    wb.save(book)
+    assert main(["api", "POST", "/api/dataset", "--upload", str(book)]) == 0
+    first = json.loads(capsys.readouterr().out)["body"]
+    assert first["needs_sheet"] is True
+    assert main(["api", "POST", "/api/dataset/sheet", "--json", '{"sheet": "A"}']) == 0
+    chosen = json.loads(capsys.readouterr().out)["body"]
+    assert chosen["dataset"]["rows"] == 40
+
+
+def test_cli_no_wait_needs_a_running_server(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Without --url each call's server ends with the call, so a task id would be useless."""
+    assert main(["api", "GET", "/api/health", "--no-wait"]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["body"]["error"]["code"] == "no_wait_needs_url"
+
+
+def test_cli_bad_arguments_answer_in_json(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    for args in (["--query", "novalue"], ["--json", "{not json"], ["--upload", "missing.csv"]):
+        assert main(["api", "POST", "/api/dataset", *args]) == 1
+        out = json.loads(capsys.readouterr().out)
+        assert out["status"] == 0 and out["body"]["error"]["code"] == "bad_request"
+
+
+def test_cli_reports_the_real_status(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["api", "POST", "/api/dataset/synthetic", "--json", '{"id": "D02"}']) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == 200
+
+
+def test_a_failed_start_releases_the_socket(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import uvicorn
+
+    from ecw.api import server
+
+    opened = []
+    real = server.pick_socket
+
+    def spy(*a: object, **k: object):  # type: ignore[no-untyped-def]
+        s = real(*a, **k)  # type: ignore[arg-type]
+        opened.append(s)
+        return s
+
+    def boom(self: object, sockets: object = None) -> None:
+        return None  # ends without ever reporting "started"
+
+    monkeypatch.setattr(server, "pick_socket", spy)
+    monkeypatch.setattr(uvicorn.Server, "run", boom)
+    with pytest.raises(RuntimeError):
+        Client()
+    assert opened and opened[0].fileno() == -1  # closed

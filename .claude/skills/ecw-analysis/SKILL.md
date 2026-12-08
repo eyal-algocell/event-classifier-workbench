@@ -36,7 +36,8 @@ Write the script to a file in the user's project (or a scratch dir) and run it w
 `revision()`, `wait(task_id)`.
 
 **2. `ecw api` CLI, for one-off calls and exploring.** Each call prints
-`{"status": ..., "body": ...}` and exits 1 on an error:
+`{"status": ..., "body": ...}` and exits 1 on an error (status 0 when the error
+is in the command itself, e.g. a malformed `--json`):
 
 ```
 uv run ecw api POST /api/dataset/synthetic --json '{"id": "D17"}'
@@ -57,8 +58,7 @@ to talk to a running `ecw serve` instead (then the browser and you share one ses
 - **Writes carry `revision`.** Pass `"revision": "auto"` and the client fills in the
   current one. A 409 `stale_revision` means something else changed the session; re-read.
 - **Background tasks** (PDF report, rule search, `refine` bootstrap) answer 202 with a
-  `task_id`; the client waits and returns the result. With `--no-wait` you get the id and
-  poll `GET /api/tasks/{id}` yourself.
+  `task_id`; the client waits and returns the result. With `--no-wait --url http://127.0.0.1:PORT` (a running `ecw serve`) you get the id and poll `GET /api/tasks/{id}` yourself; without `--url` it is refused, because the server ends with the command.
 - **Errors** are `{"error": {"code", "message", "action"}}`; in Python they raise
   `EcwApiError` with `.status .code .message .action`. Read `action`: it says what to do.
 - **Targets** in queries are `feature:<name>` or `model:<id>`; in JSON bodies they are

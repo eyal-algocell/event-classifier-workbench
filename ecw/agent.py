@@ -62,6 +62,10 @@ class Client:
         self._server: Any = None
         self._thread: threading.Thread | None = None
         self._sock: socket.socket | None = None
+        self.last_status = 0
+        # no ProxyHandler from the environment or the registry: a proxy would carry the
+        # data off the machine (spec §3)
+        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         if url is not None:
             parts = urllib.parse.urlsplit(url)
             if parts.scheme != "http" or parts.hostname not in LOOPBACK_HOSTS:
@@ -89,6 +93,7 @@ class Client:
         deadline = time.monotonic() + 60
         while not self._server.started:
             if not self._thread.is_alive() or time.monotonic() > deadline:
+                self.close()
                 raise RuntimeError("the ECW server did not start")
             time.sleep(0.02)
         from ecw.api.app import LOOPBACK
@@ -137,7 +142,7 @@ class Client:
             url, data=data, method=method.upper(), headers=headers
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (loopback only)
+            with self._opener.open(req, timeout=self.timeout) as r:
                 return r.status, r.headers.get("content-type", ""), r.read()
         except urllib.error.HTTPError as e:
             return e.code, e.headers.get("content-type", ""), e.read()
@@ -160,6 +165,7 @@ class Client:
         status, ctype, body = self.send(
             method, path, json_body=json, query=query, data=data, content_type=content_type
         )
+        self.last_status = status
         parsed: Any = _parse(ctype, body)
         if status >= 400:
             raise EcwApiError(status, parsed if isinstance(parsed, dict) else {"error": {}})
@@ -251,8 +257,16 @@ def _parse(ctype: str, body: bytes) -> Any:
 # -- `ecw api` ----------------------------------------------------------------------------
 
 STATE_FILE = "agent.json"
-# calls that choose the active session themselves: the remembered one is not reopened first
-_SELECTS_SESSION = ("/api/dataset", "/api/sessions/")
+
+
+def _selects_session(method: str, path: str) -> bool:
+    """Calls that choose the active session themselves: the remembered one is not reopened
+    first. (``/api/dataset/sheet`` acts on the active session, so it is reopened.)"""
+    if method.upper() != "POST":
+        return False
+    return path in ("/api/dataset", "/api/dataset/synthetic") or (
+        path.startswith("/api/sessions/") and path.endswith("/open")
+    )
 
 
 def _state_path() -> Path:
@@ -281,8 +295,7 @@ def _connected(url: str | None, reopen: bool, method: str, path: str) -> Iterato
     one remembered afterwards; a running ``ecw serve`` keeps its own state."""
     with Client(url) as c:
         own = url is None
-        selects = method.upper() == "POST" and path.startswith(_SELECTS_SESSION)
-        if own and reopen and not selects and (sid := _remembered()):
+        if own and reopen and not _selects_session(method, path) and (sid := _remembered()):
             try:
                 c.post(f"/api/sessions/{sid}/open")
             except EcwApiError:
@@ -292,44 +305,76 @@ def _connected(url: str | None, reopen: bool, method: str, path: str) -> Iterato
             _remember(sid)
 
 
+def _fail(status: int, code: str, message: str, action: str) -> int:
+    err = {"error": {"code": code, "message": message, "action": action}}
+    print(json.dumps({"status": status, "body": err}, indent=1))
+    return 1
+
+
 def api_main(args: Any) -> int:
-    """``ecw api METHOD PATH``: print ``{"status": ..., "body": ...}``; exit 1 on an error."""
-    body: Any = None
-    if args.json_file:
-        body = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
-    elif args.json:
-        body = json.loads(args.json)
-    query = dict(q.split("=", 1) for q in args.query or [])
+    """``ecw api METHOD PATH``: print ``{"status": ..., "body": ...}``; exit 1 on an error.
+    An error found before ECW answers (bad arguments, no connection) has status 0."""
+    try:
+        body: Any = None
+        if args.json_file:
+            body = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
+        elif args.json:
+            body = json.loads(args.json)
+        query: dict[str, str] = {}
+        for q in args.query or []:
+            key, eq, value = q.partition("=")
+            if not eq or not key:
+                raise ValueError(f"--query needs KEY=VALUE, not {q!r}")
+            query[key] = value
+        upload = Path(args.upload).read_bytes() if args.upload else None
+    except (ValueError, OSError) as e:
+        return _fail(0, "bad_request", str(e), "Fix the command's arguments and run it again.")
+    if args.no_wait and args.url is None:
+        return _fail(
+            0,
+            "no_wait_needs_url",
+            "--no-wait returns a task id, but without --url the server stops when this "
+            "command ends, and the task with it.",
+            "Start `ecw serve` and pass its address with --url, or drop --no-wait.",
+        )
     out = Path(args.out) if args.out else None
-    with _connected(args.url, not args.no_reopen, args.method, args.path) as c:
-        try:
-            if args.upload:
-                p = Path(args.upload)
-                query.setdefault("name", p.name)
-                result = c.request(
-                    args.method, args.path, query=query, data=p.read_bytes(),
-                    content_type="application/octet-stream", wait=not args.no_wait,
-                )  # fmt: skip
-            else:
-                result = c.request(
-                    args.method, args.path, json=body, query=query or None, wait=not args.no_wait
-                )
-            status = 200
-        except EcwApiError as e:
-            print(json.dumps({"status": e.status, "body": e.envelope}, indent=1))
-            return 1
-        if out is not None:
-            if isinstance(result, dict) and "file" in result and args.path == "/api/report":
-                result = c.request("GET", f"/api/report/file/{result['file']}")
-            data = (
-                result if isinstance(result, bytes)
-                else result.encode("utf-8") if isinstance(result, str)
-                else json.dumps(result, indent=1).encode("utf-8")
+    try:
+        with _connected(args.url, not args.no_reopen, args.method, args.path) as c:
+            return _call(c, args, body, query, upload, out)
+    except (OSError, TimeoutError) as e:  # URLError is an OSError
+        return _fail(0, "no_connection", f"ECW did not answer: {e}", "Check that ECW is running.")
+
+
+def _call(
+    c: Client, args: Any, body: Any, query: dict[str, str], upload: bytes | None, out: Path | None
+) -> int:
+    try:
+        if upload is not None:
+            query.setdefault("name", Path(args.upload).name)
+            result = c.request(
+                args.method, args.path, query=query, data=upload,
+                content_type="application/octet-stream", wait=not args.no_wait,
             )  # fmt: skip
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_bytes(data)
-            result = {"saved": str(out), "bytes": len(data)}
-        elif isinstance(result, bytes):
-            result = {"bytes": len(result), "note": "binary answer: pass --out FILE to save it"}
-        print(json.dumps({"status": status, "body": result}, indent=1, default=str))
-        return 0
+        else:
+            result = c.request(
+                args.method, args.path, json=body, query=query or None, wait=not args.no_wait
+            )
+        status = c.last_status
+    except EcwApiError as e:
+        print(json.dumps({"status": e.status, "body": e.envelope}, indent=1))
+        return 1
+    if out is not None:
+        if isinstance(result, dict) and "file" in result and args.path == "/api/report":
+            result = c.request("GET", f"/api/report/file/{result['file']}")
+        data = (
+            result if isinstance(result, bytes)
+            else result.encode("utf-8") if isinstance(result, str)
+            else json.dumps(result, indent=1).encode("utf-8")
+        )  # fmt: skip
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        result = {"saved": str(out), "bytes": len(data)}
+    elif isinstance(result, bytes):
+        result = {"bytes": len(result), "note": "binary answer: pass --out FILE to save it"}
+    print(json.dumps({"status": status, "body": result}, indent=1, default=str))
+    return 0

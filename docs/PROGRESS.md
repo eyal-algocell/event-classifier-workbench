@@ -970,3 +970,17 @@ report: 94 passed
 security: first run 1 failed, 4 passed (e2e part; failure not captured); two reruns: 42 passed, 2 skipped / 5 passed — recorded as intermittent, alongside the open Windows hang
 tests/api/test_agent_client.py + tests/unit/test_skills_mirror.py: 8 passed
 ```
+
+Independent review of the agent client (5 findings, all fixed test first):
+1. High: `urllib`'s default opener sent requests through a configured HTTP proxy (environment or Windows registry), so data could leave the machine. The client now uses an opener with no proxy; `test_the_client_never_uses_a_proxy` traps a proxy and asserts it sees nothing.
+2. `ecw api POST /api/dataset/sheet` did not reopen the session (prefix match): sessions are now matched exactly; workbook test added.
+3. `--no-wait` without `--url` returned an unusable task id: refused with `no_wait_needs_url`; the CLI prints the real HTTP status.
+4. Bad arguments printed a traceback: now a JSON error (`bad_request`, status 0).
+5. A failed server start leaked the socket: closed before raising.
+The reviewer also saw test-order pollution when all of `tests/security` runs in one process (`asyncio.run() cannot be called from a running event loop`), unrelated to this change; likely the intermittent security failure above.
+
+```
+tests/api/test_agent_client.py + tests/unit/test_skills_mirror.py: 15 passed
+fast: 1607 passed, 2 skipped, 1 failed (no-remote-URL scan caught a "http://127.0.0.1:PORT" hint in an error message; reworded) ; security after the fix: 42 passed, 2 skipped
+lint, types: success
+```
