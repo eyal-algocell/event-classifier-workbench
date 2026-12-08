@@ -25,5 +25,6 @@ perf-traces/
 .wheelhouse/
 
 # local tooling and profiler output
-.claude/
+.claude/*
+!.claude/skills/
 *.prof

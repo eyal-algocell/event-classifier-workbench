@@ -24,6 +24,24 @@ def build_parser() -> argparse.ArgumentParser:
     docs = sub.add_parser("docs", help="write the user guide from the catalog and tutorials")
     docs.add_argument("--out", type=Path, default=Path("docs") / "USER_GUIDE.md")
     docs.add_argument("--check", action="store_true", help="exit 1 if the file is out of date")
+    api = sub.add_parser(
+        "api",
+        help="call ECW's HTTP API from a terminal or an agent (no browser)",
+        description="Call one ECW API route and print {status, body} as JSON. Without --url "
+        "ECW starts inside this process on 127.0.0.1 and reopens the session the previous "
+        'call used. A body\'s "revision": "auto" is filled in; background tasks are '
+        "waited for. Exit 1 on an error.",
+    )
+    api.add_argument("method", help="GET, POST, PUT or DELETE")
+    api.add_argument("path", help="e.g. /api/ranking")
+    api.add_argument("--json", help="request body as a JSON string")
+    api.add_argument("--json-file", help="request body from a JSON file")
+    api.add_argument("--upload", help="send this file as the body (POST /api/dataset)")
+    api.add_argument("--query", action="append", help="query parameter key=value (repeatable)")
+    api.add_argument("--out", help="save the answer (a report, a CSV, a PDF) to this file")
+    api.add_argument("--url", help="attach to a running `ecw serve` (127.0.0.1 only)")
+    api.add_argument("--no-wait", action="store_true", help="return a task id, do not wait")
+    api.add_argument("--no-reopen", action="store_true", help="do not reopen the last session")
     return parser
 
 
@@ -62,6 +80,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _synth(args)
     if args.command == "docs":
         return _docs(args)
+    if args.command == "api":
+        from ecw.agent import api_main
+
+        return api_main(args)
     if args.command == "serve":
         from ecw.api.server import serve_main
 

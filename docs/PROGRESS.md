@@ -953,3 +953,34 @@ $ uv run nox -s security        # docs change, before the review fixes
 $ uv run nox -s clean_install   # docs change, before the review fixes
 first run: 1 failed (T5 "Show me" outside the viewport), 9 passed; rerun: 10 passed
 ```
+
+## Agent client and agent skills (2026-12-08, post-v1, user request)
+
+ECW can now be driven from code by people and AI coding agents, without the web app.
+- `ecw/agent.py`: `Client` (in-process server on a free 127.0.0.1 port, or attach to `ecw serve`; refuses any non-loopback URL), background tasks waited for, `revision: "auto"`, `upload`, `download_report`. `ecw api METHOD PATH` on the command line keeps the session between calls (`<ECW_HOME>/agent.json`). Tests: `tests/api/test_agent_client.py`.
+- A probe of every route through the client found a pre-existing 500: the report crashed for tree and rule models (`m.formula` under StrictUndefined). Fixed in `sections.html.j2`, test first (`test_report_renders_with_non_linear_models`).
+- Skills: `.claude/skills/ecw-analysis` (workflow from code, methodology guardrails, API reference recorded from real calls) and `ecw-develop` (testing rules, commands, extending). Mirrored to `.agent/skills` for Antigravity by `scripts/sync_skills.py`; `tests/unit/test_skills_mirror.py` fails if the trees differ.
+- Skill evaluation (skill-creator, 3 cases, with and without the skill): 13/13 assertions pass in both configurations; the skill cut tool calls and tokens (full path: 16 vs 23 calls, 101k vs 123k tokens). The with-skill run found that `download_report("html")` failed on text answers: fixed, test first. Both runs needed a committed single-feature operating point before the report; the skill now says so.
+
+Verification:
+```
+lint/types: success
+fast: 1601 passed, 2 skipped (no sendmsg on Windows; no built wheel) — ecw.core coverage line 97.2%, branch 91.1%
+report: 94 passed
+security: first run 1 failed, 4 passed (e2e part; failure not captured); two reruns: 42 passed, 2 skipped / 5 passed — recorded as intermittent, alongside the open Windows hang
+tests/api/test_agent_client.py + tests/unit/test_skills_mirror.py: 8 passed
+```
+
+Independent review of the agent client (5 findings, all fixed test first):
+1. High: `urllib`'s default opener sent requests through a configured HTTP proxy (environment or Windows registry), so data could leave the machine. The client now uses an opener with no proxy; `test_the_client_never_uses_a_proxy` traps a proxy and asserts it sees nothing.
+2. `ecw api POST /api/dataset/sheet` did not reopen the session (prefix match): sessions are now matched exactly; workbook test added.
+3. `--no-wait` without `--url` returned an unusable task id: refused with `no_wait_needs_url`; the CLI prints the real HTTP status.
+4. Bad arguments printed a traceback: now a JSON error (`bad_request`, status 0).
+5. A failed server start leaked the socket: closed before raising.
+The reviewer also saw test-order pollution when all of `tests/security` runs in one process (`asyncio.run() cannot be called from a running event loop`), unrelated to this change; likely the intermittent security failure above.
+
+```
+tests/api/test_agent_client.py + tests/unit/test_skills_mirror.py: 15 passed
+fast: 1607 passed, 2 skipped, 1 failed (no-remote-URL scan caught a "http://127.0.0.1:PORT" hint in an error message; reworded) ; security after the fix: 42 passed, 2 skipped
+lint, types: success
+```
